@@ -1,0 +1,59 @@
+assign|присвоить
+statement|инструкция, оператор
+expression|выражение
+operand|то, над чем выполняют операцию
+conditional|условный
+loop|цикл
+nested|вложенный
+increment|увеличить на 1
+decrement|уменьшить на 1
+array|массив
+index|номер элемента
+string|строка
+pointer|указатель
+reference|ссылка
+address|адрес в памяти
+memory|память
+declare|объявить
+define|определить (дать тело)
+initialize|задать начальное значение
+argument|значение, переданное в функцию
+parameter|переменная функции, принимающая значение
+return type|тип результата функции
+overloading|перегрузка: одно имя, разные параметры
+overriding|переопределение метода в потомке
+recursion|функция вызывает сама себя
+scope|область видимости
+constant|неизменяемое значение
+overflow|переполнение
+remainder|остаток от деления
+truncate|отбросить дробную часть
+precedence|приоритет операций
+inheritance|наследование
+encapsulation|инкапсуляция: данные спрятаны
+polymorphism|полиморфизм: один вызов, разное поведение
+abstraction|абстракция: только важное
+base class|базовый класс
+derived class|производный класс (потомок)
+constructor|конструктор: создаёт объект
+destructor|деструктор: убирает объект
+member function|метод класса
+access modifier|модификатор доступа
+virtual function|виртуальная функция
+property|свойство компонента
+event handler|обработчик события
+trigger|вызвать событие
+focus|активность элемента ввода
+caption|надпись
+alignment|выравнивание
+visible|видимый
+enabled|доступный
+modal form|окно, которое нужно закрыть, чтобы продолжить
+owner|владелец: отвечает за удаление компонента
+parent|родитель: на чём компонент лежит
+palette|палитра компонентов
+non-visual component|невидимый во время работы компонент
+compile|перевести в машинный код
+execute|выполнить
+runtime|время выполнения
+design time|время разработки

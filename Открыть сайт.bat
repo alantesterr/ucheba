@@ -1,0 +1,4 @@
+@echo off
+cd /d "%~dp0"
+start "" http://localhost:8097/
+py -m http.server 8097 --bind 127.0.0.1

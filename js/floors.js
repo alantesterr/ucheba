@@ -93,15 +93,11 @@
   };
   /* после ответа: медленно — спросим завтра; спутал с другим вопросом — он скоро придёт; три ошибки подряд — лёгкий вопрос */
   F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q; }) : []; };
-  /* похожие идут подряд: до пяти пар на порцию, порция не растёт */
+  /* похожие идут подряд, вся группа до конца; последняя группа может выйти за число вопросов */
   function pairUp(s, R, n) {
-    var c = function (q) { return st.c[q.id]; }, has = {}, out = [], used = {}, pairs = 0; R.forEach(function (q) { has[q.id] = 1; });
-    R.forEach(function (q) {
-      if (used[q.id]) return; used[q.id] = 1; out.push(q); var M = F.mates(s, q), mine = M.filter(function (z) { return has[z.id] && !used[z.id]; }).slice(0, 2);
-      if (!mine.length && pairs < 5) { var z = M.filter(function (z) { return !used[z.id]; }).sort(function (a, b) { var k = function (x) { return (x.t === q.t ? 0 : 3) + (!c(x) ? 1 : c(x).err ? 0 : 1 + c(x).b); }; return k(a) - k(b); })[0]; if (z) mine = [z]; }
-      if (mine.length) pairs++; mine.forEach(function (z) { used[z.id] = 1; out.push(z); });
-    });
-    return out.slice(0, n);
+    var out = [], used = {};
+    R.forEach(function (q) { if (used[q.id] || out.length >= n) return; [q].concat(F.mates(s, q)).forEach(function (z) { if (!used[z.id] && !!z.v === !!q.v) { used[z.id] = 1; out.push(z); } }); });
+    return out;
   }
   F.pairUp = pairUp;
   F.after = function (s, S, x, q, k, ms) {

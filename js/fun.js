@@ -43,7 +43,7 @@
   function ru(s) { return s === 'cpp'; }
   function qt(s, q) { return U.txt(q.q) + (ru(s) && q.tr ? '<span class="tr">' + esc(q.tr) + '</span>' : ''); }
   function at(s, v) { return U.txt(v[0]) + (ru(s) && v[1] ? '<span class="tr">' + esc(v[1]) + '</span>' : ''); }
-  function pool(s, len, al) { return C.S[s].q.filter(function (q) { return !q.img && q.q.length < len && !/```|\n/.test(q.q) && q.v.every(function (v) { return v[0].length < al && !/\n/.test(v[0]); }) && !/^(все|всё|нет верн|нет прав|none|all of|no correct|there is no)/i.test(q.v[0][0]); }); }
+  function pool(s, len, al) { return F.pool(s).filter(function (q) { return !q.img && q.q.length < len && !/```|\n/.test(q.q) && q.v.every(function (v) { return v[0].length < al && !/\n/.test(v[0]); }) && !/^(все|всё|нет верн|нет прав|none|all of|no correct|there is no)/i.test(q.v[0][0]); }); }
   function fresh(a) { var w = function (q) { var k = st.c[q.id]; return !k ? 1 : k.err ? 0 : k.b < 3 ? 1.2 : 2; }; return C.shuf(a).map(function (q) { return [w(q) + Math.random() * 1.6, q]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; }); }
   N.can = function (s) { return C.S[s].q.length > 0; };
   var GM = [['blitz', 'Блиц', '60 секунд, сколько успеешь'], ['tf', 'Правда или ложь', '15 быстрых карточек'], ['pairs', 'Пары', 'соедини вопрос и ответ']];

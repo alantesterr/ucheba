@@ -232,8 +232,8 @@
     on('[data-m]', function (b) { var k = b.getAttribute('data-m'); if (act[k]) act[k](); else { d.close(); R.go(nav[k]); } }, d);
   };
   R.exam = function () {
-    var tot = C.S[cs].q.length, d = U.dlg('Пробный экзамен', '<label><span>Сколько вопросов</span><input type="number" id="en" min="1" max="' + tot + '" value="' + Math.min(40, tot) + '"></label><label><span>Минут</span><input type="number" id="em" min="1" max="300" value="40"></label><p class="mut sm">Без подсказок, ответ можно менять, итог в конце.</p><button class="btn p w" id="eg">Начать</button>');
-    $('#eg', d).onclick = function () { var n = Math.max(1, Math.min(tot, +$('#en', d).value || 20)), m = Math.max(1, +$('#em', d).value || n); d.close(); R.start({ s: cs, qs: C.shuf(C.S[cs].q).slice(0, n), exam: Date.now() + m * 6e4 }); };
+    var tot = F.all(cs, 'test').length, d = U.dlg('Пробный экзамен', '<label><span>Сколько вопросов</span><input type="number" id="en" min="1" max="' + tot + '" value="' + Math.min(40, tot) + '"></label><label><span>Минут</span><input type="number" id="em" min="1" max="300" value="40"></label><p class="mut sm">Без подсказок, ответ можно менять, итог в конце.</p><button class="btn p w" id="eg">Начать</button>');
+    $('#eg', d).onclick = function () { var n = Math.max(1, Math.min(tot, +$('#en', d).value || 20)), m = Math.max(1, +$('#em', d).value || n); d.close(); R.start({ s: cs, qs: C.shuf(F.all(cs, 'test')).slice(0, n), exam: Date.now() + m * 6e4 }); };
   };
   R.key = function (e) {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var b = DD.getElementById(e.key === 'ArrowRight' ? 'nf' : 'nb'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }

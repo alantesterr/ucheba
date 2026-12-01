@@ -5,7 +5,10 @@
   F.seen = function (a) { return a.filter(function (q) { return st.c[q.id]; }).length; };
   F.okn = function (a) { return a.filter(ok).length; };
   F.pct = function (a) { if (!a.length) return 0; var n = F.okn(a), p = Math.floor(n / a.length * 100); return n && !p ? 1 : p; };
-  F.all = function (s, m) { var d = C.S[s]; return m === 'open' ? d.open : d.q; };
+  F.all = function (s, m) { var d = C.S[s]; return m === 'open' ? d.open : d.q.filter(function (q) { return !q.dop; }); };
+  /* допы закрыты, пока вся база не увидена и почти вся не выучена */
+  F.baseDone = function (s) { var a = F.all(s, 'test'); return a.every(function (q) { return st.c[q.id]; }) && F.okn(a) >= a.length * .9; };
+  F.pool = function (s) { return F.baseDone(s) ? C.S[s].q : F.all(s, 'test'); };
   /* порции: по теме, в среднем 12 вопросов; мелкие темы склеены; база раньше дополнительных */
   F.list = function (s, m) {
     var d = C.S[s], key = s + m, mm = memo[key]; if (mm && mm.d === d.by) return mm.r;
@@ -66,7 +69,7 @@
     var sum = 0; Object.keys(n).forEach(function (s) { if (n[s] < 1) delete n[s]; else sum += n[s]; }); return { n: n, sum: sum, we: we, rep: rep, min: Math.max(5, Math.round(sum * (st.sec || 24) / 60 / 5) * 5) };
   };
   C.plan = function () {
-    var k = C.day(), v = 's' + C.main.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
+    var k = C.day(), v = 't' + C.main.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
     var b = [], K = F.calc(), sub = Object.keys(K.n).sort(function (a, c) { return (C.left(a) == null ? 99 : C.left(a)) - (C.left(c) == null ? 99 : C.left(c)); });
     sub.forEach(function (s) { b.push({ s: s, t: 'rand', n: K.n[s] + (C.today().s[s] || 0) }); });
     C.main.forEach(function (s) { var l = C.left(s); if (l === 3 || l === 1) b.push({ s: s, t: 'exam' }); });
@@ -81,7 +84,7 @@
     return (P.we ? 'Выходной, поэтому совсем немного: ' : 'На сегодня осталось ') + U.qn(left) + ', около ' + plural(Math.max(5, Math.round(left * (st.sec || 24) / 60 / 5) * 5), 'минуты', 'минут', 'минут') + '. ' + (P.rep.length ? 'Идёт повтор всей темы перед экзаменом.' : 'Посчитано с запасом: можно заниматься 3–4 дня в неделю, а перед экзаменом останется время всё повторить.');
   };
   /* ---------- незаметный отбор порции ---------- */
-  function tier(q) { return q.dop || (q.t && C.S.arch.by[q.id] === q && !q.base) ? 2 : q.nt ? 1 : 0; }
+  function tier(q) { return q.dop ? 2 : q.nt ? 1 : 0; }
   /* темы идут блоками по 2-4 вопроса, следующая тема соседняя; ошибка не первая в блоке и не в каждом блоке */
   F.blocks = function (s, pool, n, ex) {
     ex = ex || {}; var by = {}, used = {}, out = [], cur = null, seen = {}, lastErr = -9, errs = ex.err || [], due = ex.due || [], bud = ex.nerr || 0; pool.forEach(function (q) { (by[q.t] = by[q.t] || []).push(q); });
@@ -99,7 +102,7 @@
     return out;
   };
   F.smart = function (s, n) {
-    var a = F.all(s, 'test'), now = Date.now(), sh = C.shuf(a), c = function (q) { return st.c[q.id]; }, rp = F.rep(s);
+    var a = F.pool(s), now = Date.now(), sh = C.shuf(a), c = function (q) { return st.c[q.id]; }, rp = F.rep(s);
     var err = sh.filter(function (q) { var z = c(q); return z && z.err && now - z.seen > 36e5 * (1 + 3 * (z.fk || 0)); }).sort(function (x, y) { return c(x).seen - c(y).seen; });
     var due = sh.filter(function (q) { var z = c(q); return z && !z.err && (z.due <= now && now - z.seen > 18e5 || now - z.seen > 5 * 864e5); }).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; });
     if (rp && rp.length) return F.blocks(s, C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 0 : 1 + Math.min(z.b, 3); }; return p(x) - p(y); }).filter(function (q) { return !(c(q) && c(q).err) || rp.length <= n; }), n, { err: rp.filter(function (q) { return c(q) && c(q).err; }), nerr: Math.max(2, Math.round(n * .25)) });
@@ -108,7 +111,7 @@
     var rest = sh.filter(function (q) { var z = c(q); return z && !z.err; }).sort(function (x, y) { var p = function (q) { var z = c(q); return (z.due <= now ? 0 : 10) + z.b; }; return p(x) - p(y) || c(x).seen - c(y).seen; });
     var pool = fresh.concat(rest); if (pool.length < n) pool = pool.concat(err); if (!pool.length) pool = sh; return F.blocks(s, pool.slice(0, Math.max(60, n * 4)), n, { err: err, nerr: Math.max(1, Math.round(n * .25)) });
   };
-  F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q; }) : []; };
+  F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q && (q.dop || !z.dop || F.baseDone(s)); }) : []; };
   /* похожие идут подряд, вся группа до конца; последняя группа может выйти за число вопросов */
   function pairUp(s, R, n) {
     var out = [], used = {};
@@ -133,7 +136,7 @@
     var o = { s: b.s, block: b, back: '#/f/' + b.s, label: F.bname(b), prep: b.t === 'exam' ? null : LES.prep(b.s) };
     if (b.t === 'err') { var e = F.errs(b.s), t = e.filter(function (q) { return q.v; }); if (!e.length) return; o.qs = C.shuf(t.length ? t : e).slice(0, 15); o.open = !t.length; }
     else if (b.t === 'rep') { o.qs = C.shuf(C.due(C.items(b.s))).slice(0, 20); if (!o.qs.length) o.qs = C.pick(C.items(b.s), 15); }
-    else { o.qs = C.shuf(C.S[b.s].q).slice(0, 40); o.exam = Date.now() + 40 * 6e4; }
+    else { o.qs = C.shuf(F.all(b.s, 'test')).slice(0, 40); o.exam = Date.now() + 40 * 6e4; }
     R.start(o);
   };
   F.nextBlock = function (s) { return C.plan().b.filter(function (b) { return !F.bdone(b) && !b.opt && (!s || b.s === s); })[0] || null; };

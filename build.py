@@ -71,6 +71,8 @@ PARY=[l.rsplit(' | ',1) for l in rd('src/pary.txt').split('\n') if ' | ' in l]
 DUP=dict(l.split() for l in rd('src/dubli.txt').splitlines() if l.strip())
 def save(sid,d):
     d['dup']={a:b for a,b in DUP.items() if any(q['id']==a for q in d['q'])}; d['q']=[q for q in d['q'] if q['id'] not in DUP]
+    if sid in('phil','arch','ict'):
+        for q in d['q']: q['base']=True
     lost=razbor.apply(sid,d['q'],rd); assert not lost,lost[:5]
     by={q['id']:q for q in d['q']}; d['pairs']=[]
     for a,t in PARY:

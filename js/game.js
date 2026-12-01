@@ -26,6 +26,8 @@
   }
   function body(t) { if (sc.combo > 2 && !calm) { var R = 22 + Math.min(sc.combo, 12) * 1.5 + Math.sin(t / 120) * 2, g = c.createRadialGradient(hero.x, FOOT - 30, 4, hero.x, FOOT - 30, R); g.addColorStop(0, 'rgba(250,199,117,.5)'); g.addColorStop(1, 'rgba(250,199,117,0)'); c.fillStyle = g; c.fillRect(hero.x - R, FOOT - 30 - R, R * 2, R * 2); } c.save(); c.translate(hero.x, 0); if (hero.dir < 0) c.scale(-1, 1); A.drawHero(c, hero.mv ? 'walk' : 'idle', hero.mv ? t / 100 : t / 600, 0, FOOT, 1.5); c.restore(); }
   function wiz(t, x, s, talk) { var y = FOOT - 27 * s + (talk ? Math.sin(t / 90) * 1 : 0); px(x - 9, FOOT - 2, 18, 3, 'rgba(0,0,0,.3)'); A.tile(c, 'wizzard_m_idle_anim_f' + Math.floor(t / 180) % 4, x - 8 * s, y, s, hero.x < x); }
+  /* отошёл от места — облачко прячется, щелчок по репетитору или Q возвращает */
+  function guide(t) { var x = Math.max(12, Math.min(sc.w - 12, sage.x)), b = $('.bub'); if (sc.off == null) return; if (!sc.off && Math.abs(hero.x - sc.hx) > 46 && b) { stop(); sc.off = 1; b.hidden = true; } if (sc.off) { px(x - 11, 178 + Math.sin(t / 300) * 1.5, 22, 12, '#f6ecd2'); px(x - 2, 190 + Math.sin(t / 300) * 1.5, 4, 3, '#f6ecd2'); for (var i = 0; i < 3; i++) px(x - 6 + i * 5, 183 + Math.sin(t / 300) * 1.5, 2, 2, '#3a2412'); } else speak(x, 190); }
   function cats(t, x0, w) { for (var i = 0; i < LES.own(); i++) { var p = t / (8000 + i * 900) + i * 1.7, rest = Math.sin(p * 2.3) > .5; A.drawPet(c, 'cat-' + (i + 1), rest ? 'idle' : 'walk', t, x0 + w / 2 + Math.sin(p) * w * .4, FOOT - 2 + i % 3 * 4, Math.cos(p) < 0, 1.1); } }
   function spark(x, y, n, col) { if (calm) return; for (var i = 0; i < n; i++) parts.push({ x: x, y: y, a: Math.random() * 7, v: .02 + Math.random() * .07, t: performance.now(), col: col }); }
   function drawParts(t) { parts = parts.filter(function (p) { var k = (t - p.t) / 900; if (k > 1) return false; px(p.x + Math.cos(p.a) * p.v * (t - p.t), p.y + Math.sin(p.a) * p.v * (t - p.t) + k * k * 24, 2, 2, p.col); return true; }); }
@@ -47,6 +49,7 @@
   function say(html, keys) {
     stop(); var b = $('.bub'); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); }
     b.hidden = false; b.innerHTML = '<div class="bt">' + html + '</div><div class="bk">' + (keys || '') + '</div>'; b.classList.toggle('long', b.textContent.length > 330);
+    $('.bt', b).style.height = Math.ceil($('.bt', b).getBoundingClientRect().height) + 'px'; if (sc && sc.klass && ls && ls.state) fit();
     var nodes = [], tw = DD.createTreeWalker($('.bt', b), 4), n; while ((n = tw.nextNode())) { nodes.push([n, n.nodeValue]); n.nodeValue = ''; }
     var full = nodes.map(function (x) { return x[1]; }).join(''); b.setAttribute('aria-label', full); var T = talk = { i: 0, n: full.length, end: function () { clearInterval(T.h); nodes.forEach(function (x) { x[0].nodeValue = x[1]; }); T.i = T.n; } };
     if (calm) { T.end(); return; } var t0 = performance.now(), sp = full.length > 260 ? 90 : 60;
@@ -54,6 +57,8 @@
   }
   function stop() { if (talk) clearInterval(talk.h); talk = null; }
   function typing() { return !!talk && talk.i < talk.n; }
+  function speak(x, y) { var b = $('.bub'); if (!b || b.hidden) return; b.classList.add('talk'); var w = b.offsetWidth, p = (x - cam) * K, l = Math.max(10, Math.min(innerWidth - w - 10, p - w / 2)); b.style.left = l + 'px'; b.style.bottom = innerHeight - y * K + 'px'; b.style.setProperty('--tail', Math.max(26, Math.min(w - 26, p - l)) + 'px'); }
+  function again() { var b = $('.bub'); if (b && sc.off) { sc.off = 0; sc.hx = hero.x; b.hidden = false; } }
   function hush() { stop(); var b = $('.bub'); if (b) b.hidden = true; }
   function busy() { return !!DD.querySelector('dialog[open]') || DD.body.classList.contains('paper') || U.labOpen(); }
 
@@ -63,13 +68,13 @@
   function label(x, y, html, f, cls) { var b = DD.createElement('button'); b.className = 'lab ' + (cls || ''); b.style.cssText = 'left:calc(' + x + 'px*var(--k));top:calc(' + y + 'px*var(--k))'; b.innerHTML = html; b.tabIndex = -1; b.onclick = function () { f(); b.blur(); }; layer.appendChild(b); return b; }
   function spotAt(x, y) { return sc.spots.filter(function (o) { return x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1; })[0]; }
   function goSpot(o) { if (o) walk(o.at, function () { snd.pick(); o.f(); }); }
-  cv.onclick = function (e) { if (!sc || busy() || !sc.walk) return; var x = e.clientX / K + cam, y = e.clientY / K, o = spotAt(x, y); if (o) goSpot(o); else walk(x); };
+  cv.onclick = function (e) { if (!sc || busy() || !sc.walk) return; var x = e.clientX / K + cam, y = e.clientY / K, o = spotAt(x, y); if (sc.off && Math.abs(x - sage.x) < 16 && y > 170) return again(); if (o) goSpot(o); else walk(x); };
   cv.onmousemove = function (e) { if (!sc || !sc.spots) return; sc.hov = spotAt(e.clientX / K + cam, e.clientY / K) || null; cv.style.cursor = sc.hov ? 'pointer' : 'default'; };
   function near() { var r = null, d = 34; (sc.spots || []).forEach(function (o) { if (o.row && o.row !== sc.row + 1) return; var k = Math.abs(o.at - hero.x); if (k < d) { d = k; r = o; } }); return r; }
   function act() { var o = sc.hov || near(); if (!sc.tip) return; var tx = o ? o.tip : ''; if (tx !== sc.tipt) { sc.tipt = tx; sc.tip.hidden = !o; if (o) { sc.tip.innerHTML = '<b>E</b> ' + esc(o.tip); sc.tip.style.left = 'calc(' + Math.max(60, Math.min(sc.w - 60, o.at)) + 'px*var(--k))'; } } return o; }
   function frameBox(o, t, col) { c.strokeStyle = 'rgba(' + (col || '255,225,150') + ',' + (.65 + .35 * Math.sin(t / 150)).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
   function tipEl() { sc.tip = DD.createElement('div'); sc.tip.className = 'gtip'; sc.tip.hidden = true; layer.appendChild(sc.tip); }
-  function offer(text, what, f) { sc.enter = f; say(text, what ? '<button data-e><kbd>Enter</kbd> ' + what + '</button>' : ''); var b = $('[data-e]'); if (b) b.onclick = f; }
+  function offer(text, what, f) { sc.enter = f; sc.hx = hero.x; sc.off = 0; say(text, what ? '<button data-e><kbd>Enter</kbd> ' + what + '</button>' : ''); var b = $('[data-e]'); if (b) b.onclick = f; }
   /* деревянная доска с выбором: цифры нажимают пункты */
   function board(title, html) { var d = U.dlg(title, html); d.classList.add('wood'); d.addEventListener('keydown', function (e) { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (/^[1-9]$/.test(e.key)) { var b = d.querySelectorAll('[data-o]')[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } } }); return d; }
   function opt(id, t, sub, dis) { return '<button class="opt" data-o="' + id + '"' + (dis ? ' disabled' : '') + '><b>' + t + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>'; }
@@ -132,7 +137,7 @@
       if (side) { px(xl - 28, FL - 26, 56, 5, PL.woodL); px(xl - 24, FL - 21, 5, 21, PL.woodD); px(xl + 19, FL - 21, 5, 21, PL.woodD); if (labs) { px(xl - 16, FL - 52, 32, 24, '#2a2d38'); px(xl - 13, FL - 49, 26, 17, '#123c34'); for (var l = 0; l < 4; l++) px(xl - 11, FL - 47 + l * 4, 8 + (l * 7 + Math.floor(t / 500)) % 14, 1, '#5DCAA5'); } else { px(xl - 12, FL - 30, 24, 4, '#efe6d8'); px(xl + 6, FL - 44, 2, 16, '#d8d2e8'); } }
       px(xe - 34, FL - 88, 84, 88, '#1c0f12'); A.tile(c, 'doors_leaf_closed', xe - 24, FL - 64, 2); c.fillStyle = 'rgba(226,75,74,' + (.1 + .06 * Math.sin(t / 400)).toFixed(2) + ')'; c.fillRect(xe - 24, FL - 64, 64, 64);
       dim(.34 * (1 - P / 100)); cs.forEach(function (k) { k.rows.forEach(function (row, r) { if (row.n != null) L.plate(c, t, k.x + 33, A.libRowRect(k.x, k.w, r).y + 25, String(row.n), false, row.gold); }); });
-      var o = act(); if (o) frameBox(o, t); sage.x += ((hero.x + (hero.dir > 0 ? -34 : 34)) - sage.x) * Math.min(1, dt * .004); cats(t, 100, w - 200); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing()); body(t); (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
+      var o = act(); if (o) frameBox(o, t); sage.x += ((hero.x + (hero.dir > 0 ? -34 : 34)) - sage.x) * Math.min(1, dt * .004); cats(t, 100, w - 200); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing()); body(t); guide(t); (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
     };
     var todo = C.plan().b.filter(function (b) { return b.s === s && !b.opt; }), td = todo.filter(F.bdone).length;
     if (live) offer('Ты остановился: ' + esc((S.label || 'урок').toLowerCase()) + ', вопрос ' + (S.i + 1) + ' из ' + S.it.length + '. Продолжим?', 'Продолжить', function () { R.go('#/s/' + s); });
@@ -153,13 +158,14 @@
       [206, 318, 430, 542].forEach(function (x, i) { A.torch(c, x, 130, t + i * 300); });
       C.order.forEach(function (s, i) { var P = A.LIBPAL[s], n = Math.abs(hero.x - X[i]) < 26; px(X[i] - 37, FL - 71, 74, 71, '#17121c'); px(X[i] - 37, FL - 71, 74, 2, P.accent); A.tile(c, n ? 'doors_leaf_open' : 'doors_leaf_closed', X[i] - 32, FL - 64, 2); c.fillStyle = 'rgba(' + P.glow + ',' + (n ? .22 : .07) + ')'; c.fillRect(X[i] - 32, FL - 64, 64, 64); });
       var PL = A.LIBPAL.phil; A.LP.caseFrame(c, PL, 672, 54, true); for (var r = 0; r < 4; r++) A.LP.books(c, PL, t, 672, 54, r, { fill: Math.max(0, Math.min(9, er - r * 9)) }, 900 + r, true, null); px(734, FL - 26, 40, 5, '#8a5e34'); px(738, FL - 21, 5, 21, '#5a3a1e'); px(765, FL - 21, 5, 21, '#5a3a1e'); px(744, FL - 32, 18, 6, '#efe6d8');
-      var o = act(); if (o) frameBox(o, t); sage.x += ((hero.x + (hero.dir > 0 ? -34 : 34)) - sage.x) * Math.min(1, dt * .004); cats(t, 120, 540); wiz(t, Math.max(12, sage.x), 1.8, typing()); body(t);
+      var o = act(); if (o) frameBox(o, t); sage.x += ((hero.x + (hero.dir > 0 ? -34 : 34)) - sage.x) * Math.min(1, dt * .004); cats(t, 120, 540); wiz(t, Math.max(12, sage.x), 1.8, typing()); body(t); guide(t);
     };
     if (nb) offer('Куда пойдём? Советую: ' + C.name[nb.s] + ', ' + F.bname(nb).toLowerCase() + '.', C.name[nb.s] + ': ' + F.bname(nb).toLowerCase(), function () { F.run(nb); }); else offer('На сегодня всё. Отдыхай или загляни в любой зал.', '', null);
   };
 
   /* ---------- класс: доска и вопрос ---------- */
-  var TOOLS = [['g', 'Google', 'KeyG'], ['c', 'Claude', 'KeyC'], ['t', 'ChatGPT', 'KeyT'], ['h', 'Подсказка', 'KeyH'], ['l', 'Лекция', 'KeyL'], ['n', 'Заметка', 'KeyN'], ['r', 'Проверить', 'KeyR'], ['m', 'Ещё', 'KeyM']], LT = { g: 'G', c: 'C', t: 'T', h: 'H', l: 'L', n: 'N', r: 'R', m: 'M' };
+  var ALL = [['g', 'Google', 'KeyG'], ['l', 'Лекция', 'KeyL'], ['n', 'Заметка', 'KeyN'], ['r', 'Проверить', 'KeyR']], LT = { g: 'G', l: 'L', n: 'N', r: 'R' }, TOOLS = ALL, SP = 58;
+  function canTry(q) { return !!q && !!q.v && (ls.s === 'cpp' || ls.s === 'arch') && U.hasDemo(ls.s, q); }
   var ls = null;
   function Q() { var x = ls.S.it[ls.S.i]; return x ? C.S[ls.s].by[x.id] || ls.S.extra : null; }
   G.lesson = function (s) {
@@ -172,16 +178,15 @@
   function room(s) {
     scene({ w: W, still: 1, klass: 1, combo: 0, esc: function () { if (ls.S.exam && !ls.S.over) { var d = board('Пробный экзамен идёт', '<div class="opts">' + opt('a', 'Вернуться к вопросам') + opt('b', 'Закончить и узнать результат') + '</div>'); pick(d, function (k) { if (k === 'b') finish(); }); return; } if (ls.S.ret) { ls.S.i = ls.S.it.length; return next(); } R.go('#/f/' + s); }, resize: function () { sc.w = W; hero.x = 106; place(); fit(); } });
     hero.x = 106; hero.dir = 1; sc.w = W; hud('в зал', C.name[s], ''); ui.insertAdjacentHTML('beforeend', '<div class="bd"><div class="bh"></div><div class="bb"></div></div><div class="tools">' + TOOLS.map(function (t) { return '<button data-tool="' + t[0] + '"><kbd>' + LT[t[0]] + '</kbd>' + t[1] + '</button>'; }).join('') + '</div><div class="cmb" hidden></div>');
-    $$('[data-tool]').forEach(function (b) { b.onclick = function () { b.blur(); tool(b.getAttribute('data-tool')); }; }); place();
     sc.draw = function (t) {
       var PL = walls(s, W), L = A.LP, S = ls.S, it = S.it, rx = W - 72; L.caseFrame(c, PL, 8, 66, false); L.caseFrame(c, PL, rx, 60, true);
       var good = it.filter(function (x) { return x.g === 2; }).length, bad = it.filter(function (x) { return x.g === 0; }).length, per = Math.max(1, Math.ceil(it.length / 36)), g = Math.round(good / per), b = Math.min(36, bad), hold = ls.fly.filter(function (f) { return t - f.t < 620; });
       g -= hold.filter(function (f) { return f.ok; }).length; b -= hold.filter(function (f) { return !f.ok; }).length;
       for (var r = 0; r < 4; r++) { L.books(c, PL, t, 8, 66, r, { n: 1, fill: Math.max(0, Math.min(9, g - r * 9)) }, 40 + r, false, null); L.books(c, PL, t, rx, 60, r, { fill: Math.max(0, Math.min(9, b - r * 9)) }, 900 + r, true, null); }
       /* парта с предметами */
-      var n = TOOLS.length, sp = Math.min(40, (W - 260) / n), dx = W / 2 - sp * (n - 1) / 2; px(dx - 22, FL + 4, sp * (n - 1) + 44, 7, PL.woodL); px(dx - 22, FL + 11, sp * (n - 1) + 44, 12, PL.wood); px(dx - 16, FL + 23, 6, 22, PL.woodD); px(dx + sp * (n - 1) + 10, FL + 23, 6, 22, PL.woodD);
+      var n = TOOLS.length, sp = SP, dx = W / 2 - sp * (n - 1) / 2; if (n) { var dl = dx - 34, dw = sp * (n - 1) + 68; px(dl, FL + 4, dw, 7, PL.woodL); px(dl, FL + 11, dw, 14, PL.wood); px(dl + 6, FL + 25, 6, 20, PL.woodD); px(dl + dw - 12, FL + 25, 6, 20, PL.woodD); }
       TOOLS.forEach(function (o, i) { thing(o[0], dx + sp * i, FL + 4, t); });
-      ls.lit += ((good / Math.max(1, it.length)) - ls.lit) * .03; dim(.28 * (1 - ls.lit)); sc.combo = ls.combo; body(t); wiz(t, W - 108, 2.2, typing());
+      ls.lit += ((good / Math.max(1, it.length)) - ls.lit) * .03; dim(.28 * (1 - ls.lit)); sc.combo = ls.combo; body(t); wiz(t, W - 112, 2.4, typing());
       ls.fly = ls.fly.filter(function (f) { var k = (t - f.t) / 620; if (k >= 1) { if (!f.done) { f.done = 1; snd.book(); spark(f.x1, f.y1, f.ok ? 14 : 6, f.ok ? '#FAC775' : '#E24B4A'); } return false; } var e = 1 - Math.pow(1 - k, 2), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e - Math.sin(k * Math.PI) * 40; c.save(); c.translate(x, y); c.rotate(k * 7); c.fillStyle = f.col; c.fillRect(-5, -8, 10, 16); c.fillStyle = '#fff6da'; c.fillRect(-3, -6, 2, 12); c.restore(); if (!calm && f.ok) parts.push({ x: x, y: y, a: Math.random() * 7, v: .01, t: t, col: '#FAC775' }); return true; });
     };
   }
@@ -194,19 +199,20 @@
     else if (k === 'r') { px(x - 9, y - 18, 18, 14, '#2a2d38'); px(x - 7, y - 16, 14, 10, '#123c34'); px(x - 5, y - 14, 4 + Math.floor(t / 300) % 6, 1, '#5DCAA5'); px(x - 5, y - 11, 8, 1, '#5DCAA5'); px(x - 3, y - 4, 6, 4, '#3a3f52'); }
     else { px(x - 9, y - 10, 18, 10, '#8a5e34'); px(x - 9, y - 10, 18, 3, '#b08a5a'); px(x - 2, y - 8, 4, 4, '#FAC775'); }
   }
-  function place() { var n = TOOLS.length, sp = Math.min(40, (W - 260) / n), dx = W / 2 - sp * (n - 1) / 2; $$('[data-tool]').forEach(function (b, i) { b.style.left = (dx + sp * i) * K + 'px'; b.style.top = (FL + 9) * K + 'px'; b.style.width = (sp - 1) * K + 'px'; }); }
-  function fit() { var b = $('.bb'); if (!b) return; var bd = $('.bd'); var bu = $('.bub'); bd.classList.toggle('tall', !bu || bu.hidden); var go = function (min) { for (var f = Math.min(34, Math.max(19, K * 8.4)); f >= min; f -= 1) { b.style.fontSize = f + 'px'; if (b.scrollHeight <= b.clientHeight + 1) return true; } return false; }; if (go(17)) return; if (ls.state === 'q' || ls.state === 'open') { bd.classList.add('tall'); hush(); } go(14); b.scrollTop = 0; }
+  function tools(q) { TOOLS = live() ? [] : ALL.filter(function (t) { return t[0] !== 'r' || canTry(q); }); $('.tools').innerHTML = TOOLS.map(function (t) { return '<button data-tool="' + t[0] + '"><kbd>' + LT[t[0]] + '</kbd>' + t[1] + '</button>'; }).join(''); $$('[data-tool]').forEach(function (b) { b.onclick = function () { b.blur(); tool(b.getAttribute('data-tool')); }; }); place(); }
+  function place() { var n = TOOLS.length, sp = SP, dx = W / 2 - sp * (n - 1) / 2; $$('[data-tool]').forEach(function (b, i) { b.style.left = (dx + sp * i) * K + 'px'; b.style.top = (FL + 9) * K + 'px'; b.style.width = (sp - 1) * K + 'px'; }); }
+  function fit() { var b = $('.bb'); if (!b) return; var bd = $('.bd'); var bu = $('.bub'); bd.classList.toggle('tall', !bu || bu.hidden); bd.style.bottom = bu && !bu.hidden ? Math.max(130 * K, 86 * K + bu.offsetHeight + 8) + 'px' : ''; var go = function (min) { for (var f = Math.min(34, Math.max(19, K * 8.4)); f >= min; f -= 1) { b.style.fontSize = f + 'px'; if (b.scrollHeight <= b.clientHeight + 1) return true; } return false; }; if (go(17)) return; if (ls.state === 'q' || ls.state === 'open') { bd.classList.add('tall'); hush(); bd.style.bottom = ''; } go(14); b.scrollTop = 0; }
   function head() { var S = ls.S, q = Q(), T = q && C.S[ls.s].topics.filter(function (t) { return t.n === q.t; })[0]; $('.bh').innerHTML = '<span class="tpl">' + (T ? 'тема ' + T.n + '. ' + esc(T.t) : '') + '</span><span class="clock"></span><span>' + esc(S.label || '') + ' · ' + Math.min(S.i + 1, S.it.length) + ' из ' + S.it.length + '</span>'; var m = $('.cmb'); m.hidden = ls.combo < 2; m.innerHTML = '<b>×' + ls.combo + '</b> подряд'; }
   function live() { return ls.S.exam && !ls.S.over; }
   function ask() {
     var S = ls.S, x = S.it[S.i], q = Q(); ls.steps = null; DD.body.classList.toggle('exam', !!live()); if (!x) return live() ? askEnd() : end(); if (!q) { S.i++; return ask(); }
-    head(); $$('[data-tool]').forEach(function (b) { b.disabled = live(); }); if (!q.v) return openQ(q, x);
+    head(); tools(q); if (!q.v) return openQ(q, x);
     if (LES.reading(S, x, ls.s, q)) return read(q, x); if (!S.exam && x.first) x.first = 0;
     if (!x.ord || x.ord.length !== q.v.length) x.ord = C.shuf(q.v.map(function (_, i) { return i; }));
     var ru = ls.s === 'cpp' && st.set.ru, code = /```|\n/.test(q.q) && q.q.length > 60, long = q.v.some(function (v) { return v[0].length > 46 || /\n/.test(v[0]); }), done = x.a != null && !live(); ls.state = done ? 'rev' : 'q';
     $('.bb').innerHTML = '<div class="qa' + (code || q.img ? ' side' : '') + '"><div class="qt">' + U.txt(q.q) + (ru && q.tr ? '<span class="tr">' + U.txt(q.tr) + '</span>' : '') + (q.img ? '<img class="qi" alt="Рисунок к вопросу" src="' + esc(q.img) + '">' : '') + '</div><div class="as' + (long || code || q.img ? '' : ' two') + '">' + x.ord.map(function (k, i) { var v = q.v[k], cl = done ? (k === 0 ? ' ok' : k === x.a ? ' no' : ' off') : live() && x.a === k ? ' sel' : ''; return '<button class="pl' + cl + '" data-a="' + k + '"' + (done ? ' disabled' : '') + '><i>' + (i + 1) + '</i><span>' + U.txt(v[0]) + (ru && v[1] ? '<span class="tr">' + esc(v[1]) + '</span>' : '') + '</span></button>'; }).join('') + '</div></div>';
     var im = $('.bb img'); if (im) im.onload = fit; $$('.bb [data-a]').forEach(function (b) { b.onclick = function () { answer(+b.getAttribute('data-a')); }; });
-    hush(); if (done) review(q, x, 1); else { if (x.hint) hint(); else if (st.notes[q.id]) say('Твоя заметка: ' + esc(st.notes[q.id])); else if (x.re) say('Эту книгу мы уже видели. Попробуй ещё раз.'); } fit();
+    hush(); if (done) review(q, x, 1); else { if (st.notes[q.id]) say('Твоя заметка: ' + esc(st.notes[q.id])); else if (x.re) say('Эту книгу мы уже видели. Попробуй ещё раз.'); } fit();
   }
   function fly(ok) { var t = performance.now(), n = ls.S.it.filter(function (x) { return x.g === (ok ? 2 : 0); }).length - 1, r = Math.min(3, Math.floor(Math.max(0, n) / 9)); ls.fly.push({ t: t, ok: ok, x0: W / 2, y0: 110, x1: ok ? 16 + n % 9 * 6 : W - 64 + n % 9 * 6, y1: 84 + r * 36, col: ok ? ['#5DCAA5', '#FAC775', '#85B7EB', '#ED93B1'][n % 4 < 0 ? 0 : n % 4] : '#C84040' }); }
   function answer(k) {
@@ -231,13 +237,12 @@
   }
   function step() {
     var s = ls.steps[ls.k], x = ls.S.it[ls.S.i], q = Q(), end = ls.k === ls.steps.length - 1, bh = $('.ov'); if (bh) bh.remove(); if (s.b) { $('.bd').insertAdjacentHTML('beforeend', '<div class="ov lec">' + U.md(s.b) + '</div>'); }
-    say(U.inl(s.t), '<button data-nx><kbd>Enter</kbd> ' + (end ? (ls.state === 'read' ? 'спрашивай' : 'дальше') : 'ещё ' + (ls.steps.length - ls.k - 1)) + '</button>' + (ls.state === 'rev' ? (x.a ? '' : x.g === 2 && !x.re && x.prev != null ? '<button data-gu><kbd>U</kbd> я угадал</button>' : '') + (q.ex ? '<button data-v><kbd>V</kbd> все варианты</button>' : '') : ''));
+    say(U.inl(s.t), '<button data-nx><kbd>Enter</kbd> ' + (end ? (ls.state === 'read' ? 'спрашивай' : 'дальше') : 'ещё ' + (ls.steps.length - ls.k - 1)) + '</button>' + (ls.state === 'rev' ? (x.a ? '' : x.g === 2 && !x.re && x.prev != null ? '<button data-gu><kbd>U</kbd> я угадал</button>' : '') + (x.a && q.ex ? '<button data-v><kbd>V</kbd> все варианты</button>' : '') : ''));
     $('[data-nx]').onclick = enter; if ($('[data-gu]')) $('[data-gu]').onclick = guessed; if ($('[data-v]')) $('[data-v]').onclick = variants;
   }
   function variants() { var q = Q(), x = ls.S.it[ls.S.i], d = U.dlg('Разбор вариантов', '<div class="lec">' + U.why(q, x.a) + '</div>' + (q.orig ? '<details><summary>как было в файле</summary><pre>' + esc(q.orig) + '</pre></details>' : '')); d.classList.add('wood'); }
   function guessed() { var S = ls.S, x = S.it[S.i], q = Q(); if (x.a || x.g !== 2 || x.re || x.prev == null) return; if (x.prev) st.c[q.id] = JSON.parse(x.prev); else delete st.c[q.id]; var d = C.today(); d.n--; d.ok--; d.s[ls.s]--; x.g = 1; C.rate(ls.s, q.id, 1); x.prev = null; LES.again(S, x); C.save(); ls.kq = null; ask(); }
   function read(q, x) { var fr = LES.frag(ls.s, q); ls.state = 'read'; ls.steps = steps([fr.pre, fr.best, fr.post].join('\n')); ls.k = 0; $('.bb').innerHTML = '<div class="rd lec"><h2>' + esc(fr.title) + '</h2>' + U.md([fr.pre, fr.best, fr.post].join('\n')) + '</div>'; fit(); ls.steps = [{ t: 'Прочитай кусочек на доске. Потом спрошу.' }]; step(); fit(); }
-  function hint() { var fr = LES.frag(ls.s, Q()); if (!fr) return say('Для этого вопроса кусочка лекции нет. Попробуй Google.'); say(U.inl(strip(fr.best).replace(/```\w*/g, '').slice(0, 420))); }
   function openQ(q, x) {
     ls.state = 'open'; var ks = R.kw(q), v = (x.val || '').trim(), hit = ks.filter(function (w) { return R.has(v, w); }); $('.bb').innerHTML = '<div class="qt">' + U.txt(q.q) + '</div>' + (x.sh ? '<div class="mod lec">' + U.md(q.a) + '</div>' : '<textarea id="ta" aria-label="Твой ответ" placeholder="' + (q.long ? 'Пиши по памяти, 5–7 предложений.' : 'Ответь вслух или напиши.') + '">' + esc(x.val || '') + '</textarea><button class="pl go" data-sh>Показать ответ</button>'); fit();
     if (!x.sh) { $('#ta').oninput = function () { x.val = this.value; C.save(); }; $('[data-sh]').onclick = function () { x.sh = 1; C.save(); ask(); }; return hush(); }
@@ -264,11 +269,9 @@
     say(S.exam ? 'Экзамен окончен. Esc — в зал.' : (n ? 'Назови вслух три вещи, которые сейчас узнал. ' : '') + cat, '<button data-nx><kbd>Enter</kbd> ' + nt + '</button>'); $('[data-nx]').onclick = next; fit();
   }
   function tool(k) {
-    if (live()) return; var q = Q(), x = ls.S.it[ls.S.i]; if (!q) return k === 'm' ? R.menu() : null; snd.pick(); R.sync(ls.s);
-    if (k === 'g') R.g('google', ''); else if (k === 'c') R.g('claude', ''); else if (k === 't') R.g('gpt', ''); else if (k === 'm') R.menu();
-    else if (k === 'h') { if (ls.state !== 'q') return; x.peek = 1; x.hint = 1; C.save(); $('.bd').classList.remove('tall'); hint(); fit(); }
-    else if (k === 'l') R.lecture(q); else if (k === 'n') { var n = board('Моя заметка', '<textarea id="nt" aria-label="Заметка">' + esc(st.notes[q.id] || '') + '</textarea><button class="btn p w contb" id="ok">Сохранить</button>'); n.querySelector('#nt').focus(); n.querySelector('#ok').onclick = function () { st.notes[q.id] = n.querySelector('#nt').value.trim(); C.save(); n.close(); ls.kq = null; if (ls.state !== 'read') ask(); }; }
-    else if (k === 'r') { var s = ls.s; if ((s === 'cpp' || s === 'arch')) { if (q.v && U.hasDemo(s, q)) U.demo(s, q); else U.lab(s, ''); } else if (s === 'phil') R.go('#/x/who'); else if (s === 'io') R.go('#/x/order/' + q.t); else start(s, C.shuf(C.S[s].q.filter(function (o) { return o.t === q.t; })).slice(0, 10), 'Проверка темы ' + q.t); }
+    if (live()) return; var q = Q(); if (!q) return; snd.pick(); R.sync(ls.s);
+    if (k === 'g') R.g('google', ''); else if (k === 'l') R.lecture(q); else if (k === 'n') { var n = board('Моя заметка', '<textarea id="nt" aria-label="Заметка">' + esc(st.notes[q.id] || '') + '</textarea><button class="btn p w contb" id="ok">Сохранить</button>'); n.querySelector('#nt').focus(); n.querySelector('#ok').onclick = function () { st.notes[q.id] = n.querySelector('#nt').value.trim(); C.save(); n.close(); ls.kq = null; if (ls.state !== 'read') ask(); }; }
+    else if (k === 'r' && canTry(q)) U.demo(ls.s, q);
   }
   R.lecture = function (q) { var k = C.src(ls && sc && sc.klass ? ls.s : st.room.cur, q), x = ls && ls.S.it[ls.S.i]; if (!k || !k.t.secs) return U.toast('Лекции по этой теме нет'); if (ls && live()) return; if (x && x.a == null && x.g == null) { x.peek = 1; C.save(); } if (k.i < 0) k.i = 0; U.secDlg(st.room.cur, k); };
 
@@ -283,7 +286,7 @@
     var k = e.code; if (DD.body.classList.contains('paper')) { if (e.key === 'Escape') { e.preventDefault(); G.close(); } return; } if (!sc) return;
     if (e.key === 'Escape') { e.preventDefault(); return sc.esc(); } if (e.key === 'Enter' || (e.key === ' ' && sc.klass)) { e.preventDefault(); return enter(); }
     if (sc.walk) {
-      if (k === 'KeyA' || k === 'ArrowLeft') held.l = 1; else if (k === 'KeyD' || k === 'ArrowRight') held.r = 1; else if (k === 'KeyW' || k === 'ArrowUp') sc.row = Math.max(0, sc.row - 1); else if (k === 'KeyS' || k === 'ArrowDown') sc.row = Math.min(3, sc.row + 1); else if (k === 'KeyE') { sc.hov = null; var o = near(); if (o) goSpot(o); } else if (k === 'KeyR' && sc.name) G.rnd(sc.name); else return; if (/^Arrow|Key[ADWS]/.test(k)) sc.hov = null; e.preventDefault(); return;
+      if (k === 'KeyQ') { again(); return; } if (k === 'KeyA' || k === 'ArrowLeft') held.l = 1; else if (k === 'KeyD' || k === 'ArrowRight') held.r = 1; else if (k === 'KeyW' || k === 'ArrowUp') sc.row = Math.max(0, sc.row - 1); else if (k === 'KeyS' || k === 'ArrowDown') sc.row = Math.min(3, sc.row + 1); else if (k === 'KeyE') { sc.hov = null; var o = near(); if (o) goSpot(o); } else if (k === 'KeyR' && sc.name) G.rnd(sc.name); else return; if (/^Arrow|Key[ADWS]/.test(k)) sc.hov = null; e.preventDefault(); return;
     }
     if (!ls) return; if (/^[1-9]$/.test(e.key)) { if (ls.state === 'q') { var b = $$('.bb [data-a]')[+e.key - 1]; if (b) b.click(); } else if (ls.state === 'open' && ls.S.it[ls.S.i].sh && +e.key < 4) grade(+e.key - 1); return; }
     if (k === 'ArrowLeft' && ls.S.i > 0) { ls.S.i--; C.save(); return ask(); } if (k === 'ArrowRight' && ls.S.i < ls.S.it.length && (ls.state === 'q' || ls.state === 'rev')) return next();

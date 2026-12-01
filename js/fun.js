@@ -22,9 +22,11 @@
   N.praise = ['Красиво.', 'Пять подряд, так держать.', 'Ты в ударе.', 'Книги сами летят на полку.', 'На экзамене будет так же.'];
   N.rest = function () { var n = C.today().n; return n && n % 45 < 15 && n >= 45 ? ' Ты ответил сегодня ' + n + ' раз. Встань, попей воды, посмотри в окно пару минут.' : ''; };
   /* ---------- лавка ---------- */
-  var SH = [['c0', 'Бирюзовый плащ', 0, 0], ['c1', 'Синий плащ', 40, 45], ['c2', 'Фиолетовый плащ', 40, 100], ['c3', 'Красный плащ', 60, 185], ['c4', 'Золотой плащ', 90, 235], ['p1', 'Слизень', 80, 'slime'], ['p2', 'Совёнок', 130, 'owl'], ['p3', 'Дракончик', 220, 'dragon']];
+  var SH = [['c0', 'Бирюзовый плащ', 0, 0], ['c1', 'Синий плащ', 40, 45], ['c2', 'Фиолетовый плащ', 40, 100], ['c3', 'Красный плащ', 60, 185], ['c4', 'Золотой плащ', 90, 235]];
+  /* питомцев больше нет: монеты возвращаются */
+  [['p1', 80], ['p2', 130], ['p3', 220]].forEach(function (x) { if (st.own2[x[0]]) { delete st.own2[x[0]]; st.coin += x[1]; } }); delete st.petk;
   function it(k) { return SH.filter(function (x) { return x[0] === k; })[0]; }
-  N.hue = function () { var x = it(st.cloak); return x ? x[3] : 0; }; N.pet = function () { var x = it(st.petk); return x ? x[3] : ''; };
+  N.hue = function () { var x = it(st.cloak); return x ? x[3] : 0; };
   /* перекрасить только плащ: бирюзовые точки героя */
   var base = null;
   N.paint = function () {
@@ -36,8 +38,8 @@
     }); });
   };
   N.shop = function () {
-    var d = X.board('Лавка', '<p>У тебя ' + N.coins() + '</p><div class="opts">' + SH.map(function (x) { var own = !x[2] || st.own2[x[0]], on = x[0] === (st.cloak || 'c0') || x[0] === st.petk; return X.opt(x[0], x[1], on ? (x[0][0] === 'p' ? 'с тобой, нажми, чтобы отпустить' : 'надет') : own ? (x[0][0] === 'p' ? 'взять с собой' : 'надеть') : x[2] + ' монет', !own && st.coin < x[2]); }).join('') + '</div><p class="mut sm" style="margin-top:10px">Монеты: 1 за верный ответ, 5 за золотую книгу, больше за серии, задания и игры.</p>');
-    X.pick(d, function (k) { var x = it(k), pet = k[0] === 'p'; if (x[2] && !st.own2[k]) { if (st.coin < x[2]) return; st.own2[k] = 1; money(-x[2]); X.snd.ok(4); } if (pet) st.petk = st.petk === k ? '' : k; else st.cloak = k; N.paint(); C.save(); N.shop(); });
+    var d = X.board('Лавка', '<p>У тебя ' + N.coins() + '</p><div class="opts">' + SH.map(function (x) { var own = !x[2] || st.own2[x[0]], on = x[0] === (st.cloak || 'c0'); return X.opt(x[0], x[1], on ? 'надет' : own ? 'надеть' : x[2] + ' монет', !own && st.coin < x[2]); }).join('') + '</div><p class="mut sm" style="margin-top:10px">Монеты: 1 за верный ответ, 5 за золотую книгу, больше за серии, задания и игры.</p>');
+    X.pick(d, function (k) { var x = it(k); if (x[2] && !st.own2[k]) { if (st.coin < x[2]) return; st.own2[k] = 1; money(-x[2]); X.snd.ok(4); } st.cloak = k; N.paint(); C.save(); N.shop(); });
   };
   /* ---------- мини-игры ---------- */
   function ru(s) { return s === 'cpp'; }

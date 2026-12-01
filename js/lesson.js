@@ -53,12 +53,10 @@
     if (x.a) return x.first ? 'Не страшно. Прочитай жёлтое, скоро спрошу ещё раз.' : 'Книга ушла на полку ошибок. Прочитай жёлтое, вопрос вернётся.';
     return x.re ? 'Вот теперь запомнил.' : OK[q.id.length * 7 % OK.length] + (x.first ? ' Посмотри, где это в лекции.' : x.g === 1 ? ' Но с подсказкой, спрошу ещё раз.' : ' Книга встала на полку.');
   };
-  /* коты: живут в библиотеке за пройденные уроки */
-  L.cats = [1, 4, 8, 14, 22, 32]; L.catN = ['Рыжий', 'Чёрный', 'Сиамский', 'Сфинкс', 'Пушистый', 'Полосатый'];
-  L.own = function () { var n = st.lessons || 0; return L.cats.filter(function (x) { return n >= x; }).length; };
+  /* огоньки: каждые 10 выученных вопросов базы */
   L.end = function (S) {
-    if (S.les && !S.cnt) { S.cnt = 1; var was = L.own(); st.lessons = (st.lessons || 0) + 1; S.cat = L.own() > was ? L.own() : 0; C.save(); }
-    if (S.cat) return 'В библиотеку пришёл новый кот: ' + L.catN[S.cat - 1].toLowerCase() + '. Он гуляет в зале.';
-    var nx = L.cats.filter(function (x) { return x > (st.lessons || 0); })[0]; return nx ? 'До нового кота: ' + U.plural(nx - (st.lessons || 0), 'урок', 'урока', 'уроков') + '.' : '';
+    if (S.les && !S.cnt) { S.cnt = 1; st.lessons = (st.lessons || 0) + 1; C.save(); }
+    var s = st.room.cur, n = F.okn(F.all(s, 'test')), was = (st.lit = st.lit || {})[s] || 0, now = F.lights(s); st.lit[s] = Math.max(was, now); C.save();
+    return now > was ? 'В библиотеке зажёгся новый огонёк. Теперь их ' + now + '.' : 'До нового огонька: ' + U.plural(10 - n % 10, 'книга', 'книги', 'книг') + '.';
   };
 })();

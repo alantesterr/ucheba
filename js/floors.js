@@ -8,6 +8,7 @@
   F.all = function (s, m) { var d = C.S[s]; return m === 'open' ? d.open : d.q.filter(function (q) { return !q.dop; }); };
   /* допы закрыты, пока вся база не увидена и почти вся не выучена */
   F.baseDone = function (s) { var a = F.all(s, 'test'); return a.every(function (q) { return st.c[q.id]; }) && F.okn(a) >= a.length * .9; };
+  F.lights = function (s) { return Math.floor(F.okn(F.all(s, 'test')) / 10); };
   F.pool = function (s) { return F.baseDone(s) ? C.S[s].q : F.all(s, 'test'); };
   /* порции: по теме, в среднем 12 вопросов; мелкие темы склеены; база раньше дополнительных */
   F.list = function (s, m) {

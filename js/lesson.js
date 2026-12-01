@@ -27,6 +27,7 @@
     if (sec.md.length < 700) { a = 0; b = B.length - 1; }
     return (memo[k] = { title: sec.t, t: sc.t, pre: B.slice(a, bi).join('\n'), best: B[bi], post: B.slice(bi + 1, b + 1).join('\n') });
   };
+  L.blocks = blocks;
   L.html = function (f) { return f ? '<div class="frag lec"><div class="ft">' + esc(f.title) + '</div>' + U.md(f.pre) + '<div class="hl">' + U.md(f.best) + '</div>' + U.md(f.post) + '</div>' : ''; };
   /* порядок урока: по ходу лекции, первый вопрос каждого куска — разведка */
   function pos(s, q) { var sc = C.src(s, q); return sc ? sc.t.n * 100 + Math.max(0, sc.i) : 1e5; }

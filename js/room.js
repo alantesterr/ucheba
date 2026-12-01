@@ -26,6 +26,7 @@
     if (o.prep && c.mode === 'test') o.prep(c.sets[c.mode]);
     if (/^sec-/.test(o.qs[0].id)) c.sets[c.mode].extra = o.qs[0]; C.save(); R.go('#/s/' + o.s);
   };
+  R.sync = load; R.kw = keys; R.has = has;
   R.use = function (s) { if (!S || cs !== s) load(s); };
   R.newSet = function (s) { var c = R.conf(s); c.sets[c.mode] = fresh(s); C.save(); R.show(s); };
   function load(s) {

@@ -256,4 +256,5 @@
     glyphs(c, s, x + 4, y + 3, k, on ? '#7a2a00' : '#2a1a0a');
   }
   A.libRowRect = rowRect;
+  A.LP = { wall: { cpp: wallCpp, arch: wallArch, phil: wallPhil, ict: wallIct, io: wallIct }, floor: floor, windowLight: windowLight, lamp: lamp, lectern: lectern, caseFrame: caseFrame, books: books, plate: plate };
 })();

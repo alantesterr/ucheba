@@ -3,10 +3,10 @@
   var app = U.app, $ = U.$, $$ = U.$$, on = U.on, esc = U.esc, toast = U.toast, plural = U.plural, st = C.st, onKey = null;
   function go(h) { if (location.hash === h) route(); else location.hash = h; }
   function top(t, back) { return '<div class="top">' + (back ? '<button class="ib" data-go="' + back + '" aria-label="Назад">←</button>' : '') + '<div class="g">' + esc(t) + '</div></div>'; }
-  function skin() { var p = location.hash.slice(2).split('/'), s = p[0] === 'x' ? { nums: 'arch', order: 'io', def: 'io', who: 'phil', words: 'cpp' }[p[1]] : C.S[p[1]] ? p[1] : ''; document.body.className = s ? 'sk sk-' + s : 'sk'; if (s) st.room.cur = s; }
+  function skin() { var p = location.hash.slice(2).split('/'), s = p[0] === 'x' ? { nums: 'arch', order: 'io', def: 'io', who: 'phil', words: 'cpp' }[p[1]] : C.S[p[1]] ? p[1] : ''; var keep = ['game', 'paper'].filter(function (k) { return document.body.classList.contains(k); }); document.body.className = keep.concat(s ? ['sk', 'sk-' + s] : ['sk']).join(' '); if (s) st.room.cur = s; }
   function draw(h) {
     onKey = null; skin(); app.innerHTML = (/^#\/(s\/|f\/|hall)/.test(location.hash) ? '' : R.tabs(/sk-(\w+)/.test(document.body.className) ? RegExp.$1 : '')) + h;
-    on('[data-go]', function (e) { go(e.getAttribute('data-go')); }); R.bindTabs(); document.getElementById('side').hidden = true; window.scrollTo(0, 0);
+    on('[data-go]', function (e) { go(e.getAttribute('data-go')); }); R.bindTabs(); document.getElementById('side').hidden = true; G.paper(); window.scrollTo(0, 0);
     if (h) R.bar({ b: true, bt: 'Назад', f: true, ft: 'К залу', prev: function () { history.length > 1 ? history.back() : go('#/f/' + st.room.cur); }, next: function () { go('#/f/' + st.room.cur); } });
   }
   function openOf(s, t) { return C.S[s].open.filter(function (o) { return !t || o.t === t; }); }
@@ -28,7 +28,8 @@
   R.go = go; R.draw = draw; R.keys = function (f) { onKey = f; };
   function route() {
     var p = location.hash.slice(2).split('/'), S = C.S[p[1]] ? p[1] : null; U.dropLab(); R.leave(); $$('dialog', document).forEach(function (d) { d.close(); }); document.body.classList.remove('two');
-    if (p[0] === 's' && S) { R.show(S); return C.save(); }
+    if (p[0] !== 'hall' && !S && !/^(plan|set|pr|e|lec|x)$/.test(p[0])) return F.open(C.S[st.room.cur] ? st.room.cur : 'phil');
+    if (G.route(p, S)) return C.save();
     if (p[0] === 'hall') F.hall(); else if (p[0] === 'f' && S) F.show(S); else if (p[0] === 'tp' && S) P.topics(A, S); else if (p[0] === 't' && S) P.topic(A, S, +p[2]); else if (p[0] === 'l' && S) P.lecture(A, S, +p[2], +p[3]); else if (p[0] === 'm' && S) P.map(A, S, p[2]);
     else if (p[0] === 'labs' && S) P.labs(A, S); else if (p[0] === 'o' && S) P.open(A, S); else if (p[0] === 'b' && S) P.base(A, S); else if (p[0] === 'e') P.errors(A, S); else if (p[0] === 'lec') P.lectures(A); else if (p[0] === 'pr') P.progress(A); else if (p[0] === 'set') settings(); else if (p[0] === 'plan') P.home(A);
     else if (p[0] === 'x' && p[1] === 'nums') T.nums(A, null); else if (p[0] === 'x' && p[1] === 'order') T.order(A, +p[2] || 0); else if (p[0] === 'x' && p[1] === 'who') T.who(A); else if (p[0] === 'x' && p[1] === 'words') T.words(A); else if (p[0] === 'x' && p[1] === 'def') T.defence(A);

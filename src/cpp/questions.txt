@@ -2533,7 +2533,7 @@ if (x > 10) {
 ``` <tr>Что выведет этот фрагмент кода?</tr>
 <id>c195</id>
 <topic>3</topic>
-<variantright> x is not greater than 10
+<variantright> x is not greater than 10 <tr>x не больше 10</tr>
 <variant> x is greater than 10
 <variant> The code will not compile <tr>Код не скомпилируется</tr>
 <variant> An error will occur at runtime <tr>Будет ошибка во время выполнения</tr>
@@ -2601,7 +2601,7 @@ if (a > 0 && b < 15) {
 ``` <tr>Что выведет этот код?</tr>
 <id>c200</id>
 <topic>3</topic>
-<variantright> Both conditions are true
+<variantright> Both conditions are true <tr>Оба условия истинны</tr>
 <variant> The code will not compile <tr>Код не скомпилируется</tr>
 <variant> Nothing will be printed <tr>Ничего не выведется</tr>
 <variant> An error will occur at runtime <tr>Будет ошибка во время выполнения</tr>
@@ -2618,7 +2618,7 @@ if (!(x > 5)) {
 ``` <tr>Что выведет этот код?</tr>
 <id>c201</id>
 <topic>3</topic>
-<variantright> x is not greater than 5
+<variantright> x is not greater than 5 <tr>x не больше 5</tr>
 <variant> The code will not compile <tr>Код не скомпилируется</tr>
 <variant> Nothing will be printed <tr>Ничего не выведется</tr>
 <variant> An error will occur at runtime <tr>Будет ошибка во время выполнения</tr>
@@ -2703,8 +2703,8 @@ if (num > 0) {
 ``` <tr>Что выведет этот код?</tr>
 <id>c206</id>
 <topic>3</topic>
-<variantright> Positive and odd
-<variant> Positive and even
+<variantright> Positive and odd <tr>Положительное и нечётное</tr>
+<variant> Positive and even <tr>Положительное и чётное</tr>
 <variant> The code will not compile <tr>Код не скомпилируется</tr>
 <variant> Nothing will be printed <tr>Ничего не выведется</tr>
 <variant> An error will occur at runtime <tr>Будет ошибка во время выполнения</tr>
@@ -2725,8 +2725,8 @@ if (num > 0) {
 <id>c207</id>
 <topic>3</topic>
 <variantright> Nothing will be printed <tr>Ничего не выведется</tr>
-<variant> Positive and odd
-<variant> Positive and even
+<variant> Positive and odd <tr>Положительное и нечётное</tr>
+<variant> Positive and even <tr>Положительное и чётное</tr>
 <variant> The code will not compile <tr>Код не скомпилируется</tr>
 <variant> An error will occur at runtime <tr>Будет ошибка во время выполнения</tr>
 <explain>Почему верно: 0 > 0 — ложь, внешний if не выполняется, а else у него нет.
@@ -4695,10 +4695,10 @@ Lовушки: 16, 32, 64 — обманки с «компьютерными» �
 <id>c345</id>
 <topic>10</topic>
 <variantright> akLeft, akTop, akRight, and akBottom
-<variant> akHorizontal and akVertical
+<variant> akHorizontal and akVertical <tr>akHorizontal и akVertical</tr>
 <variant> akAll
 <variant> akClient
-<variant> akStretchX and akStretchY
+<variant> akStretchX and akStretchY <tr>akStretchX и akStretchY</tr>
 <orig>To make a component stretch both horizontally and vertically with its parent, you must programmatically set the Anchors property to include which combination?
 ✔ akLeft, akTop, akRight, and akBottom
 • akHorizontal and akVertical

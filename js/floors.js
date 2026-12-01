@@ -44,11 +44,10 @@
   F.stage = function (s) { var l = C.left(s); return l == null ? 1 : l < 0 ? 4 : l <= 1 ? 3 : l <= 4 ? 2 : 1; };
   F.leftText = function (s) { var l = C.left(s); return l == null ? '' : l < 0 ? 'сдан' : l === 0 ? 'сегодня' : l === 1 ? 'завтра' : plural(l, 'день', 'дня', 'дней'); };
   C.plan = function () {
-    var k = C.day(), v = 'r' + C.order.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
+    var k = C.day(), v = 'q' + C.order.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
     var b = [];
     C.order.forEach(function (s) {
       var l = C.left(s), g = F.stage(s); if (g === 4) return;
-      if (F.errs(s).length >= 4) b.push({ s: s, t: 'err' });
       if (l !== 0) { var a = F.all(s, 'test'), w = a.length - F.okn(a), due = C.due(a).length; b.push({ s: s, t: 'rand', n: Math.max(10, Math.min(60, Math.ceil(w / Math.max(1, (l == null ? 24 : l) - 4)) + Math.min(15, due))) }); }
       if (l === 3 || l === 1) b.push({ s: s, t: 'exam' });
     });

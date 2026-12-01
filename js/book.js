@@ -41,7 +41,7 @@
     function next() {
       if (mode === 'cloze') { var z = pg.querySelector('.cz:not(.on)'); if (z) { z.classList.add('on'); z.scrollIntoView({ block: 'nearest' }); return cl(); } }
       if (mode === 'step' && !ph) { if (k < chunks(L[j].md).length - 1) { k++; return draw(); } if (q) { ph = 'quiz'; ord = []; delete q._a; return draw(); } }
-      if (q) delete q._a; B.read[s + t.n + '-' + L[j].i] = 1; mark = ''; if (j < L.length - 1) { j++; return start(); }
+      if (q) delete q._a; if (!B.read[s + t.n + '-' + L[j].i]) { FUN.ev('read', 1); FUN.money(1); } B.read[s + t.n + '-' + L[j].i] = 1; mark = ''; if (j < L.length - 1) { j++; return start(); }
       C.save(); var m = T.indexOf(t); fin(T[m + 1]);
     }
     function fin(nt) { list(); pg.className = 'pg lec'; pg.innerHTML = '<div class="fin"><h2>Тема прочитана</h2><p>Закрой глаза и назови вслух три главные мысли. Потом проверь себя вопросами.</p><button class="btn p contb" data-go1>Вопросы по теме</button>' + (nt ? '<button class="btn contb" data-go2>Следующая: ' + nt.n + '. ' + esc(nt.t.slice(0, 50)) + '</button>' : '') + '</div>'; $('.bar i').style.width = '100%'; $('.bkn span').textContent = ''; var a = C.S[s].q.filter(function (x) { return x.t === t.n; }), b = C.S[s].open.filter(function (x) { return x.t === t.n; }); if (!a.length && !b.length) $('[data-go1]').remove(); else $('[data-go1]').onclick = function () { o.close = null; shut(); R.start({ s: s, qs: C.pick(C.shuf(a.length ? a : b), 10), open: !a.length, label: 'Тема ' + t.n, back: '#/f/' + s, prep: LES.prep(s) }); }; if (nt) $('[data-go2]').onclick = function () { open(nt.n, -1); }; }

@@ -52,7 +52,7 @@
     document.body.appendChild(d); d.showModal();
     d.addEventListener('close', function () { d.remove(); });
     $('[data-x]', d).onclick = function () { d.close(); };
-    d.addEventListener('mousedown', function (e) { if (e.target === d) d.close(); });
+    d.addEventListener('mousedown', function (e) { if (e.target !== d) return; var r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
     return d;
   };
   U.secDlg = function (s, sc) {

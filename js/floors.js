@@ -82,16 +82,32 @@
   };
   /* ---------- незаметный отбор порции ---------- */
   function tier(q) { return q.dop || (q.t && C.S.arch.by[q.id] === q && !q.base) ? 2 : q.nt ? 1 : 0; }
-  F.smart = function (s, n) {
-    var a = F.all(s, 'test'), now = Date.now(), sh = C.shuf(a), c = function (q) { return st.c[q.id]; }, R = [], used = {}, add = function (L, k) { L.forEach(function (q) { if (k > 0 && !used[q.id] && R.length < n) { used[q.id] = 1; R.push(q); k--; } }); }, rp = F.rep(s);
-    if (rp && rp.length) { add(C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 1 : z.err ? 0 : 1 + z.b; }; return p(x) - p(y); }), n); }
-    else {
-      var fresh = sh.filter(function (q) { return !c(q); }).sort(function (x, y) { return tier(x) - tier(y); }), err = sh.filter(function (q) { return c(q) && c(q).err && now - c(q).seen > 6e5; }).sort(function (x, y) { return c(x).seen - c(y).seen; }), due = sh.filter(function (q) { return c(q) && !c(q).err && c(q).due <= now; }).sort(function (x, y) { return c(x).b - c(y).b; }), old = sh.filter(function (q) { return c(q) && !c(q).err && now - c(q).seen > 5 * 864e5; }).sort(function (x, y) { return c(x).seen - c(y).seen; });
-      add(err, Math.ceil(n * (fresh.length ? .16 : .6))); add(due.filter(function (q) { return !fresh.length || c(q).b < 2; }), Math.ceil(n * (fresh.length ? .07 : 1))); add(old, 1); add(fresh, n); add(err, n); add(due, n); add(sh.filter(c).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; }), n);
+  /* темы идут блоками по 2-4 вопроса, следующая тема соседняя; ошибка не первая в блоке и не в каждом блоке */
+  F.blocks = function (s, pool, n, ex) {
+    ex = ex || {}; var by = {}, used = {}, out = [], cur = null, seen = {}, lastErr = -9, errs = ex.err || [], due = ex.due || [], bud = ex.nerr || 0; pool.forEach(function (q) { (by[q.t] = by[q.t] || []).push(q); });
+    var left = function (t) { return (by[t] || []).filter(function (q) { return !used[q.id]; }); }, guard = 0, order = C.S[s].topics.map(function (t) { return t.n; });
+    while (out.length < n && guard++ < 200) {
+      var ts = order.filter(function (t) { return left(t).length; }); if (!ts.length) break; var fr = ts.filter(function (t) { return !seen[t]; }); if (!fr.length) { seen = {}; fr = ts.length > 1 ? ts.filter(function (t) { return t !== cur; }) : ts; }
+      if (cur != null) fr.sort(function (a, b) { return Math.abs(order.indexOf(a) - order.indexOf(cur)) - Math.abs(order.indexOf(b) - order.indexOf(cur)); }); if (cur != null) fr = fr.slice(0, 3);
+      var sum = 0, w = fr.map(function (t) { var k = Math.sqrt(left(t).length); sum += k; return k; }), x = Math.random() * sum, i = 0; while (i < w.length - 1 && (x -= w[i]) > 0) i++; cur = fr[i]; seen[cur] = 1;
+      var want = 2 + (Math.random() * 3 | 0), bl = [], take = function (q) { [q].concat(F.mates(s, q)).forEach(function (z) { if (!used[z.id] && !!z.v === !!q.v && (z === q || !ex.only || ex.only[z.id])) { used[z.id] = 1; bl.push(z); } }); };
+      while (bl.length < want && out.length + bl.length < n) { var L = left(cur); if (!L.length) break; take(L[0]); }
+      var d = due.filter(function (q) { return q.t === cur && !used[q.id]; })[0]; if (d && Math.random() < .4) { used[d.id] = 1; bl.push(d); }
+      var e = bud > 0 && out.length - lastErr > 4 ? errs.filter(function (q) { return q.t === cur && !used[q.id]; })[0] : null; if (e && bl.length) { used[e.id] = 1; bud--; bl.splice(Math.min(bl.length, 1 + (Math.random() * (bl.length - 1) | 0)), 0, e); lastErr = out.length + bl.indexOf(e); var pgc = e.pg; if (pgc == null) { /* не разрывать пару */ var k2 = bl.indexOf(e); if (k2 > 0 && k2 < bl.length - 1 && bl[k2 - 1].pg != null && bl[k2 - 1].pg === bl[k2 + 1].pg) { bl.splice(k2, 1); bl.push(e); lastErr = out.length + bl.length - 1; } } }
+      out = out.concat(bl);
     }
-    R = C.shuf(R); var easy = function (q) { return c(q) && !c(q).err && c(q).b >= 2; }, e = R.filter(easy); if (e[0]) { R.splice(R.indexOf(e[0]), 1); R.unshift(e[0]); } if (e[1]) { R.splice(R.indexOf(e[1]), 1); R.push(e[1]); } return pairUp(s, R, n);
+    return out;
   };
-  /* после ответа: медленно — спросим завтра; спутал с другим вопросом — он скоро придёт; три ошибки подряд — лёгкий вопрос */
+  F.smart = function (s, n) {
+    var a = F.all(s, 'test'), now = Date.now(), sh = C.shuf(a), c = function (q) { return st.c[q.id]; }, rp = F.rep(s);
+    var err = sh.filter(function (q) { var z = c(q); return z && z.err && now - z.seen > 36e5 * (1 + 3 * (z.fk || 0)); }).sort(function (x, y) { return c(x).seen - c(y).seen; });
+    var due = sh.filter(function (q) { var z = c(q); return z && !z.err && (z.due <= now && now - z.seen > 18e5 || now - z.seen > 5 * 864e5); }).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; });
+    if (rp && rp.length) return F.blocks(s, C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 0 : 1 + Math.min(z.b, 3); }; return p(x) - p(y); }).filter(function (q) { return !(c(q) && c(q).err) || rp.length <= n; }), n, { err: rp.filter(function (q) { return c(q) && c(q).err; }), nerr: Math.max(2, Math.round(n * .25)) });
+    var fresh = sh.filter(function (q) { return !c(q); }).sort(function (x, y) { return tier(x) - tier(y); });
+    if (fresh.length >= n) return F.blocks(s, fresh, n, { err: err, nerr: Math.random() < .25 ? 0 : Math.max(1, Math.round(n * .1)), due: due });
+    var rest = sh.filter(function (q) { var z = c(q); return z && !z.err; }).sort(function (x, y) { var p = function (q) { var z = c(q); return (z.due <= now ? 0 : 10) + z.b; }; return p(x) - p(y) || c(x).seen - c(y).seen; });
+    var pool = fresh.concat(rest); if (pool.length < n) pool = pool.concat(err); if (!pool.length) pool = sh; return F.blocks(s, pool.slice(0, Math.max(60, n * 4)), n, { err: err, nerr: Math.max(1, Math.round(n * .25)) });
+  };
   F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q; }) : []; };
   /* похожие идут подряд, вся группа до конца; последняя группа может выйти за число вопросов */
   function pairUp(s, R, n) {
@@ -105,7 +121,7 @@
     if (ms > 1500 && ms < 12e4) st.sec = Math.round(((st.sec || 24) * 29 + ms / 1000 + 6) / 30 * 10) / 10;
     if (!k && c && ms > 25000 + q.q.length * 60 && ms < 24e4) { c.b = Math.min(c.b, 2); c.due = C.midnight(1); }
     S.bad = k ? (S.bad || 0) + 1 : 0; var pool = C.S[s].q;
-    if (k && q.v[k] && q.v[k][0].length > 3) { var tw = pool.filter(function (z) { return z !== q && z.v && z.v[0][0] === q.v[k][0] && !(st.c[z.id] && st.c[z.id].b > 3); }); if (tw.length && S.it.length < 30) put(tw[Math.random() * tw.length | 0], 6); }
+    if (k && q.v[k] && q.v[k][0].length > 3) { var tw = pool.filter(function (z) { return z !== q && z.v && z.v[0][0] === q.v[k][0] && !(st.c[z.id] && st.c[z.id].b > 3); }); if (tw.length && S.it.length < 30 && Math.random() < .3) put(tw[Math.random() * tw.length | 0], 6); }
     if (k) { var mt = F.mates(s, q).filter(function (z) { return !S.it.some(function (y) { return y.id === z.id; }); })[0]; if (mt && S.it.length < 30) put(mt, 1); }
     if (S.bad === 3) { S.bad = 0; var e = pool.filter(function (z) { var w = st.c[z.id]; return z.v && w && !w.err && w.b >= 2; }); put(e[Math.random() * e.length | 0], 1); }
   };

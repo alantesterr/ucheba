@@ -34,13 +34,13 @@
   L.order = function (s, qs, seen) { qs = C.shuf(qs); return seen ? qs : qs.map(function (q) { return [pos(s, q), q]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }); };
   L.prep = function (s) { return function (S) { var u = {}; S.les = 1; S.it.forEach(function (x) { var q = C.S[s].by[x.id], k = q && pos(s, q); if (q && !st.c[x.id] && !u[k]) { u[k] = 1; x.first = 1; } }); }; };
   L.reading = function (S, x, s, q) { return !!(S.les && x && x.first && x.a == null && !x.rdd && (s === 'io' || st.set.rf) && L.frag(s, q)); };
-  L.again = function (S, x) { if ((x.re || 0) < 4) S.it.splice(Math.min(S.it.length, S.i + 4), 0, { id: x.id, ord: null, re: (x.re || 0) + 1 }); };
+  L.again = function (S, x) { var at = S.i + 8 + (Math.random() * 5 | 0); if (!x.re && at < S.it.length && !(S.it[at - 1] || {}).re && !(S.it[at] || {}).re && Math.random() < .6) S.it.splice(at, 0, { id: x.id, ord: null, re: 1 }); };
   /* ответ в уроке; вернуть оценку */
   L.rate = function (S, x, s, k) {
     var c = st.c[x.id];
     if (k && x.first) { x.g = 1; C.rate(s, x.id, 1); L.again(S, x); }
     else if (k) { x.g = 0; C.rate(s, x.id, 0); L.again(S, x); }
-    else if (x.re) { x.g = x.peek ? 1 : 2; if (x.peek) L.again(S, x); else if (c && !c.err && c.b < 2) { c.b = 2; c.due = C.midnight(1); } C.today().n++; C.save(); }
+    else if (x.re) { x.g = x.peek ? 1 : 2; if (x.peek) L.again(S, x); else if (c && !c.err && !c.ex && c.b < 2) { c.b = 2; c.due = C.midnight(1); } C.today().n++; C.save(); }
     else { x.g = x.peek ? 1 : 2; C.rate(s, x.id, x.g); if (x.peek) L.again(S, x); }
   };
   /* реплика репетитора */

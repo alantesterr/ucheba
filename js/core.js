@@ -27,12 +27,15 @@
   C.rate = function (sid, id, g) { /* g: 0 не знал, 1 угадал/частично, 2 знал */
     var c = C.st.c[id] || { b: 0, n: 0, w: 0 }, first = !c.n; c.n++; c.seen = Date.now();
     var k = C.day(), same = c.ld === k; c.ld = k;
-    if (g === 0) { c.b = 0; c.w++; c.err = 1; c.fk = 0; c.fd = ''; }
-    else {
-      /* в один день ящик растёт один раз; ошибка закрыта после верных ответов в два разных дня */
-      if (g === 1) c.b = 1; else c.b = first ? 2 : same && c.b > 0 ? c.b : Math.min(5, c.b + 1);
-      if (c.err && c.fd !== k) { c.fd = k; c.fk = (c.fk || 0) + 1; if (c.fk >= 2) c.err = 0; }
+    var gapOk = !c.ft || Date.now() - c.ft > 6e5;
+    if (g === 0) { c.b = 0; c.w++; c.err = 1; c.ex = 1; c.fk = 0; c.ft = 0; }
+    else if (c.ex) {
+      /* была ошибка: засчитываем верные ответы не чаще раза в 10 минут. 2 верных — жёлтая, ещё 2 — зелёная */
+      if (g === 2 && gapOk) { c.fk = (c.fk || 0) + 1; c.ft = Date.now(); }
+      if (c.fk >= 4) { c.ex = 0; c.err = 0; c.b = Math.max(2, c.b); } else if (c.fk >= 2) { c.err = 0; c.b = 1; } else { c.err = 1; c.b = 0; }
     }
+    else if (c.err) { c.ex = 1; c.fk = g === 2 ? Math.max(1, c.fk || 0) : 0; c.ft = Date.now(); }
+    else if (g === 1) c.b = 1; else c.b = first ? 2 : c.b < 2 ? 2 : same ? c.b : Math.min(5, c.b + 1);
     var gap = g === 0 ? 1 : GAP[c.b], l = C.left(sid); if (l != null && l > 0) gap = Math.min(gap, Math.max(1, Math.floor(l / 2)));
     c.due = C.midnight(gap); C.st.c[id] = c;
     var d = C.today(); d.n++; if (g === 2) d.ok++; d.s[sid] = (d.s[sid] || 0) + 1; C.save();

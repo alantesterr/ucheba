@@ -42,6 +42,8 @@ def build(sid,title,ntop):
     p='lab/data/subjects/%s/labs.json'%sid
     if os.path.exists(R+p):
         for l in json.loads(rd(p)): d['labs'].append({'t':int(l['topic']),'title':l['title'],'tasks':[{'id':t['id'],'n':t.get('title') or t['name']} for t in l['tasks']]})
+    if sid=='arch':
+        i=next(i for i,l in enumerate(d['labs']) if l['t']==10); d['labs'].insert(i,{'t':10,'title':'Тетрадь: кэш и AMAT','tasks':[{'id':'tet-10','n':'Тетрадь: все задачи с решением, чтобы переписать'}]})
     if sid=='phil':
         plans=json.loads(rd('src/phil/plan.json'))
         for t in d['topics']: t['plan']=plans.get(str(t['n']),[])

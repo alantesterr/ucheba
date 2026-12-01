@@ -196,3 +196,10 @@ html body.game dialog.book{width:min(1240px,94vw);height:92vh;max-height:92vh;pa
 .hint0{position:absolute;left:50%;transform:translateX(-50%);bottom:4px;border:0;background:#0006;color:#fff;opacity:.75;border-radius:8px 8px 0 0;padding:2px 16px 3px;font-size:14px;min-height:26px}.hint0:hover{opacity:1}body.exam .hint0{display:none}.cmb{bottom:calc(66px*var(--k))}
 .thb{right:104px!important}.ths{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.ths button{border:3px solid transparent;border-radius:12px;min-height:104px;padding:10px;text-align:left}.ths b{display:block;font-size:1.15em}.ths span{font-size:15px;opacity:.9}.ths [aria-pressed=true]{border-color:#FAC775}.ths button:hover{border-color:#fff}
 body.paper #game{cursor:pointer}
+
+/* ===== версия 13: прогулка и разбор ===== */
+.lab em{font-style:normal;display:inline-block;background:#FAC775;color:#241500;border-radius:4px;padding:0 6px;margin-right:6px;font-size:.85em}.bd:has(.ok) .pl.off{display:flex;opacity:.62}.bd:has(.ok) .pl.off.cur,.bd .pl.cur{opacity:1;outline:3px solid #FAC775}.pl.dim{opacity:.5}.bb .pl:not(:disabled){cursor:pointer}
+.arw{position:absolute;top:calc(88px*var(--k));border:0;background:#0007;color:#fff;font-size:calc(22px*var(--k));line-height:1;width:calc(24px*var(--k));height:calc(44px*var(--k));border-radius:10px;z-index:4;padding:0}.arw.l{left:calc(6px*var(--k))}.arw.r{right:calc(6px*var(--k))}.arw:hover{background:#000c}.arw:disabled{opacity:.25}.lzb{right:230px!important}.bk .cnt{color:#85592e;padding:4px 8px}
+.bub .bk{font-size:.8em}
+.qa.cmp:not(.side) .as{grid-template-columns:1fr 1fr;gap:.35em}.qa.cmp .pl{padding:.3em .7em;font-size:.82em}.qa.cmp .qt{margin-bottom:.45em}
+.game #toast{top:8px;left:57%}

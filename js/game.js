@@ -84,10 +84,10 @@
   function goSpot(o) { if (o) walk(o.at, function () { snd.pick(); o.f(); }); }
   el.addEventListener('mousedown', function (e) { if (DD.body.classList.contains('paper')) { e.preventDefault(); G.close(); } });
   function leave() { var d = board(live() ? 'Пробный экзамен идёт' : 'Выйти в зал?', '<div class="opts">' + opt('a', 'Решать дальше') + opt('b', live() ? 'Закончить и узнать результат' : 'Выйти в зал', live() ? '' : 'место сохранится') + '</div>'); pick(d, function (k) { if (k === 'b') { if (live()) finish(); else if (ls.S.ret) { ls.S.i = ls.S.it.length; next(); } else R.go('#/f/' + ls.s); } }); }
-  cv.onclick = function (e) { if (sc && sc.klass && !busy()) { if (e.clientY < innerHeight * .8 || !sc.dr) leave(); return; } if (sc && sc.tr) { tripEnd(); return; } if (!sc || busy() || !sc.walk) return; var x = e.clientX / K + cam, y = e.clientY / K, o = spotAt(x, y); if (Math.abs(x - sage.x) < 16 && y > 185) return again(); if (o) goSpot(o); else walk(x); };
+  cv.onclick = function (e) { if (sc && sc.klass && !busy()) { if (e.clientY < innerHeight * .8 || !sc.dr) leave(); return; } if (sc && sc.tr) { tripEnd(); return; } if (!sc || busy() || !sc.walk) return; var x = e.clientX / K + cam, y = e.clientY / K, o = spotAt(x, y); if (onSage(x, y)) return sc.name ? startWalk(sc.name) : again(); if (o) goSpot(o); else walk(x); };
   DD.addEventListener('mousemove', function (e) { if (!sc || !sc.klass) return; var k = e.clientY / innerHeight; if (k > .86) drawer(1); else if (k < .68) drawer(0); });
   function drawer(v) { v = v && TOOLS.length ? 1 : 0; if (sc.open === v) return; sc.open = v; var t = $('.tools'), h = $('.hint0'); if (t) t.classList.toggle('on', !!v); if (h) h.hidden = !!v; }
-  cv.onmousemove = function (e) { if (!sc || !sc.spots || sc.tr) return; sc.hov = spotAt(e.clientX / K + cam, e.clientY / K) || null; cv.style.cursor = sc.hov ? 'pointer' : 'default'; };
+  cv.onmousemove = function (e) { if (!sc || !sc.spots || sc.tr) return; var sx = onSage(e.clientX / K + cam, e.clientY / K); sc.hov = sx ? null : spotAt(e.clientX / K + cam, e.clientY / K) || null; cv.title = sx ? (sc.name ? 'Пройтись по полкам' : 'Поговорить') : ''; if (sx) { cv.style.cursor = 'pointer'; return; } cv.style.cursor = sc.hov ? 'pointer' : 'default'; };
   function near() { var r = null, d = 34; (sc.spots || []).forEach(function (o) { if (o.book) return; var k = Math.abs(o.at - hero.x); if (k < d) { d = k; r = o; } }); return r; }
   function act() { var o = sc.hov || near(); if (!sc.tip) return; var tx = o ? o.tip : ''; if (tx !== sc.tipt) { sc.tipt = tx; sc.tip.hidden = !o; if (o) { sc.tip.innerHTML = '<b>E</b> ' + esc(o.tip); sc.tip.style.left = 'calc(' + Math.max(60, Math.min(sc.w - 60, o.at)) + 'px*var(--k))'; } } return o; }
   function frameBox(o, t, col) { if (o.book) { c.fillStyle = 'rgba(255,241,184,.55)'; c.fillRect(o.x0, o.y0, 5, o.y1 - o.y0); return; } c.strokeStyle = 'rgba(' + (col || '255,225,150') + ',' + (.65 + .35 * Math.sin(t / 150)).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
@@ -160,27 +160,38 @@
   /* ---------- обход: репетитор бегает к полкам, приносит книгу, потом ставит её на место нужным цветом ---------- */
   var COL = ['#8a8a8a', '#E24B4A', '#EF9F27', '#1D9E75'];
   G.walk = function (s, qs, label, rnd) { qs = qs || F.smart(s, 15); if (!qs.length) return U.toast('Здесь уже всё пройдено'); R.start({ s: s, qs: qs, label: label || 'Обход', prep: function (S) { LES.prep(s)(S); S.walk = 1; S.op = -1; if (rnd !== 0) S.rnd = 1; } }); };
+  function onSage(x, y) { return !sc.klass && Math.abs(x - sage.x) < 17 && y > 190 && y < FOOT + 6; }
+  function startWalk(s) { snd.pick(); sc.offer = null; var S0 = R.conf(s).sets.test; if (S0 && S0.walk && F.live(S0) && C.day(S0.t || Date.now()) === C.day()) return G.rand(s); G.walk(s); }
   function needTrip(S) { var x = S.it[S.i]; if (!S.walk || S.exam) return false; if (!x) return !!S.held; return S.op !== S.i && x.a == null && !x.told; }
   function putLine(x, z) { if (!x || (x.a == null && !x.told && x.g == null)) return 'Не ответил. Ставлю на место.'; if (x.told) return 'Разобрали вместе. Пока ставлю жёлтой.'; if (x.a) return 'Тут ошибка. Ставлю красной и скоро вернусь к ней.'; return z === 3 ? 'Верно. Ставлю зелёной.' : z === 2 ? 'Верно, но пока неуверенно. Ставлю жёлтой.' : 'Верно! Но раньше тут была ошибка, поэтому пока красная: ответь ещё раз в другой день.'; }
   function trip(s) {
     var S = R.conf(s).sets[R.conf(s).mode], x = S.it[S.i], q = x && C.S[s].by[x.id], h = S.held; G.lib(s); sc.esc = function () { R.go('#/f/' + s); }; var bk = {}; sc.cs.forEach(function (k) { k.b.forEach(function (b) { bk[b.q.id] = [b, k]; b.fresh = null; }); });
     var T = { s: s, S: S, put: h && bk[h.id] ? bk[h.id][0] : null, b: q && bk[q.id] ? bk[q.id][0] : null, k: q && bk[q.id] ? bk[q.id][1] : null, t0: 0 }; T.line = h ? putLine(S.it.filter(function (y) { return y.id === h.id && (y.a != null || y.told || y.g != null); }).pop(), T.put ? T.put.s : 0) : '';
-    T.same = !!(q && T.put && q.pg != null && T.put.q.pg === q.pg && T.put.q !== q); if (T.put) { sage.x = T.put.x; hero.x = Math.max(20, T.put.x - 40); T.put.hide = 1; } T.ph = T.put ? 'put' : 'go'; sc.tr = T; S.held = null; $('.sign span').textContent = 'обход · ' + Math.min(S.i + 1, S.it.length) + ' из ' + S.it.length; sc.enter = function () { tripEnd(); };
+    T.same = !!(q && T.put && q.pg != null && T.put.q.pg === q.pg && T.put.q !== q); if (T.put) { sage.x = T.put.x; hero.x = Math.max(20, T.put.x - 40); T.put.hide = 1; } T.ph = T.put ? 'put' : 'go'; sc.tr = T; S.held = null; $('.sign span').textContent = 'обход · ' + Math.min(S.i + 1, S.it.length) + ' из ' + S.it.length; sc.enter = function () { tripEnd(); }; ui.insertAdjacentHTML('beforeend', '<button class="snd tw"></button>'); var tw = $('.tw'), N = { 0.7: 'медленно', 1: 'спокойно', 1.6: 'быстро' }, nm = function () { tw.textContent = 'Темп: ' + N[st.set.tw || 1]; }; nm(); tw.onclick = function () { var v = st.set.tw || 1; st.set.tw = v === 1 ? 1.6 : v === 1.6 ? .7 : 1; C.save(); nm(); this.blur(); };
     if (!T.put && !T.b) tripEnd();
   }
   function tripEnd() { var T = sc && sc.tr; if (!T) return; sc.tr = null; var S = T.S, x = S.it[S.i]; S.op = S.i; S.held = x ? { id: x.id } : null; C.save(); hush(); G.lesson(T.s); }
-  function flyBook(b, k, up, col) { var z = up ? k : 1 - k, hx = sage.x + 12, hy = FOOT - 30, x = hx + (b.x - hx) * z, y = hy + (b.y - b.h - hy) * z - Math.sin(k * Math.PI) * 22; px(x - 1, y - 1, 7, b.h + 2, 'rgba(255,241,184,.6)'); px(x, y, 5, b.h, col); px(x, y, 5, 1, 'rgba(255,255,255,.35)'); if (b.near) px(x, y + 2, 5, 3, '#FAC775'); }
+  function ease(k) { k = Math.max(0, Math.min(1, k)); return k * k * k * (k * (6 * k - 15) + 10); }
+  /* z = 0 в руках, 1 на полке; сначала книга выдвигается из ряда, потом плавно летит по дуге */
+  function flyBook(b, z, col, t) {
+    var e = ease(z), hx = sage.x + 12, hy = FOOT - 34 + Math.sin(t / 420) * 1.5, x = hx + (b.x - hx) * e, y = hy + (b.y - b.h - hy) * e - Math.sin(e * Math.PI) * 14;
+    var m = 1 + .35 * (1 - e), w = 5 * m, h = b.h * m; c.fillStyle = 'rgba(255,241,184,.16)'; c.fillRect(x - 5, y - 5, w + 10, h + 10); c.fillStyle = 'rgba(255,241,184,.75)'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.fillStyle = col; c.fillRect(x, y, w, h); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y, w, 1); if (b.near) { c.fillStyle = '#FAC775'; c.fillRect(x, y + 2, w, 3); }
+  }
+  function glow(b, t, col) { var a = .45 + .4 * Math.sin(t / 260); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = 1.5; c.strokeRect(b.x - 2, b.y - b.h - 2, 9, b.h + 4); c.globalAlpha = 1; var y = b.y - b.h - 12 + Math.sin(t / 260) * 2; px(b.x + 1, y, 3, 4, col); px(b.x, y + 4, 5, 1, col); }
   function tripTick(t, dt) {
-    var T = sc.tr, e; if (!T.t0) { T.t0 = t; if (T.ph === 'put') say(esc(T.line)); else tripSay(T); } e = t - T.t0; var run = false;
+    var T = sc.tr; if (!T.t0) { T.t0 = t; if (T.ph === 'put') say(esc(T.line)); else tripSay(T); } var run = false, col = T.b && T.b.s ? COL[T.b.s] : '#a08c6c', to, v, k;
+    if (T.e == null) T.e = 0; T.e += Math.min(dt, 100) * (st.set.tw || 1); var e = T.e, next = function (ph) { T.ph = ph; T.e = 0; }; if (typing()) T.q = t;
     if (T.ph === 'put') {
-      var b = T.put; if (e < 620) flyBook(b, e / 620, true, COL[b.s]); else { if (b.hide) { b.hide = 0; snd.book(); spark(b.x + 2, b.y - b.h / 2, 10, COL[b.s]); } var a = .5 + .5 * Math.sin(t / 110); c.strokeStyle = COL[b.s]; c.lineWidth = 1.5; c.globalAlpha = a; c.strokeRect(b.x - 2, b.y - b.h - 2, 9, b.h + 4); c.globalAlpha = 1; px(b.x + 1, b.y - b.h - 11 - a * 3, 3, 4, COL[b.s]); px(b.x, b.y - b.h - 8 - a * 3, 5, 1, COL[b.s]); }
-      if (e > 620 + 650 + T.line.length * 11) { if (!T.b) return tripEnd(); T.ph = 'go'; T.t0 = t; tripSay(T); }
+      var b = T.put; if (e < 2100) flyBook(b, (e - 600) / 1500, COL[b.s], t); else { if (b.hide) { b.hide = 0; snd.book(); spark(b.x + 2, b.y - b.h / 2, 8, COL[b.s]); } glow(b, t, COL[b.s]); }
+      if (e > 3600 && t - (T.q || 0) > 1100) { if (!T.b) return tripEnd(); next('go'); tripSay(T); }
     } else if (T.ph === 'go') {
-      if (T.x0 == null) { T.x0 = sage.x; T.d = Math.max(260, Math.min(1500, Math.abs(T.b.x - sage.x) * 2.4)); } var k = Math.min(1, e / T.d), m = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sage.x = T.x0 + (T.b.x - 6 - T.x0) * m; run = k < 1; if (run && t - lastStep > 150) { lastStep = t; snd.step(); }
-      if (k === 1) { T.ph = 'take'; T.t0 = t; snd.book(); T.b.hide = 1; }
-    } else { if (e < 560) flyBook(T.b, e / 560, false, T.b.s ? COL[T.b.s] : '#8a7a60'); else flyBook(T.b, 1, false, T.b.s ? COL[T.b.s] : '#8a7a60'); if (e > 560 + 450) return tripEnd(); }
-    var to = Math.max(20, Math.min(sc.w - 20, sage.x - 40)), v = to - hero.x; hero.x += v * Math.min(1, dt * .009); hero.mv = Math.abs(v) > 3; if (hero.mv) hero.dir = v < 0 ? -1 : 1; else hero.dir = 1;
-    c.save(); if (run) c.translate(0, -Math.abs(Math.sin(t / 70)) * 4); wiz(t, sage.x, 1.8, typing()); c.restore(); body(t); speak(sage.x, 190);
+      if (T.x0 == null) { T.x0 = sage.x; T.d = Math.max(900, Math.abs(T.b.x - 6 - sage.x) * 7); if (T.d > 4200) T.d = 4200; }
+      k = (e - 700) / T.d; sage.x = T.x0 + (T.b.x - 6 - T.x0) * (k <= 0 ? 0 : k >= 1 ? 1 : .5 - Math.cos(k * Math.PI) / 2); run = k > 0 && k < 1; if (run && t - lastStep > 260) { lastStep = t; snd.step(); } glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775');
+      if (k >= 1 && t - (T.q || 0) > 500) next('look');
+    } else if (T.ph === 'look') { glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775'); if (e > 700) { snd.book(); T.b.hide = 1; next('take'); } }
+    else { flyBook(T.b, 1 - (e - 150) / 1600, col, t); if (e > 1750 + 900 && t - (T.q || 0) > 900) { T.fd = (T.fd || 0) + Math.min(dt, 100); if (T.fd > 420) return tripEnd(); } }
+    to = Math.max(20, Math.min(sc.w - 20, sage.x - 40)); v = to - hero.x; var mx = dt * .3, st1 = Math.max(-mx, Math.min(mx, v * Math.min(1, dt * .006))); hero.x += st1; hero.mv = Math.abs(v) > 4; hero.dir = hero.mv && v < 0 ? -1 : 1;
+    c.save(); if (run) c.translate(0, -Math.abs(Math.sin(t / 150)) * 2); wiz(t, sage.x, 1.8, typing()); c.restore(); body(t); speak(sage.x, 190); if (T.fd) dim(.8 * Math.min(1, T.fd / 420));
   }
   function tripSay(T) { var b = T.b, z = b.s; say(T.same ? 'А вот похожая. Стоит рядом, не перепутай.' : esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + ', полка ' + (b.r + 1) + '. ') + (z === 1 ? 'Красная, тут ты ошибался.' : z === 2 ? 'Жёлтая, закрепим.' : z === 3 ? (b.dust ? 'Зелёная, но запылилась. Проверим.' : 'Зелёная, проверим память.') : 'Эту ты ещё не открывал.')); }
 
@@ -214,7 +225,7 @@
       var o = act(); if (o) frameBox(o, t); sage.x += ((hero.x + (hero.dir > 0 ? -34 : 34)) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); cats(t, 100, w - 200); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing()); body(t); guide(t); (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
     };
     var todo = C.plan().b.filter(function (b) { return b.s === s && !b.opt; }), td = todo.filter(F.bdone).length;
-    sc.enter = function () { if (sc.offer) return take(); var S0 = R.conf(s).sets.test; if (S0 && S0.walk && F.live(S0) && C.day(S0.t || Date.now()) === C.day()) return G.rand(s); G.walk(s); }; st.room.sc = 'f/' + s;
+    sc.enter = function () { if (sc.offer) return take(); startWalk(s); }; st.room.sc = 'f/' + s;
     C.save();
   };
   /* ---------- холл ---------- */

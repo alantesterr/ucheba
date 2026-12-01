@@ -22,31 +22,32 @@
   /* начать свой набор (из тем, ошибок, карты, плана) */
   R.start = function (o) {
     if (!o.qs.length) return toast('Здесь пока нет вопросов');
-    var c = R.conf(o.s); c.mode = o.open ? 'open' : 'test'; c.sets[c.mode] = mkSet(o.qs, { label: o.label || 'выбранные', own: 1, back: o.back && !/^#\/s\//.test(o.back) ? o.back : '', exam: o.exam || 0, plan: o.block ? C.plan().b.indexOf(o.block) : -1 });
+    var c = R.conf(o.s); c.mode = o.open ? 'open' : 'test'; c.sets[c.mode] = mkSet(o.qs, { label: o.label || 'выбранные', own: 1, fl: o.fl, back: o.back && !/^#\/s\//.test(o.back) ? o.back : '', exam: o.exam || 0, plan: o.block ? C.plan().b.indexOf(o.block) : -1 });
     if (/^sec-/.test(o.qs[0].id)) c.sets[c.mode].extra = o.qs[0]; C.save(); R.go('#/s/' + o.s);
   };
+  R.use = function (s) { if (!S || cs !== s) load(s); };
   R.newSet = function (s) { var c = R.conf(s); c.sets[c.mode] = fresh(s); C.save(); R.show(s); };
   function load(s) {
     cs = s; st.room.cur = s; cf = R.conf(s); if (!MODES[s].some(function (m) { return m[0] === cf.mode; })) cf.mode = 'test';
     S = cf.sets[cf.mode];
     if (S) { var n = S.it.length, b = S.i; S.it = S.it.filter(function (x, i) { var ok = !!q0(x.id) || (S.extra && S.extra.id === x.id); if (!ok && i < b) S.i--; return ok; }); if (!S.it.length && n) S = null; }
-    if (!S || !S.it.length) S = cf.sets[cf.mode] = fresh(s); C.save();
+    if (!S || !S.it.length) { var nf = cf.filter === 'smart' && !cf.topic && F.next(s, cf.mode); S = cf.sets[cf.mode] = nf ? mkSet(C.shuf(nf.qs), { fl: nf.k, own: 1, label: F.name(nf) }) : fresh(s); } C.save();
   }
   function cur() { var x = S.it[S.i]; return x ? q0(x.id) || S.extra : null; }
 
   /* ---------- верх: предметы ---------- */
-  R.tabs = function (s) { return '<div class="subs" role="navigation" aria-label="Предметы">' + C.order.map(function (x) { var e = 0; return '<button data-sub="' + x + '"' + (x === s ? ' aria-current="true"' : '') + ' class="' + x + '">' + C.name[x] + '<i style="width:' + C.pct(C.items(x)) + '%"></i></button>'; }).join('') + '</div>'; };
+  R.tabs = function (s) { return '<div class="subs" role="navigation" aria-label="Предметы">' + C.order.map(function (x) { var l = F.leftText(x), p = F.pct(F.all(x, 'test')); return '<button data-sub="' + x + '"' + (x === s ? ' aria-current="true"' : '') + ' class="' + x + '">' + C.name[x] + '<span class="tp">' + p + '%' + (l ? ' · ' + l.replace(/ д.*/, ' дн') : '') + '</span><i style="width:' + p + '%"></i></button>'; }).join('') + '</div>'; };
   function head() {
     var t = cf.topic && topicOf(cf.topic), n = S.it.length, m = MODES[cs], name = S.exam ? 'Пробный экзамен' : S.own ? S.label : (t ? 'Тема ' + t.n : cf.filter !== 'smart' ? FILT[cf.filter] : 'Все темы');
-    return R.tabs(cs) + '<div class="hd">' + (m.length > 1 && !S.exam ? '<div class="sg">' + m.map(function (x) { return '<button data-mode="' + x[0] + '" aria-pressed="' + (x[0] === cf.mode) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '<button class="pickb" id="pick">' + esc(name) + ' · ' + plural(n, 'штука', 'штуки', 'штук') + ' ▾</button><span id="clock" class="mut sm"></span></div>' +
+    return R.tabs(cs) + '<div class="hd">' + (S.exam && !S.over ? '' : '<button class="upb" id="upb">↑ Этажи</button>') + (S.fl == null && !S.own && m.length > 1 && !S.exam ? '<div class="sg">' + m.map(function (x) { return '<button data-mode="' + x[0] + '" aria-pressed="' + (x[0] === cf.mode) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '<button class="pickb" id="pick">' + esc(name) + ' · ' + Math.min(S.i + 1, n) + ' из ' + n + ' ▾</button><span id="clock" class="mut sm"></span></div>' +
       '<div class="ticks" aria-hidden="true">' + (n <= 60 ? S.it.map(function (x, i) { return '<i class="' + (i === S.i ? 'c ' : '') + (S.exam ? (x.a != null ? 'x' : '') : x.g === 0 ? 'n' : x.g === 1 ? 'h' : x.g === 2 ? 'y' : '') + '"></i>'; }).join('') : '<b style="width:' + S.i / n * 100 + '%"></b>') + '</div>';
   }
   function bindHead() {
-    on('[data-sub]', function (b) { R.go('#/s/' + b.getAttribute('data-sub')); });
+    R.bindTabs();
     on('[data-mode]', function (b) { cf.mode = b.getAttribute('data-mode'); C.save(); R.show(cs); });
-    if ($('#pick')) $('#pick').onclick = R.choose;
+    if ($('#pick')) $('#pick').onclick = R.choose; if ($('#upb')) $('#upb').onclick = function () { R.go('#/f/' + cs); };
   }
-  R.bindTabs = function () { on('[data-sub]', function (b) { R.go('#/s/' + b.getAttribute('data-sub')); }); };
+  R.bindTabs = function () { on('[data-sub]', function (b) { var s = b.getAttribute('data-sub'); if (location.hash === '#/s/' + s) R.go('#/f/' + s); else F.open(s); }); var a = $('.subs [aria-current]'), w = $('.subs'); if (a) w.scrollLeft = a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2; };
   R.show = function (s) {
     load(s); clearInterval(timer); R.draw(''); var q = cur();
     if (!S.it.length) { U.app.innerHTML = head() + '<section class="card"><b>Здесь пусто</b><p class="mut">' + (cf.filter === 'err' ? 'Ошибок нет.' : 'По этому выбору вопросов нет.') + '</p><button class="btn p" id="rs">Решать все темы</button></section>'; bindHead(); $('#rs').onclick = function () { cf.topic = 0; cf.filter = 'smart'; R.newSet(cs); }; return bar(); }
@@ -118,19 +119,21 @@
   }
   function finish() {
     S.over = 1; S.it.forEach(function (x) { var q = q0(x.id); if (!q || x.g != null) return; x.g = x.a === 0 ? 2 : 0; if (x.a > 0) { var p = st.pairs[q.id] || { n: 0 }; p.n++; p.w = q.v[x.a][0]; st.pairs[q.id] = p; } if (x.a != null) C.rate(cs, q.id, x.g); });
-    S.i = S.it.length; C.save(); R.show(cs);
+    S.i = S.it.length; st.exres = st.exres || {}; var pe = Math.round(S.it.filter(function (x) { return x.a === 0; }).length / S.it.length * 100); if (S.it.length >= 10) st.exres[cs] = Math.max(st.exres[cs] || 0, pe); C.save(); R.show(cs);
   }
+  function endT() { if (S.ret) return 'К вопросу'; if (S.back) return 'Готово'; if (S.fl != null) { var f = F.next(cs, cf.mode, S.fl); return f && f.k !== S.fl ? 'На этаж ' + (f.k + 1) : 'К этажам'; } return S.exam ? 'К этажам' : 'Ещё ' + ((cf.mode === 'open' ? cf.on : cf.n) || 'все'); }
   function result() {
     var n = S.it.filter(function (x) { return x.g != null; }).length, ok = S.it.filter(function (x) { return x.g === 2; }).length, bad = S.it.filter(function (x) { return x.g === 0 || x.g === 1; }), pc = n ? Math.round(ok / (S.exam ? S.it.length : n) * 100) : 0;
-    if (S.plan >= 0 && C.plan().b[S.plan]) { C.plan().b[S.plan].done = 1; C.save(); }
-    U.app.innerHTML = head() + '<section class="card"><div class="big">' + pc + '%</div><p class="mut">верно ' + ok + ' из ' + (S.exam ? S.it.length : n) + (n < S.it.length ? ', пропущено ' + (S.it.length - n) : '') + '</p>' + (n ? '<p style="margin:0">Не подглядывая, назови вслух 3 вещи, которые сейчас узнал.</p>' : '') + '</section><div class="row">' + (bad.length ? '<button class="btn" id="rb">Повторить ошибки (' + bad.length + ')</button>' : '') + '<button class="btn p" id="mo">' + (S.back ? 'Готово' : 'Ещё ' + ((cf.mode === 'open' ? cf.on : cf.n) || 'все')) + '</button></div>' + (bad.length ? '<h2>Ошибки</h2><div class="list">' + bad.map(function (x) { var q = q0(x.id) || S.extra; return '<button class="li" data-j="' + S.it.indexOf(x) + '"><span class="g"><span class="sm mut">' + esc(q.q.replace(/```\w*/g, ' ').slice(0, 130)) + '</span>' + (q.v ? '<b>' + esc(q.v[0][0].slice(0, 110)) + '</b>' : '') + '</span></button>'; }).join('') + '</div>' : '');
+    if (S.plan >= 0 && C.day(S.t) === C.day() && C.plan().b[S.plan]) { C.plan().b[S.plan].done = 1; C.save(); }
+    var fl = S.fl != null && F.list(cs, cf.mode)[S.fl];
+    U.app.innerHTML = head() + '<section class="card">' + (fl ? '<b>Этаж ' + (S.fl + 1) + ': пройдено ' + F.pct(fl.qs) + '%</b>' + F.meter(fl.qs) : '') + '<div class="big">' + pc + '%</div><p class="mut">верно ' + ok + ' из ' + (S.exam ? S.it.length : n) + (n < S.it.length ? ', пропущено ' + (S.it.length - n) : '') + '</p>' + (n ? '<p style="margin:0">Не подглядывая, назови вслух 3 вещи, которые сейчас узнал.</p>' : '') + '</section><div class="row">' + (bad.length ? '<button class="btn" id="rb">Повторить ошибки (' + bad.length + ')</button>' : '') + '<button class="btn p" id="mo">' + endT() + '</button></div>' + (bad.length ? '<h2>Ошибки</h2><div class="list">' + bad.map(function (x) { var q = q0(x.id) || S.extra; return '<button class="li" data-j="' + S.it.indexOf(x) + '"><span class="g"><span class="sm mut">' + esc(q.q.replace(/```\w*/g, ' ').slice(0, 130)) + '</span>' + (q.v ? '<b>' + esc(q.v[0][0].slice(0, 110)) + '</b>' : '') + '</span></button>'; }).join('') + '</div>' : '');
     bindHead(); $('#mo').onclick = R.next;
-    if ($('#rb')) $('#rb').onclick = function () { R.start({ s: cs, qs: C.shuf(bad.map(function (x) { return q0(x.id); }).filter(Boolean)), open: cf.mode === 'open', label: 'ошибки' }); };
+    if ($('#rb')) $('#rb').onclick = function () { R.start({ s: cs, qs: C.shuf(bad.map(function (x) { return q0(x.id); }).filter(Boolean)), open: cf.mode === 'open', label: 'ошибки', back: '#/f/' + cs }); };
     on('[data-j]', function (b) { S.i = +b.getAttribute('data-j'); C.save(); R.show(cs); });
     bar(); R.side();
   }
   R.next = function () {
-    if (S.i >= S.it.length) { if (S.exam && !S.over) return; var b = S.back; if (b) { S.back = ''; C.save(); cf.sets[cf.mode] = null; C.save(); return R.go(b); } return R.newSet(cs); }
+    if (S.i >= S.it.length) { if (S.exam && !S.over) return; if (S.ret) { var r = S.ret; cf.sets[cf.mode] = null; cf.mode = r.mode; cf.sets[r.mode] = r.set; C.save(); return R.show(cs); } var b = S.back; if (b) { S.back = ''; C.save(); cf.sets[cf.mode] = null; C.save(); return R.go(b); } if (S.fl != null) { var f = F.next(cs, cf.mode, S.fl); return f && f.k !== S.fl ? F.go(cs, cf.mode, f.k) : R.go('#/f/' + cs); } if (S.exam) return R.go('#/f/' + cs); return R.newSet(cs); }
     S.i++; C.save(); R.show(cs);
   };
   R.prev = function () { if (S.i > 0) { S.i--; C.save(); R.show(cs); } };
@@ -139,7 +142,7 @@
   var IC = { b: 'M15 5l-7 7 7 7', f: 'M9 5l7 7-7 7', m: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z' }, svg = function (p) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>'; };
   function bar() {
     var x = S.it[S.i], end = S.i >= S.it.length, live = S.exam && !S.over;
-    R.bar({ b: S.i > 0, bt: 'Назад', ft: end ? (S.back ? 'Готово' : 'Ещё') : S.i === S.it.length - 1 ? 'Итог' : x && (x.a != null || x.g != null) ? 'Вперёд' : 'Пропустить', f: !(end && live), hot: !!(x && (x.a != null || x.g != null)), prev: R.prev, next: R.next });
+    R.bar({ b: S.i > 0, bt: 'Назад', ft: end ? endT() : S.i === S.it.length - 1 ? 'Итог' : x && (x.a != null || x.g != null) ? 'Вперёд' : 'Пропустить', f: !(end && live), hot: !!(x && (x.a != null || x.g != null)), prev: R.prev, next: R.next });
   }
   R.bar = function (o) {
     var n = DD.getElementById('nav'); n.innerHTML = '<button id="nb"' + (o.b ? '' : ' disabled') + '>' + svg(IC.b) + '<span>' + o.bt + '</span></button><button id="nm" aria-haspopup="dialog" aria-label="Все функции">' + svg(IC.m) + '</button><button id="nf"' + (o.f ? '' : ' disabled') + (o.hot ? ' class="hot"' : '') + '><span>' + o.ft + '</span>' + svg(IC.f) + '</button>';
@@ -176,29 +179,50 @@
   addEventListener('resize', function () { if (S && /^#\/s\//.test(location.hash)) R.side(); });
 
   /* ---------- мульти-кнопка ---------- */
-  function gq(q, w) { var s = { cpp: 'C++ Builder', phil: 'философия', arch: 'архитектура компьютера', ict: 'ИКТ', io: 'исследование операций' }[cs]; return encodeURIComponent((w || (q ? q.q.replace(/```\w*|\s+/g, ' ').slice(0, 140) : '')) + ' ' + s); }
+  var PRE = [['Объясни просто', 'Объясни очень просто, с примером из жизни.'], ['Почему не мой', 'Почему мой вариант неверный?'], ['Как запомнить', 'Придумай короткий способ это запомнить.'], ['Разбери варианты', 'Разбери каждый вариант: почему верный или неверный.']];
+  function plain(t) { return String(t || '').replace(/```\w*/g, '').trim(); }
+  /* короткий запрос для адресной строки: вопрос, варианты как на экране, уточнение, кусок лекции */
+  R.query = function (q, x, w, lec) {
+    var sn = { cpp: 'C++ Builder 6', phil: 'философия', arch: 'архитектура компьютера', ict: 'ИКТ', io: 'исследование операций' }[cs], done = x && x.a != null, sc = C.src(cs, q), p = 'Предмет: ' + sn + '.\nВопрос: ' + plain(q.q).slice(0, 700);
+    if (q.v) p += '\nВарианты:\n' + (x && x.ord || q.v.map(function (_, i) { return i; })).map(function (k, i) { return 'АБВГДЕЖЗ'[i] + ') ' + plain(q.v[k][0]).slice(0, 160) + (done && k === x.a && k ? ' (мой ответ)' : '') + (done && k === 0 ? ' (верный по тесту)' : ''); }).join('\n');
+    else if (x && x.val) p += '\nМой ответ: ' + x.val.slice(0, 500);
+    p += '\n\n' + (w || (q.v ? 'Какой вариант правильный и почему? Объясни просто и почему не подходят остальные.' : 'Объясни просто, что ответить.')).slice(0, 500);
+    if (lec && sc && sc.t.secs) { var m = sc.t.secs[Math.max(0, sc.i)], room = 2300 - p.length; if (room > 150) p += '\n\nИз моей лекции «' + m.t + '»:\n' + plain(m.md).replace(/\n{2,}/g, '\n').slice(0, room); }
+    return p.slice(0, 2400);
+  };
+  function alike(q) {
+    var w = {}, df = {}, all = C.S[cs].q.filter(function (o) { return o.id !== q.id; }), t = function (o) { var u = {}; ((plain(o.q) + ' ' + (o.v ? o.v[0][0] : '')).toLowerCase().match(/[a-zа-яё_]{4,}/g) || []).forEach(function (k) { u[k.slice(0, 7)] = 1; }); return Object.keys(u); };
+    var T2 = all.map(t); T2.forEach(function (a) { a.forEach(function (k) { df[k] = (df[k] || 0) + 1; }); }); t(q).forEach(function (k) { w[k] = 1; });
+    return all.map(function (o, i) { return { o: o, n: T2[i].reduce(function (n, k) { return n + (w[k] ? 1 / Math.sqrt(df[k]) : 0); }, o.t === q.t ? 0.4 : 0) }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 8).map(function (y) { return y.o; });
+  }
+  /* отступление в сторону: после него возвращаемся на тот же вопрос */
+  function side(qs, op) { var keep = S.ret || { mode: cf.mode, set: S }; R.start({ s: cs, qs: qs, open: op, label: op ? 'своими словами' : 'похожие' }); cf.sets[cf.mode].ret = keep; C.save(); R.show(cs); }
   R.menu = function () {
-    if (!cs) load(st.room.cur);
-    var inR = /^#\/s\//.test(location.hash), q = inR ? cur() : null, x = q && S.it[S.i], live = inR && S.exam && !S.over, d, sc = q && C.src(cs, q), done = x && (x.a != null || x.sh), t = q && topicOf(q.t), lab = q && labOf(q.t), er = C.errs(C.S[cs].q.concat(C.S[cs].open)).length;
+    var inR = /^#\/s\//.test(location.hash); if (!inR) { cs = st.room.cur; cf = R.conf(cs); S = null; }
+    var q = inR ? cur() : null, x = q && S.it[S.i], live = inR && S.exam && !S.over, d, sc = q && C.src(cs, q), done = x && (x.a != null || x.sh), t = q && topicOf(q.t), lab = q && labOf(q.t), er = F.errs(cs).length;
     var it = function (id, ic, n, sub) { return '<button class="mi" data-m="' + id + '"><span class="ic">' + ic + '</span><b>' + n + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>'; }, sec = function (n, a) { a = a.filter(Boolean); return a.length ? '<div class="lb">' + n + '</div><div class="mg">' + a.join('') + '</div>' : ''; };
     if (live) { d = U.dlg('Пробный экзамен', '<p>Подсказки выключены.</p><button class="btn p w" data-m="end">Закончить экзамен</button>'); on('[data-m]', function () { d.close(); finish(); }, d); return; }
-    var h = q ? '<div class="askb"><textarea id="aq" rows="1" placeholder="Что непонятно? (не обязательно)" aria-label="Что непонятно"></textarea><div class="row"><button class="btn p" data-m="claude">Claude</button><button class="btn p" data-m="gpt">ChatGPT</button><button class="btn" data-m="google">Google</button></div><p class="sm mut">Для ИИ скопируется лекция, вопрос и варианты. В чате: Ctrl+V.</p></div>' : '';
-    h += sec('Этот вопрос', q ? [sc && sc.t.secs && it('lec', '📖', 'Лекция'), done && q.ex && it('why', '💡', 'Почему так'), U.hasDemo(cs, q.v ? q : { v: [['']], q: '' }) && q.v && it('demo', '▶', cs === 'cpp' ? 'Запустить код' : 'Показать'), cs === 'cpp' && q.v && it('ru', 'RU', st.set.ru ? 'Убрать перевод' : 'Перевод'), it('yt', '🎬', 'Видео'), cs === 'phil' && it('wiki', 'W', 'Википедия'), it('pics', '🖼', 'Картинки'), q.v && it('note', '📝', 'Заметка'), q.v && !S.extra && it('edit', '✏️', 'Исправить')] : []);
+    var h = '', demo = q && q.v && U.hasDemo(cs, q), os = q && q.v ? C.S[cs].open.filter(function (o) { return o.t === q.t; }) : [], c = q && st.c[q.id];
+    if (q) h += '<div class="askb"><textarea id="aq" rows="1" placeholder="Уточнение, если нужно" aria-label="Уточнение к вопросу"></textarea><div class="chips2 pre">' + PRE.map(function (a, i) { return (i === 1 && !(x.a > 0)) || (i === 3 && !q.v) ? '' : '<button class="chip" data-pre="' + i + '">' + a[0] + '</button>'; }).join('') + '</div><button class="btn p w" data-m="google">Загуглить вопрос</button><div class="row"><button class="btn" data-m="claude">Claude + лекция</button><button class="btn" data-m="gpt">ChatGPT + лекция</button></div>' + (done ? '' : '<p class="sm mut">До ответа это подсказка: верный ответ засчитается как «угадал».</p>') + '</div>';
+    if (q) h += sec('Проверить на деле', [cs === 'cpp' && (demo ? it('demo', '▶', 'Запустить код', 'этого вопроса') : it('pc', '▶', 'Builder', 'попробовать самому')), cs === 'arch' && (demo ? it('demo', '▶', 'Показать', 'этот вопрос') : it('pc', '▶', 'Компьютер', 'EWB, ассемблер')), lab && it('lab1', '🧪', 'Лабка к теме', esc(lab.n.slice(0, 24))), os.length > 0 && it('self', '🗣', cs === 'phil' ? 'Написать' : 'Рассказать', 'по этой теме'), cs === 'phil' && it('who', '👤', 'Кто это?', 'философы'), cs === 'io' && t && T.stepsOf(t).length > 2 && it('ord', '🧩', 'Алгоритм', 'собери шаги'), cs === 'arch' && it('nums', '🔢', 'Числа', 'тренажёр'), q.v && it('alike', '≈', 'Похожие', '8 вопросов')]);
+    if (q) h += sec('Этот вопрос', [sc && sc.t.secs && it('lec', '📖', 'Лекция'), cs === 'io' && it('pdf', '📕', 'Учебник', t && t.page ? 'стр. ' + t.page : ''), done && q.ex && it('why', '💡', 'Почему так'), cs === 'cpp' && q.v && it('ru', 'RU', st.set.ru ? 'Убрать перевод' : 'Перевод'), !S.extra && it('note', '📝', 'Заметка', st.notes[q.id] ? 'есть' : ''), !S.extra && !(c && c.err) && it('hard', '❗', 'В ошибки', 'вернётся ещё'), it('copy', '⧉', 'Скопировать', 'с лекцией'), q.v && !S.extra && it('edit', '✏️', 'Исправить')]);
     var m = C.S[cs].labs.reduce(function (a, l) { return a.concat(l.tasks); }, []), dl = m.filter(function (k) { return st.labs[k.id]; }).length;
-    h += sec('Экзамен', [it('exam', '⏱', 'Пробный', 'на время'), it('err', '❗', 'Ошибки', er ? er + ' шт.' : 'нет'), it('map', '▦', 'Карта', 'видел / не видел'), it('topics', '📚', 'Темы', 'и лекции'), cs === 'cpp' && it('words', 'Aa', 'Слова', 'английский'), cs === 'phil' && it('who', '👤', 'Кто это?', 'философы'), cs === 'arch' && it('nums', '🔢', 'Числа', 'тренажёр'), cs === 'io' && it('order', '🧩', 'Алгоритмы', 'собери шаги')]);
-    h += sec(cs === 'io' ? 'Защита и задачи' : 'Практика, дополнительно', [cs !== 'ict' && m.length && lab && it('lab1', '🧪', 'Лабка к теме', esc(lab.n.slice(0, 26))), m.length && it('labs', '🗂', 'Все лабки', dl + ' из ' + m.length), cs === 'cpp' && it('pc', '🛠', 'Builder', 'пустой'), cs === 'arch' && it('pc', '🖥', 'Компьютер', 'EWB, ассемблер'), cs === 'io' && it('def', '🎤', 'Защита', 'метода'), cs === 'io' && it('pdf', '📕', 'Учебник', t && t.page ? 'стр. ' + t.page : 'PDF')]);
-    h += sec('Учёба', [it('plan', '📅', 'План дня'), it('lecs', '🔎', 'Поиск', 'по лекциям'), it('pr', '📈', 'Прогресс'), it('base', '☰', 'Все вопросы'), it('set', '⚙', 'Настройки')]);
-    d = U.dlg(C.name[cs], h); d.classList.add('sheet');
-    var url = function (u) { window.open(u, '_blank', 'noopener'); }, w = function () { var a = $('#aq', d); return a ? a.value.trim() : ''; };
-    var ai = function (u) { var p = U.prompt(cs, q.v ? q : null, { t: sc && sc.t, sec: null, my: x.a, open: q.v ? null : q, val: x.val || '', full: 1, text: w() || (q.v ? (x.a > 0 ? 'Почему мой вариант неверный, а правильный верный? Объясни просто.' : 'Объясни просто, почему такой ответ.') : x.val ? 'Проверь мой ответ: что верно, что упустил. Оцени из 10.' : 'Объясни просто.') }); U.copy(p, d, u); };
+    h += sec(C.name[cs], [it('floors', '⇣', 'Этажи', F.pct(F.all(cs, 'test')) + '%'), it('err', '❗', 'Этаж ошибок', er || 'чисто'), it('exam', '⏱', 'Пробный', 'на время'), it('own', '🎚', 'Своя порция', 'тема, число'), it('topics', '📚', 'Темы', 'и лекции'), m.length && it('labs', '🗂', 'Лабы', dl + ' из ' + m.length), cs === 'cpp' && it('words', 'Aa', 'Слова', 'английский'), cs === 'phil' && !q && it('who', '👤', 'Кто это?', 'философы'), cs === 'arch' && !q && it('nums', '🔢', 'Числа', 'тренажёр'), cs === 'io' && it('order', '🧩', 'Алгоритмы', 'собери шаги'), cs === 'io' && it('def', '🎤', 'Защита', 'метода'), !q && (cs === 'cpp' || cs === 'arch') && it('pc', '🖥', cs === 'cpp' ? 'Builder' : 'Компьютер'), !q && cs === 'io' && it('pdf', '📕', 'Учебник', 'PDF'), it('base', '☰', 'Все вопросы', 'поиск')]);
+    h += sec('Общее', [it('plan', '📅', 'План', 'и этапы'), it('pr', '📈', 'Прогресс'), it('lecs', '🔎', 'Поиск', 'по лекциям'), it('allerr', '✗', 'Все ошибки', 'по предметам'), it('set', '⚙', 'Настройки')]);
+    d = U.dlg(q ? 'Помощь с вопросом' : C.name[cs], h); d.classList.add('sheet');
+    var url = function (u) { window.open(u, '_blank', 'noopener'); }, w = function () { var a = $('#aq', d); return a ? a.value.trim() : ''; }, peek = function () { if (!done) { x.peek = 1; C.save(); } };
+    var full = function () { return U.prompt(cs, q.v ? q : null, { t: sc && sc.t, sec: null, my: x.a, open: q.v ? null : q, val: x.val || '', full: 1, text: w() || 'Объясни просто, почему такой ответ.' }); };
+    var ai = function (u) { peek(); if (navigator.clipboard) navigator.clipboard.writeText(full()).catch(function () { }); url(u + encodeURIComponent(R.query(q, x, w(), 1))); d.close(); };
+    on('[data-pre]', function (b) { var a = $('#aq', d); a.value = (a.value.trim() ? a.value.trim() + ' ' : '') + PRE[+b.getAttribute('data-pre')][1]; }, d);
     var act = {
-      claude: function () { ai('https://claude.ai/new'); }, gpt: function () { ai('https://chatgpt.com/'); }, google: function () { url('https://www.google.com/search?q=' + gq(q, w())); d.close(); },
+      claude: function () { ai('https://claude.ai/new?q='); }, gpt: function () { ai('https://chatgpt.com/?q='); }, google: function () { peek(); url('https://www.google.com/search?udm=50&q=' + encodeURIComponent(R.query(q, x, w(), 0))); d.close(); }, copy: function () { peek(); U.copy(full(), d); },
       lec: function () { d.close(); R.lecture(q); }, why: function () { d.close(); var e = $('#ex'); if (e) { e.hidden = false; e.scrollIntoView({ block: 'center' }); } }, demo: function () { d.close(); U.demo(cs, q); }, ru: function () { st.set.ru = !st.set.ru; C.save(); d.close(); R.show(cs); },
-      yt: function () { url('https://www.youtube.com/results?search_query=' + gq(q, w())); d.close(); }, wiki: function () { url('https://ru.wikipedia.org/w/index.php?search=' + encodeURIComponent(w() || (q.v ? q.v[0][0] : q.q.replace('Опиши тему: ', '')).slice(0, 80))); d.close(); }, pics: function () { url('https://www.google.com/search?tbm=isch&q=' + gq(q, w())); d.close(); },
-      note: function () { d.close(); var n = U.dlg('Моя подсказка', '<textarea id="nt" aria-label="Заметка">' + esc(st.notes[q.id] || '') + '</textarea><button class="btn p w" id="ok" style="margin-top:8px">Сохранить</button>'); $('#ok', n).onclick = function () { var v = $('#nt', n).value.trim(); if (v) st.notes[q.id] = v; else st.notes[q.id] = ''; C.save(); n.close(); R.show(cs); }; },
+      note: function () { d.close(); var n = U.dlg('Моя заметка', '<textarea id="nt" aria-label="Заметка">' + esc(st.notes[q.id] || '') + '</textarea><button class="btn p w" id="ok" style="margin-top:8px">Сохранить</button>'); $('#ok', n).onclick = function () { st.notes[q.id] = $('#nt', n).value.trim(); C.save(); n.close(); R.show(cs); }; },
+      hard: function () { var k = st.c[q.id] || (st.c[q.id] = { b: 0, n: 0, w: 0, seen: Date.now(), due: C.midnight(1) }); k.err = 1; k.fk = 0; k.fd = ''; C.save(); d.close(); toast('Вопрос теперь на этаже ошибок'); R.show(cs); },
       edit: function () { d.close(); U.editQ(cs, q, function () { if (x.a != null) { var old = q.v[x.a][0], nq = q0(q.id), nk = 0; if (nq) { nq.v.forEach(function (v, i) { if (v[0] === old) nk = i; }); x.a = nk; x.ord = null; } } R.show(cs); }); },
-      exam: function () { d.close(); R.exam(); }, lab1: function () { d.close(); U.lab(cs, lab.id, function () { R.show(cs); }); }, pc: function () { d.close(); U.lab(cs, ''); }, pdf: function () { url('files/io.pdf' + (t && t.page ? '#page=' + t.page : '')); d.close(); }
-    }, nav = { err: '#/e/' + cs, map: '#/m/' + cs, topics: '#/tp/' + cs, words: '#/x/words', who: '#/x/who', nums: '#/x/nums', order: '#/x/order', labs: '#/labs/' + cs, def: '#/x/def', plan: '#/plan', lecs: '#/lec', pr: '#/pr', base: '#/b/' + cs, set: '#/set' };
+      alike: function () { var a = alike(q); d.close(); side(a, false); }, self: function () { var f = C.fresh(os); d.close(); side([C.shuf(f.length ? f : os)[0]], true); },
+      exam: function () { d.close(); R.use(cs); R.exam(); }, own: function () { d.close(); R.use(cs); R.choose(); }, lab1: function () { d.close(); U.lab(cs, lab.id, function () { R.show(cs); }); }, pc: function () { d.close(); U.lab(cs, ''); }, pdf: function () { url('files/io.pdf' + (t && t.page ? '#page=' + t.page : '')); d.close(); }, ord: function () { d.close(); R.go('#/x/order/' + t.n); }
+    }, nav = { floors: '#/f/' + cs, err: '#/e/' + cs, allerr: '#/e', topics: '#/tp/' + cs, words: '#/x/words', who: '#/x/who', nums: '#/x/nums', order: '#/x/order', labs: '#/labs/' + cs, def: '#/x/def', plan: '#/plan', lecs: '#/lec', pr: '#/pr', base: '#/b/' + cs, set: '#/set' };
     on('[data-m]', function (b) { var k = b.getAttribute('data-m'); if (act[k]) act[k](); else { d.close(); R.go(nav[k]); } }, d);
   };
   R.exam = function () {

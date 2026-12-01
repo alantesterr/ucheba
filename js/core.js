@@ -1,6 +1,6 @@
 /* Ядро: данные, сохранение, интервальные повторения, план дня */
 (function () {
-  var C = window.C = { S: {}, order: ['cpp', 'phil', 'arch', 'ict', 'io'], name: { cpp: 'C++', phil: 'Философия', arch: 'Архитектура', ict: 'ИКТ', io: 'ИО' } };
+  var C = window.C = { S: {}, order: ['phil', 'cpp', 'io', 'ict', 'arch'], name: { cpp: 'C++', phil: 'Философия', arch: 'Архитектура', ict: 'ИКТ', io: 'ИО' } };
   var KEY = 'study-v1', DAY = 864e5;
   var def = { v: 1, c: {}, days: {}, exams: {}, edits: {}, hide: {}, own: { q: [], lab: [] }, labs: {}, pairs: {}, plan: null, set: { size: 15, ru: false, theme: '', rest: true, side: 1 } };
   try { C.st = Object.assign(JSON.parse(JSON.stringify(def)), JSON.parse(localStorage.getItem(KEY) || '{}')); C.st.set = Object.assign({}, def.set, C.st.set); } catch (e) { C.st = JSON.parse(JSON.stringify(def)); }

@@ -1,5 +1,5 @@
 # Сборка данных сайта: src/ -> data/*.json. Запуск: python build.py
-import re,os,json,glob
+import re,os,json,glob,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import razbor
 R=os.path.dirname(os.path.abspath(__file__))+'/'
 rd=lambda p: open(R+p,encoding='utf-8-sig').read().replace('\r','')
 def tag(b,k):
@@ -71,6 +71,7 @@ PARY=[l.rsplit(' | ',1) for l in rd('src/pary.txt').split('\n') if ' | ' in l]
 DUP=dict(l.split() for l in rd('src/dubli.txt').splitlines() if l.strip())
 def save(sid,d):
     d['dup']={a:b for a,b in DUP.items() if any(q['id']==a for q in d['q'])}; d['q']=[q for q in d['q'] if q['id'] not in DUP]
+    lost=razbor.apply(sid,d['q'],rd); assert not lost,lost[:5]
     by={q['id']:q for q in d['q']}; d['pairs']=[]
     for a,t in PARY:
         m=re.findall(r'(?:^|; )([a-z]\d+)=(.*?)(?=; [a-z]\d+=|$)',a); m=[x for x in m if x[0] in by]

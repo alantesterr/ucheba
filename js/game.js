@@ -327,8 +327,10 @@
     var ok = x.a === 0, fr = LES.frag(ls.s, q), a = [];
     if (ok) a.push({ t: ['Верно.', 'Точно.', 'Есть!', 'Так и есть.'][ls.S.i % 4] + (ls.combo && ls.combo % 5 === 0 ? ' ' + FUN.praise[ls.combo / 5 % FUN.praise.length] : '') + (x.g === 1 ? ' С подсказкой, поэтому спрошу ещё раз.' : '') });
     else {
-      var w = q.v[x.a][0].slice(0, 40), my = String(q.ex || '').split('\n').filter(function (l) { return /^[—-]/.test(l) && l.indexOf(w) >= 0; })[0], why = my ? strip(my) : '', f = first(q.ex); a.push({ t: 'Верный ответ: **' + q.v[0][0].replace(/```\w*|\n/g, ' ').replace(/\*\*/g, '').slice(0, 160) + '**. ' + (why ? 'Не твой, потому что ' + why.replace(/^«.*?»:?\s*/, '').replace(/^[А-ЯЁ](?=[а-яё])/, function (z) { return z.toLowerCase(); }) : f) });
-      if (why && f) a.push({ t: f }); if (fr) { a = a.concat(steps(fr.best)); if (fr.post && fr.best.length < 160) a = a.concat(steps(fr.post).slice(0, 1)); } a.push({ t: 'Как-нибудь попадётся ещё раз.' }); if (a.length > 2 && a[a.length - 2].t.length < 200 && !a[a.length - 2].b) { a[a.length - 2].t += ' ' + a.pop().t; }
+      var l = optLine(q, x.a), f = whyOf(q), det = q.why ? detail(q) : String(q.ex || '').split('\n').slice(1).filter(function (z) { return z && !/^(Почему|Ловушк|Как в тесте|[—-] )/.test(z); }).join(' ').slice(0, 420);
+      a.push({ t: 'Твой ответ: **' + optT(q, x.a).slice(0, 120) + '**. ' + (l || 'Он не подходит: вопрос про другое.') });
+      a.push({ t: 'Верно: **' + optT(q, 0).slice(0, 160) + '**. ' + f + (det ? ' ' + det : '') }); if (hasWo(q)) a.push({ t: 'На доске все варианты: почему подходит или нет.', vr: 1 });
+      if (fr && !q.why) a = a.concat(steps(fr.best));
     }
     if (q.nt) a.push({ t: 'Осторожно, вопрос неточный: ' + q.nt }); if (q.orig && !ok) a.push({ t: 'Вопрос поправлен. Как было в файле, покажет значок ✎ сверху.' }); if (st.notes[q.id]) a.push({ t: 'Твоя заметка: ' + st.notes[q.id] });
     if (pg(q) && ((!ok && !nextMate()) || (prevMate() && !nextMate()))) a.push(pairStep(q));
@@ -448,9 +450,11 @@
   /* ---------- разбор: когда лень решать ---------- */
   function stemT(q) { var ru = q.tr || q.q; return String(ru).replace(/```[\s\S]*?```/g, '').replace(/\s+/g, ' ').trim(); }
   function optT(q, k) { var v = q.v[k], a = v[0].replace(/```\w*/g, '').replace(/\s*\n\s*/g, ' ').replace(/\*\*/g, '').trim(); return a + (v[1] ? ' (' + v[1] + ')' : ''); }
-  function optLine(q, k) { var w = q.v[k][0].slice(0, 40), r = (q.v[k][1] || '~~~~').slice(0, 40), l = String(q.ex || '').split('\n').filter(function (z) { return /^[—-]/.test(z) && (z.indexOf(w) >= 0 || z.indexOf(r) >= 0); })[0]; return l ? strip(l).replace(/^«.*?»:?\s*/, '') : ''; }
+  /* пояснение к неверному варианту: своё (wo) или из общего разбора; «!» — вариант выдуманный */
+  function made(q, k) { return !!(q.wo && q.wo[k - 1] && q.wo[k - 1][0] === '!'); }
+  function optLine(q, k) { if (q.wo && q.wo[k - 1]) { var o = q.wo[k - 1]; return made(q, k) ? '**Выдуманный вариант.** ' + o.slice(1) : o; } var w = q.v[k][0].slice(0, 40), r = (q.v[k][1] || '~~~~').slice(0, 40), l = String(q.ex || '').split('\n').filter(function (z) { return /^[—-]/.test(z) && (z.indexOf(w) >= 0 || z.indexOf(r) >= 0); })[0]; return l ? strip(l).replace(/^«.*?»:?\s*/, '') : ''; }
   function trapOf(q) { var m = String(q.ex || '').match(/^Ловушк[^:]*: ?(.+)$/m); return m ? m[1] : ''; }
-  function whyOf(q) { var m = String(q.ex || '').match(/^Почему верно: ?([\s\S]+?)(?=\n(?:Ловушк|Почему не|[—-] )|$)/m); return (m ? m[1] : first(q.ex)).replace(/\s*\n\s*/g, ' ').trim(); }
+  function whyOf(q) { if (q.why) return q.why; var m = String(q.ex || '').match(/^Почему верно: ?([\s\S]+?)(?=\n(?:Ловушк|Почему не|[—-] )|$)/m); return (m ? m[1] : first(q.ex)).replace(/\s*\n\s*/g, ' ').trim(); }
   function optWhy(q, k) { if (!k) return '**' + optT(q, 0).slice(0, 120) + '** — верно. ' + whyOf(q); var l = optLine(q, k), t = trapOf(q), w = q.v[k][0].split(/\s+/).filter(function (z) { return z.length > 3; })[0]; return '**' + optT(q, k).slice(0, 120) + '** — не подходит. ' + (l || (t && w && t.toLowerCase().indexOf(w.slice(0, 6).toLowerCase()) >= 0 ? t : 'Вопрос про другое: верно «' + optT(q, 0).slice(0, 90) + '». ' + whyOf(q))); }
   /* пример кода к вопросу: каждая строка пояснена, зелёная строка — сам ответ, в конце связь с вопросом */
   function exSteps(q) {
@@ -473,14 +477,14 @@
   }
   function showEx() { ls.steps.splice.apply(ls.steps, [ls.k, 1].concat(exSteps(Q()))); tellStep(); }
   function over(s, q) {
-    var bd = $('.bd'); if (s.b) bd.insertAdjacentHTML('beforeend', '<div class="ov lec">' + U.md(s.b) + '</div>'); if (s.pair) { bd.insertAdjacentHTML('beforeend', pairHtml(q)); setTimeout(function () { fitPair(); }, 0); fitPair(); } if (s.x == null) return; var P = C.S[ls.s].pr[q.pr[0]], A = q.pr[1] - 1;
+    var bd = $('.bd'); if (s.b) bd.insertAdjacentHTML('beforeend', '<div class="ov lec">' + U.md(s.b) + '</div>'); if (s.pair) { bd.insertAdjacentHTML('beforeend', pairHtml(q)); setTimeout(function () { fitPair(); }, 0); fitPair(); } if (s.vr) { bd.insertAdjacentHTML('beforeend', vrHtml(q)); setTimeout(fitVr, 0); fitVr(); } if (s.x == null) return; var P = C.S[ls.s].pr[q.pr[0]], A = q.pr[1] - 1;
     bd.insertAdjacentHTML('beforeend', '<div class="ov exv"><div class="exq">' + esc(stemT(q)) + ' <b>→ ' + esc(optT(q, 0).slice(0, 140)) + '</b></div><div class="exc">' + P.map(function (z, i) { return '<div class="' + (i === A ? 'ans ' : '') + (i === s.x ? 'cur ' : '') + '"><i>' + (i + 1) + '</i><code>' + esc(z[0]) + '</code>' + (i === A ? '<em>← ответ здесь</em>' : '') + '</div>'; }).join('') + '</div></div>');
     var c = bd.querySelector('.exc .cur') || bd.querySelector('.exc .ans'), o = bd.querySelector('.exv'); if (c) o.scrollTop = Math.max(0, c.offsetTop - o.clientHeight / 2);
   }
   function tellSteps(q) {
     var a = [{ t: (/```|\n/.test(q.q) && q.q.length > 60 ? 'Смотри код на доске. ' : '') + stemT(q), h: 'q0' }, { t: 'Варианты на доске. Подумай, какой бы выбрал.', h: 'q' }, { t: 'Верный ответ: **' + optT(q, 0).slice(0, 220) + '**.', h: 'ok' }], w = whyOf(q), fr = LES.frag(ls.s, q), bad = [];
     if (w) a.push({ t: w, h: 'ok' }); if (q.nt) a.push({ t: '**Вопрос неточный.** ' + q.nt + ' Но на экзамене, скорее всего, ждут ответ из базы.', h: 'ok' }); if (q.orig) a.push({ t: 'Этот вопрос поправлен: в файле была опечатка или не хватало вариантов. Как было, покажет значок ✎ сверху.', h: 'ok' }); if (fr && ls.s !== 'cpp') steps(fr.best).slice(0, 2).forEach(function (z) { if (z.t !== w) a.push({ t: z.t, b: z.b, h: 'ok' }); });
-    q.v.forEach(function (_, k) { var l = k && optLine(q, k); if (l) bad.push('**' + optT(q, k).slice(0, 60) + '** — ' + l); }); if (bad.length) { for (var i = 0; i < bad.length; i += 2) a.push({ t: (i ? '' : 'Почему не другие. ') + bad.slice(i, i + 2).join(' '), h: 'no' }); } else if (trapOf(q)) a.push({ t: 'Не перепутай: ' + trapOf(q), h: 'no' });
+    if (q.why && detail(q)) a.push({ t: detail(q), h: 'ok' }); if (hasWo(q)) a.push({ t: 'Все варианты на доске: почему подходит или нет.', h: 'ok', vr: 1 }); else if (trapOf(q)) a.push({ t: 'Не перепутай: ' + trapOf(q), h: 'no' });
     if (pg(q)) a.push(pairStep(q)); if (C.S[ls.s].pr && q.pr) { a.push({ t: 'Хочешь, покажу на примере кода и объясню, где тут ответ?', h: 'ok', offer: 1 }); } a.push({ t: 'Запомни так: ' + stemT(q).replace(/[:?.…\s]+$/, '') + ' → **' + optT(q, 0).slice(0, 160) + '**.', h: 'ok' }); if (canTry(q)) a.push({ t: 'Хочешь, покажу это на практике?', h: 'ok', show: 1 }); a[a.length - 1].last = 1; return a;
   }
   function tell(q, x, atEnd) { ls.state = 'tell'; ls.steps = tellSteps(q); ls.k = atEnd ? ls.steps.length - 1 : 0; tellStep(); fit(); }
@@ -494,9 +498,15 @@
   /* после ответа: любой вариант можно спросить */
   function askOpt(k) { var q = Q(); ls.opt = k; $$('.bb [data-a]').forEach(function (b) { b.classList.toggle('cur', +b.getAttribute('data-a') === k); }); say(U.inl(optWhy(q, k)), '<button data-nx><kbd>Enter</kbd> дальше</button>' + keysRev(q)); wire(); fit(); }
   function keysRev(q) { var x = ls.S.it[ls.S.i]; return (x.a === 0 && x.g === 2 && !x.re && x.prev != null ? '<button data-gu><kbd>U</kbd> угадал</button>' : '') + '<button data-d><kbd>E</kbd> ' + (x.a === 0 && !ls.exp ? 'почему так' : 'подробнее') + '</button>' + (pg(Q()) && !(ls.steps || []).some(function (s) { return s.pair; }) ? '<button data-pq><kbd>X</kbd> похожие</button>' : ''); }
+  function hasWo(q) { return q.v.some(function (_, k) { return k && optLine(q, k); }); }
+  function detail(q) { if (q.why && /[=:]/.test(q.why)) return ''; var t = String(q.ex || '').split('\n').filter(function (l) { return l && !/^(Почему|Ловушк|Как в тесте|[—-] )/.test(l); }).join(' ').trim(); return t.length > 12 && t.length < 330 && /[0-9=⊕]/.test(t) ? 'Расчёт: ' + t : ''; }
+  function vrHtml(q) {
+    var x = ls.S.it[ls.S.i], o = (x.ord && x.ord.length === q.v.length ? x.ord : q.v.map(function (_, i) { return i; })); return '<div class="ov vrv">' + o.map(function (k, i) { var m = k && made(q, k), t = k ? optLine(q, k).replace(/^\*\*Выдуманный вариант\.\*\* ?/, '') : whyOf(q); return '<div class="' + (k ? 'n' : 'y') + (k && x.a === k ? ' my' : '') + '"><i>' + (k ? '✕' : '✓') + '</i><div><b>' + (i + 1) + '. ' + esc(optT(q, k).slice(0, 110)) + '</b>' + (m ? '<em>выдуманный</em>' : '') + (k && x.a === k ? '<em class="me">твой</em>' : '') + '<p>' + U.inl(t) + '</p></div></div>'; }).join('') + '</div>';
+  }
+  function fitVr() { var e = $('.vrv'); if (!e) return; for (var f = 18; f >= 12; f -= .5) { e.style.fontSize = f + 'px'; if (e.scrollHeight <= e.clientHeight + 1) break; } }
   function showPair() { if (ls.state !== 'rev' || !pg(Q())) return; ls.steps = [pairStep(Q())]; ls.k = 0; step(); fit(); }
   function wire() { if ($('[data-pq]')) $('[data-pq]').onclick = showPair;  if ($('[data-nx]')) $('[data-nx]').onclick = enter; if ($('[data-gu]')) $('[data-gu]').onclick = guessed; if ($('[data-d]')) $('[data-d]').onclick = explain; }
-  function explain() { if (ls.state !== 'rev') return; var q = Q(), x = ls.S.it[ls.S.i]; if (x.a === 0 && !ls.exp) { ls.exp = 1; ls.steps = tellSteps(q).slice(2).reduce(function (a, s) { return a.concat(s.offer ? exSteps(q) : s.show ? [] : [s]); }, []).map(function (s) { return { t: s.t, b: s.b, x: s.x, pair: s.pair }; }); ls.k = 0; return step(); } topicTalk(); }
+  function explain() { if (ls.state !== 'rev') return; var q = Q(), x = ls.S.it[ls.S.i]; if (x.a === 0 && !ls.exp) { ls.exp = 1; ls.steps = tellSteps(q).slice(2).reduce(function (a, s) { return a.concat(s.offer ? exSteps(q) : s.show ? [] : [s]); }, []).map(function (s) { return { t: s.t, b: s.b, x: s.x, pair: s.pair, vr: s.vr }; }); ls.k = 0; return step(); } topicTalk(); }
   /* ---------- маршруты и клавиши ---------- */
   G.route = function (p, S) {
     G.leave(); if (p[0] === 'hall') { G.hall(); return true; } if (p[0] === 'f' && S) { G.lib(S); return true; } if (p[0] === 's' && S) { if (sc && !sc.klass) ls = null; DD.body.classList.remove('paper'); G.lesson(S); return true; }

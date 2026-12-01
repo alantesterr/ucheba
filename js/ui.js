@@ -61,6 +61,7 @@
   };
   /* пояснение; строку про выбранный неверный вариант поднимаем наверх */
   U.why = function (q, k) {
+    if (q.wo) { var ln = function (i) { var o = q.wo[i - 1] || '', m = o[0] === '!'; return (m ? '<b>Выдуманный вариант.</b> ' : '') + inl(m ? o.slice(1) : o); }, why = q.why || String(q.ex || '').split('\n')[0]; return (k > 0 ? '<div class="box">Твой ответ «' + esc(q.v[k][0].slice(0, 90)) + '»: ' + ln(k) + '</div>' : '') + '<p><b>Почему верно.</b> ' + inl(why) + '</p><ul>' + q.v.map(function (v, i) { return i && i !== k ? '<li><b>' + esc(v[0].slice(0, 90)) + '</b> — ' + ln(i) + '</li>' : ''; }).join('') + '</ul>' + (/[0-9]/.test(q.ex || '') && q.why ? '<details><summary>подробнее</summary>' + U.md(q.ex) + '</details>' : ''); }
     var L = q.ex.split('\n'), my = null;
     if (k > 0) {
       var w = q.v[k][0].slice(0, 40), w2 = (q.v[k][1] || '~~').slice(0, 40);
@@ -136,10 +137,10 @@
     if (e.data.lab === 'answer') U.labAns = e.data.k;
     if (e.data.lab === 'done') { var c = 0; (e.data.ids || []).forEach(function (i) { if (!st.labs[i]) { st.labs[i] = C.day(); c++; } }); if (c) { var t = C.today(); t.n++; t.ok++; C.save(); } }
   });
-  U.demo = function (s, q, my, cb) { U.labAns = null; try { var tq = U.tq(q); if (my != null) tq.my = my; sessionStorage.setItem('study-try', JSON.stringify(tq)); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=44#try=1&s=' + s, function () { var k = U.labAns; U.labAns = null; if (cb && k != null) cb(k); }); };
+  U.demo = function (s, q, my, cb) { U.labAns = null; try { var tq = U.tq(q); if (my != null) tq.my = my; sessionStorage.setItem('study-try', JSON.stringify(tq)); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=48#try=1&s=' + s, function () { var k = U.labAns; U.labAns = null; if (cb && k != null) cb(k); }); };
   U.lab = function (s, id, cb) {
     var own = st.own.lab.filter(function (x) { return x.id === id; })[0]; if (own) return ownLab(s, own, cb);
-    frame('lab/index.html?v=44#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
+    frame('lab/index.html?v=48#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
       if (!id || !cb) return; if (st.labs[id]) return cb(true);
       var d = dlg('Лаба сделана?', '<p>Автопроверка её пока не засчитала.</p><div class="row"><button class="btn" data-n>Ещё нет</button><button class="btn p" data-y>Да, сделал</button></div>');
       $('[data-n]', d).onclick = function () { d.close(); cb(false); };

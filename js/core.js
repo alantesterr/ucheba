@@ -2,7 +2,7 @@
 (function () {
   var C = window.C = { S: {}, order: ['phil', 'cpp', 'io', 'ict', 'arch'], name: { cpp: 'C++', phil: 'Философия', arch: 'Архитектура', ict: 'ИКТ', io: 'ИО' } };
   var KEY = 'study-v1', DAY = 864e5;
-  var def = { v: 1, c: {}, days: {}, exams: {}, edits: {}, hide: {}, own: { q: [], lab: [] }, labs: {}, pairs: {}, plan: null, set: { size: 15, ru: false, theme: '', rest: true, side: 1 } };
+  var def = { v: 1, c: {}, days: {}, exams: {}, edits: {}, hide: {}, own: { q: [], lab: [] }, labs: {}, pairs: {}, plan: null, set: { size: 15, ru: false, theme: '', rest: true, rf: 0 } };
   try { C.st = Object.assign(JSON.parse(JSON.stringify(def)), JSON.parse(localStorage.getItem(KEY) || '{}')); C.st.set = Object.assign({}, def.set, C.st.set); } catch (e) { C.st = JSON.parse(JSON.stringify(def)); }
   C.save = function () { try { localStorage.setItem(KEY, JSON.stringify(C.st)); } catch (e) { C.saveFail = true; } };
   C.day = function (d) { d = d ? new Date(d) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };

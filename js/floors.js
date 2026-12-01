@@ -44,22 +44,22 @@
   F.stage = function (s) { var l = C.left(s); return l == null ? 1 : l < 0 ? 4 : l <= 1 ? 3 : l <= 4 ? 2 : 1; };
   F.leftText = function (s) { var l = C.left(s); return l == null ? '' : l < 0 ? 'сдан' : l === 0 ? 'сегодня' : l === 1 ? 'завтра' : plural(l, 'день', 'дня', 'дней'); };
   C.plan = function () {
-    var k = C.day(), v = 'f' + C.order.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
+    var k = C.day(), v = 'r' + C.order.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
     var b = [];
     C.order.forEach(function (s) {
       var l = C.left(s), g = F.stage(s); if (g === 4) return;
       if (F.errs(s).length >= 4) b.push({ s: s, t: 'err' });
-      if (l !== 0) { var L = F.list(s, 'test').filter(function (f) { return !F.done(f); }), n = Math.min(L.length, 6, l == null ? 1 : Math.ceil(L.length / Math.max(1, l - 4))); L.slice(0, n).forEach(function (f) { b.push({ s: s, t: 'floor', k: f.k }); }); }
-      if (C.due(C.items(s)).length >= 6) b.push({ s: s, t: 'rep' });
+      if (l !== 0) { var a = F.all(s, 'test'), w = a.length - F.okn(a), due = C.due(a).length; b.push({ s: s, t: 'rand', n: Math.max(10, Math.min(60, Math.ceil(w / Math.max(1, (l == null ? 24 : l) - 4)) + Math.min(15, due))) }); }
       if (l === 3 || l === 1) b.push({ s: s, t: 'exam' });
     });
     var o = ['phil', 'arch', 'io', 'phil', 'cpp'].filter(function (s) { return F.stage(s) !== 4; }), dn = Math.floor(new Date(k + 'T12:00').getTime() / DAY), x = o.length ? o[dn % o.length] : '';
     if (x) { var f = F.next(x, 'open'); if (f) b.push({ s: x, t: 'open', k: f.k, opt: 1 }); }
     st.plan = { d: k, v: v, b: b }; C.save(); return st.plan;
   };
-  F.bdone = function (b) { return !!b.done || ((b.t === 'floor' || b.t === 'open') && F.done(F.list(b.s, b.t === 'open' ? 'open' : 'test')[b.k] || { qs: [] })) || (b.t === 'err' && !F.errs(b.s).length); };
-  F.bname = function (b) { return b.t === 'floor' ? 'Урок ' + (b.k + 1) : b.t === 'open' ? (b.s === 'phil' ? 'Письменно' : 'Своими словами') + ', урок ' + (b.k + 1) : b.t === 'err' ? 'Полка ошибок' : b.t === 'rep' ? 'Повторение' : 'Пробный экзамен'; };
+  F.bdone = function (b) { return !!b.done || (b.t === 'rand' && (C.today().s[b.s] || 0) >= b.n) || ((b.t === 'floor' || b.t === 'open') && F.done(F.list(b.s, b.t === 'open' ? 'open' : 'test')[b.k] || { qs: [] })) || (b.t === 'err' && !F.errs(b.s).length); };
+  F.bname = function (b) { return b.t === 'rand' ? 'Случайные, ' + Math.min(b.n, C.today().s[b.s] || 0) + ' из ' + b.n : b.t === 'floor' ? 'Урок ' + (b.k + 1) : b.t === 'open' ? (b.s === 'phil' ? 'Письменно' : 'Своими словами') + ', урок ' + (b.k + 1) : b.t === 'err' ? 'Полка ошибок' : b.t === 'rep' ? 'Повторение' : 'Пробный экзамен'; };
   F.run = function (b) {
+    if (b.t === 'rand') return G.rand(b.s);
     if (b.t === 'floor') return F.go(b.s, 'test', b.k); if (b.t === 'open') return F.go(b.s, 'open', b.k);
     var o = { s: b.s, block: b, back: '#/f/' + b.s, label: F.bname(b), prep: b.t === 'exam' ? null : LES.prep(b.s) };
     if (b.t === 'err') { var e = F.errs(b.s), t = e.filter(function (q) { return q.v; }); if (!e.length) return; o.qs = C.shuf(t.length ? t : e).slice(0, 15); o.open = !t.length; }
@@ -80,8 +80,8 @@
     else h += '<p>План выполнен. Теперь отдых и сон: во сне память закрепляется.</p>';
     C.order.forEach(function (s) {
       var a = F.all(s, 'test'), g = F.stage(s), bl = B.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return x.b.s === s; }), L = F.list(s, 'test'), fl = L.filter(F.done).length;
-      h += '<section class="card sub ' + s + '"><button class="prh plain" data-go="#/f/' + s + '"><b>' + C.name[s] + '</b><b>' + F.pct(a) + '%</b></button>' + F.meter(a) + '<p class="sm mut">' + (st.exams[s] ? 'экзамен ' + F.date(s) + ', ' + F.leftText(s) + ' · ' : '') + 'уроков пройдено ' + fl + ' из ' + L.length + '</p>';
-      if (st.exams[s] && g < 4) h += '<ol class="stages">' + [['Новое', 'до ' + F.date(s, -5), 'все уроки'], ['Закрепить', F.date(s, -4) + ' – ' + F.date(s, -2), 'ошибки, повтор'], ['Проверка', F.date(s, -1), 'пробный экзамен']].map(function (x, i) { return '<li class="' + (i + 1 < g ? 'd' : i + 1 === g ? 'c' : '') + '"' + (i + 1 === g ? ' aria-current="step"' : '') + '><b>' + x[0] + '</b><span>' + x[1] + '</span><span>' + x[2] + '</span></li>'; }).join('') + '</ol>';
+      h += '<section class="card sub ' + s + '"><button class="prh plain" data-go="#/f/' + s + '"><b>' + C.name[s] + '</b><b>' + F.pct(a) + '%</b></button>' + F.meter(a) + '<p class="sm mut">' + (st.exams[s] ? 'экзамен ' + F.date(s) + ', ' + F.leftText(s) + ' · ' : '') + 'верно ' + F.okn(a) + ' из ' + a.length + '</p>';
+      if (st.exams[s] && g < 4) h += '<ol class="stages">' + [['Новое', 'до ' + F.date(s, -5), 'все вопросы'], ['Закрепить', F.date(s, -4) + ' – ' + F.date(s, -2), 'ошибки, повтор'], ['Проверка', F.date(s, -1), 'пробный экзамен']].map(function (x, i) { return '<li class="' + (i + 1 < g ? 'd' : i + 1 === g ? 'c' : '') + '"' + (i + 1 === g ? ' aria-current="step"' : '') + '><b>' + x[0] + '</b><span>' + x[1] + '</span><span>' + x[2] + '</span></li>'; }).join('') + '</ol>';
       if (bl.length) h += '<div class="chips2">' + bl.map(function (x) { var d = F.bdone(x.b); return '<button class="chip' + (d ? ' dn' : '') + '" data-b="' + x.i + '">' + (d ? '✓ ' : '') + F.bname(x.b) + (x.b.opt ? ' (доп.)' : '') + '</button>'; }).join('') + '</div>';
       h += '</section>';
     });

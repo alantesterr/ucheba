@@ -51,8 +51,8 @@
   function phase(s) { var l = C.left(s); if (l == null || l < 0 || l > 3) return 0; var d = at(l - 3); d.setHours(4, 0, 0, 0); return d.getTime(); }
   F.rep = function (s) { var p = phase(s); return p ? F.all(s, 'test').filter(function (q) { var c = st.c[q.id]; return !c || c.seen < p; }) : null; };
   F.calc = function () {
-    var pw = habit(false), pe = habit(true), we = wkend(at(0)), sub = C.order.filter(function (s) { var l = C.left(s); return l == null || l > 0; }).sort(function (a, b) { var x = C.left(a), y = C.left(b); return (x == null ? 99 : x) - (y == null ? 99 : y); }), exd = {}, learn = [], rep = [], cum = 0, rate = 0;
-    C.order.forEach(function (s) { if (st.exams[s]) exd[st.exams[s]] = 1; });
+    var pw = habit(false), pe = habit(true), we = wkend(at(0)), sub = C.main.filter(function (s) { var l = C.left(s); return l == null || l > 0; }).sort(function (a, b) { var x = C.left(a), y = C.left(b); return (x == null ? 99 : x) - (y == null ? 99 : y); }), exd = {}, learn = [], rep = [], cum = 0, rate = 0;
+    C.main.forEach(function (s) { if (st.exams[s]) exd[st.exams[s]] = 1; });
     sub.forEach(function (s) {
       var l = C.left(s); if (l != null && l <= 3) return rep.push({ s: s, l: l, rem: F.rep(s).length });
       var a = F.all(s, 'test'), need = 0, nw = 0; a.forEach(function (q) { var c = st.c[q.id]; if (!c) { need += 1.25; nw++; } else if (c.err || c.b < 2) need += .25; }); var E = 0; for (var i = 0; i < (l == null ? 24 : l) - 3; i++) { var d = at(i); E += wkend(d) ? pe : i === 0 ? 1 : exd[C.day(d)] ? pw * .4 : pw; }
@@ -66,11 +66,11 @@
     var sum = 0; Object.keys(n).forEach(function (s) { if (n[s] < 1) delete n[s]; else sum += n[s]; }); return { n: n, sum: sum, we: we, rep: rep, min: Math.max(5, Math.round(sum * (st.sec || 24) / 60 / 5) * 5) };
   };
   C.plan = function () {
-    var k = C.day(), v = 'r' + C.order.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
+    var k = C.day(), v = 's' + C.main.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
     var b = [], K = F.calc(), sub = Object.keys(K.n).sort(function (a, c) { return (C.left(a) == null ? 99 : C.left(a)) - (C.left(c) == null ? 99 : C.left(c)); });
     sub.forEach(function (s) { b.push({ s: s, t: 'rand', n: K.n[s] + (C.today().s[s] || 0) }); });
-    C.order.forEach(function (s) { var l = C.left(s); if (l === 3 || l === 1) b.push({ s: s, t: 'exam' }); });
-    var o = ['phil', 'arch', 'io', 'phil', 'cpp'].filter(function (s) { return F.stage(s) !== 4; }), dn = Math.floor(new Date(k + 'T12:00').getTime() / DAY), x = o.length ? o[dn % o.length] : '';
+    C.main.forEach(function (s) { var l = C.left(s); if (l === 3 || l === 1) b.push({ s: s, t: 'exam' }); });
+    var o = ['phil', 'arch', 'phil', 'cpp'].filter(function (s) { return F.stage(s) !== 4; }), dn = Math.floor(new Date(k + 'T12:00').getTime() / DAY), x = o.length ? o[dn % o.length] : '';
     if (x && !K.we) { var z = F.next(x, 'open'); if (z) b.push({ s: x, t: 'open', k: z.k, opt: 1 }); }
     st.plan = { d: k, v: v, b: b, sum: K.sum, min: K.min, we: K.we, rep: K.rep.map(function (x) { return x.s; }) }; C.save(); return st.plan;
   };
@@ -122,7 +122,7 @@
     var B = C.plan().b, main = B.filter(function (b) { return !b.opt; }), dn = main.filter(F.bdone).length, nx = F.nextBlock(), h = '<h1 class="hi">' + (nx ? 'Сегодня: ' + dn + ' из ' + main.length : 'На сегодня всё') + '</h1>';
     if (nx) h += '<button class="btn p w contb" id="start">' + C.name[nx.s] + ': ' + F.bname(nx).toLowerCase() + '</button>';
     h += '<p>' + F.todayText() + '</p>'; if (!nx) h += '<p>План выполнен. Теперь отдых и сон: во сне память закрепляется.</p>';
-    C.order.forEach(function (s) {
+    C.main.forEach(function (s) {
       var a = F.all(s, 'test'), g = F.stage(s), bl = B.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return x.b.s === s; }), L = F.list(s, 'test'), fl = L.filter(F.done).length;
       h += '<section class="card sub ' + s + '"><button class="prh plain" data-go="#/f/' + s + '"><b>' + C.name[s] + '</b><b>' + F.pct(a) + '%</b></button>' + F.meter(a) + '<p class="sm mut">' + (st.exams[s] ? 'экзамен ' + F.when(s) + ' · ' : '') + 'верно ' + F.okn(a) + ' из ' + a.length + '</p>';
       if (st.exams[s] && g < 4) h += '<ol class="stages">' + [['Новое', 'до ' + F.date(s, -5), 'все вопросы'], ['Закрепить', F.date(s, -4) + ' – ' + F.date(s, -2), 'ошибки, повтор'], ['Проверка', F.date(s, -1), 'пробный экзамен']].map(function (x, i) { return '<li class="' + (i + 1 < g ? 'd' : i + 1 === g ? 'c' : '') + '"' + (i + 1 === g ? ' aria-current="step"' : '') + '><b>' + x[0] + '</b><span>' + x[1] + '</span><span>' + x[2] + '</span></li>'; }).join('') + '</ol>';

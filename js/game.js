@@ -277,9 +277,9 @@
     say(S.exam ? 'Экзамен окончен. Esc — в зал.' : (n ? 'Назови вслух три вещи, которые сейчас узнал. ' : '') + cat + FUN.rest(), '<button data-nx><kbd>Enter</kbd> ' + nt + '</button>'); $('[data-nx]').onclick = next; fit();
   }
   function tool(k) {
-    if (live()) return; var q = Q(); if (!q) return; snd.pick(); R.sync(ls.s);
+    if (live()) return; var q = Q(), x = ls.S.it[ls.S.i]; if (!q) return; snd.pick(); R.sync(ls.s);
     if (k === 'g') R.g('google', ''); else if (k === 'p') { st.set.ru = !st.set.ru; C.save(); ask(); } else if (k === 'l') R.lecture(q); else if (k === 'n') { var n = board('Моя заметка', '<textarea id="nt" aria-label="Заметка">' + esc(st.notes[q.id] || '') + '</textarea><button class="btn p w contb" id="ok">Сохранить</button>'); n.querySelector('#nt').focus(); n.querySelector('#ok').onclick = function () { st.notes[q.id] = n.querySelector('#nt').value.trim(); C.save(); n.close(); ls.kq = null; if (ls.state !== 'read') ask(); }; }
-    else if (k === 'r' && canTry(q)) U.demo(ls.s, q);
+    else if (k === 'r' && canTry(q)) U.demo(ls.s, q, ls.s === 'cpp' ? x.a : null, function (a) { if (Q() === q && x.a == null && ls.state === 'q') { x.peek = 1; answer(a); } });
   }
   R.lecture = function (q) { var k = C.src(ls && sc && sc.klass ? ls.s : st.room.cur, q), x = ls && ls.S.it[ls.S.i]; if (!k || !k.t.secs) return U.toast('Лекции по этой теме нет'); if (ls && live()) return; if (x && x.a == null && x.g == null) { x.peek = 1; C.save(); } if (k.i < 0) k.i = 0; var fr = LES.frag(st.room.cur, q); G.book(st.room.cur, k.t.n, k.i, { mark: fr ? fr.best : '' }); };
 

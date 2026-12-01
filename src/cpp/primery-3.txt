@@ -1,0 +1,280 @@
+# видимость
+Button1->Hide(); /// Спрятать. То же, что Visible = false.
+Button1->Show(); /// Показать. То же, что Visible = true.
+Button1->Visible = false; /// Свойство: видно или нет.
+c374@1 Hide() делает компонент невидимым.
+c375@2 Show() ставит Visible = true.
+c412@3 Visible решает, показывать ли кнопку.
+c438@3 Visible: видно компонент на форме или нет.
+
+# кнопка
+Button1->Caption = "OK"; /// Текст на кнопке.
+Button1->Enabled = false; /// Серая, нажать нельзя.
+Button1->Cancel = true; /// Сработает по Esc.
+Button1->Font->Size = 14; /// Шрифт: размер, имя, стиль.
+Button1->ParentFont = true; /// Шрифт взять у формы.
+Button1->Caption = ""; /// Пустая строка: текста нет.
+c387@1 Надпись на компоненте — Caption.
+c407@1 Текст на кнопке — Caption.
+c433@1 Caption задаёт текст на самой кнопке.
+c444@1 Caption ставит текст компонента.
+c507@1 Текст на поверхности кнопки — Caption.
+c391@2 Доступна ли кнопка, решает Enabled (в тесте Enable).
+c409@2 Enabled = false: кнопка серая и не нажимается.
+c435@2 Enabled — флаг «можно нажать или нет».
+c410@3 Cancel = true: кнопка нажмётся по Esc.
+c436@3 Cancel связывает кнопку с клавишей Esc.
+c413@4 Шрифт настраивают через Font.
+c439@4 В Font меняют имя шрифта, размер и стиль.
+c383@4 Размер текста лежит в Font->Size.
+c414@5 ParentFont = true: кнопка берёт шрифт у родителя.
+c440@5 ParentFont = true: шрифт как у формы или панели.
+c518@6 Текст стал пустым, и надпись с кнопки пропала.
+
+# размеры и место
+int w = Button1->Width; /// Width — целое число.
+Button1->Width = 150; /// Ширина 150 пикселей.
+Label1->Height += 20; /// Высота стала больше на 20.
+Button1->Top = 40; /// 40 пикселей от верха формы.
+Button1->Left = 60; /// 60 пикселей от левого края.
+int c = Panel1->ClientWidth; /// Место внутри панели, без рамок.
+c382@1 Width и Height — целые, тип int.
+c388@2 Ширина — Width.
+c449@2 Ширину из кода задают через Width.
+c389@3 Высота — Height.
+c450@3 Высоту из кода задают через Height.
+c451@2 Ровно эта строка: стрелка ->, Width, 150.
+c452@3 += 20 прибавляет к нынешней высоте.
+c392@4 Отступ сверху — Top.
+c431@4 Расстояние от верха формы — Top.
+c457@4 Вертикальное место (Y) — Top.
+c393@5 Отступ слева — Left.
+c430@5 Расстояние от левого края — Left.
+c456@5 Горизонтальное место (X) — Left.
+c453@2 Width есть у всех видимых, потому что они унаследовали его от TControl.
+c454@6 Место внутри рамок — ClientWidth.
+c455@2 150 здесь — пиксели.
+
+# мышь события
+void __fastcall TForm1::Button1MouseDown(TObject *Sender, TMouseButton Button, TShiftState Shift, int X, int Y) /// Кнопку мыши нажали (и держат).
+{
+if (Shift.Contains(ssShift)) Caption = "Shift"; /// В наборе Shift есть ssShift?
+if (Shift.Contains(ssAlt)) Caption = "Alt"; /// А ssAlt?
+}
+void __fastcall TForm1::Button1MouseUp(TObject *Sender, TMouseButton Button, TShiftState Shift, int X, int Y) /// Кнопку мыши отпустили.
+{ Caption = "Up"; }
+c395@1 Нажали, но не отпустили: OnMouseDown.
+c445@1 Нажали мышь над компонентом: OnMouseDown, а в скобках его параметры.
+c396@3 Смотрим, есть ли в аргументе Shift значение ssShift.
+c397@4 Для Alt: Shift.Contains(ssAlt).
+c398@6 Отпустили: OnMouseUp.
+
+# движение мыши
+void __fastcall TForm1::Label1MouseMove(TObject *Sender, TShiftState Shift, int X, int Y) /// Вызывается много раз, пока мышь едет.
+{
+Caption = IntToStr(X) + ":" + IntToStr(Y); /// X и Y: где мышь внутри компонента.
+if (Shift.Contains(ssLeft)) Label1->Caption = "levaya"; /// Левая кнопка зажата.
+Label1->Font->Color = clRed; /// Красный текст.
+Label1->Cursor = crHandPoint; /// Курсор-рука.
+Label1->Repaint(); /// Перерисовать сейчас же.
+}
+void __fastcall TForm1::Label1MouseLeave(TObject *Sender) /// Мышь ушла с компонента.
+{ Label1->Font->Color = clBlack; } /// Вернули цвет.
+c399@1 Мышь двигают над компонентом: OnMouseMove.
+c446@1 Движение мыши над компонентом: OnMouseMove с параметрами Sender, Shift, X, Y.
+c458@1 Срабатывает снова и снова, пока мышь движется: OnMouseMove.
+c459@3 Две координаты: X и Y.
+c460@4 В Shift лежит, что зажато: Shift, Ctrl, Alt, кнопки мыши.
+c472@4 Зажата ли левая кнопка: Shift.Contains(ssLeft).
+c468@5 Цвет текста: Label1->Font->Color = clRed.
+c469@6 Вид курсора меняет Cursor.
+c480@7 Сразу перерисовать — Repaint().
+c470@9 Чтобы вернуть цвет, нужен OnMouseLeave: мышь ушла.
+c461@1 Это событие придёт, только если Label1->Enabled = true. Отключённый компонент мышь не замечает.
+c463@3 Ширина 100, а счёт X с нуля: 0..99. Поэтому самое большое 99.
+
+# sender
+void __fastcall TForm1::AllMouseMove(TObject *Sender, TShiftState Shift, int X, int Y) /// Один обработчик на несколько компонентов.
+{
+TButton *b = dynamic_cast<TButton*>(Sender); /// Пробуем считать Sender кнопкой.
+if (b) b->Caption = "Ya knopka"; /// Получилось: это кнопка.
+if (dynamic_cast<TEdit*>(Sender)) Caption = "Edit"; /// Это поле ввода?
+if (dynamic_cast<TLabel*>(Sender)) Caption = "Label"; /// Это надпись?
+}
+c462@3 Sender приводят к нужному классу: dynamic_cast<TButton*>(Sender).
+c484@5 Проверяют, кто пришёл: dynamic_cast к TEdit и к TLabel.
+
+# мышь вид
+void __fastcall TForm1::Button1MouseMove(TObject *Sender, TShiftState Shift, int X, int Y) /// Мышь над кнопкой.
+{
+Button1->Color = clYellow; /// Цвет фона.
+Button1->Hint = "Podskazka"; /// Текст подсказки.
+Button1->ShowHint = true; /// Разрешили показывать.
+Button1->Height = 50 - Y; /// Чем ниже мышь (Y больше), тем меньше высота.
+Button1->Left = Button1->Left + X; /// Сдвиг вправо на X.
+Button1->Top = Button1->Top + Y; /// Сдвиг вниз на Y.
+}
+c466@3 Чтобы кнопка «подсветилась», меняют Color.
+c467@3 Ровно эта строка: Button1->Color = clYellow;
+c471@5 Нужны оба: Hint (текст) и ShowHint = true (разрешение).
+c483@6 50 - Y: Y растёт вниз, высота уменьшается.
+c486@7 К Left прибавляют X, к Top — Y.
+
+# перетаскивание
+TPoint p = Screen->CursorPos; /// Где мышь на всём экране.
+Button1->Left = p.x - dx; /// dx запомнили в MouseDown: где внутри кнопки взялись.
+Button1->Top = p.y - dy; /// То же по вертикали.
+c487@1 Позиция по экрану (Screen->CursorPos) или разница с местом нажатия: тогда тянется без рывков.
+
+# fmx
+Rectangle1->Fill->Color = claYellow; /// FMX: цвет заливки.
+Rectangle1->Opacity = 0.5; /// FMX: полупрозрачный.
+c464@1 В FireMonkey вместо Color меняют Fill->Color.
+c473@2 Прозрачность — Opacity: 1 видно, 0 не видно.
+
+# перерисовка
+Panel1->BeginUpdate(); /// Пока не перерисовывать.
+Panel1->Color = clYellow; /// Меняем сколько надо.
+Panel1->EndUpdate(); /// Теперь перерисовать один раз.
+Panel1->ParentBackground = false; /// Не брать фон родителя.
+void __fastcall TForm1::FormPaint(TObject *Sender) /// Окно перерисовывается.
+{ Canvas->TextOut(10, 10, "salem"); } /// Рисуем своё.
+c465@1 Между BeginUpdate() и EndUpdate() экран не мигает: перерисовка одна.
+c479@4 При ParentBackground = true компонент берёт цвет родителя, и свой Color не виден.
+c485@5 Своё рисование делают в OnPaint: его вызывают при каждой перерисовке.
+
+# стили
+TStyleManager::TrySetStyle("Windows10"); /// Поменять стиль сразу у всей программы.
+Button1->Color = clRed; /// А так меняется только одна кнопка.
+c482@1 Чтобы поменялось у всех сразу, меняют стиль (TStyleManager), а не Color каждой.
+
+# клавиши
+void __fastcall TForm1::Edit1KeyDown(TObject *Sender, WORD &Key, TShiftState Shift) /// Клавишу нажали, ещё держат.
+{ Caption = "down"; }
+void __fastcall TForm1::Edit1KeyPress(TObject *Sender, char &Key) /// Нажали символ.
+{ if (Key >= '0' && Key <= '9') Key = 0; } /// Цифру съели: в поле она не попадёт.
+void __fastcall TForm1::Edit1KeyUp(TObject *Sender, WORD &Key, TShiftState Shift) /// Клавишу отпустили.
+{ Caption = "up"; }
+c402@1 Нажали и держат: OnKeyDown.
+c448@1 Нажали любую клавишу: OnKeyDown.
+c400@3 Нажали и отпустили: OnKeyPress.
+c420@3 Перехватить каждый символ можно в OnKeyPress.
+c401@5 Отпустили: OnKeyUp.
+c447@5 Отпустили клавишу: OnKeyUp.
+
+# события формы
+void __fastcall TForm1::FormCreate(TObject *Sender) /// Форма создана в памяти.
+{ Caption = "sozdana"; }
+void __fastcall TForm1::FormDeactivate(TObject *Sender) /// Форма потеряла фокус.
+{ Caption = "ne aktivna"; }
+c403@1 Форму создали в памяти: OnCreate.
+c404@3 Форма потеряла фокус: Deactivate.
+
+# edit
+Edit1->Text = "salem"; /// Текст в поле.
+Edit1->ReadOnly = true; /// Смотреть можно, менять рукой нельзя.
+Edit1->MaxLength = 10; /// Не больше 10 символов.
+Edit1->PasswordChar = '*'; /// Вместо букв звёздочки.
+Edit1->TabOrder = 0; /// Первый по клавише Tab.
+Edit1->Height = 100; /// У Edit высота от шрифта.
+c390@1 Строка в поле — Text.
+c415@1 То, что введено в поле, — Text.
+c441@1 В Text лежит сама введённая строка.
+c442@1 Текст вводят в компонент Edit.
+c492@1 Текст поля читают и ставят через Text.
+c416@2 ReadOnly = true: видно, но менять нельзя.
+c421@2 ReadOnly есть у TEdit: только туда вводят текст.
+c501@2 Ответ в базе: ReadOnly = false. (На деле из кода Text меняется и так; ReadOnly мешает только рукам.)
+c417@3 Наибольшая длина — MaxLength.
+c418@4 Символ вместо букв пароля — PasswordChar.
+c422@5 Порядок по Tab — TabOrder.
+c432@5 По Tab попадают в Edit и Button. В Label нельзя, ему порядок не важен.
+c424@6 Высота TEdit зависит от шрифта, 100 не подействует (так в тесте).
+c512@1 Edit однострочный: показывается только первая строка, до переноса.
+
+# change
+void __fastcall TForm1::Edit1Change(TObject *Sender) /// Вызывается при каждом изменении текста.
+{ Label1->Caption = Edit1->Text; } /// Надпись повторяет поле.
+c419@1 Текст изменился: OnChange.
+
+# label
+Label1->Caption = "salem"; /// Текст надписи.
+Label1->Transparent = true; /// Фон прозрачный.
+Label1->Alignment = taCenter; /// Текст по центру.
+Label1->AutoSize = true; /// Ширина сама под текст.
+Label1->Width = 300; /// При AutoSize это не подействует.
+c423@1 У Label и Button текст в Caption, свойства Text у них нет.
+c425@1 Текст надписи — Caption.
+c493@1 Текст Label читают и ставят через Caption.
+c426@2 Прозрачный фон — Transparent.
+c427@3 Выравнивание — Alignment.
+c428@4 Ширина сама под текст — AutoSize.
+c429@5 При AutoSize = true ширину задаёт текст и шрифт, а наши числа не учитываются.
+
+# выделение
+Edit1->SelStart = 0; /// С какого символа выделять.
+Edit1->SelLength = 5; /// Сколько символов.
+Edit1->SelectAll(); /// Выделить всё.
+if (Edit1->SelLength > 0) /// Что-то выделено?
+Edit1->CutToClipboard(); /// Вырезать в буфер.
+Edit1->CopyToClipboard(); /// Копировать в буфер.
+c475@1 Выделение задают двумя: SelStart (откуда) и SelLength (сколько).
+c477@2 Начать с 0 и взять 5: первые пять символов.
+c511@1 Начало выделения — SelStart.
+c513@2 Длина выделения — SelLength.
+c498@3 Выделить всё — SelectAll().
+c519@4 Перед вырезанием проверяют, что выделено: SelLength > 0.
+c509@5 Вырезать — CutToClipboard().
+c508@6 Копировать — CopyToClipboard().
+
+# edit вид
+Edit1->Font->Color = clRed; /// Цвет букв.
+Edit1->Cursor = crIBeam; /// Курсор-палочка для текста.
+Application->Hint = Format("X:%d Y:%d", ARRAYOFCONST((X, Y))); /// Текст подсказки с координатами.
+Application->ActivateHint(Screen->CursorPos); /// Показать её у мыши.
+Edit1->BorderStyle = bsNone; /// Вид рамки поля.
+c476@1 Цвет букв внутри поля — Font->Color.
+c481@2 Edit1->Cursor = crIBeam;
+c478@3 Собрали текст с X и Y, строкой ниже показали его у мыши.
+c474@5 Готовность поля показывают рамкой. В тесте ответ BorderColor (в FMX через стиль); в Builder 6 есть только BorderStyle.
+
+# мемо
+Memo1->Lines->Add("New line"); /// Добавить строку в конец.
+Memo1->Lines->Insert(0, "New first line"); /// Вставить первой (номер 0).
+int n = Memo1->Lines->Count; /// Сколько строк.
+Memo1->Lines->Delete(Memo1->Lines->Count - 1); /// Удалить последнюю: её номер Count - 1.
+Edit1->Text = Memo1->Lines->Strings[0]; /// Первая строка: номер 0.
+Memo1->Lines->Strings[2] = Label1->Caption; /// Третья строка: номер 2.
+Memo1->Lines->Clear(); /// Стереть всё.
+Memo1->ReadOnly = true; /// Руками нельзя, из кода можно.
+c494@1 Текст Memo лежит построчно в Lines.
+c495@1 Добавить в конец — Lines->Add.
+c504@2 Вставить по номеру — Lines->Insert(номер, строка).
+c505@3 Сколько строк — Lines->Count.
+c506@4 Счёт с нуля, поэтому последняя — Count - 1.
+c500@5 Первая строка — Strings[0].
+c515@6 Третья строка имеет номер 2.
+c499@7 Стереть весь текст — Lines->Clear().
+c514@7 Для большого Memo проще всего Lines->Clear().
+c520@8 ReadOnly не даёт писать рукам, код писать может. В тесте говорят «false», но запрет включает true.
+
+# копирование
+Label1->Caption = Edit1->Text; /// Слева куда, справа откуда.
+Memo1->Lines->Add(Edit1->Text); /// Дописать строку в Memo.
+Memo1->Lines->Add(Label1->Caption + Edit1->Text); /// Плюс склеивает строки.
+MemoDest->Lines->Assign(MemoSource->Lines); /// Все строки целиком, старые заменяются.
+Edit1->Text = Memo1->Lines->Text; /// Весь текст Memo одной строкой.
+ButtonDestination->Caption = EditSource->Text; /// Скопировали…
+EditSource->Text = ""; /// …и очистили источник: получилось «вырезать».
+c496@1 Из Edit (Text) в Label (Caption).
+c510@2 Add сам добавит строку и перейдёт на новую.
+c521@3 Плюс склеил Caption и Text, Add положил в Memo.
+c502@4 Assign копирует все строки и заменяет старые.
+c503@5 Lines->Text — весь текст сразу.
+c497@6 Сначала скопировать, потом очистить источник.
+c516@7 Очистить поле: Text = "".
+
+# мемо буфер
+Memo1->SelectAll(); /// Выделили всё.
+Memo1->CopyToClipboard(); /// Скопировали в буфер.
+c517@1 Два метода подряд: SelectAll(), потом CopyToClipboard().

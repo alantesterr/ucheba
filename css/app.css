@@ -206,3 +206,6 @@ body.paper #game{cursor:pointer}
 
 /* диван: только «назад» и «вперёд» */
 .on-sofa .hint0, .on-sofa .arw, .on-sofa .tools { display: none !important; }
+
+/* пример кода к вопросу */
+.exv .exq{font-size:17px;opacity:.85;margin-bottom:10px}.exv .exq b{color:#5DCAA5}.exc>div{display:flex;align-items:center;gap:12px;padding:2px 8px;border-left:4px solid transparent;border-radius:4px;opacity:.72}.exc i{font-style:normal;opacity:.5;width:1.6em;text-align:right;font-size:14px}.exc code{font:600 19px/1.4 Consolas,monospace;white-space:pre-wrap;background:none;color:inherit;padding:0}.exc .ans{background:#1d9e7540;border-color:#5DCAA5;opacity:1}.exc .cur{opacity:1;outline:2px solid #FAC775;outline-offset:-1px}.exc em{font-style:normal;font-size:15px;color:#5DCAA5;white-space:nowrap}

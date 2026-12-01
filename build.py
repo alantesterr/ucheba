@@ -45,6 +45,20 @@ def build(sid,title,ntop):
     if sid=='phil':
         plans=json.loads(rd('src/phil/plan.json'))
         for t in d['topics']: t['plan']=plans.get(str(t['n']),[])
+    if sid=='cpp':
+        d['pr']=[]; B={q['id']:q for q in d['q']}
+        for n in (1,2,3):
+            for l in rd('src/cpp/primery-%d.txt'%n).split('\n'):
+                m=re.match(r'(c\d+)@(\d+) (.+)',l)
+                if l.startswith('# '): d['pr'].append([])
+                elif m: B[m[1]]['pr']=[len(d['pr'])-1,int(m[2]),m[3]]
+                elif l: a,_,b=l.partition(' ///'); d['pr'][-1].append([a,b.strip()])
+        for p in d['pr']:
+            k=0
+            for x in p:
+                if x[0].startswith('}'): k=max(0,k-1)
+                a=x[0]; x[0]='  '*(k-(1 if re.match(r'(public|private|protected|__published):',a) else 0) if k else 0)+a
+                if a.startswith('{') and '}' not in a: k+=1
     if sid=='cpp': d['words']=[l.split('|',1) for l in rd('src/cpp/words.txt').strip().split('\n')]
     p='src/%s/ex.txt'%sid
     if os.path.exists(R+p):

@@ -33,7 +33,7 @@
   function pos(s, q) { var sc = C.src(s, q); return sc ? sc.t.n * 100 + Math.max(0, sc.i) : 1e5; }
   L.order = function (s, qs, seen) { qs = C.shuf(qs); return seen ? qs : qs.map(function (q) { return [pos(s, q), q]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }); };
   L.prep = function (s) { return function (S) { var u = {}; S.les = 1; S.it.forEach(function (x) { var q = C.S[s].by[x.id], k = q && pos(s, q); if (q && !st.c[x.id] && !u[k]) { u[k] = 1; x.first = 1; } }); }; };
-  L.reading = function (S, x, s, q) { return !!(S.les && x && x.first && x.a == null && !x.rdd && (s === 'io' || st.set.rf) && L.frag(s, q)); };
+  L.reading = function (S, x, s, q) { return !!(S.les && x && x.first && x.a == null && !x.rdd && false && L.frag(s, q)); };
   L.again = function (S, x) { if ((x.re || 0) < 4) S.it.splice(Math.min(S.it.length, S.i + 4), 0, { id: x.id, ord: null, re: (x.re || 0) + 1 }); };
   /* ответ в уроке; вернуть оценку */
   L.rate = function (S, x, s, k) {

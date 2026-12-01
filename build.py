@@ -66,7 +66,14 @@ def build(sid,title,ntop):
         for q in d['q']:
             if q['id'] in E: q['ex']=E[q['id']]
     save(sid,d)
+PARY=[l.rsplit(' | ',1) for l in rd('src/pary.txt').split('\n') if ' | ' in l]
 def save(sid,d):
+    by={q['id']:q for q in d['q']}; d['pairs']=[]
+    for a,t in PARY:
+        m=re.findall(r'(?:^|; )([a-z]\d+)=(.*?)(?=; [a-z]\d+=|$)',a); m=[x for x in m if x[0] in by]
+        if len(m)<2: continue
+        for i,_ in m: by[i]['pg']=len(d['pairs'])
+        d['pairs'].append([[list(x) for x in m],t])
     json.dump(d,open(R+'data/%s.json'%sid,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     print(sid,'вопросов',len(d['q']),'открытых',len(d['open']),'лаб',sum(len(l['tasks']) for l in d['labs']),'без пояснения',sum(1 for q in d['q'] if not q.get('ex')),'источник потерян',sum(1 for q in d['q'] if q.get('src') and not any(s['t']==q['src'][1] for t in d['topics'] if t['n']==q['src'][0] for s in t.get('secs',[]))))
 build('cpp','C++',15); build('phil','Философия',16); build('arch','Архитектура',15)

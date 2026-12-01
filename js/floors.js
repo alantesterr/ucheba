@@ -89,15 +89,28 @@
       var fresh = sh.filter(function (q) { return !c(q); }).sort(function (x, y) { return tier(x) - tier(y); }), err = sh.filter(function (q) { return c(q) && c(q).err && now - c(q).seen > 6e5; }).sort(function (x, y) { return c(x).seen - c(y).seen; }), due = sh.filter(function (q) { return c(q) && !c(q).err && c(q).due <= now; }).sort(function (x, y) { return c(x).b - c(y).b; }), old = sh.filter(function (q) { return c(q) && !c(q).err && now - c(q).seen > 5 * 864e5; }).sort(function (x, y) { return c(x).seen - c(y).seen; });
       add(err, Math.ceil(n * (fresh.length ? .16 : .6))); add(due.filter(function (q) { return !fresh.length || c(q).b < 2; }), Math.ceil(n * (fresh.length ? .07 : 1))); add(old, 1); add(fresh, n); add(err, n); add(due, n); add(sh.filter(c).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; }), n);
     }
-    R = C.shuf(R); var easy = function (q) { return c(q) && !c(q).err && c(q).b >= 2; }, e = R.filter(easy); if (e[0]) { R.splice(R.indexOf(e[0]), 1); R.unshift(e[0]); } if (e[1]) { R.splice(R.indexOf(e[1]), 1); R.push(e[1]); } return R;
+    R = C.shuf(R); var easy = function (q) { return c(q) && !c(q).err && c(q).b >= 2; }, e = R.filter(easy); if (e[0]) { R.splice(R.indexOf(e[0]), 1); R.unshift(e[0]); } if (e[1]) { R.splice(R.indexOf(e[1]), 1); R.push(e[1]); } return pairUp(s, R, n);
   };
   /* после ответа: медленно — спросим завтра; спутал с другим вопросом — он скоро придёт; три ошибки подряд — лёгкий вопрос */
+  F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q; }) : []; };
+  /* похожие идут подряд: до пяти пар на порцию, порция не растёт */
+  function pairUp(s, R, n) {
+    var c = function (q) { return st.c[q.id]; }, has = {}, out = [], used = {}, pairs = 0; R.forEach(function (q) { has[q.id] = 1; });
+    R.forEach(function (q) {
+      if (used[q.id]) return; used[q.id] = 1; out.push(q); var M = F.mates(s, q), mine = M.filter(function (z) { return has[z.id] && !used[z.id]; }).slice(0, 2);
+      if (!mine.length && pairs < 5) { var z = M.filter(function (z) { return !used[z.id]; }).sort(function (a, b) { var k = function (x) { return (x.t === q.t ? 0 : 3) + (!c(x) ? 1 : c(x).err ? 0 : 1 + c(x).b); }; return k(a) - k(b); })[0]; if (z) mine = [z]; }
+      if (mine.length) pairs++; mine.forEach(function (z) { used[z.id] = 1; out.push(z); });
+    });
+    return out.slice(0, n);
+  }
+  F.pairUp = pairUp;
   F.after = function (s, S, x, q, k, ms) {
     var c = st.c[q.id], put = function (z, o) { if (z && !S.exam && !S.it.slice(S.i).some(function (y) { return y.id === z.id; })) S.it.splice(Math.min(S.it.length, S.i + o), 0, { id: z.id, ord: null }); };
     if (ms > 1500 && ms < 12e4) st.sec = Math.round(((st.sec || 24) * 29 + ms / 1000 + 6) / 30 * 10) / 10;
     if (!k && c && ms > 25000 + q.q.length * 60 && ms < 24e4) { c.b = Math.min(c.b, 2); c.due = C.midnight(1); }
     S.bad = k ? (S.bad || 0) + 1 : 0; var pool = C.S[s].q;
     if (k && q.v[k] && q.v[k][0].length > 3) { var tw = pool.filter(function (z) { return z !== q && z.v && z.v[0][0] === q.v[k][0] && !(st.c[z.id] && st.c[z.id].b > 3); }); if (tw.length && S.it.length < 30) put(tw[Math.random() * tw.length | 0], 6); }
+    if (k) { var mt = F.mates(s, q).filter(function (z) { return !S.it.some(function (y) { return y.id === z.id; }); })[0]; if (mt && S.it.length < 30) put(mt, 1); }
     if (S.bad === 3) { S.bad = 0; var e = pool.filter(function (z) { var w = st.c[z.id]; return z.v && w && !w.err && w.b >= 2; }); put(e[Math.random() * e.length | 0], 1); }
   };
   F.bdone = function (b) { return !!b.done || (b.t === 'rand' && (C.today().s[b.s] || 0) >= b.n) || ((b.t === 'floor' || b.t === 'open') && F.done(F.list(b.s, b.t === 'open' ? 'open' : 'test')[b.k] || { qs: [] })) || (b.t === 'err' && !F.errs(b.s).length); };

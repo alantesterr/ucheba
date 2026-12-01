@@ -1068,6 +1068,7 @@ function makeIDE(){
   });
 
   return {
+    act, peek(){ return prj; }, cur(){ return P; }, form(){ return P?P.form:null; }, redraw(s){ if(!P) return; drawForm(); drawOI(); if(s) save(); }, pickForm(p){ selectForm(p); }, select(n){ if(!P) return null; const o=n?P.find(n):P.form; if(o) select(o); return o; },
     get(){ syncEditorOut(); return prj; }, hide(){ syncEditorOut(); if(prj) save(true); stopRun(); closeDlg(); root.hidden=true; document.documentElement.style.overflow=''; }, root,
     show(p){
       root.hidden=false; document.documentElement.style.overflow='hidden';

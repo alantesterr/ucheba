@@ -203,3 +203,6 @@ body.paper #game{cursor:pointer}
 .bub .bk{font-size:.8em}
 .qa.cmp:not(.side) .as{grid-template-columns:1fr 1fr;gap:.35em}.qa.cmp .pl{padding:.3em .7em;font-size:.82em}.qa.cmp .qt{margin-bottom:.45em}
 .game #toast{top:8px;left:57%}
+
+/* диван: только «назад» и «вперёд» */
+.on-sofa .hint0, .on-sofa .arw, .on-sofa .tools { display: none !important; }

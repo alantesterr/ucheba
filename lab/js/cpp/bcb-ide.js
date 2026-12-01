@@ -469,7 +469,7 @@ function makeIDE(){
     const f=P.form.p; const menu=P.comps.find(c=>c.vcl==='TMainMenu');
     frm.style.width=f.Width+'px'; frm.style.height=f.Height+'px';
     frm.innerHTML=`<div class="wt"><span class="wi">⧉</span><span class="wc">${esc(f.Caption)}</span><span class="wb"><i>_</i><i>□</i><i>×</i></span></div>${menuBarHTML(menu)}<div class="client" style="background-color:${V.colorCss(f.Color)};${fontCss(P.form.p.Font)}">${treeHTML(P,'design',null,f.Width-8,f.Height-31-(menu?19:0))}</div><i class="frh" title="Размер формы" style="position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:#000080;cursor:nwse-resize"></i>`;
-    const s=frm.querySelector(`.vc[data-n="${cur.Name}"]`); if(s&&cur!==P.form){ s.classList.add('selc'); s.insertAdjacentHTML('beforeend','<i class="rh"></i>'); }
+    const s=frm.querySelector(`.vc[data-n="${cur.Name}"]`); if(s&&cur!==P.form){ s.classList.add('selc'); if(!s.matches('textarea,input,select')) s.insertAdjacentHTML('beforeend','<i class="rh"></i>'); }
     frm.classList.toggle('fsel',cur===P.form);
   }
   function drawOI(){

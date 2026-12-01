@@ -69,7 +69,7 @@
     return (my ? '<div class="box">Почему не твой: ' + inl(my.replace(/^[—-]\s*/, '')) + '</div>' : '') + U.md(L.join('\n').replace(/^Почему не другие:\s*$/m, '**Почему не другие**'));
   };
   U.tq = function (q) { return { q: q.q, tr: q.tr, topic: q.t, type: 'choice', ex: q.ex || '', opts: q.v.map(function (v, i) { return { t: v[0], tr: v[1], right: i === 0 }; }) }; };
-  U.hasDemo = function (s, q) { try { return (s === 'cpp' || s === 'arch') && TRY.find(U.tq(q), s).length > 0; } catch (e) { return false; } };
+  U.hasDemo = function (s, q) { try { return (s === 'cpp' && SHOWMAP.has(U.tq(q))) || (s === 'cpp' || s === 'arch') && TRY.find(U.tq(q), s).length > 0; } catch (e) { return false; } };
 
   /* ---------- Спросить ИИ: собираем полный контекст и копируем ---------- */
   var ASK = [['Объясни просто', 'Объясни очень просто, по шагам, с примером из жизни.'], ['Почему не мой ответ', 'Почему мой вариант неверный? В чём отличие от правильного?'], ['Как запомнить', 'Придумай короткий способ это запомнить.'], ['Проверь меня', 'Задай мне 3 вопроса по этому месту по одному и проверяй мои ответы.']];
@@ -119,10 +119,10 @@
     if (e.data.lab === 'exit') U.closeLab();
     if (e.data.lab === 'done') { var c = 0; (e.data.ids || []).forEach(function (i) { if (!st.labs[i]) { st.labs[i] = C.day(); c++; } }); if (c) { var t = C.today(); t.n++; t.ok++; C.save(); } }
   });
-  U.demo = function (s, q) { try { sessionStorage.setItem('study-try', JSON.stringify(U.tq(q))); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=1#try=1&s=' + s); };
+  U.demo = function (s, q) { try { sessionStorage.setItem('study-try', JSON.stringify(U.tq(q))); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=16#try=1&s=' + s); };
   U.lab = function (s, id, cb) {
     var own = st.own.lab.filter(function (x) { return x.id === id; })[0]; if (own) return ownLab(s, own, cb);
-    frame('lab/index.html?v=1#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
+    frame('lab/index.html?v=16#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
       if (!id || !cb) return; if (st.labs[id]) return cb(true);
       var d = dlg('Лаба сделана?', '<p>Автопроверка её пока не засчитала.</p><div class="row"><button class="btn" data-n>Ещё нет</button><button class="btn p" data-y>Да, сделал</button></div>');
       $('[data-n]', d).onclick = function () { d.close(); cb(false); };

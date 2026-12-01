@@ -170,7 +170,7 @@
   };
 
   /* ---------- класс: доска и вопрос ---------- */
-  var ALL = [['g', 'Google', 'KeyG'], ['l', 'Лекция', 'KeyL'], ['n', 'Заметка', 'KeyN'], ['p', 'Перевод', 'KeyP'], ['r', 'Проверить', 'KeyR']], LT = { g: 'G', l: 'L', n: 'N', p: 'P', r: 'R' }, TOOLS = ALL, SP = 50;
+  var ALL = [['g', 'Google', 'KeyG'], ['l', 'Лекция', 'KeyL'], ['n', 'Заметка', 'KeyN'], ['p', 'Перевод', 'KeyP'], ['r', 'Показать', 'KeyR']], LT = { g: 'G', l: 'L', n: 'N', p: 'P', r: 'R' }, TOOLS = ALL, SP = 50;
   function canTry(q) { return !!q && !!q.v && (ls.s === 'cpp' || ls.s === 'arch') && U.hasDemo(ls.s, q); }
   var ls = null;
   function Q() { var x = ls.S.it[ls.S.i]; return x ? C.S[ls.s].by[x.id] || ls.S.extra : null; }

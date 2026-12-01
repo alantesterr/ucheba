@@ -14,7 +14,7 @@
   /* правки пользователя накладываются поверх файлов */
   C.apply = function () {
     C.order.forEach(function (s) {
-      var d = C.S[s]; d._q = d._q || d.q; var own = C.st.own.q.filter(function (x) { return x.s === s; });
+      var d = C.S[s]; Object.keys(d.dup || {}).forEach(function (a) { var c = C.st.c, b = d.dup[a]; if (c[a] && (!c[b] || c[b].n < c[a].n)) c[b] = c[a]; delete c[a]; }); d._q = d._q || d.q; var own = C.st.own.q.filter(function (x) { return x.s === s; });
       d.q = d._q.concat(own).filter(function (q) { return !C.st.hide[q.id]; }).map(function (q) { return C.st.edits[q.id] ? Object.assign({}, q, C.st.edits[q.id], { edited: 1 }) : q; });
       d.by = {}; d.q.forEach(function (q) { d.by[q.id] = q; }); d.open.forEach(function (o) { d.by[o.id] = o; });
       d._l = d._l || d.labs; d.labs = d._l.slice(); var my = C.st.own.lab.filter(function (x) { return x.s === s; });

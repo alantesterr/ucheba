@@ -67,7 +67,10 @@ def build(sid,title,ntop):
             if q['id'] in E: q['ex']=E[q['id']]
     save(sid,d)
 PARY=[l.rsplit(' | ',1) for l in rd('src/pary.txt').split('\n') if ' | ' in l]
+# повторы: убрать -> оставить
+DUP=dict(l.split() for l in rd('src/dubli.txt').splitlines() if l.strip())
 def save(sid,d):
+    d['dup']={a:b for a,b in DUP.items() if any(q['id']==a for q in d['q'])}; d['q']=[q for q in d['q'] if q['id'] not in DUP]
     by={q['id']:q for q in d['q']}; d['pairs']=[]
     for a,t in PARY:
         m=re.findall(r'(?:^|; )([a-z]\d+)=(.*?)(?=; [a-z]\d+=|$)',a); m=[x for x in m if x[0] in by]

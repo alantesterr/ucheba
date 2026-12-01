@@ -167,10 +167,15 @@
   function trip(s) {
     var S = R.conf(s).sets[R.conf(s).mode], x = S.it[S.i], q = x && C.S[s].by[x.id], h = S.held; G.lib(s); sc.esc = function () { R.go('#/f/' + s); }; var bk = {}; sc.cs.forEach(function (k) { k.b.forEach(function (b) { bk[b.q.id] = [b, k]; b.fresh = null; }); });
     var T = { s: s, S: S, put: h && bk[h.id] ? bk[h.id][0] : null, b: q && bk[q.id] ? bk[q.id][0] : null, k: q && bk[q.id] ? bk[q.id][1] : null, t0: 0 }; T.line = h ? putLine(S.it.filter(function (y) { return y.id === h.id && (y.a != null || y.told || y.g != null); }).pop(), T.put ? T.put.s : 0) : '';
-    T.same = !!(q && T.put && q.pg != null && T.put.q.pg === q.pg && T.put.q !== q); if (T.put) { sage.x = T.put.x; hero.x = Math.max(20, T.put.x - 40); T.put.hide = 1; } T.ph = T.put ? 'put' : 'go'; sc.tr = T; S.held = null; $('.sign span').textContent = 'обход · ' + Math.min(S.i + 1, S.it.length) + ' из ' + S.it.length; sc.enter = function () { tripEnd(); }; ui.insertAdjacentHTML('beforeend', '<button class="snd tw"></button>'); var tw = $('.tw'), N = { 0.7: 'медленно', 1: 'спокойно', 1.6: 'быстро' }, nm = function () { tw.textContent = 'Темп: ' + N[st.set.tw || 1]; }; nm(); tw.onclick = function () { var v = st.set.tw || 1; st.set.tw = v === 1 ? 1.6 : v === 1.6 ? .7 : 1; C.save(); nm(); this.blur(); };
+    T.old = h && h.z ? h.z : 0; T.x = h ? S.it.filter(function (y) { return y.id === h.id && (y.a != null || y.told || y.g != null); }).pop() : null; T.same = !!(q && T.put && q.pg != null && T.put.q.pg === q.pg && T.put.q !== q); if (T.put) { sage.x = T.put.x; hero.x = Math.max(20, T.put.x - 40); T.put.hide = 1; } T.ph = T.put ? 'put' : 'go'; sc.tr = T; S.held = null; $('.sign span').textContent = 'обход · ' + Math.min(S.i + 1, S.it.length) + ' из ' + S.it.length; sc.enter = function () { tripEnd(); }; ui.insertAdjacentHTML('beforeend', '<button class="snd tw"></button>'); var tw = $('.tw'), N = { 0.7: 'медленно', 1: 'спокойно', 1.6: 'быстро' }, nm = function () { tw.textContent = 'Темп: ' + N[st.set.tw || 1]; }; nm(); tw.onclick = function () { var v = st.set.tw || 1; st.set.tw = v === 1 ? 1.6 : v === 1.6 ? .7 : 1; C.save(); nm(); this.blur(); };
     if (!T.put && !T.b) tripEnd();
   }
-  function tripEnd() { var T = sc && sc.tr; if (!T) return; sc.tr = null; var S = T.S, x = S.it[S.i]; S.op = S.i; S.held = x ? { id: x.id } : null; C.save(); hush(); G.lesson(T.s); }
+  function tripEnd() { var T = sc && sc.tr; if (!T) return; sc.tr = null; var S = T.S, x = S.it[S.i]; S.op = S.i; S.held = x ? { id: x.id, z: C.S[T.s].by[x.id] ? bookSt(C.S[T.s].by[x.id]) : 0 } : null; C.save(); hush(); DD.body.classList.add('bkin'); setTimeout(function () { DD.body.classList.remove('bkin'); }, 900); G.lesson(T.s); }
+  function bigBook(q, col, open, x) {
+    var o = $('.obk'); if (o) o.remove(); var cx = (sage.x + 12 - cam) * K, cy = (FOOT - 34) * K, tx = (st.set.ru || ls && ls.s !== 'cpp' ? stemT(q) : q.q.replace(/```\w*/g, ' ')) || q.q, mk = x && x.a != null ? (x.a ? '<b class="no">✕</b>' : '<b class="ok">✓</b>') : '', ui2 = DD.createElement('div');
+    ui2.className = 'obk' + (open ? ' in op' : ''); ui2.style.cssText = '--hx:' + (cx - innerWidth / 2) + 'px;--hy:' + (cy - innerHeight * .46) + 'px;--c:' + col + ';--d:' + (1 / (st.set.tw || 1)).toFixed(2);
+    ui2.innerHTML = '<div class="obw"><i class="back"></i><div class="pgr"><p>' + esc(tx.trim().slice(0, 190)) + (tx.length > 190 ? '…' : '') + '</p>' + mk + '</div><div class="cov"><i class="f"></i><div class="pgl"><span></span><span></span><span></span><span></span><span></span></div></div></div>'; ui.appendChild(ui2); void ui2.offsetWidth; return ui2;
+  }
   function ease(k) { k = Math.max(0, Math.min(1, k)); return k * k * k * (k * (6 * k - 15) + 10); }
   /* z = 0 в руках, 1 на полке; сначала книга выдвигается из ряда, потом плавно летит по дуге */
   function flyBook(b, z, col, t) {
@@ -179,19 +184,28 @@
   }
   function glow(b, t, col) { var a = .45 + .4 * Math.sin(t / 260); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = 1.5; c.strokeRect(b.x - 2, b.y - b.h - 2, 9, b.h + 4); c.globalAlpha = 1; var y = b.y - b.h - 12 + Math.sin(t / 260) * 2; px(b.x + 1, y, 3, 4, col); px(b.x, y + 4, 5, 1, col); }
   function tripTick(t, dt) {
-    var T = sc.tr; if (!T.t0) { T.t0 = t; if (T.ph === 'put') say(esc(T.line)); else tripSay(T); } var run = false, col = T.b && T.b.s ? COL[T.b.s] : '#a08c6c', to, v, k;
+    var T = sc.tr; if (!T.t0) { T.t0 = t; if (T.ph !== 'put') tripSay(T); } var run = false, col = T.b && T.b.s ? COL[T.b.s] : '#a08c6c', to, v, k;
     if (T.e == null) T.e = 0; T.e += Math.min(dt, 100) * (st.set.tw || 1); var e = T.e, next = function (ph) { T.ph = ph; T.e = 0; }; if (typing()) T.q = t;
     if (T.ph === 'put') {
-      var b = T.put; if (e < 3700) flyBook(b, (e - 1100) / 2600, COL[b.s], t); else { if (b.hide) { b.hide = 0; snd.book(); spark(b.x + 2, b.y - b.h / 2, 8, COL[b.s]); } glow(b, t, COL[b.s]); }
-      if (e > 5600 && t - (T.q || 0) > 1100) { if (!T.b) return tripEnd(); next('go'); tripSay(T); }
+      var b = T.put, o0 = T.old ? COL[T.old] : '#a08c6c', o;
+      if (!T.o) { T.o = bigBook(b.q, o0, true, T.x); hush(); }
+      if (e > 900 && !T.cl) { T.cl = 1; T.o.classList.remove('op'); snd.book(); } if (e > 2400 && !T.sh) { T.sh = 1; T.o.classList.remove('in'); } if (e > 3300 && T.o.parentNode) T.o.remove();
+      if (e > 3200 && e < 6000) flyBook(b, (e - 3500) / 2400, o0, t);
+      else if (e >= 6000 && e < 7600) { var f = ease((e - 6100) / 1400), h2 = Math.round(b.h * f); if (!T.say1) { T.say1 = 1; snd.book(); say(esc(T.line)); } px(b.x - 1, b.y - b.h - 1, 7, b.h + 2, 'rgba(255,241,184,.6)'); px(b.x, b.y - b.h, 5, b.h, o0); px(b.x, b.y - h2, 5, h2, COL[b.s]); if (f > 0 && f < 1) px(b.x - 2, b.y - h2 - 1, 9, 2, '#fff1b8'); if (b.near) px(b.x, b.y - b.h + 2, 5, 3, '#FAC775'); }
+      else if (e >= 7600) { if (b.hide) { b.hide = 0; spark(b.x + 2, b.y - b.h / 2, 10, COL[b.s]); } glow(b, t, COL[b.s]); }
+      if (e > 9000 && t - (T.q || 0) > 1100) { if (!T.b) return tripEnd(); next('go'); tripSay(T); }
     } else if (T.ph === 'go') {
       if (T.x0 == null) { T.x0 = sage.x; T.d = Math.max(900, Math.abs(T.b.x - 6 - sage.x) * 7); if (T.d > 4200) T.d = 4200; }
       k = (e - 700) / T.d; sage.x = T.x0 + (T.b.x - 6 - T.x0) * (k <= 0 ? 0 : k >= 1 ? 1 : .5 - Math.cos(k * Math.PI) / 2); run = k > 0 && k < 1; if (run && t - lastStep > 260) { lastStep = t; snd.step(); } glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775');
       if (k >= 1 && t - (T.q || 0) > 500) next('look');
     } else if (T.ph === 'look') { glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775'); if (e > 1100) { snd.book(); T.b.hide = 1; next('take'); } }
-    else { flyBook(T.b, 1 - (e - 350) / 2700, col, t); if (e > 3050 + 1300 && t - (T.q || 0) > 900) { T.fd = (T.fd || 0) + Math.min(dt, 100); if (T.fd > 420) return tripEnd(); } }
+    else {
+      if (e < 4000) flyBook(T.b, 1 - (e - 350) / 2700, col, t);
+      if (e > 3700 && !T.o2) { T.o2 = bigBook(T.b.q, col, false); T.o2.classList.add('in'); hush(); } if (e > 4900 && !T.op) { T.op = 1; T.o2.classList.add('op'); snd.book(); }
+      if (e > 8200 && !T.fin) { T.fin = 1; T.o2.classList.add('go'); } if (e > 8700) return tripEnd();
+    }
     to = Math.max(20, Math.min(sc.w - 20, sage.x - 40)); v = to - hero.x; var mx = dt * .3, st1 = Math.max(-mx, Math.min(mx, v * Math.min(1, dt * .006))); hero.x += st1; hero.mv = Math.abs(v) > 4; hero.dir = hero.mv && v < 0 ? -1 : 1;
-    c.save(); if (run) c.translate(0, -Math.abs(Math.sin(t / 150)) * 2); wiz(t, sage.x, 1.8, typing()); c.restore(); body(t); speak(sage.x, 190); if (T.fd) dim(.8 * Math.min(1, T.fd / 420));
+    c.save(); if (run) c.translate(0, -Math.abs(Math.sin(t / 150)) * 2); wiz(t, sage.x, 1.8, typing()); c.restore(); body(t); speak(sage.x, 190);
   }
   function tripSay(T) { var b = T.b, z = b.s; say(T.same ? 'А вот похожая. Стоит рядом, не перепутай.' : esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + '. ') + (z === 1 ? 'Красная, тут ты ошибался.' : z === 2 ? 'Жёлтая, закрепим.' : z === 3 ? (b.dust ? 'Зелёная, но запылилась. Проверим.' : 'Зелёная, проверим память.') : 'Эту ты ещё не открывал.')); }
 

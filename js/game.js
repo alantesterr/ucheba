@@ -182,18 +182,18 @@
     var T = sc.tr; if (!T.t0) { T.t0 = t; if (T.ph === 'put') say(esc(T.line)); else tripSay(T); } var run = false, col = T.b && T.b.s ? COL[T.b.s] : '#a08c6c', to, v, k;
     if (T.e == null) T.e = 0; T.e += Math.min(dt, 100) * (st.set.tw || 1); var e = T.e, next = function (ph) { T.ph = ph; T.e = 0; }; if (typing()) T.q = t;
     if (T.ph === 'put') {
-      var b = T.put; if (e < 2100) flyBook(b, (e - 600) / 1500, COL[b.s], t); else { if (b.hide) { b.hide = 0; snd.book(); spark(b.x + 2, b.y - b.h / 2, 8, COL[b.s]); } glow(b, t, COL[b.s]); }
-      if (e > 3600 && t - (T.q || 0) > 1100) { if (!T.b) return tripEnd(); next('go'); tripSay(T); }
+      var b = T.put; if (e < 3700) flyBook(b, (e - 1100) / 2600, COL[b.s], t); else { if (b.hide) { b.hide = 0; snd.book(); spark(b.x + 2, b.y - b.h / 2, 8, COL[b.s]); } glow(b, t, COL[b.s]); }
+      if (e > 5600 && t - (T.q || 0) > 1100) { if (!T.b) return tripEnd(); next('go'); tripSay(T); }
     } else if (T.ph === 'go') {
       if (T.x0 == null) { T.x0 = sage.x; T.d = Math.max(900, Math.abs(T.b.x - 6 - sage.x) * 7); if (T.d > 4200) T.d = 4200; }
       k = (e - 700) / T.d; sage.x = T.x0 + (T.b.x - 6 - T.x0) * (k <= 0 ? 0 : k >= 1 ? 1 : .5 - Math.cos(k * Math.PI) / 2); run = k > 0 && k < 1; if (run && t - lastStep > 260) { lastStep = t; snd.step(); } glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775');
       if (k >= 1 && t - (T.q || 0) > 500) next('look');
-    } else if (T.ph === 'look') { glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775'); if (e > 700) { snd.book(); T.b.hide = 1; next('take'); } }
-    else { flyBook(T.b, 1 - (e - 150) / 1600, col, t); if (e > 1750 + 900 && t - (T.q || 0) > 900) { T.fd = (T.fd || 0) + Math.min(dt, 100); if (T.fd > 420) return tripEnd(); } }
+    } else if (T.ph === 'look') { glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775'); if (e > 1100) { snd.book(); T.b.hide = 1; next('take'); } }
+    else { flyBook(T.b, 1 - (e - 350) / 2700, col, t); if (e > 3050 + 1300 && t - (T.q || 0) > 900) { T.fd = (T.fd || 0) + Math.min(dt, 100); if (T.fd > 420) return tripEnd(); } }
     to = Math.max(20, Math.min(sc.w - 20, sage.x - 40)); v = to - hero.x; var mx = dt * .3, st1 = Math.max(-mx, Math.min(mx, v * Math.min(1, dt * .006))); hero.x += st1; hero.mv = Math.abs(v) > 4; hero.dir = hero.mv && v < 0 ? -1 : 1;
     c.save(); if (run) c.translate(0, -Math.abs(Math.sin(t / 150)) * 2); wiz(t, sage.x, 1.8, typing()); c.restore(); body(t); speak(sage.x, 190); if (T.fd) dim(.8 * Math.min(1, T.fd / 420));
   }
-  function tripSay(T) { var b = T.b, z = b.s; say(T.same ? 'А вот похожая. Стоит рядом, не перепутай.' : esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + ', полка ' + (b.r + 1) + '. ') + (z === 1 ? 'Красная, тут ты ошибался.' : z === 2 ? 'Жёлтая, закрепим.' : z === 3 ? (b.dust ? 'Зелёная, но запылилась. Проверим.' : 'Зелёная, проверим память.') : 'Эту ты ещё не открывал.')); }
+  function tripSay(T) { var b = T.b, z = b.s; say(T.same ? 'А вот похожая. Стоит рядом, не перепутай.' : esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + '. ') + (z === 1 ? 'Красная, тут ты ошибался.' : z === 2 ? 'Жёлтая, закрепим.' : z === 3 ? (b.dust ? 'Зелёная, но запылилась. Проверим.' : 'Зелёная, проверим память.') : 'Эту ты ещё не открывал.')); }
 
   /* ---------- зал предмета ---------- */
   G.lib = function (s) {

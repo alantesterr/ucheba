@@ -136,10 +136,10 @@
     if (e.data.lab === 'answer') U.labAns = e.data.k;
     if (e.data.lab === 'done') { var c = 0; (e.data.ids || []).forEach(function (i) { if (!st.labs[i]) { st.labs[i] = C.day(); c++; } }); if (c) { var t = C.today(); t.n++; t.ok++; C.save(); } }
   });
-  U.demo = function (s, q, my, cb) { U.labAns = null; try { var tq = U.tq(q); if (my != null) tq.my = my; sessionStorage.setItem('study-try', JSON.stringify(tq)); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=39#try=1&s=' + s, function () { var k = U.labAns; U.labAns = null; if (cb && k != null) cb(k); }); };
+  U.demo = function (s, q, my, cb) { U.labAns = null; try { var tq = U.tq(q); if (my != null) tq.my = my; sessionStorage.setItem('study-try', JSON.stringify(tq)); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=40#try=1&s=' + s, function () { var k = U.labAns; U.labAns = null; if (cb && k != null) cb(k); }); };
   U.lab = function (s, id, cb) {
     var own = st.own.lab.filter(function (x) { return x.id === id; })[0]; if (own) return ownLab(s, own, cb);
-    frame('lab/index.html?v=39#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
+    frame('lab/index.html?v=40#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
       if (!id || !cb) return; if (st.labs[id]) return cb(true);
       var d = dlg('Лаба сделана?', '<p>Автопроверка её пока не засчитала.</p><div class="row"><button class="btn" data-n>Ещё нет</button><button class="btn p" data-y>Да, сделал</button></div>');
       $('[data-n]', d).onclick = function () { d.close(); cb(false); };

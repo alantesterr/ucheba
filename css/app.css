@@ -209,3 +209,6 @@ body.paper #game{cursor:pointer}
 
 /* пример кода к вопросу */
 .exv .exq{font-size:17px;opacity:.85;margin-bottom:10px}.exv .exq b{color:#5DCAA5}.exc>div{display:flex;align-items:center;gap:12px;padding:2px 8px;border-left:4px solid transparent;border-radius:4px;opacity:.72}.exc i{font-style:normal;opacity:.5;width:1.6em;text-align:right;font-size:14px}.exc code{font:600 19px/1.4 Consolas,monospace;white-space:pre-wrap;background:none;color:inherit;padding:0}.exc .ans{background:#1d9e7540;border-color:#5DCAA5;opacity:1}.exc .cur{opacity:1;outline:2px solid #FAC775;outline-offset:-1px}.exc em{font-style:normal;font-size:15px;color:#5DCAA5;white-space:nowrap}
+
+/* откуда вопрос */
+.qms{display:inline-flex;gap:6px;flex:none}.qm{font:600 13px/1 inherit;font-size:13px;line-height:1;padding:4px 8px;border-radius:6px;border:1px solid currentColor;background:#0003;color:#cfd8d2;cursor:pointer;white-space:nowrap;min-height:0}.qm.base{color:#FAC775}.qm.dop{color:#85B7EB}.qm.edit{color:#AFA9EC}.qm.nt{color:#F0997B}.wood .qm,.li .qm,.card .qm{color:#fff;border-color:transparent;background:#6b6256}.wood .qm.base,.li .qm.base{background:#8a5a10}.wood .qm.dop,.li .qm.dop{background:#185FA5}.wood .qm.edit,.li .qm.edit{background:#534AB7}.wood .qm.nt,.li .qm.nt{background:#993C1D}

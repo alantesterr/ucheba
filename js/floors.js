@@ -43,17 +43,62 @@
   F.date = function (s, off) { var e = st.exams[s]; if (!e) return ''; var d = new Date(e + 'T12:00'); d.setDate(d.getDate() + (off || 0)); return d.getDate() + ' ' + ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][d.getMonth()]; };
   F.stage = function (s) { var l = C.left(s); return l == null ? 1 : l < 0 ? 4 : l <= 1 ? 3 : l <= 4 ? 2 : 1; };
   F.leftText = function (s) { var l = C.left(s); return l == null ? '' : l < 0 ? 'сдан' : l === 0 ? 'сегодня' : l === 1 ? 'завтра' : plural(l, 'день', 'дня', 'дней'); };
-  C.plan = function () {
-    var k = C.day(), v = 'q' + C.order.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
-    var b = [];
-    C.order.forEach(function (s) {
-      var l = C.left(s), g = F.stage(s); if (g === 4) return;
-      if (l !== 0) { var a = F.all(s, 'test'), w = a.length - F.okn(a), due = C.due(a).length; b.push({ s: s, t: 'rand', n: Math.max(10, Math.min(60, Math.ceil(w / Math.max(1, (l == null ? 24 : l) - 4)) + Math.min(15, due))) }); }
-      if (l === 3 || l === 1) b.push({ s: s, t: 'exam' });
+  F.when = function (s) { var l = C.left(s); return l == null ? '' : l < 0 ? 'сдан' : l === 0 ? 'сегодня' : l === 1 ? 'завтра' : 'через ' + plural(l, 'день', 'дня', 'дней'); };
+  /* ---------- расчёт: учатся 3-4 будних дня в неделю, выходные не в счёт; всё новое — за 3 дня до экзамена, потом полный повтор ---------- */
+  function at(i) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; }
+  function wkend(d) { return d.getDay() === 0 || d.getDay() === 6; }
+  function habit(we) { var k = 0, n = 0, st0 = Object.keys(st.days).filter(function (d) { return st.days[d].n; }).sort()[0]; for (var i = 1; i <= 21; i++) { var d = at(-i), key = C.day(d); if (!st0 || key < st0) break; if (wkend(d) !== we) continue; n++; if (st.days[key] && st.days[key].n >= 10) k++; } return we ? Math.min(.5, k / (n + 6)) : Math.max(.4, Math.min(.95, (3.25 + k) / (5 + n))); }
+  function phase(s) { var l = C.left(s); if (l == null || l < 0 || l > 3) return 0; var d = at(l - 3); d.setHours(4, 0, 0, 0); return d.getTime(); }
+  F.rep = function (s) { var p = phase(s); return p ? F.all(s, 'test').filter(function (q) { var c = st.c[q.id]; return !c || c.seen < p; }) : null; };
+  F.calc = function () {
+    var pw = habit(false), pe = habit(true), we = wkend(at(0)), sub = C.order.filter(function (s) { var l = C.left(s); return l == null || l > 0; }).sort(function (a, b) { var x = C.left(a), y = C.left(b); return (x == null ? 99 : x) - (y == null ? 99 : y); }), exd = {}, learn = [], rep = [], cum = 0, rate = 0;
+    C.order.forEach(function (s) { if (st.exams[s]) exd[st.exams[s]] = 1; });
+    sub.forEach(function (s) {
+      var l = C.left(s); if (l != null && l <= 3) return rep.push({ s: s, l: l, rem: F.rep(s).length });
+      var a = F.all(s, 'test'), need = 0, nw = 0; a.forEach(function (q) { var c = st.c[q.id]; if (!c) { need += 1.25; nw++; } else if (c.err || c.b < 2) need += .25; }); var E = 0; for (var i = 0; i < (l == null ? 24 : l) - 3; i++) { var d = at(i); E += wkend(d) ? pe : i === 0 ? 1 : exd[C.day(d)] ? pw * .4 : pw; }
+      cum += need; E = Math.max(E, .8); rate = Math.max(rate, cum / E); learn.push({ s: s, nw: nw, need: Math.ceil(need), due: C.due(a).filter(function (q) { return !st.c[q.id].err && st.c[q.id].b > 1 && Date.now() - st.c[q.id].seen > 6 * DAY; }).length });
     });
+    var T = Math.min(240, Math.ceil(rate * 1.15)), n = {}, busy = rep.length ? .5 : 1, day = Math.floor(at(0).getTime() / 864e5), act0 = learn.filter(function (x) { return x.need > 0 || x.due; }), act = act0.filter(function (x) { return x.nw; }), tail = act.length ? act0.filter(function (x) { return !x.nw; }) : [], free = (act.length ? act : (act = act0)).slice(2), pick = act.slice(0, 2); if (free.length) pick.push(free[day % free.length]);
+    rep.forEach(function (x, i) { n[x.s] = Math.ceil(x.rem / x.l * (i ? .7 : 1)); });
+    if (we) { T = Math.min(T, 20); if (!rep.length && pick[0]) n[pick[0].s] = Math.min(T, pick[0].need + pick[0].due) || 8; }
+    else { var left = Math.ceil(T * busy), sh = pick.length > 2 ? [.45, .33, .22] : pick.length > 1 ? [.6, .4] : [1], o = pick.map(function (x, i) { var k = Math.min(x.need, Math.ceil(T * busy * sh[i])); left -= k; return k; }); pick.forEach(function (x, i) { var e = Math.min(Math.max(0, left), x.need - o[i]); left -= e; n[x.s] = Math.max(8, o[i] + e + Math.min(8, x.due)); }); }
+    if (!we && !rep.length && tail.length) { var tl = tail[day % tail.length]; n[tl.s] = Math.min(25, Math.max(8, tl.need)); }
+    var sum = 0; Object.keys(n).forEach(function (s) { if (n[s] < 1) delete n[s]; else sum += n[s]; }); return { n: n, sum: sum, we: we, rep: rep, min: Math.max(5, Math.round(sum * (st.sec || 24) / 60 / 5) * 5) };
+  };
+  C.plan = function () {
+    var k = C.day(), v = 'r' + C.order.map(function (s) { return st.exams[s] || ''; }).join(); if (st.plan && st.plan.d === k && st.plan.v === v) return st.plan;
+    var b = [], K = F.calc(), sub = Object.keys(K.n).sort(function (a, c) { return (C.left(a) == null ? 99 : C.left(a)) - (C.left(c) == null ? 99 : C.left(c)); });
+    sub.forEach(function (s) { b.push({ s: s, t: 'rand', n: K.n[s] + (C.today().s[s] || 0) }); });
+    C.order.forEach(function (s) { var l = C.left(s); if (l === 3 || l === 1) b.push({ s: s, t: 'exam' }); });
     var o = ['phil', 'arch', 'io', 'phil', 'cpp'].filter(function (s) { return F.stage(s) !== 4; }), dn = Math.floor(new Date(k + 'T12:00').getTime() / DAY), x = o.length ? o[dn % o.length] : '';
-    if (x) { var f = F.next(x, 'open'); if (f) b.push({ s: x, t: 'open', k: f.k, opt: 1 }); }
-    st.plan = { d: k, v: v, b: b }; C.save(); return st.plan;
+    if (x && !K.we) { var z = F.next(x, 'open'); if (z) b.push({ s: x, t: 'open', k: z.k, opt: 1 }); }
+    st.plan = { d: k, v: v, b: b, sum: K.sum, min: K.min, we: K.we, rep: K.rep.map(function (x) { return x.s; }) }; C.save(); return st.plan;
+  };
+  F.todayText = function () {
+    var P = C.plan(), ss = P.b.filter(function (b) { return b.t === 'rand'; }); if (!ss.length) return 'Сегодня свободный день.';
+    var left = ss.reduce(function (a, b) { return a + Math.max(0, b.n - (C.today().s[b.s] || 0)); }, 0);
+    if (!left) return 'На сегодня всё. Можно отдыхать, запас есть.';
+    return (P.we ? 'Выходной, поэтому совсем немного: ' : 'На сегодня осталось ') + U.qn(left) + ', около ' + plural(Math.max(5, Math.round(left * (st.sec || 24) / 60 / 5) * 5), 'минуты', 'минут', 'минут') + '. ' + (P.rep.length ? 'Идёт повтор всей темы перед экзаменом.' : 'Посчитано с запасом: можно заниматься 3–4 дня в неделю, а перед экзаменом останется время всё повторить.');
+  };
+  /* ---------- незаметный отбор порции ---------- */
+  function tier(q) { return q.dop || (q.t && C.S.arch.by[q.id] === q && !q.base) ? 2 : q.nt ? 1 : 0; }
+  F.smart = function (s, n) {
+    var a = F.all(s, 'test'), now = Date.now(), sh = C.shuf(a), c = function (q) { return st.c[q.id]; }, R = [], used = {}, add = function (L, k) { L.forEach(function (q) { if (k > 0 && !used[q.id] && R.length < n) { used[q.id] = 1; R.push(q); k--; } }); }, rp = F.rep(s);
+    if (rp && rp.length) { add(C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 1 : z.err ? 0 : 1 + z.b; }; return p(x) - p(y); }), n); }
+    else {
+      var fresh = sh.filter(function (q) { return !c(q); }).sort(function (x, y) { return tier(x) - tier(y); }), err = sh.filter(function (q) { return c(q) && c(q).err && now - c(q).seen > 6e5; }).sort(function (x, y) { return c(x).seen - c(y).seen; }), due = sh.filter(function (q) { return c(q) && !c(q).err && c(q).due <= now; }).sort(function (x, y) { return c(x).b - c(y).b; }), old = sh.filter(function (q) { return c(q) && !c(q).err && now - c(q).seen > 5 * 864e5; }).sort(function (x, y) { return c(x).seen - c(y).seen; });
+      add(err, Math.ceil(n * (fresh.length ? .16 : .6))); add(due.filter(function (q) { return !fresh.length || c(q).b < 2; }), Math.ceil(n * (fresh.length ? .07 : 1))); add(old, 1); add(fresh, n); add(err, n); add(due, n); add(sh.filter(c).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; }), n);
+    }
+    R = C.shuf(R); var easy = function (q) { return c(q) && !c(q).err && c(q).b >= 2; }, e = R.filter(easy); if (e[0]) { R.splice(R.indexOf(e[0]), 1); R.unshift(e[0]); } if (e[1]) { R.splice(R.indexOf(e[1]), 1); R.push(e[1]); } return R;
+  };
+  /* после ответа: медленно — спросим завтра; спутал с другим вопросом — он скоро придёт; три ошибки подряд — лёгкий вопрос */
+  F.after = function (s, S, x, q, k, ms) {
+    var c = st.c[q.id], put = function (z, o) { if (z && !S.exam && !S.it.slice(S.i).some(function (y) { return y.id === z.id; })) S.it.splice(Math.min(S.it.length, S.i + o), 0, { id: z.id, ord: null }); };
+    if (ms > 1500 && ms < 12e4) st.sec = Math.round(((st.sec || 24) * 29 + ms / 1000 + 6) / 30 * 10) / 10;
+    if (!k && c && ms > 25000 + q.q.length * 60 && ms < 24e4) { c.b = Math.min(c.b, 2); c.due = C.midnight(1); }
+    S.bad = k ? (S.bad || 0) + 1 : 0; var pool = C.S[s].q;
+    if (k && q.v[k] && q.v[k][0].length > 3) { var tw = pool.filter(function (z) { return z !== q && z.v && z.v[0][0] === q.v[k][0] && !(st.c[z.id] && st.c[z.id].b > 3); }); if (tw.length && S.it.length < 30) put(tw[Math.random() * tw.length | 0], 6); }
+    if (S.bad === 3) { S.bad = 0; var e = pool.filter(function (z) { var w = st.c[z.id]; return z.v && w && !w.err && w.b >= 2; }); put(e[Math.random() * e.length | 0], 1); }
   };
   F.bdone = function (b) { return !!b.done || (b.t === 'rand' && (C.today().s[b.s] || 0) >= b.n) || ((b.t === 'floor' || b.t === 'open') && F.done(F.list(b.s, b.t === 'open' ? 'open' : 'test')[b.k] || { qs: [] })) || (b.t === 'err' && !F.errs(b.s).length); };
   F.bname = function (b) { return b.t === 'rand' ? 'Случайные, ' + Math.min(b.n, C.today().s[b.s] || 0) + ' из ' + b.n : b.t === 'floor' ? 'Урок ' + (b.k + 1) : b.t === 'open' ? (b.s === 'phil' ? 'Письменно' : 'Своими словами') + ', урок ' + (b.k + 1) : b.t === 'err' ? 'Полка ошибок' : b.t === 'rep' ? 'Повторение' : 'Пробный экзамен'; };
@@ -76,10 +121,10 @@
   F.planPage = function () {
     var B = C.plan().b, main = B.filter(function (b) { return !b.opt; }), dn = main.filter(F.bdone).length, nx = F.nextBlock(), h = '<h1 class="hi">' + (nx ? 'Сегодня: ' + dn + ' из ' + main.length : 'На сегодня всё') + '</h1>';
     if (nx) h += '<button class="btn p w contb" id="start">' + C.name[nx.s] + ': ' + F.bname(nx).toLowerCase() + '</button>';
-    else h += '<p>План выполнен. Теперь отдых и сон: во сне память закрепляется.</p>';
+    h += '<p>' + F.todayText() + '</p>'; if (!nx) h += '<p>План выполнен. Теперь отдых и сон: во сне память закрепляется.</p>';
     C.order.forEach(function (s) {
       var a = F.all(s, 'test'), g = F.stage(s), bl = B.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return x.b.s === s; }), L = F.list(s, 'test'), fl = L.filter(F.done).length;
-      h += '<section class="card sub ' + s + '"><button class="prh plain" data-go="#/f/' + s + '"><b>' + C.name[s] + '</b><b>' + F.pct(a) + '%</b></button>' + F.meter(a) + '<p class="sm mut">' + (st.exams[s] ? 'экзамен ' + F.date(s) + ', ' + F.leftText(s) + ' · ' : '') + 'верно ' + F.okn(a) + ' из ' + a.length + '</p>';
+      h += '<section class="card sub ' + s + '"><button class="prh plain" data-go="#/f/' + s + '"><b>' + C.name[s] + '</b><b>' + F.pct(a) + '%</b></button>' + F.meter(a) + '<p class="sm mut">' + (st.exams[s] ? 'экзамен ' + F.when(s) + ' · ' : '') + 'верно ' + F.okn(a) + ' из ' + a.length + '</p>';
       if (st.exams[s] && g < 4) h += '<ol class="stages">' + [['Новое', 'до ' + F.date(s, -5), 'все вопросы'], ['Закрепить', F.date(s, -4) + ' – ' + F.date(s, -2), 'ошибки, повтор'], ['Проверка', F.date(s, -1), 'пробный экзамен']].map(function (x, i) { return '<li class="' + (i + 1 < g ? 'd' : i + 1 === g ? 'c' : '') + '"' + (i + 1 === g ? ' aria-current="step"' : '') + '><b>' + x[0] + '</b><span>' + x[1] + '</span><span>' + x[2] + '</span></li>'; }).join('') + '</ol>';
       if (bl.length) h += '<div class="chips2">' + bl.map(function (x) { var d = F.bdone(x.b); return '<button class="chip' + (d ? ' dn' : '') + '" data-b="' + x.i + '">' + (d ? '✓ ' : '') + F.bname(x.b) + (x.b.opt ? ' (доп.)' : '') + '</button>'; }).join('') + '</div>';
       h += '</section>';

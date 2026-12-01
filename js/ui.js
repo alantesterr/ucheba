@@ -68,6 +68,22 @@
     }
     return (my ? '<div class="box">Почему не твой: ' + inl(my.replace(/^[—-]\s*/, '')) + '</div>' : '') + U.md(L.join('\n').replace(/^Почему не другие:\s*$/m, '**Почему не другие**'));
   };
+  /* откуда вопрос */
+  U.src = function (q, s) {
+    var a = [], own = /^own/.test(q.id);
+    if (own) a.push(['dop', 'свой', 'Этот вопрос ты добавил сам.']);
+    else if (q.dop || (s === 'arch' && !q.base)) a.push(['dop', 'доп.', 'Дополнительный вопрос для тренировки. В базе преподавателя его нет.']);
+    else if (q.base) a.push(['base', '★ база', 'Вопрос из базы преподавателя. Такие бывают на экзамене.']);
+    else if (s === 'io') a.push(['file', 'по учебнику', 'Вопрос составлен по учебнику. Неверные варианты взяты из других вопросов.']);
+    else if (s === 'ict') a.push(['file', 'тест РК' + (q.rk || ''), 'Вопрос из файла теста РК' + (q.rk || '') + '.']);
+    else a.push(['file', 'из теста', 'Вопрос из файла с тестами по предмету. Пометки преподавателя в файле нет.']);
+    if (q.edited) a.push(['edit', '✎ твоя правка', 'Этот вопрос ты поправил сам.']);
+    if (q.orig) a.push(['edit', '✎ изменён', 'В файле была опечатка, лишний текст или не хватало вариантов. Вопрос поправлен.']);
+    if (q.nt) a.push(['nt', '⚠ не точно', 'Вопрос или ответ спорный. Ответ оставлен как в базе: на экзамене, скорее всего, ждут его.']);
+    return a;
+  };
+  U.srcHtml = function (q, s) { return '<span class="qms">' + U.src(q, s).map(function (x) { return '<button type="button" tabindex="-1" class="qm ' + x[0] + '" data-qm title="' + esc(x[2]) + '">' + x[1] + '</button>'; }).join('') + '</span>'; };
+  U.srcDlg = function (q, s, open) { var d = U.dlg('Откуда вопрос', U.src(q, s).map(function (x) { return '<p><span class="qm ' + x[0] + '">' + x[1] + '</span> ' + esc(x[2]) + '</p>'; }).join('') + (open ? (q.nt ? '<h3>Почему не точно</h3><p>' + esc(q.nt) + '</p>' : '') + (q.orig ? '<h3>Как было в файле</h3><pre>' + esc(q.orig) + '</pre>' : '') : q.nt || q.orig ? '<p class="mut">Подробности покажу после ответа, чтобы не подсказать.</p>' : '')); d.classList.add('wood'); };
   U.tq = function (q) { var P = C.S.cpp && C.S.cpp.pr && q.pr; return { pr: P ? { c: C.S.cpp.pr[P[0]], a: P[1], so: P[2] } : null, q: q.q, tr: q.tr, topic: q.t, type: 'choice', ex: q.ex || '', opts: q.v.map(function (v, i) { return { t: v[0], tr: v[1], right: i === 0 }; }) }; };
   U.hasDemo = function (s, q) { try { return (s === 'cpp' && SHOWMAP.has(U.tq(q))) || (s === 'cpp' || s === 'arch') && TRY.find(U.tq(q), s).length > 0; } catch (e) { return false; } };
 
@@ -120,10 +136,10 @@
     if (e.data.lab === 'answer') U.labAns = e.data.k;
     if (e.data.lab === 'done') { var c = 0; (e.data.ids || []).forEach(function (i) { if (!st.labs[i]) { st.labs[i] = C.day(); c++; } }); if (c) { var t = C.today(); t.n++; t.ok++; C.save(); } }
   });
-  U.demo = function (s, q, my, cb) { U.labAns = null; try { var tq = U.tq(q); if (my != null) tq.my = my; sessionStorage.setItem('study-try', JSON.stringify(tq)); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=25#try=1&s=' + s, function () { var k = U.labAns; U.labAns = null; if (cb && k != null) cb(k); }); };
+  U.demo = function (s, q, my, cb) { U.labAns = null; try { var tq = U.tq(q); if (my != null) tq.my = my; sessionStorage.setItem('study-try', JSON.stringify(tq)); } catch (e) { return toast('Браузер не даёт открыть пример'); } frame('lab/index.html?v=29#try=1&s=' + s, function () { var k = U.labAns; U.labAns = null; if (cb && k != null) cb(k); }); };
   U.lab = function (s, id, cb) {
     var own = st.own.lab.filter(function (x) { return x.id === id; })[0]; if (own) return ownLab(s, own, cb);
-    frame('lab/index.html?v=25#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
+    frame('lab/index.html?v=29#s=' + s + (id ? '&task=' + encodeURIComponent(id) : ''), function () {
       if (!id || !cb) return; if (st.labs[id]) return cb(true);
       var d = dlg('Лаба сделана?', '<p>Автопроверка её пока не засчитала.</p><div class="row"><button class="btn" data-n>Ещё нет</button><button class="btn p" data-y>Да, сделал</button></div>');
       $('[data-n]', d).onclick = function () { d.close(); cb(false); };

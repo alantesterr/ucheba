@@ -8,7 +8,9 @@
   F.all = function (s, m) { var d = C.S[s]; return m === 'open' ? d.open : d.q.filter(function (q) { return !q.dop; }); };
   /* допы закрыты, пока вся база не увидена и почти вся не выучена */
   F.baseDone = function (s) { var a = F.all(s, 'test'); return a.every(function (q) { return st.c[q.id]; }) && F.okn(a) >= a.length * .9; };
-  F.lights = function (s) { return Math.floor(F.okn(F.all(s, 'test')) / 10); };
+  /* огоньки: каждые 10% выученной базы; гаснет, только если выученного стало заметно меньше (на 3% ниже порога) */
+  F.lights = function (s) { var a = F.all(s, 'test'); if (!a.length) return 0; var p = F.okn(a) / a.length * 100, L = st.lits = st.lits || {}, n = L[s] || 0, n0 = n; while (n < 10 && p >= (n + 1) * 10 - 1e-9) n++; while (n > 0 && p < n * 10 - 3) n--; if (n !== n0) { L[s] = n; C.save(); } return n; };
+  F.toLight = function (s) { var a = F.all(s, 'test'), n = F.lights(s); return Math.max(1, Math.ceil((n + 1) * a.length / 10 - 1e-9) - F.okn(a)); };
   F.pool = function (s) { return F.baseDone(s) ? C.S[s].q : F.all(s, 'test'); };
   /* порции: по теме, в среднем 12 вопросов; мелкие темы склеены; база раньше дополнительных */
   F.list = function (s, m) {

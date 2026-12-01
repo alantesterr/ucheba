@@ -222,3 +222,5 @@ body.paper #game{cursor:pointer}
 
 /* разбор всех вариантов на доске */
 .vrv{display:flex;flex-direction:column;gap:.35em;justify-content:safe center;font-size:17px}.vrv>div{display:flex;gap:.6em;padding:.3em .6em;border-radius:7px;border:1px solid #ffffff22}.vrv>.y{border-color:#5DCAA5;background:#1d9e7530}.vrv>.my{border-color:#F0997B}.vrv i{font-style:normal;font-weight:700;color:#F0997B}.vrv .y i{color:#5DCAA5}.vrv b{font-size:.95em;overflow-wrap:anywhere}.vrv p{margin:.1em 0 0;font-size:.95em;line-height:1.3;opacity:.92}.vrv em{font-style:normal;font-size:.75em;margin-left:.6em;padding:.1em .5em;border-radius:5px;background:#FAC775;color:#412402;white-space:nowrap}.vrv em.me{background:#F0997B;color:#4A1B0C}
+
+.lts p{display:flex;gap:12px;align-items:baseline;margin:2px 0}.lts span{width:120px}.lts i{font-style:normal;letter-spacing:2px;font-size:18px}.lts u{text-decoration:none;opacity:.3}.lts small{opacity:.75}.lts .phil{color:#FFCF6A}.lts .cpp{color:#5DCAA5}.lts .ict{color:#ED93B1}.lts .arch{color:#85B7EB}

@@ -47,3 +47,48 @@ def syllabus(txt):
             elif cur is not None and q: cur['qs'].append(q.group(2))
             elif cur is not None and l and cur['qs']: cur['qs'][-1]+=' '+l
     return [S[k] for k in sorted(S)]
+
+def syllabus_en(txt):
+    txt = txt.replace('\r', '')
+    qa, rest = txt.split('Lessons in Object-oriented programming', 1)
+    lec, rest = rest.split('Lab work plan in OOP', 1)
+    lab = rest.split('Plan of student', 1)[0]
+    S = {}
+    def T(n): return S.setdefault(n, {'n': n})
+    # вопросы
+    cur = None; head = False
+    for l in qa.split('\n')[2:]:
+        l = l.strip()
+        if not l: continue
+        m = re.match(r'^(\d+)\. (.+)', l)
+        if m and (cur is None or int(m.group(1)) == cur['n'] + 1) and not m.group(2).endswith('?') and (cur is None or len(cur.get('qs', [])) >= 9):
+            cur = T(int(m.group(1))); cur['qs'] = []; head = True; continue
+        if m and cur is not None:
+            cur['qs'].append(m.group(2)); head = False
+        elif cur is not None and head: pass
+        elif cur is not None and cur['qs'] and not cur['qs'][-1].endswith('?'): cur['qs'][-1] += ' ' + l
+    def blocks(part, key):
+        out = []; b = None
+        for l in part.split('\n'):
+            m = re.match(r'^(\d+)\. (.+)', l.strip())
+            if m and b is not None and int(m.group(1)) == b[0] + 1 or (m and b is None and m.group(1) == '1'):
+                b = [int(m.group(1)), [m.group(2)]]; out.append(b)
+            elif b is not None: b[1].append(l.strip())
+        return out
+    def bullets(lines):
+        o = []
+        for l in lines:
+            if not l: continue
+            if l[0] in '•': o.append(l[1:].strip())
+            elif l.startswith('o ') and o: o[-1] += (' ' if o[-1].endswith(':') else ', ') + l[2:].strip().rstrip(';.')
+            elif o: o[-1] += ' ' + l
+        return o
+    for n, L in blocks(lec, 'lec'):
+        i = L.index('Goal'); j = next(k for k, x in enumerate(L) if x.startswith('Main points'))
+        T(n)['lec'] = {'t': ' '.join(L[:i]).strip(), 'goal': ' '.join(L[i + 1:j]).strip(), 'th': bullets(L[j + 1:])}
+    for n, L in blocks(lab, 'lab'):
+        i = next(k for k, x in enumerate(L) if x.startswith('Lab objective'))
+        j = next(k for k, x in enumerate(L) if x.startswith('Main activity'))
+        T(n)['lab'] = {'t': ' '.join(L[:i]).strip(), 'goal': ' '.join(L[i:j])[len('Lab objective:'):].strip(), 'act': '; '.join(bullets(L[j + 1:]))}
+    return [S[k] for k in sorted(S)]
+

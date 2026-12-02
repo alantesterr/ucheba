@@ -53,12 +53,13 @@ def build(sid,title,ntop):
         if x: o['a']=x['суть']; o['more']=x.get('подробно',''); o['easy']=x.get('проще','')
     assert not OA,('лишние ответы',list(OA))
     if os.path.exists(R+'src/%s/umkd.txt'%sid):
-        import syl; d['syl']=syl.syllabus(rd('src/%s/umkd.txt'%sid))
+        import syl; d['syl']=(syl.syllabus_en if sid=='cpp' else syl.syllabus)(rd('src/%s/umkd.txt'%sid))
     if sid=='arch':
         i=next(i for i,l in enumerate(d['labs']) if l['t']==10); d['labs'].insert(i,{'t':10,'title':'Тетрадь: кэш и AMAT','tasks':[{'id':'tet-10','n':'Тетрадь: все задачи с решением, чтобы переписать'}]})
     if sid=='phil':
         plans=json.loads(rd('src/phil/plan.json'))
         for t in d['topics']: t['plan']=plans.get(str(t['n']),[])
+        d['syl']=[{'n':t['n'],'lec':{'t':t['t'],'th':[x['t'] for x in t['secs'] if x['t']!='Шпаргалка']}} for t in d['topics']]
     if sid=='cpp':
         d['pr']=[]; B={q['id']:q for q in d['q']}
         for n in (1,2,3):
@@ -109,7 +110,7 @@ for l in rd('src/ict/ex.txt').split('\n'):
     for i in range(int(a),int(b or a)+1): EX['i%d'%i]=(int(t),e)
 Q=questions('src/ict/questions.txt')
 for q in Q: q['rk']=q['t']; q['t'],e=EX[q['id']]; q.setdefault('ex',e)
-save('ict',{'id':'ict','title':'ИКТ','topics':[{'n':n,'t':t,'secs':x} for n,(t,x) in sorted(multi('src/ict/lectures.txt').items())],'q':Q,'open':[],'labs':[]})
+save('ict',{'id':'ict','title':'ИКТ','syl':json.loads(rd('src/ict/syllabus.json')),'topics':[{'n':n,'t':t,'secs':x} for n,(t,x) in sorted(multi('src/ict/lectures.txt').items())],'q':Q,'open':[],'labs':[]})
 PG=[0,3,6,11,18,24,30,32,36,45,53,57,61,71,75,79]; T=rd('src/io/uchebnik.txt'); ch=re.split(r'^\s*ТЕМА (\d+)\s*$',T,flags=re.M); tx={}
 for i in range(1,len(ch)-1,2): tx.setdefault(int(ch[i]),ch[i+1])
 d={'id':'io','title':'ИО','topics':[],'q':[],'open':[],'labs':[]}; IOL=multi('src/io/lectures.txt'); names=rd('src/io/topics.txt').strip().split('\n'); n=0

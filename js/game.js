@@ -27,7 +27,7 @@
   function body(t) { if (sc.combo > 2 && !calm) { var R = 22 + Math.min(sc.combo, 12) * 1.5 + Math.sin(t / 120) * 2, g = c.createRadialGradient(hero.x, FOOT - 30, 4, hero.x, FOOT - 30, R); g.addColorStop(0, 'rgba(250,199,117,.5)'); g.addColorStop(1, 'rgba(250,199,117,0)'); c.fillStyle = g; c.fillRect(hero.x - R, FOOT - 30 - R, R * 2, R * 2); } c.save(); c.translate(hero.x, 0); if (hero.dir < 0) c.scale(-1, 1); A.drawHero(c, hero.mv ? 'walk' : 'idle', hero.mv ? t / 100 : t / 600, 0, FOOT, 1.5); c.restore(); }
   var TUT = { phil: 'wizzard_m', cpp: 'elf_m', ict: 'dwarf_f', arch: 'knight_m', io: 'wizzard_f' };
   function tutS() { return (sc && sc.name) || (ls && ls.s) || st.room.cur; }
-  function wiz(t, x, s, talk) { var y = FOOT - 27 * s + (talk ? Math.sin(t / 90) * 1 : 0); px(x - 9, FOOT - 2, 18, 3, 'rgba(0,0,0,.3)'); A.tile(c, (TUT[tutS()] || 'wizzard_m') + '_idle_anim_f' + Math.floor(t / 180) % 4, x - 8 * s, y, s, hero.x < x); }
+  function wiz(t, x, s, talk) { var y = FOOT - 27 * s + (talk ? Math.sin(t / 90) * 1 : 0); px(x - 9, FOOT - 2, 18, 3, 'rgba(0,0,0,.3)'); if (window.drawTutor && drawTutor(c, tutS(), t, x, FOOT + s + (talk ? Math.sin(t / 90) * 1 : 0), s, hero.x < x, talk)) return; A.tile(c, (TUT[tutS()] || 'wizzard_m') + '_idle_anim_f' + Math.floor(t / 180) % 4, x - 8 * s, y, s, hero.x < x); }
   /* огоньки знаний: один за каждые 10% базы, летают по комнате; последний — ярче */
   var LC = { phil: '255,207,106', cpp: '93,202,165', ict: '237,147,177', arch: '133,183,235', io: '159,225,203' };
   function lights(t, x0, w, ss) {
@@ -62,7 +62,13 @@
   }
   function stop() { if (talk) clearInterval(talk.h); talk = null; }
   function typing() { return !!talk && talk.i < talk.n; }
-  function speak(x, y) { var b = $('.bub'); if (!b || b.hidden) return; b.classList.add('talk'); var w = b.offsetWidth, p = (x - cam) * K, l = Math.max(10, Math.min(innerWidth - w - 10, p - w / 2)); b.style.left = l + 'px'; b.style.bottom = innerHeight - y * K + 'px'; b.style.setProperty('--tail', Math.max(26, Math.min(w - 26, p - l)) + 'px'); }
+  function speak(x, y) {
+    var b = $('.bub'); if (!b || b.hidden) return; b.classList.add('talk'); var tc = sc && sc.tc && !sc.tc.hidden ? sc.tc.getBoundingClientRect() : null, bot = tc ? innerHeight - tc.top + 6 : innerHeight - y * K, p = (x - cam) * K, h = $('.sign') ? $('.sign').getBoundingClientRect().bottom + 6 : 60;
+    var put = function () { var w = b.offsetWidth, l = Math.max(10, Math.min(innerWidth - w - 10, p - w / 2)); b.style.left = l + 'px'; b.style.bottom = bot + 'px'; b.style.setProperty('--tail', Math.max(26, Math.min(w - 26, p - l)) + 'px'); };
+    b.classList.remove('side'); put(); if (b.getBoundingClientRect().top >= h) { if (b.classList.contains('wide') && b.offsetHeight < 90) { b.classList.remove('wide'); put(); } return; }
+    b.classList.add('wide'); put(); if (b.getBoundingClientRect().top >= h) return;
+    b.classList.add('side'); var w = b.offsetWidth, right = p + 34 * K + w < innerWidth - 10, l = right ? p + 30 * K : Math.max(10, p - 30 * K - w); b.style.left = l + 'px'; b.style.bottom = Math.max(10, innerHeight - FOOT * K) + 'px';
+  }
   function hush() { stop(); var b = $('.bub'); if (b) b.hidden = true; }
   function busy() { return !!DD.querySelector('dialog[open]') || DD.body.classList.contains('paper') || U.labOpen(); }
 
@@ -238,7 +244,7 @@
       px(xe - 34, FL - 88, 84, 88, '#1c0f12'); A.tile(c, 'doors_leaf_closed', xe - 24, FL - 64, 2); c.fillStyle = 'rgba(226,75,74,' + (.1 + .06 * Math.sin(t / 400)).toFixed(2) + ')'; c.fillRect(xe - 24, FL - 64, 64, 64);
       dim(.34 * (1 - P / 100)); 
       if (sc.tr) { tc.hidden = true; themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); return tripTick(t, dt); }
-      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing()); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(30, Math.min(w - 30, sage.x)) + 18) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 66) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
+      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing()); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(60, Math.min(w - 60, sage.x))) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 58) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
     };
     var todo = C.plan().b.filter(function (b) { return b.s === s && !b.opt; }), td = todo.filter(F.bdone).length;
     sc.enter = function () { if (sc.offer) return take(); startWalk(s); }; st.room.sc = 'f/' + s;
@@ -285,12 +291,14 @@
   /* алтарь: силлабус только по УМКД. Тема → суть и лекция → (лабораторная и СРО) (вопросы) */
   G.alt = function (s) {
     var D = C.S[s], Y = D.syl || [], li = function (x) { return '<li>' + esc(x) + '</li>'; };
-    var html = D.topics.map(function (t) {
+    var TT = Y.length ? Y.map(function (y) { return D.topics.filter(function (t) { return t.n === y.n; })[0] || { n: y.n, t: y.lec ? y.lec.t : 'Тема ' + y.n }; }) : D.topics;
+    var html = TT.map(function (t) {
       var y = Y.filter(function (z) { return z.n === t.n; })[0];
       if (!y || !y.lec) return '<details class="alt"><summary><b>' + t.n + '.</b> ' + esc(t.t) + '</summary></details>';
-      return '<details class="alt"><summary><b>' + t.n + '.</b> ' + esc(y.lec.t) + '</summary><div class="ain">'
-        + '<p><b>Суть.</b> ' + esc(y.lec.goal) + '</p><p><b>Что в лекции:</b></p><ul>' + y.lec.th.map(li).join('') + '</ul>'
-        + (y.lab || y.sro ? '<details><summary>Лабораторная и СРО</summary>' + (y.lab ? '<p><b>Лабораторная работа № ' + t.n + '. ' + esc(y.lab.t) + '</b></p><p><b>Цель:</b> ' + esc(y.lab.goal) + '</p><p><b>Что делают:</b> ' + esc(y.lab.act) + '</p>' : '') + (y.sro ? '<p><b>СРО:</b> ' + esc(y.sro.task) + '</p><p><b>Форма отчётности:</b> ' + esc(y.sro.form) + '</p>' : '') + '</details>' : '')
+      var en = s === 'cpp';
+      return '<details class="alt"><summary><b>' + t.n + '.</b> ' + esc(en || s === 'ict' && false ? t.t : y.lec.t) + '</summary><div class="ain">'
+        + (en ? '<p class="gl"><i>' + esc(y.lec.t) + '</i></p>' : '') + (y.lec.goal ? '<p><b>' + (en ? 'Goal.' : 'Суть.') + '</b> ' + esc(y.lec.goal) + '</p>' : '') + (y.lec.th.length ? '<p><b>' + (en ? 'Main points of the lecture:' : s === 'ict' ? 'Главное:' : s === 'phil' ? 'Что в теме:' : 'Что в лекции:') + '</b></p><ul>' + y.lec.th.map(li).join('') + '</ul>' : '')
+        + (y.lab || y.sro ? '<details><summary>' + (y.sro ? 'Лабораторная и СРО' : 'Лабораторная') + '</summary>' + (y.lab ? '<p><b>' + (en ? 'Lab ' : 'Лабораторная работа № ') + t.n + '. ' + esc(y.lab.t) + '</b></p><p><b>' + (en ? 'Lab objective:' : 'Цель:') + '</b> ' + esc(y.lab.goal) + '</p><p><b>' + (en ? 'Main activity:' : 'Что делают:') + '</b> ' + esc(y.lab.act) + '</p>' : '') + (y.sro ? '<p><b>СРО:</b> ' + esc(y.sro.task) + '</p><p><b>Форма отчётности:</b> ' + esc(y.sro.form) + '</p>' : '') + '</details>' : '')
         + (y.qs && y.qs.length ? '<details><summary>Вопросы к экзамену (' + y.qs.length + ')</summary><ol>' + y.qs.map(li).join('') + '</ol></details>' : '')
         + '</div></details>';
     }).join('');
@@ -483,7 +491,7 @@
     if (on) return [['Продолжим обход? Осталось ' + U.qn(S0.it.length - S0.i) + '.', function () { G.rand(s); }, 9]];
     if (ex) o.push([l === 1 ? 'Завтра экзамен. Прогоним пробный?' : 'До экзамена три дня. Проверимся на пробном?', function () { R.sync(s); R.exam(); }, 9]);
     if (l != null && l >= 0 && l <= 2) { var wk = all.filter(notOk); if (wk.length) o.push(['Экзамен ' + F.when(s) + '. Пройдём только то, что ещё шатается? Осталось ' + wk.length + '.', run(C.shuf(er.concat(wk.filter(function (q) { return er.indexOf(q) < 0; })).slice(0, 25)), 'Последний прогон'), 8]); }
-    if (C.S[s].q.length || C.S[s].open.length) o.push(['Начнём? ' + tdesc(s).replace(' · ', ', ') + '. Темы меняются шестерёнкой у облака.', function () { G.tut(s); }, 8.5]);
+    if (C.S[s].q.length || C.S[s].open.length) o.push(['Привет! Жми «▶ Начать» подо мной — побегу за книгами, а ты отвечай. Сейчас: ' + tdesc(s).replace(' · ', ', ') + '. Поменять — шестерёнка ⚙.', function () { G.tut(s); }, 8.5]);
     if (m && m.left) o.push([(m.d ? 'Пройдёмся ещё по полкам? На сегодня осталось ' + U.qn(m.left) + '.' : 'Пройдёмся по полкам? Я побегу за книгами, а ты отвечай. На сегодня ' + U.qn(m.n) + '.'), function () { G.walk(s); }, 7]); else if (all.length && !m) o.push(['Пройдёмся по полкам? Я побегу за книгами, а ты отвечай.', function () { G.walk(s); }, 7]);
     if (er.length >= 3) o.push(['В красном шкафу ' + U.qn(er.length) + '. Вернём хотя бы пять?', run(C.shuf(er).slice(0, 5), 'Полка ошибок'), 3]);
     if (due.length >= 4) o.push(['Пора повторить ' + U.qn(due.length) + ', пока не забылись. Давай восемь?', run(C.shuf(due).slice(0, 8), 'Повторение'), 3]);

@@ -1,0 +1,1767 @@
+Questions for midterm exam 1 (topics 1-6), midterm exam 2 (1-14) and Final
+examination (1-15)
+1. Algorithm. A graphical presentation of types of algorithms.
+The syntax of a C++ programming language.
+1. What is an algorithm? What are the main properties of an algorithm?
+2. What are the main ways of specifying an algorithm?
+3. What is a flowchart? What are the main graphical symbols used in flowcharts?
+4. What are the basic types of algorithms?
+5. What is the difference between a sequential, branching, and cyclic algorithm?
+6. What is the general structure of a C++ program?
+7. What are the main elements of the C++ language syntax?
+8. What are identifiers, keywords, constants, and variables in C++?
+9. What are comments and escape sequences? Give examples.
+10. What are the basic data types in C++?
+2. Expressions and operators. Assignment operations in c style.
+Expressions and operators. Additional libraries. Memory routine.
+1. What is an expression in C++?
+2. What are operators and operands?
+3. What arithmetic operators are available in C++?
+4. What comparison and logical operators are used in C++?
+5. What are assignment and compound assignment operators?
+6. What is operator precedence and associativity?
+7. What are additional libraries in C++ and why are they needed?
+8. What is a preprocessor directive? What is the purpose of #include?
+9. What is computer memory and how is data stored in memory?
+10. What is a pointer?
+11. What is the difference between the address-of operator & and the dereference operator *?
+12. How can a variable be accessed through a pointer?
+3. Conditional statement if, multiple branching statement switch.
+Loop with a counter.
+1. What is a conditional statement and why is it used?
+2. What is the syntax of the if statement?
+3. What is the difference between if, if...else, and nested if statements?
+4. What is the purpose of the switch statement?
+5. What are case, break, and default used for?
+6. What are the main differences between if and switch?
+7. What is a loop with a counter?
+8. What is the syntax and structure of the for loop?
+9. What are initialization, condition, and iteration expressions in a for loop?
+10. What are nested loops and when are they used?
+11. How can an infinite loop occur?
+4. Pre- and posttest loops.
+Data structures/ 1d and 2d arrays.
+1. What is a pretest loop?
+2. What is a posttest loop?
+3. What is the difference between while and do...while loops?
+4. When is it appropriate to use a while loop?
+5. When is it appropriate to use a do...while loop?
+6. What is the purpose of the break and continue statements?
+7. What is an array?
+8. How is a one-dimensional array declared and initialized in C++?
+9. How are array elements accessed?
+10. What is a two-dimensional array?
+11. How is a two-dimensional array declared and initialized?
+12. How are nested loops used to process two-dimensional arrays?
+13. What are the advantages and limitations of arrays?
+5. Functions. Passing parameters to a function by value.
+Passing parameters to a function by reference.
+1. What is a function and why is it used?
+2. What is the difference between a function declaration and a function definition?
+3. What is a function prototype?
+4. What are parameters and arguments?
+5. How is a function called in C++?
+6. What is the purpose of the return statement?
+7. What does passing a parameter by value mean?
+8. What does passing a parameter by reference mean?
+9. What is the difference between passing parameters by value and by reference?
+10. When should parameters be passed by reference?
+11. What is a reference in C++?
+12. How can a function modify the original variable using a reference parameter?
+6. char type and string class in c++
+1. What is the char data type?
+2. How is a character represented and stored in memory?
+3. What is the difference between a character and a string?
+4. What are escape sequences used for when working with characters?
+5. What is a string in C++?
+6. What is the string class?
+7. How is a string variable declared and initialized?
+8. How can strings be entered and displayed?
+9. How can two strings be concatenated?
+10. How can strings be compared?
+11. How can the length of a string be determined?
+12. What are common operations performed on strings?
+7. Key concepts and principles of object-oriented programming
+1. What is object-oriented programming?
+2. What are the main concepts of OOP?
+3. What is a class?
+4. What is an object?
+5. What is encapsulation?
+6. What is inheritance?
+7. What is polymorphism?
+8. What is abstraction?
+9. How are encapsulation and abstraction different?
+10. What are the advantages of the object-oriented programming approach?
+11. What is the difference between a procedural and an object-oriented approach?
+12. How are real-world entities represented using objects and classes?
+8. OOP: objects and classes
+1. What is a class in C++?
+2. What is an object?
+3. What is the relationship between a class and an object?
+4. What are data members and member functions?
+5. How is a class declared in C++?
+6. What are public, private, and protected access specifiers?
+7. What is encapsulation in a C++ class?
+8. How is an object created?
+9. How are class members accessed?
+10. What is the purpose of the this pointer?
+11. What are static members of a class?
+12. How can objects of the same class interact with each other?
+9. Borland C++Builder Integrated development environment.
+1. What is an Integrated Development Environment (IDE)?
+2. What is Borland C++Builder?
+3. What are the main components of the C++Builder IDE?
+4. What is the purpose of the Source Code Editor?
+5. What is the Object Inspector?
+6. What is the Component Palette?
+7. What is the Form Designer?
+8. What is a project in C++Builder?
+9. What are the main stages of compiling and running an application?
+10. What is debugging?
+11. What is the difference between syntax, semantic, and logical errors?
+10. Creation of a project. Forms routine. Form designer.
+1. What is a project in C++Builder?
+2. What are the main steps for creating a new project?
+3. What is a form?
+4. What is the purpose of a form in a visual application?
+5. What is the Form Designer?
+6. How are components added to a form?
+7. How can the position and size of a component be changed?
+8. What is the relationship between a form and its source code?
+9. What is a graphical user interface?
+10. What are the main stages of creating a simple visual application?
+11. Form routines: properties and methods
+1. What is a property of an object?
+2. What is a method?
+3. What is the difference between a property and a method?
+4. How are form properties changed using the Object Inspector?
+5. How can form properties be changed programmatically?
+6. What are the main properties of a form?
+7. What is an event?
+8. What is an event handler?
+9. How are events connected with methods?
+10. What are common events of a form?
+11. How can user actions be processed in a visual application?
+12. Class Hierarchy
+1. What is a class hierarchy?
+2. What is inheritance?
+3. What is a base class?
+4. What is a derived class?
+5. What are the advantages of inheritance?
+6. What is single inheritance?
+7. What is multiple inheritance?
+8. How are public, protected, and private members affected by inheritance?
+9. What is method overriding?
+10. What is a virtual method?
+11. How is inheritance related to polymorphism?
+12. How can a class hierarchy be represented in a program?
+13. Creation of a user defined class. Constructor and destructor
+1. What is a user-defined class?
+2. What are the main components of a user-defined class?
+3. What is a constructor?
+4. What is the purpose of a constructor?
+5. What is a default constructor?
+6. What is a parameterized constructor?
+7. What is a copy constructor?
+8. What is constructor overloading?
+9. When is a constructor called?
+10. What is a destructor?
+11. What is the purpose of a destructor?
+12. When is a destructor called?
+13. What is the object lifecycle?
+14. Creation of a user defined class: properties
+1. What is a property of a class?
+2. Why should class data usually be encapsulated?
+3. What are getter and setter methods?
+4. What is the purpose of a getter?
+5. What is the purpose of a setter?
+6. How can a setter be used to validate data?
+7. What is the difference between a public data member and an encapsulated property?
+8. How are properties implemented in a user-defined class?
+9. How can properties be accessed from outside the class?
+10. What are the advantages of using properties and encapsulation?
+15. Creating of a user’s component
+1. What is a component in C++Builder?
+2. What is the difference between a class, object, and component?
+3. What is a user-defined component?
+4. Why are custom components created?
+5. What is the role of inheritance when creating a component?
+6. How is a base component selected?
+7. What properties can be added to a custom component?
+8. How can methods be added to a custom component?
+9. What are component events?
+10. How is a custom component registered in C++Builder?
+11. How is a custom component added to the Component Palette?
+12. What are the main stages of creating and testing a user-defined component?
+
+
+
+
+
+
+Lessons in Object-oriented programming
+1. Programming paradigms. Classification of programming languages. Algorithm. Specifying
+algorithms. A graphical presentation of types of algorithms
+The syntax of a C++ programming language: an alphabet, an identifier, a keyword, a constant, escsequences, a comment Structure of program in the BORLAND C ++ programming language. Sequence
+structure. Data types: simple data types, enumerated type, multiplicity, pointers.
+Goal
+To introduce students to the basic concepts of programming, algorithms, programming language
+classification, and the syntax and structure of C++ programs.
+Main points of the lecture
+ Concept of programming and programming paradigms.
+ Classification of programming languages.
+ Concept and properties of an algorithm.
+ Methods of specifying algorithms: verbal description, pseudocode, flowcharts, and program code.
+ Graphical representation of algorithms using flowcharts.
+ C++ alphabet and lexical elements.
+ Identifiers, keywords, constants, and special symbols.
+ Escape sequences and comments.
+ General structure of a C++ program.
+ Structure of a program in Borland C++.
+ Sequence structure of an algorithm.
+ Basic data types in C++.
+ Enumerated data type.
+ Arrays and multiplicity of data.
+ Pointers and memory addresses.
+2. Operations: arithmetic, equivalence operations, assignment operations
+Operations: logical, bitwise logical operations, comma operator Operations: conditional operation (? :),
+sizeof operation, scope resolution operations (::), operations of access to the elements “.” and “>”
+Goal
+To familiarize students with the main C++ operators and develop the ability to use them in expressions
+and programs.
+Main points of the lecture
+ Concept of an operator, operand, and expression.
+ Arithmetic operations: +, -, *, /, %.
+ Equivalence and comparison operations.
+ Assignment and compound assignment operations.
+ Logical operations: &&, ||, !.
+ Bitwise logical operations.
+ Comma operator.
+ Conditional operator ?:.
+ sizeof operator.
+ Scope resolution operator ::.
+ Operators for accessing class and object elements: . and ->.
+ Operator precedence and associativity.
+ Type conversion during operations.
+ Use of operators in complex expressions.
+3. Conditional statement if, multiple branching statement switch, control transfer statement goto
+Loops in BORLAND C ++: for loop statement
+Goal
+To teach students how to implement conditional algorithms and repetitive operations using branching
+statements and the for loop.
+Main points of the lecture
+ Concept of control structures.
+ if conditional statement.
+ if...else construction.
+ Nested conditional statements.
+ Multiple branching using switch.
+ case and default labels.
+ Use of break in switch.
+ Features and limitations of the switch statement.
+ goto control transfer statement.
+ Labels and unconditional program transfer.
+ Concept of a loop.
+ Structure and syntax of the for loop.
+ Initialization, condition, and iteration expressions.
+ Nested for loops.
+ Using loops for repetitive calculations.
+ Control of program execution within loops.
+4. Loops in BORLAND C ++: do ... while, while loop statements. Loop interruption statements
+Arrays One-dimensional and multi-dimensional arrays in C++
+Goal
+To teach students to use different types of loops and develop skills in creating and processing onedimensional and multidimensional arrays.
+Main points of the lecture
+ while loop and its structure.
+ do...while loop.
+ Differences between while and do...while.
+ Selection of an appropriate loop for a given algorithm.
+ break statement.
+ continue statement.
+ Nested loops.
+ Concept and structure of an array.
+ Declaration and initialization of one-dimensional arrays.
+ Accessing array elements using indices.
+ Processing array elements using loops.
+ Searching and sorting array elements.
+ Multidimensional arrays.
+ Two-dimensional arrays as tables or matrices.
+ Declaration and processing of matrices.
+ Nested loops for multidimensional arrays.
+5. Functions. Declaring of functions. Passing parameters to a function by value and by reference
+Functions. Applying of const specification when passing parameters, parameters with default values,
+inline built-in functions, passing arrays as parameters
+Goal
+To develop an understanding of functions as a means of structuring programs and to teach students how
+to declare functions, pass parameters, and return results.
+Main points of the lecture
+ Concept and purpose of functions.
+ Function declaration and definition.
+ Function prototype.
+ Function call.
+ Return values.
+ Parameters and arguments.
+ Passing parameters by value.
+ Passing parameters by reference.
+ Differences between value and reference parameters.
+ Use of the const specification when passing parameters.
+ Parameters with default values.
+ Inline functions.
+ Passing arrays as function parameters.
+ Local and global variables.
+ Scope of variables.
+ Function overloading.
+ Basic concept of recursive functions.
+6. char type. Strings in C++: arrays of characters
+Goal
+To introduce students to the char data type and the representation and processing of strings as character
+arrays in C++.
+Main points of the lecture
+ The char data type.
+ Characters and character codes.
+ Character constants.
+ Escape sequences.
+ Concept of a string in C++.
+ Strings as arrays of characters.
+ The null-terminating character '\0'.
+ Declaration and initialization of character arrays.
+ Input and output of strings.
+ Accessing individual characters.
+ Basic string processing operations.
+ Determining string length.
+ Copying and comparing strings.
+ Concatenation of character arrays.
+ Common errors when working with character arrays.
+7. Key concepts and principles of object-oriented programming
+Goal
+To introduce students to the object-oriented programming approach and its fundamental concepts and
+principles.
+Main points of the lecture
+ Concept of object-oriented programming.
+ Differences between procedural and object-oriented programming.
+ Basic concepts of OOP:
+o object;
+o class;
+o attribute;
+o method.
+ Main principles of OOP:
+o encapsulation;
+o inheritance;
+o polymorphism;
+o abstraction.
+ Object state and behavior.
+ Modeling real-world entities using objects.
+ Interaction between objects.
+ Advantages of the object-oriented approach.
+ Applications of object-oriented programming.
+8. OOP: objects and classes
+Goal
+To teach students how to define classes and create objects, as well as how to define and use their data and
+methods.
+Main points of the lecture
+ Concept of a class.
+ Concept of an object as an instance of a class.
+ Structure of a class in C++.
+ Data members and member functions.
+ Access specifiers:
+o public;
+o private;
+o protected.
+ Encapsulation of data.
+ Creating objects of a class.
+ Accessing class members.
+ Calling class methods.
+ The this pointer.
+ Static class members.
+ Passing objects to functions.
+ Interaction between objects of different classes.
+9. Borland C++Builder Integrated development environment.
+Goal
+To familiarize students with the Borland C++Builder integrated development environment and its main
+tools for developing, compiling, running, and debugging applications.
+Main points of the lecture
+ Concept and purpose of an Integrated Development Environment.
+ Main components of Borland C++Builder.
+ Main menu and toolbars.
+ Source code editor.
+ Project Manager.
+ Object Inspector.
+ Component Palette.
+ Form Designer.
+ Message and output windows.
+ Creating, opening, and saving projects.
+ Compiling and running applications.
+ Identifying and correcting errors.
+ Syntax, semantic, and logical errors.
+ Basic debugging techniques.
+10. Creation of a project. Forms routine. Form designer.
+Goal
+To teach students how to create a project and develop a graphical user interface using forms and the Form
+Designer.
+Main points of the lecture
+ Concept of a project in C++Builder.
+ Creating a new project.
+ Basic project structure.
+ Main project files.
+ Concept of a form.
+ Form as the basis of a graphical user interface.
+ Creating and saving forms.
+ Form Designer.
+ Component Palette.
+ Adding components to a form.
+ Moving, resizing, and arranging components.
+ Connecting a form with program code.
+ Creating a simple graphical application.
+11. Form routines: properties and methods
+Goal
+To develop students' practical skills in working with form properties, methods, and events in C++Builder.
+Main points of the lecture
+ Concept of an object property.
+ Concept of a method.
+ Working with the Object Inspector.
+ Main form properties:
+o Caption;
+o Name;
+o Width;
+o Height;
+o Color;
+o Position;
+o Visible;
+o Enabled.
+ Changing properties during application design.
+ Changing properties programmatically.
+ Methods of forms and components.
+ Concept of an event.
+ Event handlers.
+ Connecting events with methods.
+ Processing common form events.
+ Creating interactive graphical applications.
+12. Class Hierarchy
+Goal
+To introduce students to inheritance and the hierarchical organization of classes in object-oriented
+programming.
+Main points of the lecture
+ Concept of inheritance.
+ Base and derived classes.
+ Class hierarchy.
+ Relationship between base and derived classes.
+ Syntax of inheritance in C++.
+ Single inheritance.
+ Multiple inheritance.
+ Access control in inheritance.
+ public, protected, and private inheritance.
+ Reusing existing code through inheritance.
+ Overriding methods.
+ Virtual functions.
+ Basic concepts of polymorphism.
+ Class hierarchies in C++Builder.
+13. Creation of a user defined class. Constructor and destructor
+Goal
+To teach students how to create user-defined classes and manage the creation and destruction of objects
+using constructors and destructors.
+Main points of the lecture
+ Designing a user-defined class.
+ Declaration and definition of a class.
+ Data members and member functions.
+ Concept and purpose of a constructor.
+ Default constructor.
+ Parameterized constructor.
+ Copy constructor.
+ Constructor overloading.
+ Calling constructors when objects are created.
+ Concept and purpose of a destructor.
+ Destructor syntax.
+ Releasing resources.
+ Object lifetime.
+ Calling a destructor when an object is destroyed.
+14. Creation of a user defined class: properties
+Goal
+To teach students how to create user-defined classes with encapsulated data and provide controlled access
+to object properties.
+Main points of the lecture
+ Concept of a property.
+ Encapsulation of class data.
+ Private data members.
+ Access methods: get and set.
+ Reading and modifying object properties.
+ Validation of property values.
+ public, private, and protected access.
+ Separation of class interface and implementation.
+ Creating properties in C++Builder.
+ Working with properties through the Object Inspector.
+ Accessing properties programmatically.
+ Designing a user-defined class with a set of properties.
+15. Creating of a user’s component
+Goal
+To introduce students to the principles of developing user-defined components in C++Builder and teach
+them how to create reusable components.
+Main points of the lecture
+ Concept of a component.
+ Difference between a component, object, and class.
+ Standard and user-defined components.
+ Purpose of creating custom components.
+ Component inheritance.
+ Selecting a base component.
+ Creating a component class.
+ Adding custom properties.
+ Adding methods.
+ Creating and processing events.
+ Registering a component in C++Builder.
+ Installing a component into the Component Palette.
+ Using a custom component in forms.
+ Reusing components in different projects.
+ Testing and debugging custom components.
+ Main stages of component development.
+Lab work plan in OOP
+1. Algorithm. A graphical presentation of types of algorithms.
+The syntax of a C++ programming language.
+Lab objective: To develop students’ basic skills in algorithm design, graphical representation of
+algorithms, and writing simple C++ programs according to the language syntax.
+Main activity:
+ Analyze a given programming problem.
+ Identify input, processing, and output data.
+ Develop an algorithm for solving the problem.
+ Represent the algorithm using a flowchart.
+ Identify sequence, branching, and repetition structures.
+ Create a simple C++ program based on the developed algorithm.
+ Use identifiers, keywords, constants, variables, and comments.
+ Compile, run, and test the program.
+2. Expressions and operators. Assignment operations in c style.
+Expressions and operators. Additional libraries. Memory routine.
+Lab objective: To develop practical skills in using C++ expressions and operators, standard libraries, and
+basic memory operations.
+Main activity:
+ Declare and initialize variables.
+ Construct and evaluate arithmetic and logical expressions.
+ Use assignment and compound assignment operators.
+ Apply arithmetic, comparison, and logical operators.
+ Connect and use additional C++ libraries.
+ Apply standard library and mathematical functions.
+ Examine memory addresses of variables.
+ Use pointers and dereferencing operations.
+ Modify data through pointers.
+ Compile and test programs with different input values.
+3. Conditional statement if, multiple branching statement switch.
+Loop with a counter.
+Lab objective: To develop skills in implementing decision-making and repetitive algorithms using
+conditional statements and counter-controlled loops.
+Main activity:
+ Implement simple conditions using if.
+ Use if...else constructions.
+ Create nested conditional statements.
+ Implement multiple branching using switch.
+ Use case, break, and default.
+ Develop programs using the for loop.
+ Define the initialization, condition, and increment/decrement of a loop counter.
+ Use nested loops where necessary.
+ Test programs with different input conditions.
+4. Pre- and posttest loops.
+Data structures/ 1d and 2d arrays.
+Lab objective: To develop skills in using pretest and posttest loops and processing one-dimensional and
+two-dimensional arrays.
+Main activity:
+ Implement pretest loops using while.
+ Implement posttest loops using do...while.
+ Compare the behavior of while and do...while.
+ Use break and continue when appropriate.
+ Declare and initialize one-dimensional arrays.
+ Process array elements using loops.
+ Find minimum, maximum, sum, and average values.
+ Declare and process two-dimensional arrays.
+ Use nested loops for matrix processing.
+ Test array-processing programs with different data sets.
+5. Functions. Passing parameters to a function by value.
+Passing parameters to a function by reference.
+Lab objective: To develop practical skills in creating functions and passing parameters by value and by
+reference.
+Main activity:
+ Declare function prototypes.
+ Define and call functions.
+ Use parameters and return values.
+ Pass parameters by value.
+ Pass parameters by reference.
+ Compare the effects of value and reference parameter passing.
+ Modify original variables through reference parameters.
+ Create functions for calculations and data processing.
+ Use several functions to divide a program into logical modules.
+ Test functions with different arguments.
+6. char type and string class in c++
+Lab objective: To develop practical skills in processing individual characters and strings using the char
+type and the C++ string class.
+Main activity:
+ Declare and initialize char variables.
+ Work with character constants and character codes.
+ Create and initialize strings.
+ Use the C++ string class.
+ Input and output character and string data.
+ Determine string length.
+ Concatenate and compare strings.
+ Search for characters and substrings.
+ Modify string data.
+ Develop and test a program for processing textual information.
+7. Key concepts and principles of object-oriented programming
+Lab objective: To familiarize students with the fundamental concepts and principles of object-oriented
+programming and develop their ability to apply them to programming problems.
+Main activity:
+ Identify objects in a given problem domain.
+ Determine the properties and behavior of objects.
+ Analyze the difference between procedural and object-oriented approaches.
+ Identify classes and their relationships.
+ Apply the principles of:
+o encapsulation;
+o abstraction;
+o inheritance;
+o polymorphism.
+ Develop a conceptual model of a simple object-oriented application.
+ Describe interactions between objects.
+8. OOP: objects and classes
+Lab objective: To develop practical skills in creating classes and objects and implementing their
+properties and methods in C++.
+Main activity:
+ Define a user class.
+ Create data members and member functions.
+ Use public, private, and protected access specifiers.
+ Create objects of a class.
+ Initialize object data.
+ Access object properties and methods.
+ Implement methods for processing object data.
+ Create several objects of the same class.
+ Demonstrate interaction between objects.
+ Test the developed class in a C++ program.
+9. Borland C++Builder Integrated development environment.
+Lab objective: To familiarize students with the Borland C++Builder Integrated Development
+Environment and develop basic skills in managing and executing projects.
+Main activity:
+ Explore the main elements of the C++Builder IDE.
+ Work with the source code editor.
+ Explore the Object Inspector.
+ Explore the Component Palette.
+ Create and open projects.
+ Save project files.
+ Compile and run an application.
+ Examine compiler messages and errors.
+ Use basic debugging facilities.
+ Correct simple errors in a project.
+10. Creation of a project. Forms routine. Form designer.
+Lab objective: To develop practical skills in creating a visual C++Builder project and designing a
+graphical user interface using forms.
+Main activity:
+ Create a new C++Builder project.
+ Examine the structure of the project.
+ Create and configure a form.
+ Work with the Form Designer.
+ Select components from the Component Palette.
+ Place components on a form.
+ Move and resize components.
+ Arrange components to create a user interface.
+ Save, compile, and run the project.
+ Test the created form.
+11. Form routines: properties and methods
+Lab objective: To develop skills in working with form properties, methods, and event-driven
+programming in C++Builder.
+Main activity:
+ Examine the properties of a form.
+ Modify properties using the Object Inspector.
+ Change form properties programmatically.
+ Work with form and component methods.
+ Create event handlers.
+ Associate events with program actions.
+ Process basic user interactions.
+ Create an interactive form.
+ Compile and test the application.
+12. Class Hierarchy
+Lab objective: To develop an understanding of inheritance and class hierarchies and apply these
+concepts when creating related classes.
+Main activity:
+ Create a base class.
+ Create derived classes.
+ Establish relationships between classes.
+ Inherit properties and methods from a base class.
+ Add new properties and methods to derived classes.
+ Override inherited methods.
+ Use different access levels in inheritance.
+ Create a simple class hierarchy.
+ Test the behavior of objects belonging to different classes.
+13. Creation of a user defined class. Constructor and destructor
+Lab objective: To develop practical skills in creating user-defined classes and using constructors and
+destructors to manage the lifecycle of objects.
+Main activity:
+ Define a user-defined class.
+ Create private and public members.
+ Implement a default constructor.
+ Implement a parameterized constructor.
+ Create objects using different constructors.
+ Initialize object data.
+ Implement a destructor.
+ Observe the creation and destruction of objects.
+ Test the class in a C++ application.
+14. Creation of a user defined class: properties
+Lab objective: To develop skills in creating properties for user-defined classes and applying
+encapsulation to control access to class data.
+Main activity:
+ Define private data members.
+ Create getter and setter methods.
+ Implement properties for a user-defined class.
+ Control access to class data.
+ Validate property values.
+ Modify and retrieve object properties.
+ Use properties in application logic.
+ Test the class with different property values.
+ Apply encapsulation principles in the developed class.
+15. Creating of a user’s component
+Lab objective: To develop practical skills in creating, registering, and using a custom component in
+Borland C++Builder.
+Main activity:
+ Select an appropriate base component.
+ Create a user-defined component class.
+ Inherit functionality from the base component.
+ Add custom properties.
+ Add custom methods.
+ Define and handle component events.
+ Register the component in C++Builder.
+ Install the component in the Component Palette.
+ Place the custom component on a form.
+ Configure its properties.
+ Test the component in a sample application.
+Plan of student’s independent work
+Week Lesson theme IWST IWS
+1 Programming
+paradigms.
+Classification of
+programming
+languages. Algorithm.
+Specifying algorithms.
+A graphical
+presentation of types of
+algorithms
+The syntax of a
+C++ programming
+language: an alphabet,
+an
+identifier, a keyword, a
+constant, escsequences, a comment
+Structure of program in
+the BORLAND C ++
+programming language.
+Sequence structure.
+Data types: simple data
+types, enumerated
+type,
+multiplicity, pointers.
+Solving the problems:
+writing the flowcharts,
+developing the programs for
+algorithms of different types.
+Find examples of low and
+high level languages. Give a
+brief description of these
+languages
+Describe the principles and
+rules for creating identifiers.
+Explain the need to use C++
+lexems
+Find the information about
+type specifiers. Describe the
+value ranges for data types
+with modifiers.
+Writing the flowcharts on sequence,
+selection and repetition structures.
+Give a brief description of languages
+C++ PL compilers: IDE and online
+sources.
+Give examples of identifiers, built-in
+words. Describe constants of different
+types
+Declaring the variables. Values range
+for different types.
+Check what happens when a variable
+overflows
+2 Operations: arithmetic,
+equivalence operations,
+assignment operations
+Operations: logical,
+bitwise logical
+operations, comma
+operator
+Operations: conditional
+operation (? :), sizeof
+operation, scope
+resolution operations
+(::), operations of
+access to the elements
+“.” and “>”
+Solving the problems: writing
+the flowcharts, developing the
+programs for algorithms of
+different types.
+Complex assignment
+operations - preposition with
+addition, preposition with
+subtraction, etc.
+Logical (Boolean) operations.
+Bit-wise operations
+The simplest comparison
+operation (?:). Evaluation of
+complex (nested) expressions
+using the operation (?:)
+Writing the math expressions in C++.
+Linear format.
+Give examples of the use of complex
+assignment operators and give
+analogues of these operations through
+simple assignment.
+Using of additional libraries: math,
+iostream, stdio.
+Give the examples of logical
+operations. Describe mathematical
+comparison operations in a
+programming language
+Logical expressions In C++.
+Comparison of values. Comparison of
+variables.
+Solve problems in topic – complex
+conditional operations.
+3 Conditional
+statement if,
+multiple branching
+statement switch,
+control transfer
+statement goto
+Loops in
+BORLAND C ++:
+for loop statement
+Solving the problems: writing
+the flowcharts, developing the
+programs for algorithms of
+different types.
+Full and shortened versions of
+the if statement. Nested
+Statement - Statement nesting
+level for various IDEs
+Differences in usage of if and switch
+statements.
+Give examples of algorithms that use
+the conditional operator. Write
+programs using the if statement and the
+switch statement. Explain in what cases
+which operator is more convenient to
+use
+Loop with control variable
+(counter) in C++.
+Organizing an algorithm with
+repetitions using a loop with a
+parameter.
+Give examples of organizing a for loop
+with a counter of various types.
+Demonstrate a for loop statement with
+counter increment and decrement
+4 Loops in
+BORLAND C ++:
+do ... while, while loop
+statements. Loop
+interruption statements
+Arrays Onedimensional and multidimensional arrays in
+C++
+Solving the problems: writing
+the flowcharts, developing the
+programs for algorithms of
+different types.
+Find information about
+cycles. How is it possible to
+implement an algorithm with
+a cyclic structure without
+standard loop operators
+Find information about data
+structures in c++. When is it
+better to store data in an array
+than in a single variable?
+The difference of usage the pre- and
+post condition loops.
+Describe the solution algorithm (on the
+example of one problem) using all the
+loop operators in c++. Explain the
+advantages and disadvantages of using
+each of the algorithms.
+Storing and processing of huge amount
+of values. The adventures of storing
+collections of values in arrays.
+Write algorithms for solving problems,
+storing, processing data in arrays.
+Organize output of multidimensional
+array data in tabular form
+5 Functions. Declaring of
+functions. Passing
+parameters to a
+function by value and
+by reference
+Functions.
+Applying of const
+specification when
+passing parameters,
+parameters with default
+values, inline built-in
+functions, passing
+arrays as parameters
+Solving the problems: writing
+the flowcharts, developing the
+programs for algorithms of
+different types.
+Give the definition fo the
+term “function”. Explain the
+difference between “function
+declaration” and “function
+prototype”
+Local and global parameters.
+Arrays as a passing parameter
+of functions
+Functions with no parameters.
+Examples of using such functions.
+Demonstrate the difference in the
+structure of a program using userdefined functions when the function is
+declared before the main function main
+and when after it.
+Recursion. Types of recursion.
+Describe the algorithm for solving the
+problem for a program that processes
+array data through a function:
+1. Entering array values through a
+function
+2. deriving knowledge of an array
+through a function
+3. selection of values from an array.
+Provide for the possibility of changing
+the original array and prohibiting
+changes in the values of the original
+array.
+6 char type. Strings in
+C++:
+arrays of characters
+Solving the problems: writing
+the flowcharts, developing the
+programs for algorithms of
+different types.
+Make an abstract and display
+in it the difference in working
+with set of characters as an
+array of type char and a data
+structure of type string.
+Functions for string processing.
+Give examples of programs for
+processing character information -
+storing strings, input / output of string
+elements, processing strings, searching
+in a string. solve problems in two ways
+- using a char array to store a string and
+a structure of type string
+7 Key concepts and
+principles of objectoriented programming
+https://www.youtube.com/wat
+ch?v=0NwsayeOsd4
+Create a Dog class with properties like
+name and breed, and methods
+like bark().
+Instantiate multiple Dog objects
+(e.g., my_dog = Dog("Buddy", "Golden
+Retriever")) to see how they are distinct
+instances of the same class.
+In your Dog class, make
+the name attribute private. Create
+a get_name() method to retrieve the
+name and a set_name() method to
+change it, preventing direct
+modification of the name.
+In the Dog class, create
+a perform_action() method that calls
+other private methods
+like walk() or fetch(). Users only need
+to call perform_action() without
+knowing the details of the underlying
+methods.
+Create a Poodle class that inherits
+from Dog. Give Poodle its own unique
+attributes (like coat_type) and behaviors
+(like does_grooming()), while also
+getting all the properties and methods of
+the Dog class.
+In the Dog class, create
+a make_sound() method. In a Cat class
+(also an Animal), create its
+own make_sound() method. When you
+call make_sound() on a Dog object, it
+should "bark," and on a Cat object, it
+should "meow".
+8 OOP: objects and
+classes
+9 Borland C++Builder
+Integrated development
+environment.
+https://www.embarcadero.com
+/products/cbuilder
+Install the trial version of Borland
+C++Builder Integrated development
+environment. Configure the application
+for correct operation. Study the IDE
+interface
+10 Creation of a project.
+Forms routine. Form
+designer.
+Prepare notes on the lesson
+topic. Demonstrate how to
+work with form properties
+during the application
+interface development process
+and in a running application.
+Describe how to work with
+read-only properties: their
+purpose and what they
+display.
+Study the Form component, its
+properties, methods and events. Create a
+simple application in which you
+demonstrate the ability to change form
+properties during interface development
+and in the running application. Write
+event handlers for various events, such
+as clicking on the form, changing the
+form size, etc.
+Create an application with two forms.
+Add a button to the main form, when
+clicked, the second form will open.
+Implement this opening of the form
+through the standard method and
+without it
+11 Form routines:
+properties and methods
+12 Class Hierarchy https://ru.scribd.com/doc/2362
+05820/Delphi-VCLHierarchy-Poster
+Exploring TObject and its Descendants:
+Create a simple application with various
+VCL components
+(e.g., TButton, TEdit, TLabel). Use the
+Object Inspector to identify their
+immediate parent classes and trace their
+lineage back to TObject.
+Explain the purpose of TObject as the
+base class for all VCL components and
+how it provides fundamental
+functionalities like memory
+management and runtime type
+information.
+Design a form that uses
+a TPanel, TGroupBox,
+or TPageControl to organize other
+components. Explain how these
+components act as containers and
+manage the visual layout of their
+children.
+Demonstrate programmatically adding
+and removing components from a
+container at runtime.
+13 Creation of a user
+defined class.
+Constructor and
+destructor
+Create an abstract class with
+three class members: a
+constructor, an integer field,
+and a method that modifies
+that field. Exploring how the
+program's behavior changes
+when class members are
+placed in public, private, and
+protected sections.
+Create a class named Book to model a
+physical book.
+Your class must include the following
+private data members to store the book's
+attributes:
+std::string title;
+std::string author;
+int publicationYear;
+std::string isbn; (International Standard
+Book Number)
+bool isAvailable; (To track if the book
+is currently in the library or checked
+out)
+Constructors (Public)
+Implement the following public
+constructors:
+Default Constructor: Initializes title,
+author, and isbn to "Unknown",
+publicationYear to 0, and isAvailable to
+true.
+Parameterized Constructor: Takes
+arguments for title, author,
+publicationYear, and isbn to fully
+initialize a book object.
+Accessors (Getters) (Public)
+Provide constant accessor (getter)
+methods for all private data members:
+std::string getTitle() const;
+std::string getAuthor() const;
+int getPublicationYear() const;
+std::string getISBN() const;
+bool getAvailability() const;
+Mutators (Setters) (Public)
+Provide mutator (setter) methods for the
+following members, implementing basic
+validation where specified:
+void setPublicationYear(int year);
+(Should only set the year if it is between
+1000 and the current year; otherwise,
+print an error message.)
+void setIsbn(const std::string&
+newIsbn);
+Additional Member Functions (Public)
+Include the following public utility
+methods:
+void displayBookInfo() const;
+Prints all book information (Title,
+Author, Year, ISBN) to the console, and
+includes a statement on its availability
+(e.g., "Available" or "Checked Out").
+void checkOut();
+Sets isAvailable to false. Should print a
+message like: "[Title] has been
+successfully checked out." only if the
+book was previously available. If it was
+already checked out, print a message
+stating it's unavailable.
+void returnBook();
+Sets isAvailable to true. Should print a
+message like: "[Title] has been
+successfully returned." only if the book
+was previously checked out. If it was
+already available, print a message
+stating it's already in the library.
+Create at least three Book objects using
+a mix of the default and parameterized
+constructors.
+Demonstrate the use of all public
+methods, including:
+Calling displayBookInfo() for all
+objects.
+Using the checkOut() and returnBook()
+functions, including testing the edge
+cases (trying to check out an already
+checked-out book, etc.).
+Testing the validation in
+setPublicationYear().
+Using at least one getter function.
+Grading Focus: Correct class structure,
+proper use of private and public access
+specifiers, correct implementation of
+constructors, getters, setters, and the
+logical flow of the utility methods
+(checkOut and returnBook).
+14 Creation of a user
+defined class:
+properties
+15 Creating of a user’s
+component
+Create your own visual component
+based on standard components from the
+VCL library. Add a text property and
+demonstrate how to use it.
+
+Reference list:
+the main readings:
+1. Bjarne Stroustrup, Programming: Principles and Practice Using C++ 2nd Edition, Addison-Wesley
+Professional; 2 edition (June 2, 2014)
+2. Scott Meyers, Effective Modern C++: 42 Specific Ways to Improve Your Use of C++11 and C++14 1st
+Edition, O'Reilly Media; 1 edition (November 11, 2014)
+3. Timothy Short, C++: Beginner to Pro Guide (C++ Programming 2016), CreateSpace Independent Publishing
+Platform (November 18, 2016)
+the further readings:
+ C++ official web-site https://isocpp.org
+
+Programming
+paradigms.
+Classification of
+programming
+languages. Algorithm.
+Specifying algorithms.
+A graphical
+presentation of types of
+algorithms
+The syntax of a
+C++ programming
+language: an alphabet,
+an
+identifier, a keyword, a
+constant, escsequences, a comment
+Structure of program
+in the BORLAND C
+++
+programming language.
+Sequence structure.
+Data types: simple
+data types, enumerated
+type,
+multiplicity, pointers.
+Algorithm. A graphical
+presentation of types of
+algorithms.
+Get the papers with tasks
+from Platonus AIS.
+Solve all problems on
+one of the on-line IDE
+(repl.it,
+https://www.codingroom
+s.com/compiler/cpp ..)
+The syntax of a
+C++ programming
+language.
+Solving the problems:
+writing the flowcharts,
+developing the
+programs for
+algorithms of different
+types.
+Find examples of low
+and high level
+languages. Give a brief
+description of these
+languages
+Describe the principles
+and rules for creating
+identifiers. Explain the
+need to use C++ lexems
+Find the information
+about type specifiers.
+Describe the value
+ranges for data types
+with modifiers.
+Writing the flowcharts on
+sequence, selection and
+repetition structures.
+Give a brief description of
+languages
+C++ PL compilers: IDE and
+online sources.
+Give examples of identifiers,
+built-in words. Describe
+constants of different types
+Declaring the variables. Values
+range for different types.
+Check what happens when a
+variable overflows
+2 Operations: arithmetic,
+equivalence operations,
+assignment operations
+Operations: logical,
+bitwise logical
+operations, comma
+operator
+Operations: conditional
+operation (? :), sizeof
+operation, scope
+resolution operations
+(::), operations of
+access to the elements
+“.” and “>”
+Expressions and
+operators. Assignment
+operations in c style.
+Expressions and
+operators. Additional
+libraries.
+Memory routine.
+Get the papers with tasks
+from Platonus AIS.
+Solve all problems on one
+of the on-line IDE
+(repl.it,
+https://www.codingrooms
+.com/compiler/cpp ..)
+Solving the problems:
+writing the flowcharts,
+developing the
+programs for algorithms
+of different types.
+Complex assignment
+operations - preposition
+with addition,
+preposition with
+subtraction, etc.
+Logical (Boolean)
+operations. Bit-wise
+operations
+The simplest
+comparison operation
+(?:). Evaluation of
+complex (nested)
+expressions using the
+operation (?:)
+Writing the math expressions in
+C++. Linear format.
+Give examples of the use of
+complex assignment operators
+and give analogues of these
+operations through simple
+assignment.
+Using of additional libraries:
+math, iostream, stdio.
+Give the examples of logical
+operations. Describe
+mathematical comparison
+operations in a programming
+language
+Logical expressions In C++.
+Comparison of values.
+Comparison of variables.
+Solve problems in topic –
+complex conditional operations.
+3 Conditional
+statement if,
+multiple branching
+statement switch,
+control transfer
+statement goto
+Loops in
+BORLAND C ++:
+for loop statement
+Conditional
+statement if,
+multiple branching
+statement switch.
+Loop with a counter.
+Get the papers with tasks
+from Platonus AIS.
+Solve all problems on one
+of the on-line IDE
+(repl.it,
+https://www.codingrooms
+.com/compiler/cpp ..)
+Solving the problems:
+writing the flowcharts,
+developing the
+programs for algorithms
+of different types.
+Full and shortened
+versions of the if
+statement. Nested
+Statement - Statement
+nesting level for various
+IDEs
+Loop with control
+variable (counter) in
+C++.
+Differences in usage of if and
+switch statements.
+Give examples of algorithms that
+use the conditional operator.
+Write programs using the if
+statement and the switch
+statement. Explain in what cases
+which operator is more
+convenient to use
+Organizing an algorithm with
+repetitions using a loop with a
+parameter.
+Give examples of organizing a
+for loop with a counter of various
+types. Demonstrate a for loop
+statement with counter increment
+and decrement
+4 Loops in
+BORLAND C ++:
+do ... while, while loop
+statements. Loop
+interruption statements
+Arrays Onedimensional and multidimensional arrays in
+C++
+Pre- and posttest loops.
+Data structures/ 1d and
+2d arrays.
+Get the papers with tasks
+from Platonus AIS.
+Solve all problems on one
+of the on-line IDE
+(repl.it,
+https://www.codingrooms
+.com/compiler/cpp ..)
+Solving the problems:
+writing the flowcharts,
+developing the
+programs for algorithms
+of different types.
+Find information about
+cycles. How is it
+possible to implement
+an algorithm with a
+cyclic structure without
+standard loop operators
+Find information about
+data structures in c++.
+When is it better to
+store data in an array
+than in a single
+variable?
+The difference of usage the preand post condition loops.
+Describe the solution algorithm
+(on the example of one problem)
+using all the loop operators in
+c++. Explain the advantages and
+disadvantages of using each of
+the algorithms.
+Storing and processing of huge
+amount of values. The adventures
+of storing collections of values in
+arrays.
+Write algorithms for solving
+problems, storing, processing data
+in arrays. Organize output of
+multidimensional array data in
+tabular form
+5 Functions. Declaring of
+functions. Passing
+parameters to a
+function by value and
+by reference
+Functions.
+Applying of const
+specification when
+passing parameters,
+parameters with default
+values, inline built-in
+functions, passing
+arrays as parameters
+Functions. Passing
+parameters to a function
+by value.
+Passing parameters to a
+function by reference.
+Get the papers with tasks
+from Platonus AIS.
+Solve all problems on one
+of the on-line IDE
+(repl.it,
+https://www.codingrooms
+.com/compiler/cpp ..)
+Solving the problems:
+writing the flowcharts,
+developing the
+programs for algorithms
+of different types.
+Give the definition fo
+the term “function”.
+Explain the difference
+between “function
+declaration” and
+“function prototype”
+Local and global
+parameters. Arrays as a
+passing parameter of
+functions
+Functions with no parameters.
+Examples of using such
+functions.
+Demonstrate the difference in the
+structure of a program using
+user-defined functions when the
+function is declared before the
+main function main and when
+after it.
+Recursion. Types of recursion.
+Describe the algorithm for
+solving the problem for a
+program that processes array data
+through a function:
+1. Entering array values through a
+function
+2. deriving knowledge of an array
+through a function
+3. selection of values from an
+array. Provide for the possibility
+of changing the original array
+and prohibiting changes in the
+values of the original array.
+6 char type. Strings in
+C++:
+arrays of characters
+char type and string class
+in c++
+Get the papers with tasks
+from Platonus AIS.
+Solve all problems on one
+of the on-line IDE
+(repl.it,
+https://www.codingrooms
+.com/compiler/cpp ..)
+Solving the problems:
+writing the flowcharts,
+developing the
+programs for algorithms
+of different types.
+Make an abstract and
+display in it the
+difference in working
+with set of characters as
+an array of type char
+and a data structure of
+type string.
+Functions for string processing.
+Give examples of programs for
+processing character information
+- storing strings, input / output of
+string elements, processing
+strings, searching in a string.
+solve problems in two ways -
+using a char array to store a
+string and a structure of type
+string
+7 Key concepts and
+principles of objectoriented programming
+Key concepts and
+principles of objectoriented programming
+https://www.youtube.co
+m/watch?v=0NwsayeOs
+d4
+Create a Dog class with
+properties like name and breed,
+and methods like bark().
+Instantiate multiple Dog objects
+(e.g., my_dog = Dog("Buddy",
+"Golden Retriever")) to see how
+they are distinct instances of the
+same class.
+In your Dog class, make
+the name attribute private. Create
+a get_name() method to retrieve
+the name and
+a set_name() method to change it,
+preventing direct modification of
+the name.
+In the Dog class, create
+a perform_action() method that
+calls other private methods
+like walk() or fetch(). Users only
+need to
+call perform_action() without
+knowing the details of the
+underlying methods.
+Create a Poodle class that inherits
+from Dog. Give Poodle its own
+unique attributes (like coat_type)
+and behaviors
+(like does_grooming()), while
+also getting all the properties and
+methods of the Dog class.
+In the Dog class, create
+a make_sound() method. In
+a Cat class (also an Animal),
+create its
+own make_sound() method. Whe
+n you call make_sound() on
+a Dog object, it should "bark,"
+and on a Cat object, it should
+"meow".
+8 OOP: objects and
+classes
+OOP: objects and classes
+9 Borland C++Builder
+Integrated development
+environment.
+Borland C++Builder
+Integrated development
+environment.
+https://www.embarcader
+o.com/products/cbuilder
+Install the trial version of Borland
+C++Builder Integrated
+development environment.
+Configure the application for
+correct operation. Study the IDE
+interface
+10 Creation of a project.
+Forms routine. Form
+designer.
+Creation of a project.
+Forms routine. Form
+designer.
+Prepare notes on the
+lesson topic.
+Demonstrate how to
+work with form
+properties during the
+application interface
+development process
+and in a running
+application. Describe
+how to work with readonly properties: their
+purpose and what they
+display.
+Study the Form component, its
+properties, methods and events.
+Create a simple application in
+which you demonstrate the ability
+to change form properties during
+interface development and in the
+running application. Write event
+handlers for various events, such
+as clicking on the form, changing
+the form size, etc.
+Create an application with two
+forms. Add a button to the main
+form, when clicked, the second
+form will open. Implement this
+opening of the form through the
+standard method and without it
+11 Form routines:
+properties and methods
+Form routines: properties
+and methods
+12 Class Hierarchy Class Hierarchy https://ru.scribd.com/doc
+/236205820/DelphiVCL-Hierarchy-Poster
+Exploring TObject and its
+Descendants:
+Create a simple application with
+various VCL components
+(e.g., TButton, TEdit, TLabel). U
+se the Object Inspector to identify
+their immediate parent classes
+and trace their lineage back
+to TObject.
+Explain the purpose of TObject as
+the base class for all VCL
+components and how it provides
+fundamental functionalities like
+memory management and
+runtime type information.
+Design a form that uses
+a TPanel, TGroupBox,
+or TPageControl to organize
+other components. Explain how
+these components act as
+containers and manage the visual
+layout of their children.
+Demonstrate programmatically
+adding and removing components
+from a container at runtime.
+13 Creation of a user
+defined class.
+Constructor and
+destructor
+Creation of a user defined
+class. Constructor and
+destructor
+Create an abstract class
+with three class
+members: a constructor,
+an integer field, and a
+method that modifies
+that field. Exploring how
+the program's behavior
+changes when class
+members are placed in
+public, private, and
+protected sections.
+Create a class named Book to
+model a physical book.
+Your class must include the
+following private data members
+to store the book's attributes:
+std::string title;
+std::string author;
+int publicationYear;
+std::string isbn; (International
+Standard Book Number)
+bool isAvailable; (To track if the
+book is currently in the library or
+checked out)
+Constructors (Public)
+Implement the following public
+constructors:
+Default Constructor: Initializes
+title, author, and isbn to
+"Unknown", publicationYear to
+0, and isAvailable to true.
+Parameterized Constructor: Takes
+arguments for title, author,
+publicationYear, and isbn to fully
+initialize a book object.
+Accessors (Getters) (Public)
+Provide constant accessor (getter)
+methods for all private data
+members:
+std::string getTitle() const;
+std::string getAuthor() const;
+int getPublicationYear() const;
+std::string getISBN() const;
+bool getAvailability() const;
+Mutators (Setters) (Public)
+Provide mutator (setter) methods
+for the following members,
+implementing basic validation
+where specified:
+void setPublicationYear(int year);
+(Should only set the year if it is
+between 1000 and the current
+year; otherwise, print an error
+message.)
+void setIsbn(const std::string&
+newIsbn);
+Additional Member Functions
+(Public)
+Include the following public
+utility methods:
+void displayBookInfo() const;
+Prints all book information (Title,
+Author, Year, ISBN) to the
+console, and includes a statement
+on its availability (e.g.,
+"Available" or "Checked Out").
+void checkOut();
+Sets isAvailable to false. Should
+print a message like: "[Title] has
+been successfully checked out."
+only if the book was previously
+available. If it was already
+checked out, print a message
+stating it's unavailable.
+void returnBook();
+Sets isAvailable to true. Should
+print a message like: "[Title] has
+been successfully returned." only
+if the book was previously
+checked out. If it was already
+available, print a message stating
+it's already in the library.
+Create at least three Book objects
+using a mix of the default and
+parameterized constructors.
+Demonstrate the use of all public
+methods, including:
+Calling displayBookInfo() for all
+objects.
+Using the checkOut() and
+returnBook() functions, including
+testing the edge cases (trying to
+check out an already checked
+-out
+book, etc.).
+Testing the validation in
+setPublicationYear().
+Using at least one getter function.
+Grading Focus: Correct class
+structure, proper use of private
+and public access specifiers,
+correct implementation of
+constructors, getters, setters, and
+the logical flow of the utility
+methods (checkOut and
+returnBook).
+14 Creation of a user
+defined class:
+properties
+Creation of a user defined
+class: properties
+15 Creating of a user’s
+component
+Creating of a user’s
+component
+Create your own visual
+component based on standard
+components from the VCL
+library. Add a text property and
+demonstrate how to use it.

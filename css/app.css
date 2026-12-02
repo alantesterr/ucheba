@@ -293,3 +293,4 @@ dialog.tourd{width:min(580px,calc(100vw - 20px))!important;max-width:calc(100vw 
 .mes{overflow-x:hidden}.mec span{display:block;font-size:10px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
 .mev canvas{width:150px;height:190px}.mec canvas{width:56px;height:72px}
 .stp{display:flex;align-items:center;gap:8px;margin:6px 0}.stp span{min-width:84px}.stp b{min-width:64px;text-align:center;font-weight:600}.stp .ib{min-width:40px;min-height:36px;border-radius:8px;border:1px solid #6b4526;background:#00000033;color:inherit;cursor:pointer}
+.bb .qt{position:sticky;top:0;z-index:2;background:var(--b1,#22322f);padding-bottom:6px;box-shadow:0 6px 8px -6px #0008}.bb .mor .lec{font-size:1em}

@@ -1,0 +1,1160 @@
+[
+{
+"f": "skin/f-female-skin1.png",
+"n": "Female Skin1",
+"cat": "skin",
+"sex": "f"
+},
+{
+"f": "skin/f-female-skin2.png",
+"n": "Female Skin2",
+"cat": "skin",
+"sex": "f"
+},
+{
+"f": "skin/f-female-skin3.png",
+"n": "Female Skin3",
+"cat": "skin",
+"sex": "f"
+},
+{
+"f": "skin/f-female-skin4.png",
+"n": "Female Skin4",
+"cat": "skin",
+"sex": "f"
+},
+{
+"f": "skin/f-female-skin5.png",
+"n": "Female Skin5",
+"cat": "skin",
+"sex": "f"
+},
+{
+"f": "skin/m-male-skin1.png",
+"n": "Male Skin1",
+"cat": "skin",
+"sex": "m"
+},
+{
+"f": "skin/m-male-skin2.png",
+"n": "Male Skin2",
+"cat": "skin",
+"sex": "m"
+},
+{
+"f": "skin/m-male-skin3.png",
+"n": "Male Skin3",
+"cat": "skin",
+"sex": "m"
+},
+{
+"f": "skin/m-male-skin4.png",
+"n": "Male Skin4",
+"cat": "skin",
+"sex": "m"
+},
+{
+"f": "skin/m-male-skin5.png",
+"n": "Male Skin5",
+"cat": "skin",
+"sex": "m"
+},
+{
+"f": "cloth/f-blue-corset-v2.png",
+"n": "Blue Corset v2",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-blue-corset.png",
+"n": "Blue Corset",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-boots.png",
+"n": "Boots",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-corset-v2.png",
+"n": "Corset v2",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-corset.png",
+"n": "Corset",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-corset-v2.png",
+"n": "Green Corset v2",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-corset.png",
+"n": "Green Corset",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-socks.png",
+"n": "Green Socks",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-corset-v2.png",
+"n": "Orange Corset v2",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-corset.png",
+"n": "Orange Corset",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-socks.png",
+"n": "Orange Socks",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-corset-v2.png",
+"n": "Purple Corset v2",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-corset.png",
+"n": "Purple Corset",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-socks.png",
+"n": "Purple Socks",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-red-socks.png",
+"n": "Red Socks",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-skirt.png",
+"n": "Skirt",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-skyblue-socks.png",
+"n": "Skyblue Socks",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-socks.png",
+"n": "Socks",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-armored-corset.png",
+"n": "Armored Corset",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-black-thigh-high-boots.png",
+"n": "Black Thigh-High Boots",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-blue-bodice-long-sleeves.png",
+"n": "Blue Bodice Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-blue-bodice-mid-sleeves.png",
+"n": "Blue Bodice Mid Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-blue-bodice.png",
+"n": "Blue Bodice",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-blue-corset-long-sleeves.png",
+"n": "Blue Corset Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-blue-corset-v2-long-sleeves.png",
+"n": "Blue Corset v2 Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-blue-dress.png",
+"n": "Blue dress",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-brown-thigh-high-boots.png",
+"n": "Brown Thigh-High Boots",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-corset-long-sleeves.png",
+"n": "Corset Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-corset-v2-long-sleeves.png",
+"n": "Corset v2 Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-fancy-blue-dress.png",
+"n": "Fancy Blue Dress",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-bodice-long-sleeves.png",
+"n": "Green Bodice Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-bodice-mid-sleeves.png",
+"n": "Green Bodice Mid Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-bodice.png",
+"n": "Green Bodice",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-corset-long-sleeves.png",
+"n": "Green Corset Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-green-corset-v2-long-sleeves.png",
+"n": "Green Corset v2 Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-long-dress-blue.png",
+"n": "Long dress blue",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-long-dress-green.png",
+"n": "Long dress green",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-long-dress-orange.png",
+"n": "Long dress orange",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-long-dress-purple.png",
+"n": "Long dress purple",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-long-dress-red.png",
+"n": "Long dress red",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-bodice-long-sleeves.png",
+"n": "Orange Bodice Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-bodice-mid-sleeves.png",
+"n": "Orange Bodice Mid Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-bodice.png",
+"n": "Orange Bodice",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-corset-long-sleeves.png",
+"n": "Orange Corset Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-orange-corset-v2-long-sleeves.png",
+"n": "Orange Corset v2 Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-pink-thigh-high-boots.png",
+"n": "Pink Thigh-High Boots",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-bodice-long-sleeves.png",
+"n": "Purple Bodice Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-bodice-mid-sleeves.png",
+"n": "Purple Bodice Mid Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-bodice.png",
+"n": "Purple Bodice",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-corset-long-sleeves.png",
+"n": "Purple Corset Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-purple-corset-v2-long-sleeves.png",
+"n": "Purple Corset v2 Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-queen-dress.png",
+"n": "Queen Dress",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-red-bodice-long-sleeves.png",
+"n": "Red Bodice Long Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-red-bodice-mid-sleeves.png",
+"n": "Red Bodice Mid Sleeves",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-red-bodice.png",
+"n": "Red Bodice",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-red-thigh-high-boots.png",
+"n": "Red Thigh-High Boots",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/f-short-skirt.png",
+"n": "Short Skirt",
+"cat": "cloth",
+"sex": "f"
+},
+{
+"f": "cloth/m-blue-pants.png",
+"n": "Blue Pants",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-blue-shirt-v2.png",
+"n": "Blue Shirt v2",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-boots.png",
+"n": "Boots",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-green-pants.png",
+"n": "Green Pants",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-green-shirt-v2.png",
+"n": "Green Shirt v2",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-orange-pants.png",
+"n": "Orange Pants",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-orange-shirt-v2.png",
+"n": "orange Shirt v2",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-pants.png",
+"n": "Pants",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-purple-pants.png",
+"n": "Purple Pants",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-purple-shirt-v2.png",
+"n": "Purple Shirt v2",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-shirt-v2.png",
+"n": "Shirt v2",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-shirt.png",
+"n": "Shirt",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-shoes.png",
+"n": "Shoes",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-chainmail.png",
+"n": "Chainmail",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "cloth/m-split-hose.png",
+"n": "Split hose",
+"cat": "cloth",
+"sex": "m"
+},
+{
+"f": "hair/f-female-hair1.png",
+"n": "Female Hair1",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair2.png",
+"n": "Female Hair2",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair3.png",
+"n": "Female Hair3",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair4.png",
+"n": "Female Hair4",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair5.png",
+"n": "Female Hair5",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair10.png",
+"n": "Female Hair10",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair11.png",
+"n": "Female Hair11",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair12.png",
+"n": "Female Hair12",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair13.png",
+"n": "Female Hair13",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair14.png",
+"n": "Female Hair14",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair15.png",
+"n": "Female Hair15",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair16.png",
+"n": "Female Hair16",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair17.png",
+"n": "Female Hair17",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair18.png",
+"n": "Female Hair18",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair19.png",
+"n": "Female Hair19",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair20.png",
+"n": "Female Hair20",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair21.png",
+"n": "Female Hair21",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair22.png",
+"n": "Female Hair22",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair23.png",
+"n": "Female Hair23",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair24.png",
+"n": "Female Hair24",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair25.png",
+"n": "Female Hair25",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair26.png",
+"n": "Female Hair26",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair27.png",
+"n": "Female Hair27",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair28.png",
+"n": "Female Hair28",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair29.png",
+"n": "Female Hair29",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair30.png",
+"n": "Female Hair30",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair31.png",
+"n": "Female Hair31",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair32.png",
+"n": "Female Hair32",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair33.png",
+"n": "Female Hair33",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair34.png",
+"n": "Female Hair34",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair35.png",
+"n": "Female Hair35",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair6.png",
+"n": "Female Hair6",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair7.png",
+"n": "Female Hair7",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair8.png",
+"n": "Female Hair8",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/f-female-hair9.png",
+"n": "Female Hair9",
+"cat": "hair",
+"sex": "f"
+},
+{
+"f": "hair/m-male-hair1.png",
+"n": "Male Hair1",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair2.png",
+"n": "Male Hair2",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair3.png",
+"n": "Male Hair3",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair4.png",
+"n": "Male Hair4",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair5.png",
+"n": "Male Hair5",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-fancy-hair.png",
+"n": "Fancy Hair",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair10.png",
+"n": "Male Hair10",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair11.png",
+"n": "Male Hair11",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair12.png",
+"n": "Male Hair12",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair13.png",
+"n": "Male Hair13",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair14.png",
+"n": "Male Hair14",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair15.png",
+"n": "Male Hair15",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair16.png",
+"n": "Male Hair16",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair17.png",
+"n": "Male Hair17",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair18.png",
+"n": "Male Hair18",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair19.png",
+"n": "Male Hair19",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair20.png",
+"n": "Male Hair20",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair21.png",
+"n": "Male Hair21",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair22.png",
+"n": "Male Hair22",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair23.png",
+"n": "Male Hair23",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair24.png",
+"n": "Male Hair24",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair25.png",
+"n": "Male Hair25",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair26.png",
+"n": "Male Hair26",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair27.png",
+"n": "Male Hair27",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair28.png",
+"n": "Male Hair28",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair29.png",
+"n": "Male Hair29",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair30.png",
+"n": "Male Hair30",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair6.png",
+"n": "Male Hair6",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair7.png",
+"n": "Male Hair7",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair8.png",
+"n": "Male Hair8",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-male-hair9.png",
+"n": "Male Hair9",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-queen-hair.png",
+"n": "Queen hair",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hair/m-shield-maiden-hair.png",
+"n": "Shield Maiden hair",
+"cat": "hair",
+"sex": "m"
+},
+{
+"f": "hat/f-bunny-ears1.png",
+"n": "Bunny ears1",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-bunny-ears2.png",
+"n": "Bunny ears2",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-bunny-ears3.png",
+"n": "Bunny ears3",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-bunny-ears4.png",
+"n": "Bunny ears4",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-bunny-ears5.png",
+"n": "Bunny ears5",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-farming-hat-f.png",
+"n": "Farming Hat F",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-blue-cap.png",
+"n": "Female Blue cap",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-green-cap.png",
+"n": "Female Green cap",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-hat1.png",
+"n": "Female Hat1",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-hat2.png",
+"n": "Female Hat2",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-hat3.png",
+"n": "Female Hat3",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-hat4.png",
+"n": "Female Hat4",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-hat5.png",
+"n": "Female Hat5",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-mining-helmet.png",
+"n": "Female Mining Helmet",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-orange-cap.png",
+"n": "Female Orange cap",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-purple-cap.png",
+"n": "Female Purple cap",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-red-cap.png",
+"n": "Female Red cap",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-female-santa-hat.png",
+"n": "Female Santa hat",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-headdress.png",
+"n": "Headdress",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/f-witch-hat.png",
+"n": "Witch hat",
+"cat": "hat",
+"sex": "f"
+},
+{
+"f": "hat/m-chaperon.png",
+"n": "Chaperon",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-farming-hat-m.png",
+"n": "Farming Hat M",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-guard-helmet.png",
+"n": "Guard Helmet",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-blue-cap.png",
+"n": "Male Blue cap",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-green-cap.png",
+"n": "Male Green cap",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat1.png",
+"n": "Male Hat1",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat10.png",
+"n": "Male Hat10",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat2.png",
+"n": "Male Hat2",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat3.png",
+"n": "Male Hat3",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat4.png",
+"n": "Male Hat4",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat5.png",
+"n": "Male Hat5",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat6.png",
+"n": "Male Hat6",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat7.png",
+"n": "Male Hat7",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat8.png",
+"n": "Male Hat8",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-hat9.png",
+"n": "Male Hat9",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-mining-helmet.png",
+"n": "Male Mining Helmet",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-orange-cap.png",
+"n": "Male Orange cap",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-purple-cap.png",
+"n": "Male Purple cap",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-red-cap.png",
+"n": "Male Red cap",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-male-santa-hat.png",
+"n": "Male Santa hat",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-pumpkin-hat.png",
+"n": "Pumpkin hat",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-viking-helmet-with-horns.png",
+"n": "Viking Helmet with horns",
+"cat": "hat",
+"sex": "m"
+},
+{
+"f": "hat/m-viking-helmet.png",
+"n": "Viking Helmet",
+"cat": "hat",
+"sex": "m"
+}
+]

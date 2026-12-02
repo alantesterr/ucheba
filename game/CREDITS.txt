@@ -4,3 +4,4 @@
 Персонажи на выбор героя: из того же набора 0x72 DungeonTileset II (CC0).
 Репетиторы и свой герой: нарисованы кодом (game/tutors.js, game/art.js).
 Герои на выбор (студенты, преподаватели и др.): нарисованы кодом (game/heroes.js).
+Люди для героя (game/people/): GandalfHardcore «2D Pixel Art Male and Female Character» (бесплатно, файлы не перераздавать); Юки — RainyViolets (CC BY 4.0); Simple Girl — Gunnar Emiya (CC BY-NC-SA 4.0); Pixel Boy — Zeenaz (CC0); Boy character — creationr.

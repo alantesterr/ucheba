@@ -1,68 +1,104 @@
 /* Мой герой: выбор персонажа и его настройка + короткое обучение для новичка (один раз).
-   Готовые персонажи — из набора 0x72 DungeonTileset II (CC0), свой герой рисуется кодом (game/art.js). */
+   Люди — game/people.js (GandalfHardcore, Юки, Simple Girl, Pixel Boy, Boy character), нарисованный студент — game/art.js. */
 (function () {
-  var G = window.G, A = window.DA, st = C.st, esc = U.esc;
-  /* [тайл, имя, высота кадра] */
-  var TILES = [['knight_m', 'Рыцарь', 28], ['knight_f', 'Рыцарша', 28], ['elf_m', 'Эльф', 28], ['elf_f', 'Эльфийка', 28], ['wizzard_m', 'Маг', 28], ['wizzard_f', 'Волшебница', 28], ['lizard_m', 'Ящер', 28], ['lizard_f', 'Ящерица', 28], ['dwarf_m', 'Гном', 28], ['dwarf_f', 'Гномиха', 28], ['pumpkin_dude', 'Тыквоголовый', 23], ['doc', 'Чумной доктор', 23], ['orc_shaman', 'Орк-шаман', 23], ['masked_orc', 'Орк в маске', 23], ['angel', 'Ангелок', 16], ['skelet', 'Скелетик', 16], ['goblin', 'Гоблин', 16], ['ogre', 'Огр', 36]];
+  var G = window.G, A = window.DA, st = C.st, esc = U.esc, PE = window.PEOPLE;
+  /* старые сохранения с монстрами из 0x72 ещё рисуются, но в выборе их больше нет */
+  var OLD = { knight_m: 28, knight_f: 28, elf_m: 28, elf_f: 28, wizzard_m: 28, wizzard_f: 28, lizard_m: 28, lizard_f: 28, dwarf_m: 28, dwarf_f: 28, pumpkin_dude: 23, doc: 23, orc_shaman: 23, masked_orc: 23, angel: 16, skelet: 16, goblin: 16, ogre: 36 };
   var HAIR = [['spiky', 'Ёжик'], ['short', 'Короткие'], ['long', 'Длинные'], ['bun', 'Пучок'], ['curly', 'Кудри'], ['hood', 'Капюшон']];
   var ITEM = [['sword', 'Меч'], ['book', 'Книга'], ['staff', 'Посох'], ['pen', 'Ручка'], ['none', 'Ничего']];
   var COL = { hair: ['#1f1d2b', '#5a3a22', '#c9a25a', '#b8452f', '#e8e2d0', '#7b4fc9', '#2f6fb3'], skin: ['#ffd9c0', '#f2c4a0', '#e8b48c', '#c98d66', '#8d5a3b', '#5e3a26'], coat: ['#13807a', '#2f5fb3', '#6a3fb0', '#b23a40', '#c9972a', '#3f7a3a', '#2b2a38', '#d0d0d8'], shirt: ['#b23a40', '#e8e2d0', '#2f5fb3', '#e0a92e', '#3a3a46', '#ed93b1'], pants: ['#2b2a38', '#2f4f7a', '#5a4632', '#6b6b78', '#7a2f2f'] };
   var CN = { hair: 'Волосы', skin: 'Кожа', coat: 'Плащ', shirt: 'Рубашка', pants: 'Штаны' };
-  var HUE = [0, 40, 90, 150, 200, 270, 320];
-  function def() { return { t: 'h_student', h: 0, hair: 'spiky', item: 'sword', col: { hair: '#1f1d2b', skin: '#f2c4a0', coat: '#13807a', shirt: '#b23a40', pants: '#2b2a38' }, name: '' }; }
-  var TOPC = ['#2f5fb3', '#b23a40', '#3f7a3a', '#e0a92e', '#9b7fd6', '#ed93b1', '#2b3442', '#1d1f26', '#7a5a3a', '#ffffff'];
-  var HAIRC = ['#1a1410', '#3a2a20', '#7a4a2a', '#c9a25a', '#b8452f', '#c9c3b8', '#7b4fc9', '#2f6fb3', '#ed93b1'];
-  function isH(t) { return /^h_/.test(t || ''); }
-  function hkey(m) { var k = m.t + '|' + (m.tc || '') + '|' + (m.hc || ''); if (hkey.k !== k) { hkey.k = k; hkey.v = (m.tc || m.hc) ? window.heroReg(m.t, { top: m.tc, hair: m.hc }) : m.t; } return hkey.v; }
-  function drawH(c, m, t, mv, foot, s) { window.drawTutor(c, hkey(m), t, 0, foot, s || 1.95, false, { walk: mv }); }
-  function tileH(t) { var x = TILES.filter(function (z) { return z[0] === t; })[0]; return x ? x[2] : 28; }
-  function tileW(t) { return t === 'ogre' ? 32 : 16; }
-  G.meApply = function () { var m = st.me; if (m && !m.t) A.setLook(m); };
-  /* нарисовать готового персонажа (контекст уже сдвинут к герою и отражён по направлению) */
-  function drawTile(c, m, t, mv, foot) { var h = tileH(m.t), w = tileW(m.t), s = Math.min(3.2, 66 / h), f = Math.floor(t / (mv ? 95 : 170)) % 4; if (m.h) c.filter = 'hue-rotate(' + m.h + 'deg)'; A.tile(c, m.t + (mv ? '_run_anim_f' : '_idle_anim_f') + f, -w / 2 * s, foot - h * s + s, s, false); c.filter = 'none'; }
-  G.drawMe = function (c, t, mv, foot) { var m = st.me; if (!m || !m.t) return false; if (isH(m.t)) drawH(c, m, t, mv, foot + 2); else drawTile(c, m, t, mv, foot); return true; };
-  function thumb(cv, t, m) { var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(cv.width / 2, 0); if (isH(m.t)) { hkey.k = null; window.drawTutor(c, m.tc || m.hc ? window.heroReg(m.t, { top: m.tc, hair: m.hc }) : m.t, t, 0, cv.height - 2, 1.8, false, {}); hkey.k = null; } else if (m.t) drawTile(c, m, t, false, cv.height - 4); else A.drawHero(c, 'idle', t / 600, 0, cv.height - 4, 1.3); c.restore(); }
+  var H = 60; /* рост героя в игре */
+  /* готовые образы: x — готовый персонаж, pp — собран из слоёв (имена файлов), drawn — нарисованный студент */
+  var PRE = [
+    ['Альтушка', 'f', { x: 'sgirl' }], ['Альтушка с телефоном', 'f', { x: 'sphone' }], ['Юки', 'f', { x: 'yuki' }],
+    ['Альт-девушка', 'f', { pp: { hair: 'female-hair20', hairT: '#ff6fb5', top: 'purple-bodice-long', cloth: '#2b2b36', bottom: 'short-skirt', legs: 'black-thigh', skin: 0 } }],
+    ['Готичка', 'f', { pp: { hair: 'female-hair15', hairT: '#2b2b36', dress: 'long-dress-purple', cloth: '#2b2b36', legs: 'black-thigh', hat: 'witch-hat', skin: 0 } }],
+    ['Отличница', 'f', { pp: { hair: 'female-hair2', dress: 'f-blue-dress', legs: 'f-boots', skin: 1 } }],
+    ['Принцесса', 'f', { pp: { hair: 'female-hair4', dress: 'queen-dress', skin: 0, hat: 'headdress' } }],
+    ['Зайка', 'f', { pp: { hair: 'female-hair13', dress: 'long-dress-red', hat: 'bunny-ears1', skin: 2 } }],
+    ['Парень в куртке', 'm', { x: 'pboy' }], ['Парень в плаще', 'm', { x: 'cboy' }],
+    ['Пикми-мальчик', 'm', { pp: { hair: 'male-hair3', top: 'blue-shirt-v2', bottom: 'blue-pants', legs: 'shoes', skin: 0 } }],
+    ['Пикми в кепке', 'm', { pp: { hair: 'male-hair8', top: 'm-shirt-v2', bottom: 'm-pants', legs: 'shoes', hat: 'male-purple-cap', skin: 1 } }],
+    ['Рыцарь', 'm', { pp: { hair: 'male-hair1', top: 'chainmail', bottom: 'm-pants', legs: 'm-boots', hat: 'guard-helmet', skin: 2 } }],
+    ['Викинг', 'm', { pp: { hair: 'male-hair12', top: 'chainmail', bottom: 'split-hose', legs: 'm-boots', hat: 'viking-helmet-with-horns', skin: 3 } }],
+    ['Фермер', 'm', { pp: { hair: 'male-hair5', top: 'green-shirt-v2', bottom: 'orange-pants', legs: 'm-boots', hat: 'farming-hat-m', skin: 4 } }],
+    ['Студент', 'm', { drawn: 1 }]
+  ];
+  function idx(sex, k, name) { if (name == null) return -1; if (typeof name === 'number') return name; var a = PE.opt[sex][k] || []; for (var i = 0; i < a.length; i++) if (a[i].indexOf(name) >= 0) return i; return 0; }
+  function prePP(z) { var p = z[2].pp, s = z[1], o = { sex: s, skin: p.skin || 0, hair: idx(s, 'hair', p.hair), hairT: p.hairT || null, legs: idx(s, 'legs', p.legs), hat: idx(s, 'hat', p.hat), cloth: p.cloth || null, cloth2: null };
+    if (p.dress) { o.dress = idx(s, 'dress', p.dress); o.top = 0; o.bottom = 0; } else { o.dress = -1; o.top = idx(s, 'top', p.top); o.bottom = idx(s, 'bottom', p.bottom); } return o; }
+  function fromPre(z) { var o = z[2]; return o.x ? { t: 'x:' + o.x } : o.pp ? { t: 'pp', pp: prePP(z) } : { t: null }; }
+  function def() { return { t: null, h: 0, hair: 'spiky', item: 'sword', col: { hair: '#1f1d2b', skin: '#f2c4a0', coat: '#13807a', shirt: '#b23a40', pants: '#2b2a38' }, name: '' }; }
+  /* лист собранного героя: собирается один раз при смене образа */
+  var sheets = {};
+  function sheetOf(pp) { var k = JSON.stringify(pp); if (!sheets[k]) { sheets[k] = { c: null }; PE.ready.then(function () { return PE.compose(pp); }).then(function (c) { sheets[k].c = c; }); } return sheets[k].c; }
+  G.meApply = function () { var m = st.me; if (m && !m.t) A.setLook(m); if (m && m.t === 'pp') sheetOf(m.pp); };
+  function drawOld(c, m, t, mv, foot) { var h = OLD[m.t] || 28, w = m.t === 'ogre' ? 32 : 16, s = Math.min(3.2, 66 / h), f = Math.floor(t / (mv ? 95 : 170)) % 4; if (m.h) c.filter = 'hue-rotate(' + m.h + 'deg)'; A.tile(c, m.t + (mv ? '_run_anim_f' : '_idle_anim_f') + f, -w / 2 * s, foot - h * s + s, s, false); c.filter = 'none'; }
+  /* нарисовать героя: контекст уже сдвинут к герою и отражён по направлению; false — рисует нарисованного студента */
+  function drawAny(c, m, t, mv, foot, h) {
+    if (!m || !m.t) return false;
+    if (m.t === 'pp') { PE.drawPP(c, sheetOf(m.pp), t, mv, foot, h); return true; }
+    if (m.t.indexOf('x:') === 0) return PE.drawX(c, m.t.slice(2), t, mv, foot, h);
+    drawOld(c, m, t, mv, foot); return true;
+  }
+  G.drawMe = function (c, t, mv, foot) { return drawAny(c, st.me, t, mv, foot, H); };
+  function paint(cv, m, t, mv, h) { var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(cv.width / 2, 0); if (!drawAny(c, m, t, mv, cv.height - 4, h)) A.drawHero(c, mv ? 'walk' : 'idle', mv ? t / 100 : t / 600, 0, cv.height - 4, h / 40); c.restore(); }
 
   /* выбор и настройка героя; first — первый вход */
   G.me = function (first) {
-    var m = st.me ? JSON.parse(JSON.stringify(st.me)) : def(), raf = 0;
-    var chip = function (k, v, t, on) { return '<button class="chip' + (on ? ' on' : '') + '" data-' + k + '="' + v + '">' + t + '</button>'; };
-    var html = '<div class="me"><div class="mev"><canvas width="120" height="150" aria-label="Твой герой"></canvas><p class="mut sm">' + (first ? 'Это ты в игре. Можно поменять потом на Столе в холле.' : 'Меняется сразу.') + '</p></div><div class="mes">'
-      + '<p><b>Кто ты</b></p><div class="mec"><button data-t="" aria-label="Свой герой"><canvas width="44" height="64"></canvas><span>Свой</span></button>' + window.HEROES.map(function (z) { return '<button data-t="' + z.k + '" aria-label="' + z.n + '"><canvas width="44" height="64"></canvas><span>' + z.n + '</span></button>'; }).join('') + '</div>'
+    PE.ready.then(function () { open(first); });
+  };
+  function open(first) {
+    var m = st.me ? JSON.parse(JSON.stringify(st.me)) : null, raf = 0, sel = -1;
+    if (!m || (m.t && OLD[m.t])) m = Object.assign(def(), fromPre(PRE[0]), { name: m ? m.name : '' });
+    var html = '<div class="me"><div class="mev"><canvas width="150" height="190" aria-label="Твой герой"></canvas><p class="mut sm">' + (first ? 'Это ты в игре. Поменять можно в Гардеробе в холле.' : 'Меняется сразу.') + '</p></div><div class="mes">'
+      + '<p><b>Девушки</b></p><div class="mec">' + PRE.map(function (z, i) { return z[1] === 'f' ? card(z, i) : ''; }).join('') + '</div>'
+      + '<p><b>Парни</b></p><div class="mec">' + PRE.map(function (z, i) { return z[1] === 'm' ? card(z, i) : ''; }).join('') + '</div>'
       + '<div class="meo"></div><p><b>Имя</b> <span class="mut sm">(репетиторы будут так здороваться)</span></p><input class="men" maxlength="16" placeholder="без имени"></div></div>'
       + '<div class="mbt"><button class="btn" data-rnd>Случайно</button><button class="btn p" data-ok>Готово</button></div>';
-    var d = U.dlg(first ? 'Выбери своего героя' : 'Мой герой', html); d.classList.add('wood', 'wide');
+    function card(z, i) { return '<button data-pre="' + i + '" aria-label="' + esc(z[0]) + '"><canvas width="56" height="72"></canvas><span>' + esc(z[0]) + '</span></button>'; }
+    var d = U.dlg(first ? 'Выбери своего героя' : 'Гардероб', html); d.classList.add('wood', 'wide');
     var pv = d.querySelector('.mev canvas'), opts = d.querySelector('.meo');
-    var apply = function () { st.meV2 = 1; if (!m.t) A.setLook(m); st.me = JSON.parse(JSON.stringify(m)); C.save(); };
+    var apply = function () { if (!m.t) A.setLook(m); st.me = JSON.parse(JSON.stringify(m)); C.save(); };
+    var step = function (k, label, n, cur, none) { return '<div class="stp"><span>' + label + '</span><button class="ib" data-st="' + k + '" data-d="-1" aria-label="' + label + ': назад">◀</button><b>' + (cur < 0 ? 'нет' : (cur + 1) + ' из ' + n) + '</b><button class="ib" data-st="' + k + '" data-d="1" aria-label="' + label + ': дальше">▶</button></div>'; };
+    var sw = function (k, cur) { return '<div class="pcs">' + PE.TINT.map(function (v, i) { return '<button class="sw' + ((cur || null) === v ? ' on' : '') + '" data-tk="' + k + '" data-tv="' + (v || '') + '" title="' + PE.TN[i] + '" aria-label="' + PE.TN[i] + '" style="background:' + (v || 'conic-gradient(#c9a25a,#5a3a22,#1f1d2b,#c9a25a)') + '"></button>'; }).join('') + '</div>'; };
     var fill = function () {
-      d.querySelectorAll('.mec button').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-t') || null) === m.t); });
-      if (isH(m.t)) opts.innerHTML = '<p><b>Цвет одежды</b></p><div class="pcs">' + TOPC.map(function (v) { return '<button class="sw' + (m.tc === v ? ' on' : '') + '" data-tc="' + v + '" style="background:' + v + '" aria-label="Одежда ' + v + '"></button>'; }).join('') + '</div><p><b>Волосы</b></p><div class="pcs">' + HAIRC.map(function (v) { return '<button class="sw' + (m.hc === v ? ' on' : '') + '" data-hc="' + v + '" style="background:' + v + '" aria-label="Волосы ' + v + '"></button>'; }).join('') + '</div>';
-      else if (m.t) opts.innerHTML = '<p><b>Оттенок</b></p><div class="pcs">' + HUE.map(function (h) { return '<button class="sw' + (m.h === h ? ' on' : '') + '" data-h="' + h + '" style="filter:hue-rotate(' + h + 'deg)" aria-label="Оттенок ' + h + '"></button>'; }).join('') + '</div>';
-      else opts.innerHTML = '<p><b>Причёска</b></p><div class="pcs">' + HAIR.map(function (z) { return chip('hair', z[0], z[1], m.hair === z[0]); }).join('') + '</div>'
-        + Object.keys(COL).map(function (k) { return '<p><b>' + CN[k] + '</b></p><div class="pcs">' + COL[k].map(function (v) { return '<button class="sw' + (m.col[k] === v ? ' on' : '') + '" data-c="' + k + '" data-v="' + v + '" style="background:' + v + '" aria-label="' + CN[k] + ' ' + v + '"></button>'; }).join('') + '</div>'; }).join('')
-        + '<p><b>В руке</b></p><div class="pcs">' + ITEM.map(function (z) { return chip('item', z[0], z[1], m.item === z[0]); }).join('') + '</div>';
+      d.querySelectorAll('[data-pre]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-pre') === sel); });
+      if (m.t === 'pp') {
+        var p = m.pp, o = PE.opt[p.sex], f = p.sex === 'f';
+        opts.innerHTML = '<p><b>Настроить</b></p><div class="pcs"><button class="chip' + (f ? ' on' : '') + '" data-sex="f">Девушка</button><button class="chip' + (!f ? ' on' : '') + '" data-sex="m">Парень</button>' + (f ? '<button class="chip' + (p.dress >= 0 ? ' on' : '') + '" data-dr="1">Платье</button><button class="chip' + (p.dress < 0 ? ' on' : '') + '" data-dr="0">Верх и юбка</button>' : '') + '</div>'
+          + step('skin', 'Кожа', o.skin.length, p.skin) + step('hair', 'Причёска', o.hair.length, p.hair) + '<p class="sm">Цвет волос</p>' + sw('hairT', p.hairT)
+          + (f && p.dress >= 0 ? step('dress', 'Платье', o.dress.length, p.dress) : step('top', f ? 'Верх' : 'Рубашка', o.top.length, p.top) + step('bottom', f ? 'Юбка' : 'Штаны', o.bottom.length, p.bottom))
+          + '<p class="sm">Цвет одежды</p>' + sw('cloth', p.cloth) + step('legs', 'Обувь', o.legs.length, p.legs, 1) + step('hat', 'Шапка', o.hat.length, p.hat, 1);
+      } else if (!m.t) opts.innerHTML = '<p><b>Настроить</b></p><p class="sm">Причёска</p><div class="pcs">' + HAIR.map(function (z) { return '<button class="chip' + (m.hair === z[0] ? ' on' : '') + '" data-hair="' + z[0] + '">' + z[1] + '</button>'; }).join('') + '</div>'
+        + Object.keys(COL).map(function (k) { return '<p class="sm">' + CN[k] + '</p><div class="pcs">' + COL[k].map(function (v) { return '<button class="sw' + (m.col[k] === v ? ' on' : '') + '" data-c="' + k + '" data-v="' + v + '" style="background:' + v + '" aria-label="' + CN[k] + ' ' + v + '"></button>'; }).join('') + '</div>'; }).join('')
+        + '<p class="sm">В руке</p><div class="pcs">' + ITEM.map(function (z) { return '<button class="chip' + (m.item === z[0] ? ' on' : '') + '" data-item="' + z[0] + '">' + z[1] + '</button>'; }).join('') + '</div>';
+      else opts.innerHTML = '<p class="mut sm">Этого персонажа не настроить — он нарисован целиком. Настраиваются образы из одежды и причёсок (Альт-девушка, Готичка, Пикми-мальчик и др.).</p>';
     };
-    var thumbs = function () { d.querySelectorAll('.mec button').forEach(function (b) { var t = b.getAttribute('data-t') || null; thumb(b.querySelector('canvas'), 0, t ? { t: t, h: m.t === t ? m.h : 0 } : { t: null }); }); };
+    var thumbs = function () { d.querySelectorAll('[data-pre]').forEach(function (b) { var z = PRE[+b.getAttribute('data-pre')], mm = z[2].drawn ? { t: null } : fromPre(z); paint(b.querySelector('canvas'), mm, 0, false, 52); }); };
+    PRE.forEach(function (z, i) { var a = fromPre(z); if (a.t === m.t && (a.t !== 'pp' || JSON.stringify(a.pp) === JSON.stringify(m.pp))) sel = i; });
     d.querySelector('.men').value = m.name || '';
     d.querySelector('.men').oninput = function () { m.name = this.value.trim().slice(0, 16); apply(); };
     d.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b || !d.contains(b)) return;
-      if (b.hasAttribute('data-t')) { m.t = b.getAttribute('data-t') || null; m.h = 0; m.tc = null; m.hc = null; }
-      else if (b.hasAttribute('data-tc')) m.tc = b.getAttribute('data-tc');
-      else if (b.hasAttribute('data-hc')) m.hc = b.getAttribute('data-hc');
-      else if (b.hasAttribute('data-h')) m.h = +b.getAttribute('data-h');
+      var b = e.target.closest('button'); if (!b || !d.contains(b)) return; var p = m.pp;
+      if (b.hasAttribute('data-pre')) { sel = +b.getAttribute('data-pre'); var z = PRE[sel]; Object.assign(m, z[2].drawn ? { t: null } : fromPre(z)); }
+      else if (b.hasAttribute('data-st')) { var k = b.getAttribute('data-st'), n = (PE.opt[p.sex][k] || []).length, none = k === 'legs' || k === 'hat', v = p[k] + +b.getAttribute('data-d'); if (none) { if (v >= n) v = -1; if (v < -1) v = n - 1; } else v = (v + n) % n; p[k] = v; sel = -1; }
+      else if (b.hasAttribute('data-tk')) { p[b.getAttribute('data-tk')] = b.getAttribute('data-tv') || null; if (b.getAttribute('data-tk') === 'cloth') p.cloth2 = null; sel = -1; }
+      else if (b.hasAttribute('data-sex')) { var sx = b.getAttribute('data-sex'); if (sx !== p.sex) { m.pp = prePP(PRE.filter(function (z) { return z[1] === sx && z[2].pp; })[0]); } sel = -1; }
+      else if (b.hasAttribute('data-dr')) { p.dress = b.getAttribute('data-dr') === '1' ? 0 : -1; sel = -1; }
       else if (b.hasAttribute('data-hair')) m.hair = b.getAttribute('data-hair');
       else if (b.hasAttribute('data-item')) m.item = b.getAttribute('data-item');
       else if (b.hasAttribute('data-c')) m.col[b.getAttribute('data-c')] = b.getAttribute('data-v');
-      else if (b.hasAttribute('data-rnd')) { var p = function (a) { return a[Math.random() * a.length | 0]; }; if (Math.random() < .6) { m.t = p(window.HEROES).k; m.h = 0; m.tc = Math.random() < .5 ? p(TOPC) : null; m.hc = null; } else { m.t = null; m.hair = p(HAIR)[0]; m.item = p(ITEM)[0]; Object.keys(COL).forEach(function (k) { m.col[k] = p(COL[k]); }); } }
+      else if (b.hasAttribute('data-rnd')) { var r = function (n) { return Math.random() * n | 0; }; sel = r(PRE.length); var zz = PRE[sel]; Object.assign(m, zz[2].drawn ? { t: null } : fromPre(zz)); if (m.t === 'pp' && Math.random() < .6) { var q = m.pp, oo = PE.opt[q.sex]; q.hair = r(oo.hair.length); q.hairT = PE.TINT[r(PE.TINT.length)]; q.skin = r(oo.skin.length); q.hat = Math.random() < .5 ? -1 : r(oo.hat.length); sel = -1; } }
       else if (b.hasAttribute('data-ok')) { d.close(); return; }
       else return;
-      apply(); fill(); thumbs();
+      apply(); fill();
     });
     d.addEventListener('close', function () { cancelAnimationFrame(raf); if (!st.me) { st.me = m; C.save(); } if (first && !st.tour) setTimeout(function () { G.tour(); }, 300); });
-    var loop = function (t) { if (!d.open) return; var c = pv.getContext('2d'), mv = Math.floor(t / 2200) % 2 === 1; c.imageSmoothingEnabled = false; c.clearRect(0, 0, pv.width, pv.height); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(30, pv.height - 8, 60, 4); c.save(); c.translate(pv.width / 2, 0); if (isH(m.t)) { hkey.k = null; drawH(c, m, t, mv, pv.height - 4, 4.2); } else if (m.t) { c.scale(1.6, 1.6); drawTile(c, m, t, mv, (pv.height - 4) / 1.6); } else A.drawHero(c, mv ? 'walk' : 'idle', mv ? t / 100 : t / 600, 0, pv.height - 4, 2.6); c.restore(); raf = requestAnimationFrame(loop); };
-    apply(); fill(); thumbs(); raf = requestAnimationFrame(loop);
-  };
+    var loop = function (t) { if (!d.open) return; var mv = Math.floor(t / 2400) % 2 === 1, c = pv.getContext('2d'); paint(pv, m, t, mv, 140); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(40, pv.height - 5, 70, 3); raf = requestAnimationFrame(loop); };
+    apply(); fill(); thumbs(); setTimeout(thumbs, 400); setTimeout(thumbs, 1200); raf = requestAnimationFrame(loop);
+  }
 
   /* обучение: один раз при первом входе; потом его можно открыть на Столе */
   var BK = function (c, t) { return '<span class="bkl"><i style="background:' + c + '"></i>' + t + '</span>'; };

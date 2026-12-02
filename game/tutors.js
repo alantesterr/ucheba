@@ -288,7 +288,7 @@
       return P.compose({ sex: s, skin: d.skin, hair: idx('hair', d.hair), hairT: d.hairT || null, dress: idx('dress', d.dress), top: 0, bottom: 0, legs: idx('legs', d.legs), hat: idx('hat', d.hat), cloth: null }); }).then(function (c) { ppSheets[k] = c; });
     return null;
   }
-  window.TUTOR_LIST = [['nun', 'Монахиня'], ['warrior', 'Воительница'], ['reaper', 'Жнец'], ['school', 'Школьница'], ['ewiz', 'Тёмная волшебница'], ['bmage', 'Маг с книгой'], ['fdemon', 'Огненный демон'], ['bdemon', 'Синий демон'], ['robo', 'Робот-девушка'], ['arch', 'Робот'], ['keeper', 'Хранительница'], ['witch', 'Ведьма знаний'], ['queen', 'Королева знаний'], ['teacher', 'Учительница']];
+  window.TUTOR_LIST = [['fguard', 'Падший страж'], ['hlady', 'Дама в капюшоне'], ['spirit', 'Тень'], ['aknight', 'Рыцарь бездны'], ['nun', 'Монахиня'], ['warrior', 'Воительница'], ['reaper', 'Жнец'], ['school', 'Школьница'], ['ewiz', 'Тёмная волшебница'], ['bmage', 'Маг с книгой'], ['fdemon', 'Огненный демон'], ['bdemon', 'Синий демон'], ['robo', 'Робот-девушка'], ['arch', 'Робот'], ['keeper', 'Хранительница'], ['witch', 'Ведьма знаний'], ['queen', 'Королева знаний'], ['teacher', 'Учительница']];
   /* репетитор библиотеки: свой выбор или по умолчанию; старые (философ, программист, сетевик, мудрец, волшебница, маг) больше не выдаются */
   var DEFT = { phil: 'nun', cpp: 'robo', ict: 'warrior', arch: 'arch', io: 'keeper' };
   window.tutorOf = function (s, chosen) { var ok = window.TUTOR_LIST.some(function (z) { return z[0] === chosen; }); return ok ? chosen : DEFT[s] || 'arch'; };
@@ -299,7 +299,8 @@
     if (typeof o !== 'object' || !o) o = { talk: !!o }; var H = 31 * s, mv = o.walk || o.run, act = o.reach > .3 || o.wave ? 'reach' : mv ? 'walk' : o.talk ? 'talk' : 'idle', hy;
     c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
     c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 6 * s, foot - s * .6, 12 * s, s * 1.2);
-    if (SP[k] && SP[k].one) { var dz = SP[k], iz = im(dz.one), sz = H / dz.h, bz = mv ? -Math.abs(Math.sin(t / 130)) * 2.2 * s : 0, br = mv ? 0 : Math.sin(t / 520) * .025, lz = act === 'reach' ? -.06 : mv ? .04 * Math.sin(t / 130) : 0;
+    if (window.RIGX && RIGX.has(k)) { RIGX.draw(c, k, t, x, foot, H, act, o); hy = foot - H * .55; }
+    else if (SP[k] && SP[k].one) { var dz = SP[k], iz = im(dz.one), sz = H / dz.h, bz = mv ? -Math.abs(Math.sin(t / 130)) * 2.2 * s : 0, br = mv ? 0 : Math.sin(t / 520) * .025, lz = act === 'reach' ? -.06 : mv ? .04 * Math.sin(t / 130) : 0;
       c.save(); c.translate(x, foot + bz); c.rotate(lz); c.scale(1 - br * .5, 1 + br); if (iz.complete && iz.naturalWidth) c.drawImage(iz, -dz.cx * sz, -dz.foot * sz - sz, dz.fw * sz, dz.fh * sz); c.restore(); hy = foot - H * .55; }
     else if (SP[k] && SP[k].fr) { var dq = SP[k], L = dq.fr[act] || dq.fr.idle, sq = H / dq.h, fq = Math.floor(t / (act === 'walk' ? 110 : 160)) % L.length, iq = im(L[fq]); if (iq.complete && iq.naturalWidth) c.drawImage(iq, x - dq.cx * sq, foot - dq.foot * sq - sq, dq.fw * sq, dq.fh * sq); hy = foot - H * .55; }
     else if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : 160)) % n;

@@ -263,6 +263,9 @@
   var SP = {
     wizf: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [5, 10], walk: [7, 10], talk: [6, 10], reach: [8, 10], foot: 31, cx: 15, h: 31, left: 1 },
     wizm: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [0, 10], walk: [2, 10], talk: [1, 10], reach: [3, 10], foot: 31, cx: 15, h: 31, left: 1 },
+    nun: { src: 'game/people/extra/nun-idle.png', walkS: 'game/people/extra/nun-walk.png', pray: 'game/people/extra/nun-pray.png', fw: 64, fh: 64, idle: [0, 14], walk: [0, 10, 'walkS'], talk: [0, 14], reach: [0, 6, 'pray'], foot: 63, cx: 31, h: 50 },
+    reaper: { src: 'game/people/extra/reaper.png', fw: 64, fh: 64, idle: [0, 4], walk: [1, 9], talk: [0, 4], reach: [3, 8], foot: 63, cx: 32, h: 37 },
+    warrior: { fr: { idle: [1, 2, 3, 4, 5, 6].map(function (i) { return 'game/people/extra/warrior/idle' + i + '.png'; }), walk: [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return 'game/people/extra/warrior/run' + i + '.png'; }), reach: [1, 2, 3, 4, 5, 6].map(function (i) { return 'game/people/extra/warrior/atk' + i + '.png'; }) }, fw: 64, fh: 44, foot: 42, cx: 26, h: 33 },
     sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
   };
   var IM = {}; function im(f) { if (!IM[f]) { IM[f] = new Image(); IM[f].src = f; } return IM[f]; }
@@ -279,7 +282,10 @@
       return P.compose({ sex: s, skin: d.skin, hair: idx('hair', d.hair), hairT: d.hairT || null, dress: idx('dress', d.dress), top: 0, bottom: 0, legs: idx('legs', d.legs), hat: idx('hat', d.hat), cloth: null }); }).then(function (c) { ppSheets[k] = c; });
     return null;
   }
-  window.TUTOR_LIST = [['phil', 'Философ'], ['cpp', 'Программист'], ['ict', 'Сетевик'], ['arch', 'Робот'], ['robo', 'Робот-девушка'], ['wizf', 'Волшебница'], ['wizm', 'Маг'], ['sage', 'Мудрец'], ['keeper', 'Хранительница'], ['witch', 'Ведьма знаний'], ['queen', 'Королева знаний'], ['teacher', 'Учительница']];
+  window.TUTOR_LIST = [['nun', 'Монахиня'], ['warrior', 'Воительница'], ['reaper', 'Жнец'], ['robo', 'Робот-девушка'], ['arch', 'Робот'], ['keeper', 'Хранительница'], ['witch', 'Ведьма знаний'], ['queen', 'Королева знаний'], ['teacher', 'Учительница']];
+  /* репетитор библиотеки: свой выбор или по умолчанию; старые (философ, программист, сетевик, мудрец, волшебница, маг) больше не выдаются */
+  var DEFT = { phil: 'nun', cpp: 'robo', ict: 'warrior', arch: 'arch', io: 'keeper' };
+  window.tutorOf = function (s, chosen) { var ok = window.TUTOR_LIST.some(function (z) { return z[0] === chosen; }); return ok ? chosen : DEFT[s] || 'arch'; };
   function book(c, x, y, s, col) { c.fillStyle = col || '#8a6d4b'; c.fillRect(x - 5 * s, y - 3 * s, 10 * s, 7 * s); c.fillStyle = '#efe6d8'; c.fillRect(x - 5 * s, y - 2 * s, s, 5 * s); c.fillStyle = 'rgba(250,199,117,.85)'; c.fillRect(x + 3 * s, y - 2 * s, s, 5 * s); }
   /* любой репетитор: рисованный (drawTutor), из картинок или из конструктора. H — рост, как у рисованных (32 клетки × s) */
   window.drawTutorAny = function (c, k, t, x, foot, s, flip, o) {
@@ -287,7 +293,8 @@
     if (typeof o !== 'object' || !o) o = { talk: !!o }; var H = 31 * s, mv = o.walk || o.run, act = o.reach > .3 || o.wave ? 'reach' : mv ? 'walk' : o.talk ? 'talk' : 'idle', hy;
     c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
     c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 6 * s, foot - s * .6, 12 * s, s * 1.2);
-    if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : 160)) % n;
+    if (SP[k] && SP[k].fr) { var dq = SP[k], L = dq.fr[act] || dq.fr.idle, sq = H / dq.h, fq = Math.floor(t / (act === 'walk' ? 110 : 160)) % L.length, iq = im(L[fq]); if (iq.complete && iq.naturalWidth) c.drawImage(iq, x - dq.cx * sq, foot - dq.foot * sq - sq, dq.fw * sq, dq.fh * sq); hy = foot - H * .55; }
+    else if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : 160)) % n;
       if (d.left) { c.translate(x * 2, 0); c.scale(-1, 1); } if (img.complete && img.naturalWidth) c.drawImage(img, f * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); hy = foot - H * .55; }
     else if (PPT[k]) { var sh = ppSheet(k), sc2 = H / 42, row = act === 'walk' ? 1 : act === 'reach' ? 5 : 0, nn = row === 1 ? 8 : row === 5 ? 6 : 5, ff = Math.floor(t / (row === 1 ? (o.run ? 75 : 100) : row === 5 ? 120 : 200)) % nn;
       c.translate(x * 2, 0); c.scale(-1, 1); if (sh) c.drawImage(sh, ff * 80, row * 64, 80, 64, x - 40 * sc2, foot - 63 * sc2 - sc2, 80 * sc2, 64 * sc2); hy = foot - H * .55; }

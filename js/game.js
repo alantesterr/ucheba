@@ -252,26 +252,27 @@
     px(x - 14, FL - 45, 13, 9, '#efe6d8'); px(x + 1, FL - 45, 13, 9, '#e3d8c2'); px(x - 1, FL - 46, 2, 10, '#8a6d4b'); for (var l = 0; l < 3; l++) { px(x - 12, FL - 43 + l * 2, 9, 1, '#b9ab90'); px(x + 3, FL - 43 + l * 2, 9, 1, '#b9ab90'); }
     var y = FL - 54 + Math.sin(t / 600) * 2; px(x - 1, y, 2, 2, '#FAC775');
   }
+  function tOpen(s) { return C.S[s].open.filter(function (o) { return o.more; }); }
   function tcfg(s) {
     st.tut = st.tut || {}; var all = C.S[s].topics.map(function (t) { return t.n; }), m = st.tut[s];
     if (!m) m = st.tut[s] = { t: s === 'arch' ? all.filter(function (n) { return n >= 6; }) : all, m: s === 'arch' ? 'mix' : 'test', n: 20 };
-    if (!C.S[s].open.length) m.m = 'test'; if (!C.S[s].q.length) m.m = 'open'; return m;
+    if (!tOpen(s).length) m.m = 'test'; if (!C.S[s].q.length) m.m = 'open'; return m;
   }
   function ranges(a) { a = a.slice().sort(function (x, y) { return x - y; }); var o = [], i = 0; while (i < a.length) { var j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; o.push(j > i + 1 ? a[i] + '–' + a[j] : j > i ? a[i] + ', ' + a[j] : '' + a[i]); i = j + 1; } return o.join(', '); }
   var TM = { test: 'тесты', open: 'открытые', mix: 'тесты и открытые' };
   function tdesc(s) { var m = tcfg(s), n = C.S[s].topics.length; return (m.t.length === n ? 'все темы' : m.t.length ? (m.t.length > 1 ? 'темы ' : 'тема ') + ranges(m.t) : 'темы не выбраны') + ' · ' + TM[m.m]; }
   /* шестерёнка у облака: какие темы и какие вопросы даёт репетитор */
   G.tutSet = function (s) {
-    var m = tcfg(s), sh = C.S[s].topics, hasO = C.S[s].open.length > 0, hasT = C.S[s].q.length > 0, N = [10, 20, 30, 50];
+    var m = tcfg(s), sh = C.S[s].topics, hasO = tOpen(s).length > 0, hasT = C.S[s].q.length > 0, N = [10, 20, 30, 50];
     var d = board('Что даёт ' + ({ phil: 'репетитор философии', cpp: 'репетитор C++', ict: 'репетитор ИКТ', arch: 'репетитор архитектуры', io: 'репетитор ИО' }[s] || 'репетитор'), '<div class="rc"><div><div class="lv">' + sh.map(function (f) { return '<button data-t="' + f.n + '"><i></i><span>' + f.n + '. ' + esc(f.t) + '</span></button>'; }).join('') + '</div></div><div class="rs"><p>Темы</p><div class="pcs"><button class="chip" data-all="1">все</button><button class="chip" data-all="0">убрать все</button>' + (s === 'arch' ? '<button class="chip" data-all="rk2">РК2: 6–15</button>' : '') + '</div>' + (hasO && hasT ? '<p>Какие вопросы</p><div class="pcs">' + ['test', 'open', 'mix'].map(function (k) { return '<button class="chip" data-m="' + k + '">' + TM[k] + '</button>'; }).join('') + '</div>' : '') + '<p>Сколько за раз</p><div class="pcs">' + N.map(function (n) { return '<button class="chip" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div><p class="tsm"></p><button class="btn p w contb" data-o="go">Начать</button><button class="btn w contb" data-o="ok">Сохранить</button></div></div>');
     d.classList.add('wide');
-    var upd = function () { $$('[data-t]', d).forEach(function (b) { b.setAttribute('aria-pressed', m.t.indexOf(+b.getAttribute('data-t')) >= 0); }); $$('[data-m]', d).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m.m); }); $$('[data-n]', d).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-n') === m.n); }); var p = tpool(s); $('.tsm', d).textContent = 'Будет: ' + tdesc(s) + '. В этих темах тестов ' + p.T.length + ', открытых ' + p.O.length + '.'; $('[data-o="go"]', d).disabled = !m.t.length; var g = sc && sc.tc && $('[data-go] span', sc.tc); if (g) g.textContent = tdesc(s); C.save(); };
+    var upd = function () { $$('[data-t]', d).forEach(function (b) { b.setAttribute('aria-pressed', m.t.indexOf(+b.getAttribute('data-t')) >= 0); }); $$('[data-m]', d).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m.m); }); $$('[data-n]', d).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-n') === m.n); }); var p = tpool(s); $('.tsm', d).textContent = 'Будет: ' + tdesc(s) + '. В этих темах тестов ' + p.T.length + (hasO ? ', открытых ' + p.O.length : '') + '.'; $('[data-o="go"]', d).disabled = !m.t.length; var g = sc && sc.tc && $('[data-go] span', sc.tc); if (g) g.textContent = tdesc(s); C.save(); };
     U.on('[data-t]', function (b) { var t = +b.getAttribute('data-t'), i = m.t.indexOf(t); if (i < 0) m.t.push(t); else m.t.splice(i, 1); snd.pick(); upd(); }, d);
     U.on('[data-all]', function (b) { var v = b.getAttribute('data-all'); m.t = v === '1' ? sh.map(function (f) { return f.n; }) : v === 'rk2' ? sh.map(function (f) { return f.n; }).filter(function (n) { return n >= 6; }) : []; upd(); }, d);
     U.on('[data-m]', function (b) { m.m = b.getAttribute('data-m'); upd(); }, d); U.on('[data-n]', function (b) { m.n = +b.getAttribute('data-n'); upd(); }, d);
     pick(d, function (o) { if (o === 'go') G.tut(s); }); upd();
   };
-  function tpool(s) { var m = tcfg(s), inT = function (q) { return m.t.indexOf(q.t) >= 0; }; return { T: C.S[s].q.filter(function (q) { return inT(q) && (!q.dop || F.baseDone(s)); }), O: C.S[s].open.filter(inT) }; }
+  function tpool(s) { var m = tcfg(s), inT = function (q) { return m.t.indexOf(q.t) >= 0; }; return { T: C.S[s].q.filter(function (q) { return inT(q) && (!q.dop || F.baseDone(s)); }), O: tOpen(s).filter(inT) }; }
   /* «Начать» у репетитора: сначала ошибки, потом новые, потом пора повторить, потом остальное */
   G.tut = function (s) {
     var m = tcfg(s), p = tpool(s), now = Date.now(), n = m.n || 20, rank = function (q) { var k = st.c[q.id]; return !k ? 1 : k.err ? 0 : k.due <= now ? 2 : 3; }, ord = function (a) { return C.shuf(a).sort(function (x, y) { return rank(x) - rank(y); }); }, qs;

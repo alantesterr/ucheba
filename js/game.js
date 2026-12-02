@@ -3,9 +3,9 @@
   var G = window.G = {}, A = window.DA, esc = U.esc, plural = U.plural, st = C.st, DD = document, FL = 214, FOOT = 246, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var el = DD.createElement('div'); el.id = 'game'; el.innerHTML = '<canvas id="gc" aria-hidden="true"></canvas><div id="gl"></div><div id="gu"></div>'; DD.body.insertBefore(el, DD.body.firstChild);
   var cv = DD.getElementById('gc'), c = cv.getContext('2d'), layer = DD.getElementById('gl'), ui = DD.getElementById('gu'), $ = function (s, r) { return (r || ui).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || ui).querySelectorAll(s)); };
-  var ready = false, W = 480, K = 2, cam = 0, sc = null, hero = { x: 60, dir: 1, to: null, cb: null }, sage = { x: 30, dir: 1 }, pet = { x: 40 }, held = {}, parts = [];
+  var ready = false, OY = 0, W = 480, K = 2, cam = 0, sc = null, hero = { x: 60, dir: 1, to: null, cb: null }, sage = { x: 30, dir: 1 }, pet = { x: 40 }, held = {}, parts = [];
   A.lite = calm; A.loadPets(); A.load().then(function () { ready = true; FUN.paint(); }, function () { U.toast('Картинки не загрузились'); });
-  function size() { K = innerHeight / 270; W = Math.max(400, innerWidth / K); if (W === 400) K = innerWidth / 400; cv.width = Math.round(W * 2); cv.height = Math.round(innerHeight / K * 2); el.style.setProperty('--k', K); }
+  function size() { var mob = innerWidth < 760 && innerHeight > innerWidth * 1.1; DD.body.classList.toggle('mob', mob); DD.body.classList.toggle('touch', mob || matchMedia('(hover: none), (pointer: coarse)').matches); OY = 0; if (mob) { W = 250; K = innerWidth / W; OY = Math.max(0, Math.round((innerHeight - 96 - 270 * K) * .6)); } else { K = innerHeight / 270; W = Math.max(400, innerWidth / K); if (W === 400) K = innerWidth / 400; } cv.width = Math.round(W * 2); cv.height = Math.round(innerHeight / K * 2); el.style.setProperty('--k', K); cv.style.transform = OY ? 'translateY(' + OY + 'px)' : ''; }
   addEventListener('resize', function () { size(); if (sc && sc.resize) sc.resize(); }); size();
   function px(x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 
@@ -40,9 +40,9 @@
   function frame(t) {
     requestAnimationFrame(frame); var dt = Math.min(200, t - last); last = t; if (!ready || !sc || err > 5) return;
     try {
-      c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false; c.fillStyle = '#0c0a12'; c.fillRect(0, 0, W, 400); move(t, dt);
+      c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false; c.fillStyle = '#0c0a12'; c.fillRect(0, 0, W, Math.max(400, cv.height / 2)); move(t, dt);
       cam = sc.w <= W ? (sc.w - W) / 2 : Math.max(0, Math.min(sc.w - W, hero.x - W / 2)); if (sc.still) cam = 0; c.save(); c.translate(-Math.round(cam * 2) / 2, 0); sc.draw(t, dt); drawParts(t); c.restore();
-      layer.style.transform = 'translateX(' + (-cam * K) + 'px)';
+      layer.style.transform = 'translate(' + (-cam * K) + 'px,' + OY + 'px)';
     } catch (e) { err++; console.error(e); }
   }
   requestAnimationFrame(frame);
@@ -63,17 +63,23 @@
   function stop() { if (talk) clearInterval(talk.h); talk = null; }
   function typing() { return !!talk && talk.i < talk.n; }
   function speak(x, y) {
-    var b = $('.bub'); if (!b || b.hidden) return; b.classList.add('talk'); var tc = sc && sc.tc && !sc.tc.hidden ? sc.tc.getBoundingClientRect() : null, bot = tc ? innerHeight - tc.top + 6 : innerHeight - y * K, p = (x - cam) * K, h = $('.sign') ? $('.sign').getBoundingClientRect().bottom + 6 : 60;
+    var b = $('.bub'); if (!b || b.hidden) return; b.classList.add('talk'); var tc = sc && sc.tc && !sc.tc.hidden ? sc.tc.getBoundingClientRect() : null, bot = tc ? innerHeight - tc.top + 6 : innerHeight - y * K - OY, p = (x - cam) * K, h = $('.sign') ? $('.sign').getBoundingClientRect().bottom + 6 : 60;
     var put = function () { var w = b.offsetWidth, l = Math.max(10, Math.min(innerWidth - w - 10, p - w / 2)); b.style.left = l + 'px'; b.style.bottom = bot + 'px'; b.style.setProperty('--tail', Math.max(26, Math.min(w - 26, p - l)) + 'px'); };
     b.classList.remove('side'); put(); if (b.getBoundingClientRect().top >= h) { if (b.classList.contains('wide') && b.offsetHeight < 90) { b.classList.remove('wide'); put(); } return; }
     b.classList.add('wide'); put(); if (b.getBoundingClientRect().top >= h) return;
-    b.classList.add('side'); var w = b.offsetWidth, right = p + 34 * K + w < innerWidth - 10, l = right ? p + 30 * K : Math.max(10, p - 30 * K - w); b.style.left = l + 'px'; b.style.bottom = Math.max(10, innerHeight - FOOT * K) + 'px';
+    b.classList.add('side'); var w = b.offsetWidth, right = p + 34 * K + w < innerWidth - 10, l = right ? p + 30 * K : Math.max(10, p - 30 * K - w); b.style.left = l + 'px'; b.style.bottom = Math.max(10, innerHeight - FOOT * K - OY) + 'px';
   }
   function hush() { stop(); var b = $('.bub'); if (b) b.hidden = true; }
   function busy() { return !!DD.querySelector('dialog[open]') || DD.body.classList.contains('paper') || U.labOpen(); }
 
   /* ---------- сцены ---------- */
-  function scene(o) { hush(); parts = []; held = {}; hero.to = null; hero.cb = null; sc = o; layer.innerHTML = ''; ui.innerHTML = ''; DD.body.classList.remove('paper', 'two'); DD.body.classList.add('game'); }
+  function scene(o) { hush(); parts = []; held = {}; hero.to = null; hero.cb = null; sc = o; layer.innerHTML = ''; ui.innerHTML = ''; DD.body.classList.remove('paper', 'two'); DD.body.classList.add('game'); if (o.walk) pad(); }
+  /* телефон: ◀ взять ▶ — держишь стрелку, герой идёт; средняя кнопка — как E */
+  function pad() {
+    ui.insertAdjacentHTML('beforeend', '<div class="pad"><button data-pl aria-label="Влево">◀</button><button data-pe>Взять / войти</button><button data-pr aria-label="Вправо">▶</button></div>');
+    var hold = function (b, k) { var on = function (e) { e.preventDefault(); held[k] = 1; hero.to = null; hero.cb = null; sc.hov = null; }, off = function () { held[k] = 0; }; b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (x) { b.addEventListener(x, off); }); b.oncontextmenu = function (e) { e.preventDefault(); }; };
+    hold($('[data-pl]', ui), 'l'); hold($('[data-pr]', ui), 'r'); $('[data-pe]', ui).onclick = function () { if (busy()) return; if (sc.tr) return tripEnd(); var o = near(); if (o) goSpot(o); else if (sc.enter) sc.enter(); };
+  }
   function hud(back, name, right) { ui.insertAdjacentHTML('beforeend', '<div class="sign"><button data-back>Esc ← ' + back + '</button><b>' + name + '</b><span>' + right + '</span>' + FUN.coins() + '</div><button class="snd thb" data-th>' + THEMES[theme()][0] + '</button><button class="snd" data-snd aria-label="Звук">' + (st.set.snd === 0 ? '♪ выкл' : '♪ вкл') + '</button>'); $('[data-snd]').onclick = function () { st.set.snd = st.set.snd === 0 ? 1 : 0; C.save(); this.textContent = st.set.snd ? '♪ вкл' : '♪ выкл'; this.blur(); snd.pick(); }; $('[data-back]').onclick = function () { sc.esc(); }; $('[data-th]').onclick = function () { this.blur(); pickTheme(); }; }
   function label(x, y, html, f, cls) { var b = DD.createElement('button'); b.className = 'lab ' + (cls || ''); b.style.cssText = 'left:calc(' + x + 'px*var(--k));top:calc(' + y + 'px*var(--k))'; b.innerHTML = html; b.tabIndex = -1; b.onclick = function () { f(); b.blur(); }; layer.appendChild(b); return b; }
   /* оформление: цвета доски и облачка, воздух в комнате */
@@ -97,10 +103,10 @@
   function goSpot(o) { if (o) walk(o.at, function () { snd.pick(); o.f(); }); }
   el.addEventListener('mousedown', function (e) { if (DD.body.classList.contains('paper')) { e.preventDefault(); G.close(); } });
   function leave() { var d = board(live() ? 'Пробный экзамен идёт' : 'Выйти в зал?', '<div class="opts">' + opt('a', 'Решать дальше') + opt('b', live() ? 'Закончить и узнать результат' : 'Выйти в зал', live() ? '' : 'место сохранится') + '</div>'); pick(d, function (k) { if (k === 'b') { if (live()) finish(); else if (ls.S.ret) { ls.S.i = ls.S.it.length; next(); } else R.go('#/f/' + ls.s); } }); }
-  cv.onclick = function (e) { if (sc && sc.klass && !busy()) { if (e.clientY < innerHeight * .8 || !sc.dr) leave(); return; } if (sc && sc.tr) { tripEnd(); return; } if (!sc || busy() || !sc.walk) return; var x = e.clientX / K + cam, y = e.clientY / K, o = spotAt(x, y); if (onSage(x, y)) return sc.name ? startWalk(sc.name) : again(); if (o) goSpot(o); else walk(x); };
+  cv.onclick = function (e) { if (sc && sc.klass && !busy()) { if (e.clientY < innerHeight * .8 || !sc.dr) leave(); return; } if (sc && sc.tr) { tripEnd(); return; } if (!sc || busy() || !sc.walk) return; var x = e.clientX / K + cam, y = (e.clientY - OY) / K, o = spotAt(x, y); if (onSage(x, y)) return sc.name ? startWalk(sc.name) : again(); if (o) goSpot(o); else walk(x); };
   DD.addEventListener('mousemove', function (e) { if (!sc || !sc.klass) return; var k = e.clientY / innerHeight; if (k > .86) drawer(1); else if (k < .68) drawer(0); });
   function drawer(v) { v = v && TOOLS.length ? 1 : 0; if (sc.open === v) return; sc.open = v; var t = $('.tools'), h = $('.hint0'); if (t) t.classList.toggle('on', !!v); if (h) h.hidden = !!v; }
-  cv.onmousemove = function (e) { if (!sc || !sc.spots || sc.tr) return; var sx = onSage(e.clientX / K + cam, e.clientY / K); sc.hov = sx ? null : spotAt(e.clientX / K + cam, e.clientY / K) || null; cv.title = sx ? (sc.name ? 'Пройтись по полкам' : 'Поговорить') : ''; if (sx) { cv.style.cursor = 'pointer'; return; } cv.style.cursor = sc.hov ? 'pointer' : 'default'; };
+  cv.onmousemove = function (e) { if (!sc || !sc.spots || sc.tr) return; var sx = onSage(e.clientX / K + cam, (e.clientY - OY) / K); sc.hov = sx ? null : spotAt(e.clientX / K + cam, (e.clientY - OY) / K) || null; cv.title = sx ? (sc.name ? 'Пройтись по полкам' : 'Поговорить') : ''; if (sx) { cv.style.cursor = 'pointer'; return; } cv.style.cursor = sc.hov ? 'pointer' : 'default'; };
   function near() { var r = null, d = 34; (sc.spots || []).forEach(function (o) { if (o.book) return; var k = Math.abs(o.at - hero.x); if (k < d) { d = k; r = o; } }); return r; }
   function act() { var o = sc.hov || near(); if (!sc.tip) return; var tx = o ? o.tip : ''; if (tx !== sc.tipt) { sc.tipt = tx; sc.tip.hidden = !o; if (o) { sc.tip.innerHTML = '<b>E</b> ' + esc(o.tip); sc.tip.style.left = 'calc(' + Math.max(60, Math.min(sc.w - 60, o.at)) + 'px*var(--k))'; } } return o; }
   function frameBox(o, t, col) { if (o.book) { c.fillStyle = 'rgba(255,241,184,.55)'; c.fillRect(o.x0, o.y0, 5, o.y1 - o.y0); return; } c.strokeStyle = 'rgba(' + (col || '255,225,150') + ',' + (.65 + .35 * Math.sin(t / 150)).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
@@ -245,7 +251,7 @@
       px(xe - 34, FL - 88, 84, 88, '#1c0f12'); A.tile(c, 'doors_leaf_closed', xe - 24, FL - 64, 2); c.fillStyle = 'rgba(226,75,74,' + (.1 + .06 * Math.sin(t / 400)).toFixed(2) + ')'; c.fillRect(xe - 24, FL - 64, 64, 64);
       dim(.34 * (1 - P / 100)); 
       if (sc.tr) { tc.hidden = true; themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); return tripTick(t, dt); }
-      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; var ox = sage.x; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing(), life(t, sage.x - ox, dt)); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(60, Math.min(w - 60, sage.x))) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 58) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
+      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; var ox = sage.x; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing(), life(t, sage.x - ox, dt)); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(60, cam + 64, Math.min(w - 60, cam + W - 64, sage.x))) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 58) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
     };
     var todo = C.plan().b.filter(function (b) { return b.s === s && !b.opt; }), td = todo.filter(F.bdone).length;
     sc.enter = function () { if (sc.offer) return take(); startWalk(s); }; st.room.sc = 'f/' + s;

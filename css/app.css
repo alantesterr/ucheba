@@ -161,7 +161,7 @@ html,body.game{height:100%;overflow:hidden}.game #nav,.game .subs{display:none}#
 body.paper #app{position:fixed;inset:5vh 0 5vh;width:min(1000px,88vw);max-width:none;min-height:0;margin:auto;overflow-y:auto;background:#221e2e;border:10px solid #6b4526;border-radius:10px;padding:14px 30px 30px!important;z-index:15;scrollbar-color:#6b4526 transparent}body.paper #game{filter:brightness(.45)}.px{position:sticky;top:0;float:right;z-index:3;border:0;background:#6b4526;color:#fff3d6;border-radius:6px;min-height:40px;padding:4px 14px}.game .top .ib[data-go]{display:none}.game .foot{position:static}
 html body.game dialog{border:8px solid #6b4526;border-radius:10px;background:#221e2e;color:#eeeaf6}html body.game dialog.sheet,html body.game dialog.wood{width:min(760px,92vw);margin:auto;border-radius:10px;max-height:90vh}html body.game dialog.wide{width:min(1060px,94vw)}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;counter-reset:o}.opt{position:relative;border:2px solid #a8875a;border-bottom-width:4px;background:#f1e3c3;color:#2a1a0a;border-radius:6px;padding:9px 12px 9px 40px;text-align:left;min-height:58px;font-size:17px;line-height:1.2}.opt:before{counter-increment:o;content:counter(o);position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:#85592e}.opt span{display:block;font-size:14px;color:#5f4a2c}.opt:hover{background:#fff5dd}.opt:disabled{opacity:.5}.pcs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chip.on{background:var(--acc);color:var(--acci);border-color:var(--acc)}
 .rc{display:grid;grid-template-columns:1.5fr 1fr;gap:22px}.rs p{margin:0 0 5px;color:#b3abc8}.lv{max-height:62vh;overflow:auto;display:grid;gap:4px;scrollbar-color:#6b4526 transparent}.lv button{display:flex;align-items:center;gap:12px;border:0;background:#1a1726;color:#b3abc8;border-radius:6px;min-height:42px;padding:4px 12px;text-align:left;font-size:16px;line-height:1.2}.lv span{flex:1}.lv i{flex:0 0 42px;height:22px;border-radius:11px;background:#3a3352;position:relative}.lv i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#b3abc8}.lv [aria-pressed=true]{color:#fff}.lv [aria-pressed=true] i{background:#1D9E75}.lv [aria-pressed=true] i:after{left:23px;background:#fff}
-@media(max-width:760px){#game:after{content:"Игра сделана для компьютера";position:absolute;left:0;right:0;top:46%;text-align:center;background:#14121c;color:#FAC775;padding:14px;z-index:9}}
+
 
 .bh{font-size:max(15px,calc(var(--k)*5.2px))}.sign{font-size:max(16px,calc(var(--k)*5.4px))}.sign b{font-size:1.2em}.sign button,.snd{font-size:max(15px,calc(var(--k)*5px))}body.paper #app{font-size:max(17px,calc(var(--k)*5.6px))}html body.game dialog{font-size:max(17px,calc(var(--k)*5.6px))}
 
@@ -230,3 +230,51 @@ body.paper #game{cursor:pointer}
 .alts{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto;padding-right:4px}.alt{background:#00000022;border-radius:8px;padding:6px 10px}.alt>summary{cursor:pointer;font-size:1.05em}.alt>summary span{display:block;font-size:.8em;opacity:.75;margin-left:1.4em}.ain{padding:6px 0 4px 14px}.ain details{margin:6px 0}.ain summary{cursor:pointer;font-weight:600}.ain ul,.ain ol{margin:4px 0 4px 18px}.ain .btn{margin:6px 6px 0 0}.gl{margin:4px 0}
 .bb .mor{margin-top:10px}.bb .mor>summary{cursor:pointer;font-weight:700;color:#FAC775;padding:6px 0}.bb .ez{margin-top:10px;border-left:4px solid #5DCAA5;padding-left:12px}.bb .mine{opacity:.8;margin:6px 0;font-size:.9em;white-space:pre-wrap}
 .tutc{transform:translate(-50%,-100%)}.bub.talk.wide{width:min(680px,58vw)}.bub.talk.side:after{display:none}
+/* v60: телефон. Вертикально — игра сверху во всю ширину, снизу панель: вопросы, речь, кнопки */
+.pad{display:none}
+body.touch kbd{display:none}
+body.mob .pad{display:flex;position:fixed;left:0;right:0;bottom:0;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0c0a1200,#0c0a12 30%);z-index:4}
+body.mob .pad button{flex:1;min-height:64px;border:2px solid #6b4526;background:#2a1d12;color:#fff3d6;border-radius:14px;font:600 17px "Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+body.mob .pad [data-pl],body.mob .pad [data-pr]{flex:0 0 78px;font-size:26px}
+body.mob .pad button:active{background:#6b4526}
+body.mob .sign{font-size:13px;gap:6px;padding:4px 6px;max-width:calc(100vw - 8px)}
+body.mob .sign span{display:none}
+body.mob .sign button{font-size:12px;padding:4px 7px}
+body.mob .thb,body.mob .snd{font-size:12px;padding:3px 7px}
+body.mob .lab{font-size:11px;padding:2px 6px;border-width:1px}
+body.mob .lab .d{display:none}
+body.mob .tutc button{font-size:13px;padding:2px 9px}
+body.mob .tutc button span{font-size:10px}
+body.mob .bub.talk,body.mob .bub.talk.wide{width:min(340px,86vw);font-size:15px;padding:8px 12px}
+body.mob .bub button{font-size:14px;min-height:40px}
+/* урок: доска вопроса сверху, ответы крупно, речь под доской, инструменты внизу */
+body.mob #gu .bd{position:fixed;left:6px;right:6px;top:44px;bottom:auto;height:calc(62vh - 44px);width:auto;min-width:0;transform:none;border-width:3px}
+body.mob .bh{font-size:12px;padding:4px 10px 0;flex-wrap:wrap;gap:4px 10px}
+body.mob .bb{padding:6px 10px 10px;font-size:16px!important}
+body.mob .bb .qt{font-size:17px}
+body.mob .bb .pl{font-size:15px;min-height:48px}
+body.mob.game #gu:has(.bd) .bub{position:fixed;left:6px!important;right:6px!important;top:calc(62vh + 4px);bottom:auto!important;width:auto;min-width:0;transform:none;max-height:calc(38vh - 70px);overflow-y:auto;font-size:15px;padding:8px 12px}
+body.mob.game #gu:has(.bd) .bub .bt{max-height:none}
+body.mob.game #gu:has(.bd) .bub:after{display:none}
+body.mob .tools{transform:none!important}
+body.mob .tools button{visibility:visible!important;font-size:12px!important}
+body.mob .hint0{display:none}
+body.mob .cmb{display:none}
+body.mob dialog{max-width:calc(100vw - 12px);width:calc(100vw - 12px);max-height:calc(100vh - 24px)}
+body.mob dialog.wide{width:calc(100vw - 12px)}
+body.mob .rc{display:flex;flex-direction:column;gap:10px}
+body.mob .alts{max-height:70vh}
+body.mob .book,body.mob .paper #app{font-size:16px}
+
+body.touch .gtip b{display:none}
+body.mob .gtip{font-size:13px}
+body.mob .tools{position:fixed;inset:auto 0 0 0;display:flex;justify-content:space-around;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#0c0a12;pointer-events:auto}
+body.mob .tools button{position:static!important;transform:none!important;margin:0!important;padding:10px 2px!important;width:auto!important;flex:1;border:1px solid #6b4526!important;border-radius:10px;background:#2a1d12!important;font-size:13px!important;min-height:44px}
+body.mob .bb .as.two{grid-template-columns:1fr}
+body.mob .bb .as .pl{padding:8px 10px}
+body.mob .arw{position:fixed!important;top:auto!important;bottom:68px!important;transform:none!important;width:64px!important;height:46px!important;font-size:26px!important;border-radius:12px!important;background:#2a1d12!important;border:1px solid #6b4526!important;color:#fff3d6!important}
+body.mob .arw.l{left:10px!important;right:auto!important}body.mob .arw.r{right:10px!important;left:auto!important}
+body.mob.game #gu:has(.bd) .bub{max-height:calc(38vh - 128px)}
+body.touch:not(.mob) .pad{display:flex;position:fixed;left:8px;right:8px;bottom:6px;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:4}
+body.touch:not(.mob) .pad button{pointer-events:auto;min-width:54px;min-height:44px;border:1px solid #6b4526;background:#2a1d12cc;color:#fff3d6;border-radius:12px;font:600 15px "Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none}
+body.touch:not(.mob) .pad [data-pe]{visibility:hidden}

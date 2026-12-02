@@ -23,12 +23,13 @@
     ['Рыцарь', 'm', { pp: { hair: 'male-hair1', top: 'chainmail', bottom: 'm-pants', legs: 'm-boots', hat: 'guard-helmet', skin: 2 } }],
     ['Викинг', 'm', { pp: { hair: 'male-hair12', top: 'chainmail', bottom: 'split-hose', legs: 'm-boots', hat: 'viking-helmet-with-horns', skin: 3 } }],
     ['Фермер', 'm', { pp: { hair: 'male-hair5', top: 'green-shirt-v2', bottom: 'orange-pants', legs: 'm-boots', hat: 'farming-hat-m', skin: 4 } }],
-    ['Студент', 'm', { drawn: 1 }]
+    ['Студент', 'm', { drawn: 1 }],
+    ['Экзаменатор', 'm', { tu: 'reaper' }], ['Экзаменаторша', 'f', { tu: 'ewiz' }], ['Огненный демон', 'm', { tu: 'fdemon' }], ['Синий демон', 'm', { tu: 'bdemon' }]
   ];
   function idx(sex, k, name) { if (name == null) return -1; if (typeof name === 'number') return name; var a = PE.opt[sex][k] || []; for (var i = 0; i < a.length; i++) if (a[i].indexOf(name) >= 0) return i; return 0; }
   function prePP(z) { var p = z[2].pp, s = z[1], o = { sex: s, skin: p.skin || 0, hair: idx(s, 'hair', p.hair), hairT: p.hairT || null, legs: idx(s, 'legs', p.legs), hat: idx(s, 'hat', p.hat), cloth: p.cloth || null, cloth2: null };
     if (p.dress) { o.dress = idx(s, 'dress', p.dress); o.top = 0; o.bottom = 0; } else { o.dress = -1; o.top = idx(s, 'top', p.top); o.bottom = idx(s, 'bottom', p.bottom); } return o; }
-  function fromPre(z) { var o = z[2]; return o.x ? { t: 'x:' + o.x } : o.pp ? { t: 'pp', pp: prePP(z) } : { t: null }; }
+  function fromPre(z) { var o = z[2]; return o.tu ? { t: 'tu:' + o.tu } : o.x ? { t: 'x:' + o.x } : o.pp ? { t: 'pp', pp: prePP(z) } : { t: null }; }
   function def() { return { t: null, h: 0, hair: 'spiky', item: 'sword', col: { hair: '#1f1d2b', skin: '#f2c4a0', coat: '#13807a', shirt: '#b23a40', pants: '#2b2a38' }, name: '' }; }
   /* лист собранного героя: собирается один раз при смене образа */
   var sheets = {};
@@ -40,6 +41,7 @@
     if (!m || !m.t) return false;
     if (m.t === 'pp') { PE.drawPP(c, sheetOf(m.pp), t, mv, foot, h); return true; }
     if (m.t.indexOf('x:') === 0) return PE.drawX(c, m.t.slice(2), t, mv, foot, h);
+    if (m.t.indexOf('tu:') === 0 && window.drawTutorAny) { drawTutorAny(c, m.t.slice(3), t, 0, foot, h / 31, false, { walk: !!mv }); return true; }
     drawOld(c, m, t, mv, foot); return true;
   }
   G.drawMe = function (c, t, mv, foot) { return drawAny(c, st.me, t, mv, foot, H); };

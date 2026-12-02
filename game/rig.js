@@ -94,63 +94,7 @@
     g.strokeStyle = colD; g.lineWidth = 1; for (var j = 1; j < 4; j++) { g.beginPath(); g.moveTo(x0 - j, y0 + 3); g.lineTo(x0 - 3 - tr * .8 + j * 2.4, yb - 3); g.stroke(); }
   }
 
-  var CH = {
-    /* Падший страж: тёмные латы, капюшон без лица, крыло белое и крыло чёрное, тёмный меч с золотой кромкой */
-    fguard: { h: 52, ol: '#0b0a10', T: 14, leg: { th: 9, sh: 9, w: 5 }, arm: { up: 7, lo: 7, w: 4 },
-      pal: { leg: '#3a3a47', legD: '#24242d', legH: '#62627a', boot: '#1e1e26', far: '#26262f', arm: '#3e3e4c', armD: '#26262f', armH: '#6c6c84', arm2: '#2c2c36' },
-      back: function (g, K) { var s = K.P.mv ? .82 + Math.sin(TAU * K.P.ph * 2) * .04 : 1 + Math.sin(K.t * TAU / 2600 - .7) * .12, b = [K.neck[0] - 3, K.neck[1] + 3];
-        wing(g, b[0] - 3, b[1] - 3, .3, s * 1.05, 34, '#1f1f27', '#33333f', '#5a5a70'); wing(g, b[0] + 1, b[1] + 1, .62, s, 31, '#ece6d6', '#cbbfa5', '#fffaf0'); },
-      torso: function (g, K) { var T = 14; poly(g, [-5, 1, 5, 1, 6.5, -T + 4, 4.5, -T, -4.5, -T, -6, -T + 3], '#3e3e4c'); poly(g, [-6, -T + 3, -4.5, -T, -3.5, -T, -4, 1, -5, 1], '#26262f'); poly(g, [3, -T + 4, 5, -T + 3, 6, -T + 5, 4.5, -4], '#6c6c84');
-        R(g, -4, -8, 9, 1, '#26262f'); R(g, -3, -T - 1, 6, 2, '#1d1d24'); R(g, -5, -1.5, 10.5, 2.5, '#2b2119'); R(g, 1, -1.5, 2, 2, '#c99a3e'); },
-      skirt: function (g, K) { g.save(); g.translate(K.hip[0], K.hip[1]); g.rotate(K.P.lean * .5); poly(g, [-5.5, 0, 6, 0, 7, 6, 4, 7, 2, 5.5, -1, 7.5, -4, 6, -6.5, 7], '#34343f'); R(g, 3.5, 1, 1.5, 5, '#5c5c72'); R(g, -5, 1, 1.4, 5, '#22222a'); g.restore(); },
-      head: function (g) { poly(g, [-4.5, 1, 4.5, 1, 5.5, -5, 3.5, -9.5, -.5, -11, -5, -9, -7.5, -10.5, -5.5, -6, -5, -2], '#17171e'); poly(g, [1.5, -1.5, 4.6, -1.5, 4.6, -7.5, 2, -8], '#050507'); R(g, 3, -5, 1, 1, '#cfe9ff'); R(g, 4.6, -8.5, 1, 7, '#2c2c38'); },
-      shoulder: function (g) { poly(g, [-3.5, 1, 3.5, 1, 4, -2, 0, -3.5, -4, -2], '#55556a'); R(g, -3, -1, 6, 1, '#7a7a94'); },
-      hand: function (g, K) { var h = K.hand, a = K.fa; g.save(); g.translate(h[0], h[1]); g.rotate(-a); R(g, -3, -.5, 6, 1.5, '#c99a3e'); R(g, -.5, -3, 1.5, 3, '#3a2a1c'); poly(g, [-1.2, 1, 1.2, 1, 1, 17, 0, 19.5, -1, 17], '#2a2a33'); R(g, .6, 2, .9, 15, '#e0ad4a'); g.restore(); R(g, h[0] - 1.5, h[1] - 1.5, 3, 3, '#24242d'); } },
-
-    /* Дама в капюшоне: длинное платье с золотой отделкой, волосы из-под капюшона, своя книга в руке */
-    hlady: { h: 50, ol: '#140c08', T: 13, leg: { th: 9, sh: 9.5, w: 4 }, arm: { up: 6.5, lo: 6.5, w: 3.5 }, noLegs: 1,
-      pal: { far: '#3a2416', arm: '#5a3a26', armD: '#3a2416', armH: '#7a5436', arm2: '#5a3a26' },
-      feet: function (g, hip, f, far) { var fx = hip[0] + f.f[0], fy = hip[1] + f.f[1]; R(g, fx - 1, fy - 2, 4.5, 2, far ? '#1a110b' : '#2a1a10'); },
-      back: function (g, K) { var sw = K.P.mv ? 3 + Math.sin(TAU * K.P.ph * 2) : Math.sin(K.t / 800); poly(g, [K.neck[0] - 3, K.neck[1] - 6, K.neck[0] - 1, K.neck[1] - 2, K.neck[0] - 6 - sw, K.neck[1] + 14, K.neck[0] - 8 - sw, K.neck[1] + 11], '#2f1c12'); },
-      torso: function (g) { poly(g, [-4, 1, 4, 1, 5, -12, 3, -13.5, -3.5, -13.5, -5, -11], '#5e3c27'); poly(g, [-5, -11, -3.5, -13.5, -2.5, -13, -3, 1, -4, 1], '#3e2718'); R(g, 1.5, -13, 1, 13, '#d6a74e'); R(g, -4, -3, 8.5, 2, '#d6a74e'); R(g, 3, -11, 1.5, 7, '#7f573a'); },
-      skirt: function (g, K) { var h = K.hip, F = K.fF.f[0], B = K.fB.f[0], fr = Math.max(F, B), bk = Math.min(F, B), sw = Math.sin(K.t / 900) * .6;
-        poly(g, [h[0] - 4, h[1] - 1, h[0] + 4.5, h[1] - 1, h[0] + 6 + fr * .55, -2, h[0] + 3 + fr * .3, -.5, h[0] - 2 + bk * .3, -.5, h[0] - 7.5 + bk * .5 - sw, -1.5], '#5a3a25');
-        poly(g, [h[0] - 4, h[1] - 1, h[0] - 2, h[1] - 1, h[0] - 3.5 + bk * .3, -.6, h[0] - 7.5 + bk * .5 - sw, -1.5], '#3c2718');
-        R(g, h[0] + 1.5 + fr * .2, h[1], 1, -h[1] - 1.5, '#d6a74e'); R(g, h[0] - 7 + bk * .5, -2.5, 13.5 + (fr - bk) * .4, 1.2, '#d6a74e'); R(g, h[0] + 3.5 + fr * .3, h[1] + 3, 1, -h[1] - 6, '#7a5436'); },
-      head: function (g, K) { poly(g, [-5, 2, 4.5, 2, 5.5, -3, 4.5, -8.5, 1, -11, -3.5, -10.5, -6.5, -7, -7, -1], '#5a3a25'); poly(g, [.5, -1.5, 4.3, -1.5, 4.5, -7.5, 1.5, -8.5, .5, -5], '#ecd0b8'); R(g, 3, -5.5, 1, 1, '#2a1a12'); R(g, 3.5, -3, 1, .8, '#b06a5a');
-        R(g, .3, -8.5, 1.6, 9, '#3a2418'); R(g, 1.5, -8.7, 3, 1.4, '#3a2418'); R(g, 4.6, -8, 1, 8, '#7a5436'); R(g, -6, -6, 1.2, 6, '#3c2718'); },
-      hand: function (g, K) { var h = K.hand; R(g, h[0] - 1.2, h[1] - 1.2, 2.6, 2.6, '#ecd0b8'); if (!K.o.carry && K.act !== 'reach') { R(g, h[0] - 1, h[1] - 5, 5.5, 6.5, '#7a1f2b'); R(g, h[0] + 3.5, h[1] - 4.5, 1, 5.5, '#efe6d8'); R(g, h[0] - 1, h[1] - 3, 5.5, .8, '#d6a74e'); } } },
-
-    /* Тень: фиолетовое пламя без ног, парит; глаза светятся, искры уходят вверх */
-    spirit: { h: 46, ol: '#13051f', custom: function (g, P, t, o, act) {
-      var by = -7 + Math.sin(t / 620) * 2 + (act === 'walk' ? Math.sin(TAU * P.ph * 2) * .8 : 0), Hs = 38, mv = act === 'walk', lay = [[1, '#3b1060'], [.76, '#6f27b8'], [.52, '#a85cf5'], [.28, '#dcb4ff'], [.12, '#fff4ff']];
-      function W(u, sc) { return 10.5 * sc * (u < .28 ? Math.sin(u / .28 * Math.PI / 2) : Math.pow(1 - (u - .28) / .72, 1.25)); }
-      function X(u, li, side) { return Math.sin(t / 170 + u * 7 + li) * 2 * u + (mv ? -(1 - u) * (1 - u) * 10 : -(1 - u) * (1 - u) * 3) + side * Math.sin(t / 85 + u * 15 + li * 2 + side) * 1.3 * u; }
-      lay.forEach(function (L, li) { var pts = [], N = 22, sc = L[0], up = li * 2.2, hh = Hs * (.5 + .5 * sc);
-        for (var i = 0; i <= N; i++) { var u = i / N; pts.push(X(u, li, 1) + W(u, sc), by - up - u * hh); }
-        for (var j = N; j >= 0; j--) { var u2 = j / N; pts.push(X(u2, li, -1) - W(u2, sc), by - up - u2 * hh); }
-        poly(g, pts, L[1]); });
-      for (var q = 0; q < 5; q++) { var qu = .3 + q * .12, side = q % 2 ? 1 : -1, qx = X(qu, 0, side) + side * W(qu, 1) * .9, qy = by - qu * Hs, ql = 6 + Math.sin(t / 110 + q * 3) * 3; poly(g, [qx - 1.5, qy + 1, qx + 1.5, qy + 1, qx + side * 2.5 + Math.sin(t / 150 + q) * 1.5, qy - ql], q % 2 ? '#7a2fc4' : '#3b1060'); }
-      for (var k = 0; k < 3; k++) { var tx = -3 + k * 3, th = 5 + Math.sin(t / 140 + k * 2) * 2.5; poly(g, [tx - 2, by - Hs + 6, tx + 2, by - Hs + 6, tx + Math.sin(t / 200 + k) * 1.5, by - Hs + 6 - th], k === 1 ? '#7a2fc4' : '#3b1060'); }
-      var ra = act === 'reach' ? Math.min(1, o.reach || 1) : 0, ay = by - Hs * .45, wa = Math.sin(t / 300) * .3;
-      g.strokeStyle = '#5a1f96'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(4, ay); g.quadraticCurveTo(9 + ra * 3, ay + 4 - ra * 14 + wa * 3, 11 + ra * 4, ay + 7 - ra * 20); g.stroke();
-      g.beginPath(); g.moveTo(-5, ay + 1); g.quadraticCurveTo(-10, ay + 5 + wa * 2, -9, ay + 10); g.stroke();
-      var ey = by - Hs * .66 - 1; R(g, .5, ey, 2.4, 1.6, '#ffffff'); R(g, 4, ey, 2, 1.6, '#ffffff'); if (Math.floor(t / 3100) % 4 === 1 && t % 3100 < 140) { R(g, .5, ey, 6, 1.6, '#7a2fc4'); } },
-      post: function (g, P, t) { for (var i = 0; i < 12; i++) { var ph = (t / 1500 + i * .137) % 1, x = 48 + Math.sin(i * 12.9) * 8 + Math.sin(t / 300 + i) * 1.2, y = 90 - 12 - ph * 44; if (ph < .85) { g.fillStyle = ph < .4 ? '#f0dcff' : ph < .7 ? '#b56bff' : '#7a2fc4'; g.fillRect(Math.round(x), Math.round(y), 1, 1); } } } },
-
-    /* Рыцарь бездны: чёрные латы со светящимися фиолетовыми линиями, шлем с гребнем, рваный плащ, копьё */
-    aknight: { h: 54, ol: '#08070b', T: 15, leg: { th: 10, sh: 10, w: 5.5 }, arm: { up: 7.5, lo: 7.5, w: 4.2 },
-      pal: { leg: '#383148', legD: '#1e1a27', legH: '#5c5278', boot: '#1a1622', far: '#221d2c', arm: '#3e3650', armD: '#211c2b', armH: '#665a86', arm2: '#332c42' },
-      back: function (g, K) { cape(g, K, [K.neck[0] - 1, K.neck[1] + 1], 30, '#2a1d3d', '#160f22', 6); },
-      legFx: function (g, k, f, hip) { g.save(); g.translate(k[0], k[1]); g.rotate(-f.sa); R(g, 1.6, 1, 1, 6, '#b88cff'); g.restore(); },
-      torso: function (g, K) { var gl = .6 + .4 * Math.sin(K.t / 400); poly(g, [-5.5, 1, 5.5, 1, 7, -11, 5, -15, -5, -15, -6.5, -12], '#3a3349'); poly(g, [4, -12, 6, -11, 5.5, -3, 4, -4], '#5c5278'); poly(g, [-6.5, -12, -5, -15, -3.5, -15, -4, 1, -5.5, 1], '#141119');
-        g.globalAlpha = gl; R(g, -1, -13, 1, 6, '#b88cff'); R(g, 0, -7, 4.5, 1, '#b88cff'); R(g, 3.5, -13, 1, 6, '#b88cff'); R(g, 1, -2, 1.5, 1.5, '#e6d4ff'); g.globalAlpha = 1; R(g, -5.5, -1.5, 11, 2.2, '#0f0d13'); },
-      skirt: function (g, K) { g.save(); g.translate(K.hip[0], K.hip[1]); g.rotate(K.P.lean * .5); poly(g, [-6, 0, 6.5, 0, 7.5, 7, 3, 6, 0, 8, -3, 6, -7, 7.5], '#1d1924'); R(g, 4.5, 1, 1, 5, '#b88cff'); g.restore(); },
-      head: function (g, K) { poly(g, [-4, 1, 4.5, 1, 5, -4, 4, -9, -3.5, -9.5, -5, -5], '#3a3349'); poly(g, [-3, -9, -2, -14, -.5, -9.2], '#4e4566'); poly(g, [0, -9.4, 1.5, -15.5, 2.5, -9.2], '#4e4566'); poly(g, [2.5, -9.2, 5, -13, 4.2, -8.6], '#4e4566');
-        R(g, -5, -5, 1.5, 5, '#141119'); var gl = .7 + .3 * Math.sin(K.t / 260); g.globalAlpha = gl; R(g, 1, -5.5, 4, 1.2, '#e6d4ff'); g.globalAlpha = 1; R(g, 4.2, -8, 1, 6, '#463e5c'); },
-      shoulder: function (g) { poly(g, [-4, 1.5, 4, 1.5, 4.5, -2, 1, -5, -2, -3.5, -4.5, -2], '#38314a'); R(g, -3, -1, 1, 1, '#b88cff'); },
-      hand: function (g, K) { var h = K.hand; g.save(); g.translate(h[0], h[1]); g.rotate(.1); R(g, -.8, -26, 1.8, 42, '#3a2a20'); R(g, .2, -26, .8, 42, '#5a4232'); poly(g, [-2.2, -26, 2.6, -26, .2, -35], '#7a4fc4'); poly(g, [-.6, -27, 1, -27, .2, -33], '#e6d4ff'); R(g, -2.5, -26.5, 5.5, 1.3, '#38314a'); g.restore(); R(g, h[0] - 1.6, h[1] - 1.6, 3.4, 3.4, '#16131b'); } }
-  };
+  var CH = {}; /* свои персонажи (страж, дама, тень, рыцарь) убраны — не понравились; скелет human/wing/cape оставлен для будущих */
 
   /* демоны-картинки: режем на верх (дышит, наклоняется) и две ноги (шагают вокруг таза) */
   var IMG = { fdemon: { src: 'game/people/extra/rpg2/4.png', fw: 64, fh: 64, foot: 57, cx: 34, hip: 38, split: 34, h: 50 },

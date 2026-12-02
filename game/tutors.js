@@ -266,6 +266,12 @@
     nun: { src: 'game/people/extra/nun-idle.png', walkS: 'game/people/extra/nun-walk.png', pray: 'game/people/extra/nun-pray.png', fw: 64, fh: 64, idle: [0, 14], walk: [0, 10, 'walkS'], talk: [0, 14], reach: [0, 6, 'pray'], foot: 63, cx: 31, h: 50 },
     reaper: { src: 'game/people/extra/reaper.png', fw: 64, fh: 64, idle: [0, 4], walk: [1, 9], talk: [0, 4], reach: [3, 8], foot: 63, cx: 32, h: 37 },
     warrior: { fr: { idle: [1, 2, 3, 4, 5, 6].map(function (i) { return 'game/people/extra/warrior/idle' + i + '.png'; }), walk: [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return 'game/people/extra/warrior/run' + i + '.png'; }), reach: [1, 2, 3, 4, 5, 6].map(function (i) { return 'game/people/extra/warrior/atk' + i + '.png'; }) }, fw: 64, fh: 44, foot: 42, cx: 26, h: 33 },
+    ewiz: { src: 'game/people/extra/ewiz3/Idle.png', walkS: 'game/people/extra/ewiz3/Walk.png', atk: 'game/people/extra/ewiz3/Attack.png', fw: 140, fh: 140, idle: [0, 10], walk: [0, 8, 'walkS'], talk: [0, 10], reach: [0, 13, 'atk'], foot: 96, cx: 70, h: 50 },
+    bmage: { src: 'game/people/extra/wpack/Idle.png', walkS: 'game/people/extra/wpack/Run.png', fw: 231, fh: 190, idle: [0, 6], walk: [0, 8, 'walkS'], talk: [0, 6], reach: [0, 6], foot: 140, cx: 110, h: 82 },
+    school: { src: 'game/people/extra/school/Idle.png', walkS: 'game/people/extra/school/Walk.png', dlg: 'game/people/extra/school/Dialogue.png', fw: 128, fh: 128, idle: [0, 9], walk: [0, 12, 'walkS'], talk: [0, 11, 'dlg'], reach: [0, 11, 'dlg'], foot: 127, cx: 63, h: 70 },
+    /* демоны из «Pixel Art RPG Character Pack #2» — картинки без анимации, оживляем дыханием и шагом */
+    fdemon: { one: 'game/people/extra/rpg2/4.png', fw: 64, fh: 64, foot: 57, cx: 34, h: 50 },
+    bdemon: { one: 'game/people/extra/rpg2/2.png', fw: 64, fh: 64, foot: 56, cx: 31, h: 46 },
     sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
   };
   var IM = {}; function im(f) { if (!IM[f]) { IM[f] = new Image(); IM[f].src = f; } return IM[f]; }
@@ -282,7 +288,7 @@
       return P.compose({ sex: s, skin: d.skin, hair: idx('hair', d.hair), hairT: d.hairT || null, dress: idx('dress', d.dress), top: 0, bottom: 0, legs: idx('legs', d.legs), hat: idx('hat', d.hat), cloth: null }); }).then(function (c) { ppSheets[k] = c; });
     return null;
   }
-  window.TUTOR_LIST = [['nun', 'Монахиня'], ['warrior', 'Воительница'], ['reaper', 'Жнец'], ['robo', 'Робот-девушка'], ['arch', 'Робот'], ['keeper', 'Хранительница'], ['witch', 'Ведьма знаний'], ['queen', 'Королева знаний'], ['teacher', 'Учительница']];
+  window.TUTOR_LIST = [['nun', 'Монахиня'], ['warrior', 'Воительница'], ['reaper', 'Жнец'], ['school', 'Школьница'], ['ewiz', 'Тёмная волшебница'], ['bmage', 'Маг с книгой'], ['fdemon', 'Огненный демон'], ['bdemon', 'Синий демон'], ['robo', 'Робот-девушка'], ['arch', 'Робот'], ['keeper', 'Хранительница'], ['witch', 'Ведьма знаний'], ['queen', 'Королева знаний'], ['teacher', 'Учительница']];
   /* репетитор библиотеки: свой выбор или по умолчанию; старые (философ, программист, сетевик, мудрец, волшебница, маг) больше не выдаются */
   var DEFT = { phil: 'nun', cpp: 'robo', ict: 'warrior', arch: 'arch', io: 'keeper' };
   window.tutorOf = function (s, chosen) { var ok = window.TUTOR_LIST.some(function (z) { return z[0] === chosen; }); return ok ? chosen : DEFT[s] || 'arch'; };
@@ -293,7 +299,9 @@
     if (typeof o !== 'object' || !o) o = { talk: !!o }; var H = 31 * s, mv = o.walk || o.run, act = o.reach > .3 || o.wave ? 'reach' : mv ? 'walk' : o.talk ? 'talk' : 'idle', hy;
     c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
     c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 6 * s, foot - s * .6, 12 * s, s * 1.2);
-    if (SP[k] && SP[k].fr) { var dq = SP[k], L = dq.fr[act] || dq.fr.idle, sq = H / dq.h, fq = Math.floor(t / (act === 'walk' ? 110 : 160)) % L.length, iq = im(L[fq]); if (iq.complete && iq.naturalWidth) c.drawImage(iq, x - dq.cx * sq, foot - dq.foot * sq - sq, dq.fw * sq, dq.fh * sq); hy = foot - H * .55; }
+    if (SP[k] && SP[k].one) { var dz = SP[k], iz = im(dz.one), sz = H / dz.h, bz = mv ? -Math.abs(Math.sin(t / 130)) * 2.2 * s : 0, br = mv ? 0 : Math.sin(t / 520) * .025, lz = act === 'reach' ? -.06 : mv ? .04 * Math.sin(t / 130) : 0;
+      c.save(); c.translate(x, foot + bz); c.rotate(lz); c.scale(1 - br * .5, 1 + br); if (iz.complete && iz.naturalWidth) c.drawImage(iz, -dz.cx * sz, -dz.foot * sz - sz, dz.fw * sz, dz.fh * sz); c.restore(); hy = foot - H * .55; }
+    else if (SP[k] && SP[k].fr) { var dq = SP[k], L = dq.fr[act] || dq.fr.idle, sq = H / dq.h, fq = Math.floor(t / (act === 'walk' ? 110 : 160)) % L.length, iq = im(L[fq]); if (iq.complete && iq.naturalWidth) c.drawImage(iq, x - dq.cx * sq, foot - dq.foot * sq - sq, dq.fw * sq, dq.fh * sq); hy = foot - H * .55; }
     else if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : 160)) % n;
       if (d.left) { c.translate(x * 2, 0); c.scale(-1, 1); } if (img.complete && img.naturalWidth) c.drawImage(img, f * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); hy = foot - H * .55; }
     else if (PPT[k]) { var sh = ppSheet(k), sc2 = H / 42, row = act === 'walk' ? 1 : act === 'reach' ? 5 : 0, nn = row === 1 ? 8 : row === 5 ? 6 : 5, ff = Math.floor(t / (row === 1 ? (o.run ? 75 : 100) : row === 5 ? 120 : 200)) % nn;

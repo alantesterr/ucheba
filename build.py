@@ -1,5 +1,5 @@
 # Сборка данных сайта: src/ -> data/*.json. Запуск: python build.py
-import re,os,json,glob,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import razbor
+import re,os,json,glob,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))+'/src'); import razbor
 R=os.path.dirname(os.path.abspath(__file__))+'/'
 rd=lambda p: open(R+p,encoding='utf-8-sig').read().replace('\r','')
 def tag(b,k):
@@ -42,6 +42,18 @@ def build(sid,title,ntop):
     p='lab/data/subjects/%s/labs.json'%sid
     if os.path.exists(R+p):
         for l in json.loads(rd(p)): d['labs'].append({'t':int(l['topic']),'title':l['title'],'tasks':[{'id':t['id'],'n':t.get('title') or t['name']} for t in l['tasks']]})
+    OA={}
+    for p in sorted(glob.glob(R+'src/%s/open/t*.txt'%sid)):
+        for b in re.split(r'^# ',rd(p[len(R):]),flags=re.M):
+            b=b.strip()
+            if not b: continue
+            oid,_,rest=b.partition(chr(10)); parts=re.split(r'^= (суть|подробно|проще)$',rest,flags=re.M); OA[oid.strip()]={parts[i]:parts[i+1].strip() for i in range(1,len(parts),2)}
+    for o in d['open']:
+        x=OA.pop(o['id'],None)
+        if x: o['a']=x['суть']; o['more']=x.get('подробно',''); o['easy']=x.get('проще','')
+    assert not OA,('лишние ответы',list(OA))
+    if os.path.exists(R+'src/%s/umkd.txt'%sid):
+        import syl; d['syl']=syl.syllabus(rd('src/%s/umkd.txt'%sid))
     if sid=='arch':
         i=next(i for i,l in enumerate(d['labs']) if l['t']==10); d['labs'].insert(i,{'t':10,'title':'Тетрадь: кэш и AMAT','tasks':[{'id':'tet-10','n':'Тетрадь: все задачи с решением, чтобы переписать'}]})
     if sid=='phil':

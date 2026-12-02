@@ -289,3 +289,4 @@ body.touch:not(.mob) .pad [data-pe]{visibility:hidden}
 body.mob .me{flex-direction:column;align-items:center}body.mob .mev{position:static;flex:none}body.mob .mes{max-height:none}
 
 dialog.tourd{width:min(580px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)}
+.syn ol{padding-left:20px;margin:8px 0}.syn li{margin:4px 0}.syc{width:100%;font:12px/1.3 monospace;border-radius:8px;border:1px solid #6b4526;background:#00000033;color:inherit;padding:8px;word-break:break-all}

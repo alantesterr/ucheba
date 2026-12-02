@@ -17,25 +17,6 @@
   N.gild = function () {};
   N.answer = function () {};
   N.praise = ['Красиво.', 'Пять подряд, так держать.', 'Ты в ударе.', 'Книги сами летят на полку.', 'На экзамене будет так же.'];
-  N.rest = function () { var n = C.today().n; return n && n % 45 < 15 && n >= 45 ? ' Ты ответил сегодня ' + n + ' раз. Встань, попей воды, посмотри в окно пару минут.' : ''; };
-  /* ---------- лавка ---------- */
-  var SH = [['c0', 'Бирюзовый плащ', 0, 0], ['c1', 'Синий плащ', 40, 45], ['c2', 'Фиолетовый плащ', 40, 100], ['c3', 'Красный плащ', 60, 185], ['c4', 'Золотой плащ', 90, 235]];
-  function it(k) { return SH.filter(function (x) { return x[0] === k; })[0]; }
-  N.hue = function () { var x = it(st.cloak); return x ? x[3] : 0; };
-  /* перекрасить только плащ: бирюзовые точки героя */
-  var base = null;
-  N.paint = function () { if (C.st.me) return;
-    var H = window.DA.hero, h = N.hue(); if (!H) return; if (!base) { base = {}; Object.keys(H).forEach(function (k) { base[k] = H[k].slice(); }); }
-    Object.keys(base).forEach(function (k) { H[k] = base[k].map(function (cv) {
-      if (!h) return cv; var n = document.createElement('canvas'), c, d, i; n.width = cv.width; n.height = cv.height; c = n.getContext('2d'); c.drawImage(cv, 0, 0); d = c.getImageData(0, 0, n.width, n.height);
-      for (i = 0; i < d.data.length; i += 4) { var r = d.data[i], g = d.data[i + 1], b = d.data[i + 2], m = Math.max(r, g, b); if (d.data[i + 3] && g >= r + 20 && b >= r + 15 && m - r > m * .3) { var t = [r, g, b], col = h === 45 ? [.25, .5, 1] : h === 100 ? [.62, .35, 1] : h === 185 ? [1, .28, .28] : [1, .78, .25]; for (var z = 0; z < 3; z++) t[z] = Math.min(255, m * 1.15 * col[z]); d.data[i] = t[0]; d.data[i + 1] = t[1]; d.data[i + 2] = t[2]; } }
-      c.putImageData(d, 0, 0); return n;
-    }); });
-  };
-  N.shop = function () {
-    var d = X.board('Плащ', '<div class="opts">' + SH.map(function (x) { return X.opt(x[0], x[1], x[0] === (st.cloak || 'c0') ? 'надет' : 'надеть'); }).join('') + '</div>');
-    X.pick(d, function (k) { st.cloak = k; N.paint(); C.save(); N.shop(); });
-  };
   /* ---------- мини-игры ---------- */
   function ru(s) { return s === 'cpp'; }
   function qt(s, q) { return U.txt(q.q) + (ru(s) && q.tr ? '<span class="tr">' + esc(q.tr) + '</span>' : ''); }

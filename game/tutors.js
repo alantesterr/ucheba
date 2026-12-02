@@ -121,6 +121,45 @@
       eye: 'e', skin: 'S', glow: { V: [142, 243, 255] }, holo: 1
     },
     /* архитектура: робот-инженер, антенна с огоньком, визор, процессор на груди */
+    /* робот-девушка: хвостики-кабели, визор с розовыми глазами, сердце-ядро, юбка из пластин */
+    robo: {
+      pal: { c: '#2a9bb0', C: '#5fd4e8', W: '#e9eef5', w: '#b9c3d1', K: '#2b3442', V: '#1d2733', E: '#ff7ab8', m: '#c96a8a', P: '#ff5fa8', S: '#3a4a7a', s: '#2a355a', h: '#e9eef5' },
+      px: [
+        '....................',
+        '.......cCCCCc.......',
+        '......cCCCCCCc......',
+        '.....cCWWWWWWCc.....',
+        '..cC.CWWWWWWWWC.Cc..',
+        '..CC.KVVVVVVVVK.CC..',
+        '..CC.KVEVVVVEVK.CC..',
+        '..CC.KVVVVVVVVK.CC..',
+        '..Cc..WWWWWWWW..cC..',
+        '..Cc..WWWmmWWW..cC..',
+        '..cC...wWWWWw...Cc..',
+        '..CC....KwwK....CC..',
+        '..Cc.WWWWWWWWWW.cC..',
+        '..cC.WcWWWWWWcW.Cc..',
+        '...CWWcWWPPWWcWWC...',
+        '....WWcWPPPPWcWW....',
+        '....WWcWWPPWWcWW....',
+        '....Ww.WWWWWW.wW....',
+        '....W..KKKKKK..W....',
+        '....w.SSSSSSSS.w....',
+        '....h.SsSSSSsS.h....',
+        '.....SSSsSSsSSSS....',
+        '.....SSSSSSSSSSS....',
+        '......ssssssss......',
+        '......ww....ww......',
+        '......WW....WW......',
+        '......KK....KK......',
+        '......WW....WW......',
+        '......WW....WW......',
+        '.....CCC....CCC.....',
+        '.....KKK....KKK.....',
+        '....................'
+      ],
+      eye: 'E', skin: 'V', glow: { E: [255, 190, 225], P: [255, 160, 210], C: [150, 240, 255] }
+    },
     arch: {
       pal: { A: '#9aa6b5', r: '#ff5a5a', M: '#b8c3d1', m: '#8592a3', n: '#5f6b7c', E: '#85B7EB', e: '#2b5d93', Q: '#1d2733', q: '#85B7EB', Y: '#e0a92e', B: '#4a5566', b: '#333c49', o: '#2a2f38' },
       px: [
@@ -165,6 +204,7 @@
     phil: { sl: '#e8b48c', sd: '#c98d66', hd: '#e8b48c', leg: 28, sh: [[4, 13], [15, 13]], L: [3, 4, 13, 19], R: [14, 18, 13, 20] },
     cpp: { sl: '#2b3442', sd: '#1c222c', hd: '#e2a982', leg: 21, sh: [[4, 12], [15, 12]], L: [3, 4, 12, 20], R: [15, 16, 12, 20] },
     ict: { sl: '#36b5c9', sd: '#2588a0', hd: '#f0c09a', leg: 21, sh: [[4, 12], [15, 12]], L: [3, 4, 13, 19], R: [14, 18, 13, 20] },
+    robo: { sl: '#e9eef5', sd: '#b9c3d1', hd: '#e9eef5', leg: 24, sh: [[4, 12], [15, 12]], L: [3, 5, 12, 20], R: [14, 16, 12, 20] },
     arch: { sl: '#b8c3d1', sd: '#8592a3', hd: '#5f6b7c', leg: 21, sh: [[3, 12], [16, 12]], L: [2, 3, 12, 19], R: [16, 17, 12, 19] }
   };
   function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
@@ -216,5 +256,44 @@
     c.restore();
     var H2 = hand || [16, 17 + bob], hx = x0 + H2[0] * s; if (flip) hx = 2 * x - hx;
     return { x: hx, y: y0 + H2[1] * s };
+  };
+
+  /* репетиторы из картинок: маг и волшебница (Calciumtrice, CC BY 3.0), мудрец (Purple Mage, Foozle, CC0),
+     и девушки из конструктора GandalfHardcore (собираются в game/people.js) */
+  var SP = {
+    wizf: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [5, 10], walk: [7, 10], talk: [6, 10], reach: [8, 10], foot: 31, cx: 15, h: 31 },
+    wizm: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [0, 10], walk: [2, 10], talk: [1, 10], reach: [3, 10], foot: 31, cx: 15, h: 31 },
+    sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
+  };
+  var IM = {}; function im(f) { if (!IM[f]) { IM[f] = new Image(); IM[f].src = f; } return IM[f]; }
+  var PPT = {
+    keeper: { sex: 'f', skin: 0, hair: 'female-hair22', dress: 'long-dress-green', hat: 'headdress', legs: 'f-boots' },
+    witch: { sex: 'f', skin: 1, hair: 'female-hair15', hairT: '#2b2b36', dress: 'long-dress-purple', hat: 'witch-hat', legs: 'black-thigh' },
+    queen: { sex: 'f', skin: 0, hair: 'female-hair4', dress: 'queen-dress', hat: 'headdress' },
+    teacher: { sex: 'f', skin: 2, hair: 'female-hair12', dress: 'f-blue-dress', legs: 'f-boots' }
+  };
+  var ppSheets = {};
+  function ppSheet(k) {
+    if (ppSheets[k] !== undefined) return ppSheets[k]; ppSheets[k] = null; var P = window.PEOPLE; if (!P) return null;
+    P.ready.then(function () { var d = PPT[k], s = d.sex, idx = function (cat, n) { if (n == null) return -1; var a = P.opt[s][cat] || []; for (var i = 0; i < a.length; i++) if (a[i].indexOf(n) >= 0) return i; return 0; };
+      return P.compose({ sex: s, skin: d.skin, hair: idx('hair', d.hair), hairT: d.hairT || null, dress: idx('dress', d.dress), top: 0, bottom: 0, legs: idx('legs', d.legs), hat: idx('hat', d.hat), cloth: null }); }).then(function (c) { ppSheets[k] = c; });
+    return null;
+  }
+  window.TUTOR_LIST = [['phil', 'Философ'], ['cpp', 'Программист'], ['ict', 'Сетевик'], ['arch', 'Робот'], ['robo', 'Робот-девушка'], ['wizf', 'Волшебница'], ['wizm', 'Маг'], ['sage', 'Мудрец'], ['keeper', 'Хранительница'], ['witch', 'Ведьма знаний'], ['queen', 'Королева знаний'], ['teacher', 'Учительница']];
+  function book(c, x, y, s, col) { c.fillStyle = col || '#8a6d4b'; c.fillRect(x - 5 * s, y - 3 * s, 10 * s, 7 * s); c.fillStyle = '#efe6d8'; c.fillRect(x - 5 * s, y - 2 * s, s, 5 * s); c.fillStyle = 'rgba(250,199,117,.85)'; c.fillRect(x + 3 * s, y - 2 * s, s, 5 * s); }
+  /* любой репетитор: рисованный (drawTutor), из картинок или из конструктора. H — рост, как у рисованных (32 клетки × s) */
+  window.drawTutorAny = function (c, k, t, x, foot, s, flip, o) {
+    if (T[k]) return window.drawTutor(c, k, t, x, foot, s, flip, o);
+    if (typeof o !== 'object' || !o) o = { talk: !!o }; var H = 31 * s, mv = o.walk || o.run, act = o.reach > .3 || o.wave ? 'reach' : mv ? 'walk' : o.talk ? 'talk' : 'idle', hy;
+    c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 6 * s, foot - s * .6, 12 * s, s * 1.2);
+    if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : 160)) % n;
+      if (img.complete && img.naturalWidth) c.drawImage(img, f * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); hy = foot - H * .55; }
+    else if (PPT[k]) { var sh = ppSheet(k), sc2 = H / 42, row = act === 'walk' ? 1 : act === 'reach' ? 5 : 0, nn = row === 1 ? 8 : row === 5 ? 6 : 5, ff = Math.floor(t / (row === 1 ? (o.run ? 75 : 100) : row === 5 ? 120 : 200)) % nn;
+      if (sh) c.drawImage(sh, ff * 80, row * 64, 80, 64, x - 40 * sc2, foot - 63 * sc2 - sc2, 80 * sc2, 64 * sc2); hy = foot - H * .55; }
+    if (o.carry) book(c, x + 3 * s, foot - H * .5, s * .8, o.read ? '#5DCAA5' : o.carry);
+    c.restore();
+    var hx = x + (flip ? -1 : 1) * 6 * s; if (o.reach > .3) hy = foot - H * .95;
+    return { x: hx, y: hy || foot - H * .55 };
   };
 })();

@@ -14,17 +14,8 @@
   /* ---------- атлас 0x72 ---------- */
   A.tiles = {};
   A.anim = {};           /* имя → [кадры] */
-  var LM = [];
-  var LM_FILES = { mushroom: ['idle', 'attack', 'takehit', 'death'], goblin: ['idle', 'attack', 'takehit', 'death'], skeleton: ['idle', 'attack', 'takehit', 'death'], flyingeye: ['flight', 'attack', 'takehit', 'death'],
-    evilwizard: ['idle', 'attack', 'takehit', 'death'], demonslime: ['idle', 'attack', 'takehit', 'death'] };
-  /* размер кадра и «ноги» в кадре: у Luiz Melo 150×150 (ноги на 100-й строке), у Demon Slime (chierit) 288×160 */
-  var LM_META = { demonslime: { fw: 288, cx: 145, foot: 158, flip: false }, evilwizard: { fw: 150, cx: 75, foot: 100, flip: false } };
-  function lmMeta(k) { return LM_META[k] || { fw: 150, cx: 75, foot: 100, flip: true }; }
-  A.lm = {};
-
   A.load = function () {
     var jobs = [img('game/assets/dungeon.png'), fetch('game/assets/dungeon_tiles.txt').then(function (r) { return r.text(); })];
-    LM.forEach(function (m) { LM_FILES[m].forEach(function (f) { jobs.push(img('game/assets/monsters/' + m + '/' + f + '.png').then(function (i) { (A.lm[m] = A.lm[m] || {})[f === 'flight' ? 'idle' : f] = i; })); }); });
     return Promise.all(jobs).then(function (r) {
       A.sheet = r[0];
       r[1].split(/\r?\n/).forEach(function (line) {
@@ -32,7 +23,7 @@
         var t = { x: +p[1], y: +p[2], w: +p[3], h: +p[4] }; A.tiles[p[0]] = t;
         var m = p[0].match(/^(.*?)(?:_anim)?_f(\d+)$/); if (m) { (A.anim[m[1]] = A.anim[m[1]] || [])[+m[2]] = t; }
       });
-      buildHero(); buildHeartIcons();
+      buildHero();
     });
   };
   A.tile = function (c, name, x, y, s, flip) {
@@ -40,21 +31,6 @@
     if (flip) { c.save(); c.translate(x + t.w * s, y); c.scale(-1, 1); c.drawImage(A.sheet, t.x, t.y, t.w, t.h, 0, 0, t.w * s, t.h * s); c.restore(); }
     else c.drawImage(A.sheet, t.x, t.y, t.w, t.h, x, y, t.w * s, t.h * s);
   };
-  A.frame = function (c, t, x, y, s, flip) {
-    if (!t) return; s = s || 1;
-    if (flip) { c.save(); c.translate(x + t.w * s, y); c.scale(-1, 1); c.drawImage(A.sheet, t.x, t.y, t.w, t.h, 0, 0, t.w * s, t.h * s); c.restore(); }
-    else c.drawImage(A.sheet, t.x, t.y, t.w, t.h, x, y, t.w * s, t.h * s);
-  };
-
-  /* ---------- сердечки для HUD (из атласа) ---------- */
-  function buildHeartIcons() {
-    A.heartUrl = {};
-    ['ui_heart_full', 'ui_heart_empty', 'ui_heart_half'].forEach(function (n) {
-      var t = A.tiles[n]; if (!t) return; var cv = document.createElement('canvas'); cv.width = t.w * 3; cv.height = t.h * 3;
-      var x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(A.sheet, t.x, t.y, t.w, t.h, 0, 0, t.w * 3, t.h * 3); A.heartUrl[n] = cv.toDataURL();
-    });
-  }
-
   /* ---------- ГЕРОЙ: пиксельный парень в бирюзовом плаще ---------- */
   var HW = 48, HH = 44, HX = 18;   /* холст кадра; HX — центр тела, ноги внизу */
   var LOOK = { hair: 'spiky', item: 'sword' };
@@ -159,149 +135,6 @@
     if (flash) { c.save(); c.globalCompositeOperation = 'source-atop'; c.restore(); }
   };
 
-  /* ---------- монстры ---------- */
-  /* lm — Luiz Melo (кадры 150×150, анимации), t — 0x72 (маленькие, масштаб 2) */
-  A.MON = {
-    mushroom: { lm: 'mushroom', name: 'Гриб', s: 1.4, h: 52 },
-    goblin: { lm: 'goblin', name: 'Гоблин', s: 1.4, h: 52 },
-    skeleton: { lm: 'skeleton', name: 'Скелет', s: 1.4, h: 56 },
-    eye: { lm: 'flyingeye', name: 'Летающий глаз', s: 1.4, h: 48, fly: true },
-    imp: { t: 'imp_idle', name: 'Бесёнок', s: 3 },
-    tzombie: { t: 'tiny_zombie_idle', name: 'Зомби-малыш', s: 3 },
-    slug: { t: 'slug', name: 'Слизень', s: 3 },
-    skelet: { t: 'skelet_idle', name: 'Костяшка', s: 3 },
-    orc: { t: 'orc_warrior_idle', name: 'Орк', s: 3 },
-    shaman: { t: 'orc_shaman_idle', name: 'Орк-шаман', s: 3 },
-    masked: { t: 'masked_orc_idle', name: 'Орк в маске', s: 3 },
-    necro: { t: 'necromancer', name: 'Некромант', s: 3 },
-    chort: { t: 'chort_idle', name: 'Чёрт', s: 3 },
-    wogol: { t: 'wogol_idle', name: 'Воггол', s: 3 },
-    swampy: { t: 'swampy', name: 'Болотник', s: 3 },
-    twin: { t: 'wogol_idle', name: 'Двойник', s: 3, twin: true },
-    sophist: { t: 'necromancer', name: 'Софист', s: 3 },
-    sage: { t: 'wizzard_m_idle', name: 'Мудрец', s: 2.6 },
-    overlord: { lm: 'demonslime', name: 'Владыка Экзамена', s: 1.45, h: 150, boss: true, tint: 'hue-rotate(-25deg) saturate(1.5) brightness(1.05)', el: 'blood' },
-    evilwiz: { lm: 'evilwizard', name: 'Злой колдун', s: 1.7, h: 70, boss: true, el: 'fire' },
-    demonslime: { lm: 'demonslime', name: 'Демон-Слизень', s: 1.25, h: 140, boss: true, el: 'fire' },
-    swizard: { lm: 'evilwizard', name: 'Теневой колдун', s: 1.7, h: 70, boss: true, tint: 'hue-rotate(230deg) brightness(0.85)', el: 'shadow' },
-    ogre: { t: 'ogre_idle', name: 'Огр', s: 3.4, boss: true },
-    bzombie: { t: 'big_zombie_idle', name: 'Большой зомби', s: 3.4, boss: true },
-    demon: { t: 'big_demon_idle', name: 'Демон', s: 3.4, boss: true },
-    /* новые монстры из того же набора */
-    pumpkin: { t: 'pumpkin_dude_idle', name: 'Тыквоголовый', s: 3 },
-    icezombie: { t: 'ice_zombie', name: 'Ледяной зомби', s: 3, el: 'ice' },
-    muddy: { t: 'muddy', name: 'Грязевик', s: 3, el: 'poison' },
-    doc: { t: 'doc_idle', name: 'Чумной доктор', s: 3 },
-    angel: { t: 'angel_idle', name: 'Падший ангел', s: 3, el: 'gold' },
-    tslug: { t: 'tiny_slug', name: 'Слизнячок', s: 3 },
-    tgoblin: { t: 'goblin_idle', name: 'Гоблин-вор', s: 3 },
-    lizard: { t: 'lizard_m_idle', name: 'Ящер-наёмник', s: 2.8 },
-    knight: { t: 'knight_m_idle', name: 'Чёрный рыцарь', s: 2.8, tint: 'grayscale(0.7) brightness(0.55) contrast(1.3)', el: 'shadow' },
-    delf: { t: 'elf_m_idle', name: 'Тёмный эльф', s: 2.8, tint: 'hue-rotate(250deg) brightness(0.8)', el: 'shadow' },
-    dwarf: { t: 'dwarf_m_idle', name: 'Гном-громила', s: 3 },
-    mimic: { t: 'chest_mimic_open', name: 'Мимик', s: 2.6 },
-    /* цветные варианты: та же картинка, своя стихия и частицы */
-    fimp: { t: 'imp_idle', name: 'Огненный бесёнок', s: 3, tint: 'hue-rotate(-25deg) saturate(1.8) brightness(1.15)', el: 'fire' },
-    iimp: { t: 'imp_idle', name: 'Ледяной бесёнок', s: 3, tint: 'hue-rotate(185deg) saturate(1.2) brightness(1.1)', el: 'ice' },
-    pchort: { t: 'chort_idle', name: 'Ядовитый чёрт', s: 3, tint: 'hue-rotate(95deg) saturate(1.5)', el: 'poison' },
-    schort: { t: 'chort_idle', name: 'Теневой чёрт', s: 3, tint: 'grayscale(0.5) hue-rotate(240deg) brightness(0.7)', el: 'shadow' },
-    forc: { t: 'orc_warrior_idle', name: 'Орк-поджигатель', s: 3, tint: 'hue-rotate(-60deg) saturate(1.6)', el: 'fire' },
-    iorc: { t: 'masked_orc_idle', name: 'Морозный орк', s: 3, tint: 'hue-rotate(150deg) saturate(1.1) brightness(1.15)', el: 'ice' },
-    gskel: { t: 'skelet_idle', name: 'Золотой скелет', s: 3, tint: 'sepia(1) saturate(3) brightness(1.15)', el: 'gold' },
-    bnecro: { t: 'necromancer', name: 'Кровавый некромант', s: 3, tint: 'hue-rotate(-40deg) saturate(2)', el: 'blood' },
-    pswamp: { t: 'swampy', name: 'Болотный ужас', s: 3.2, tint: 'saturate(1.6) brightness(0.9)', el: 'poison' },
-    /* боссы-демоны: крупнее, со своей стихией и аурой */
-    dfire: { t: 'big_demon_idle', name: 'Огненный демон', s: 3.8, boss: true, tint: 'hue-rotate(-15deg) saturate(1.7) brightness(1.1)', el: 'fire' },
-    dice: { t: 'big_demon_idle', name: 'Ледяной демон', s: 3.8, boss: true, tint: 'hue-rotate(185deg) saturate(1.3) brightness(1.1)', el: 'ice' },
-    dshadow: { t: 'big_demon_idle', name: 'Теневой демон', s: 3.8, boss: true, tint: 'grayscale(0.6) hue-rotate(250deg) brightness(0.65) contrast(1.3)', el: 'shadow' },
-    dblood: { t: 'big_demon_idle', name: 'Кровавый демон', s: 3.8, boss: true, tint: 'saturate(2.2) brightness(0.85)', el: 'blood' },
-    dpoison: { t: 'big_demon_idle', name: 'Ядовитый демон', s: 3.8, boss: true, tint: 'hue-rotate(95deg) saturate(1.5)', el: 'poison' },
-    dgold: { t: 'big_demon_idle', name: 'Золотой демон', s: 3.8, boss: true, tint: 'sepia(1) saturate(3.5) brightness(1.2)', el: 'gold' },
-    zking: { t: 'big_zombie_idle', name: 'Король зомби', s: 3.8, boss: true, tint: 'hue-rotate(70deg) saturate(1.3)', el: 'poison' },
-    ochief: { t: 'ogre_idle', name: 'Вождь огров', s: 3.8, boss: true, tint: 'hue-rotate(320deg) saturate(1.5)', el: 'fire' }
-  };
-  /* частицы стихии вокруг монстра: огонь — искры вверх, лёд — снежинки, яд — пузыри, тень — дымка, кровь — капли, золото — блёстки */
-  var EL_COL = { fire: ['255,140,40', '255,210,90'], ice: ['190,230,255', '255,255,255'], poison: ['120,220,90', '190,255,120'], shadow: ['150,110,230', '70,40,120'], blood: ['220,40,50', '150,10,20'], gold: ['255,215,90', '255,250,200'] };
-  A.elemFx = function (c, el, x, fy, h, t, k) {
-    if (A.lite) return;   /* облегчённый режим: без частиц */
-    var col = EL_COL[el]; if (!col) return; k = k || 1;
-    for (var i = 0; i < 10 * k; i++) {
-      var p = ((t / (el === 'ice' ? 2600 : 1600)) + i / (10 * k)) % 1, sx = x - h * 0.35 + ((i * 53) % 100) / 100 * h * 0.7;
-      var py = el === 'ice' || el === 'blood' ? fy - h + p * h : fy - p * h * 1.1;
-      var px = sx + Math.sin(t / 400 + i) * (el === 'shadow' ? 6 : 2);
-      c.fillStyle = 'rgba(' + col[i % 2] + ',' + (el === 'shadow' ? 0.5 : 0.85) * (1 - Math.abs(p - 0.5) * 1.6) + ')';
-      var s = el === 'poison' ? 3 : el === 'shadow' ? 4 : 2; c.fillRect(Math.round(px), Math.round(py), s, s);
-    }
-  };
-  A.elemAura = function (c, el, x, fy, h, t, k) {
-    if (A.lite) return;
-    var col = EL_COL[el]; if (!col) return;
-    var a = (0.16 + 0.08 * Math.sin(t / 280)) * (k || 1), g = c.createRadialGradient(x, fy - h / 2, 6, x, fy - h / 2, h * 0.85);
-    g.addColorStop(0, 'rgba(' + col[0] + ',' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col[0] + ',0)');
-    c.fillStyle = g; c.fillRect(x - h, fy - h * 1.5, h * 2, h * 1.6);
-  };
-  /* состояния: idle / attack / hit / death; t — время в состоянии (мс) */
-  A.drawMonster = function (c, key, state, t, x, y, alpha, big, tint) {
-    var M = A.MON[key]; if (!M) return;
-    c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
-    if ((tint || M.tint) && !A.lite && 'filter' in c) c.filter = tint || M.tint;   /* цветной вариант (там, где браузер умеет фильтры холста) */
-    if (big && big !== 1) M = { lm: M.lm, t: M.t, s: M.s * big, h: M.h, fly: M.fly };
-    if (M.lm) {
-      var set = A.lm[M.lm], sh = state === 'hit' ? set.takehit : state === 'attack' ? set.attack : state === 'death' ? set.death : set.idle;
-      var mt = lmMeta(M.lm), fh = sh.height, n = Math.round(sh.width / mt.fw), fps = state === 'idle' ? 8 : 14, f = Math.floor(t / 1000 * fps);
-      if (state === 'death') f = Math.min(n - 1, f); else f %= n;
-      /* персонаж в центре кадра, ноги на строке mt.foot */
-      c.translate(x, y); if (mt.flip) c.scale(-1, 1);
-      var k = M.s; c.drawImage(sh, f * mt.fw, 0, mt.fw, fh, -mt.cx * k, (-mt.foot - (M.fly ? 18 : 0)) * k, mt.fw * k, fh * k);
-    } else {
-      var fr = A.anim[M.t] || [A.tiles[M.t]], k = Math.floor(t / 120) % fr.length, tt = fr[k] || fr[0], s = M.s;
-      var dx = 0, rot = 0;
-      if (state === 'attack') dx = -Math.sin(Math.min(1, t / 300) * Math.PI) * 30;
-      if (state === 'hit') dx = Math.sin(t / 30) * 3 + 6;
-      if (state === 'death') { rot = Math.min(1, t / 500) * 1.2; c.globalAlpha *= Math.max(0, 1 - t / 700); }
-      c.translate(x + dx, y); c.rotate(rot); c.scale(-1, 1);
-      c.drawImage(A.sheet, tt.x, tt.y, tt.w, tt.h, -tt.w * s / 2, -tt.h * s, tt.w * s, tt.h * s);
-      if (state === 'hit' && t < 160) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; c.drawImage(A.sheet, tt.x, tt.y, tt.w, tt.h, -tt.w * s / 2, -tt.h * s, tt.w * s, tt.h * s); }
-    }
-    c.restore();
-  };
-  A.monHeight = function (key) { var M = A.MON[key]; if (M.lm) return M.h * M.s * 0.72; var t = (A.anim[M.t] || [A.tiles[M.t]])[0]; return t.h * M.s; };
-  A.monDur = function (key, state) { var M = A.MON[key]; if (M.lm) { var sh = A.lm[M.lm][state === 'hit' ? 'takehit' : state]; return sh ? Math.round(sh.width / lmMeta(M.lm).fw) / 14 * 1000 : 400; } return state === 'death' ? 700 : 350; };
-
-  /* сердечки над головой (пиксельные, из атласа) */
-  A.hearts = function (c, cx, y, n, max) {
-    var w = 12, x0 = Math.round(cx - max * w / 2);
-    if (max > 8) {   /* много сердец (эпик, мини-босс): полоска здоровья + сердечко с числом */
-      var bw = 64, bx = Math.round(cx - bw / 2 + 7), by = y + 3;
-      A.tile(c, 'ui_heart_full', bx - 15, y, 0.9);
-      c.fillStyle = 'rgba(10,8,16,.85)'; c.fillRect(bx - 1, by - 1, bw + 2, 8);
-      c.fillStyle = '#E24B4A'; c.fillRect(bx, by, Math.round(bw * Math.max(0, n) / max), 6);
-      c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(bx, by, Math.round(bw * Math.max(0, n) / max), 2);
-      c.fillStyle = '#fff'; c.font = 'bold 9px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n + ' / ' + max, bx + bw / 2, by + 3); c.textAlign = 'left';
-      return;
-    }
-    for (var i = 0; i < max; i++) A.tile(c, i < n ? 'ui_heart_full' : 'ui_heart_empty', x0 + i * w, y, 0.9);
-  };
-
-  /* ---------- алтарь знаний: каменная подставка и парящая книга ---------- */
-  A.altar = function (c, x, y, t, used) {
-    var bob = Math.round(Math.sin(t / 400) * 2);
-    if (!used) {
-      var g = c.createRadialGradient(x, y - 44, 4, x, y - 44, 46);
-      g.addColorStop(0, 'rgba(160,150,255,' + (0.45 + 0.1 * Math.sin(t / 300)) + ')'); g.addColorStop(1, 'rgba(127,119,221,0)');
-      c.fillStyle = g; c.fillRect(x - 50, y - 92, 100, 100);
-    }
-    c.fillStyle = '#3a3742'; c.fillRect(x - 16, y - 6, 32, 6);
-    c.fillStyle = '#5c5966'; c.fillRect(x - 11, y - 30, 22, 24);
-    c.fillStyle = '#4a4752'; c.fillRect(x - 11, y - 22, 22, 2); c.fillRect(x - 11, y - 14, 22, 2);
-    c.fillStyle = '#6e6b78'; c.fillRect(x - 15, y - 34, 30, 5);
-    var by = y - 52 + bob;
-    c.fillStyle = used ? '#4a4370' : '#3C3489'; c.fillRect(x - 13, by, 26, 14);
-    c.fillStyle = used ? '#b9b2a0' : '#F1E4C8'; c.fillRect(x - 11, by + 1, 10, 11); c.fillRect(x + 1, by + 1, 10, 11);
-    c.fillStyle = used ? '#7d7a92' : '#7F77DD'; for (var i = 0; i < 4; i++) { c.fillRect(x - 9, by + 3 + i * 2, 6, 1); c.fillRect(x + 3, by + 3 + i * 2, 6, 1); }
-    if (!used && Math.floor(t / 180) % 4 === 0) { c.fillStyle = '#CECBF6'; c.fillRect(x - 18 + (Math.floor(t / 90) % 36), by - 6, 1, 1); }
-  };
-
   /* ---------- факел ---------- */
   A.torch = function (c, x, y, t) {
     var f = Math.sin(t / 90) + Math.sin(t / 37) * 0.5;
@@ -385,46 +218,4 @@
     vignette(c, 0.55);
   };
 
-  A.bgHall = function (c, t) {
-    c.fillStyle = '#0c0a12'; c.fillRect(0, 0, W, H);
-    wall(c, 32, A.FLOOR_Y, 0.15);
-    floorRow(c, A.FLOOR_Y);
-    /* четыре двери: Архитектура, C++ (большая), Философия, ИКТ; дверь текущего предмета светится */
-    var doors = [{ x: 64, key: 'arch' }, { x: 184, key: 'cpp', big: true }, { x: 304, key: 'phil' }, { x: 420, key: 'ict' }];
-    doors.forEach(function (d) {
-      var s = d.big ? 3 : 2.4, w = 32 * s, h = 32 * s, x = d.x - w / 2, y = A.FLOOR_Y - h;
-      c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x - 6, y - 8, w + 12, h + 8);
-      A.tile(c, 'doors_leaf_closed', x, y, s);
-      if (d.key === (A.hallGlow || 'cpp')) { c.fillStyle = 'rgba(93,202,165,' + (0.12 + 0.06 * Math.sin(t / 300)) + ')'; c.fillRect(x, y, w, h); }
-    });
-    A.torch(c, 124, 100, t); A.torch(c, 244, 100, t + 300); A.torch(c, 362, 100, t + 600);
-    vignette(c, 0.5);
-    return doors;
-  };
-
-  A.bgHouse = function (c, t) {
-    /* деревянная комната с камином, окном, кроватью и полкой */
-    for (var y = 0; y < A.FLOOR_Y; y += 12) for (var x = 0; x < W + 48; x += 48) { c.fillStyle = ((x / 48 + y / 12) % 2) ? '#4a301a' : '#43291a'; c.fillRect(x + ((y / 12) % 2 ? 24 : 0) - 24, y, 47, 11); }
-    c.fillStyle = '#2e1c0f'; for (var yy = 11; yy < A.FLOOR_Y; yy += 12) c.fillRect(0, yy, W, 1);
-    for (var fy = A.FLOOR_Y; fy < H; fy += 8) for (var fx = -16; fx < W; fx += 32) { c.fillStyle = '#6b4526'; c.fillRect(fx + (fy % 16 ? 16 : 0), fy, 31, 7); }
-    /* окно с луной */
-    c.fillStyle = '#2b2236'; c.fillRect(56, 50, 54, 64); c.fillStyle = '#1b2a4a'; c.fillRect(60, 54, 46, 56);
-    c.fillStyle = '#e8eefc'; c.beginPath(); c.arc(92, 70, 7, 0, 7); c.fill(); c.fillStyle = '#1b2a4a'; c.beginPath(); c.arc(95, 68, 6, 0, 7); c.fill();
-    c.fillStyle = '#4a301a'; c.fillRect(82, 54, 3, 56); c.fillRect(60, 80, 46, 3);
-    /* камин */
-    c.fillStyle = '#5e5a66'; c.fillRect(196, 70, 88, 144); c.fillStyle = '#4a4752'; for (var by = 74; by < 214; by += 10) for (var bx = 196; bx < 284; bx += 22) c.fillRect(bx + (by % 20 ? 11 : 0), by, 20, 1);
-    c.fillStyle = '#16121c'; c.fillRect(214, 150, 52, 64); c.fillRect(220, 144, 40, 6);
-    var f = Math.sin(t / 80) * 2;
-    c.fillStyle = '#e0441c'; c.fillRect(224, 182 - f, 32, 32 + f); c.fillStyle = '#ff9a1f'; c.fillRect(230, 190 - f, 20, 24 + f); c.fillStyle = '#ffe28a'; c.fillRect(236, 202, 8, 12);
-    var g = c.createRadialGradient(240, 200, 10, 240, 200, 150); g.addColorStop(0, 'rgba(255,170,70,.35)'); g.addColorStop(1, 'rgba(255,140,40,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#7a7684'; c.fillRect(190, 64, 100, 8);
-    /* полка с книгами-конспектами */
-    c.fillStyle = '#2e1c0f'; c.fillRect(312, 70, 70, 4); c.fillRect(312, 104, 70, 4);
-    ['#a32d2d', '#185fa5', '#3b6d11', '#ba7517', '#534ab7', '#0f6e56'].forEach(function (col, i) { c.fillStyle = col; c.fillRect(316 + i * 10, 56 + (i % 2) * 3, 8, 14 - (i % 2) * 3); c.fillRect(316 + i * 10, 90 + (i % 3), 8, 14 - (i % 3)); });
-    /* кровать */
-    c.fillStyle = '#5a3a1e'; c.fillRect(392, 176, 78, 38); c.fillStyle = '#8f2f37'; c.fillRect(398, 168, 70, 16); c.fillStyle = '#efe6d8'; c.fillRect(448, 164, 18, 10);
-    /* дверь на улицу слева */
-    c.fillStyle = '#2b1a0d'; c.fillRect(8, 130, 40, 84); c.fillStyle = '#6b4526'; c.fillRect(12, 134, 32, 80); c.fillStyle = '#ffd25a'; c.fillRect(38, 172, 3, 3);
-    vignette(c, 0.45);
-  };
 })();

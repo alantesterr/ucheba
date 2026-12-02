@@ -9,7 +9,6 @@
   function strip(a) { var r = tally(a); return '<div class="strip" role="img" aria-label="знаю ' + r.known + ', учу ' + r.learn + ', ошибки ' + r.err + ', не видел ' + r.none + '">' + ['known', 'learn', 'err', 'none'].map(function (k) { return r[k] ? '<i class="' + k + '" style="flex:' + r[k] + '"></i>' : ''; }).join('') + '</div>'; }
   function legend(a) { var r = tally(a); return '<div class="leg">' + ['known', 'learn', 'err', 'none'].map(function (k) { return '<span><i class="' + k + '"></i>' + ST[k] + ' <b>' + r[k] + '</b></span>'; }).join('') + '</div>'; }
   function brief(t) { var o = []; (t.secs || []).forEach(function (s) { var m = s.md.match(/^! Коротко: ?(.+)$/m); if (m && o.length < 8) o.push(m[1]); }); return o; }
-  function mainSecs(t) { return (t.secs || []).map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return !/^(Цель и план|Вопросы УМКД|СРС|Задания СРО)/.test(x.s.t); }); }
   function tile(id, name, sub, cls) { return '<button class="tile ' + (cls || '') + '" ' + (id.charAt(0) === '#' ? 'data-go="' + id + '"' : 'id="' + id + '"') + '><b>' + name + '</b><span>' + sub + '</span></button>'; }
   var bind = function (id, f) { var e = document.getElementById(id); if (e) e.onclick = f; };
 

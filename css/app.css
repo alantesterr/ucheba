@@ -294,3 +294,8 @@ dialog.tourd{width:min(580px,calc(100vw - 20px))!important;max-width:calc(100vw 
 .mev canvas{width:150px;height:190px}.mec canvas{width:56px;height:72px}
 .stp{display:flex;align-items:center;gap:8px;margin:6px 0}.stp span{min-width:84px}.stp b{min-width:64px;text-align:center;font-weight:600}.stp .ib{min-width:40px;min-height:36px;border-radius:8px;border:1px solid #6b4526;background:#00000033;color:inherit;cursor:pointer}
 .bb .qt{position:sticky;top:0;z-index:2;background:var(--b1,#22322f);padding-bottom:6px;box-shadow:0 6px 8px -6px #0008}.bb .mor .lec{font-size:1em}
+/* v67: урок — доска до низа между героями, речь под доской */
+body:not(.mob).game #gu .bd{left:calc(96px*var(--k));right:calc(96px*var(--k));width:auto;min-width:0;transform:none;top:calc(12px*var(--k))}
+body:not(.mob).game #gu:has(.bd) .bub{left:calc(100px*var(--k))!important;right:calc(100px*var(--k))!important;width:auto!important;min-width:0;bottom:calc(6px*var(--k))!important;max-height:calc(118px*var(--k));overflow-y:auto;--tail:calc(100% - 20px)}
+body:not(.mob).game #gu:has(.bd) .bub .bt{max-height:none}
+.tsel{margin-top:12px}.tsel .mec{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}

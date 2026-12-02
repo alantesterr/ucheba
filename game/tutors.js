@@ -167,6 +167,7 @@
     ict: { sl: '#36b5c9', sd: '#2588a0', hd: '#f0c09a', leg: 21, sh: [[4, 12], [15, 12]], L: [3, 4, 13, 19], R: [14, 18, 13, 20] },
     arch: { sl: '#b8c3d1', sd: '#8592a3', hd: '#5f6b7c', leg: 21, sh: [[3, 12], [16, 12]], L: [2, 3, 12, 19], R: [16, 17, 12, 19] }
   };
+  window.TUTRIG = RIG;
   function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
   function shade(c, k) { var b = hex(c); return 'rgb(' + b.map(function (v) { return Math.max(0, Math.min(255, Math.round(v * k))); }).join(',') + ')'; }
   window.TUTORS = T;

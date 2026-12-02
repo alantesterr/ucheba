@@ -28,11 +28,53 @@
   var TUT = { phil: 'wizzard_m', cpp: 'elf_m', ict: 'dwarf_f', arch: 'knight_m', io: 'wizzard_f' };
   function tutS() { return (sc && sc.name) || (ls && ls.s) || st.room.cur; }
   function wiz(t, x, s, talk, o) { var y = FOOT - 27 * s + (talk ? Math.sin(t / 90) * 1 : 0); o = o || {}; if (window.drawTutor && window.TUTORS[tutS()]) { if (talk && !o.walk && !o.run && !o.reach && !o.carry && !o.wave) { o.reach = .22 + .12 * Math.sin(t / 260); } o.talk = talk; var hp = drawTutor(c, tutS(), t, x, FOOT + s, s, o.fl != null ? o.fl : hero.x < x, o); sage.hx = hp.x; sage.hy = hp.y; return; } px(x - 9, FOOT - 2, 18, 3, 'rgba(0,0,0,.3)'); A.tile(c, (TUT[tutS()] || 'wizzard_m') + '_idle_anim_f' + Math.floor(t / 180) % 4, x - 8 * s, y, s, hero.x < x); }
-  /* огоньки знаний: один за каждые 10% базы, летают по комнате; последний — ярче */
+  /* огонёк предмета: один на предмет, растёт за каждые 10% выученной базы (11 стадий).
+     Летает по холлу, иногда улетает к себе в библиотеку и летает там рядом с тобой. */
   var LC = { phil: '255,207,106', cpp: '93,202,165', ict: '237,147,177', arch: '133,183,235', io: '159,225,203' };
-  function lights(t, x0, w, ss) {
-    if (calm) t = 0; var T0 = Math.floor(t / 1000); if (!lights.n || lights.at !== T0) { lights.at = T0; lights.n = {}; C.main.concat('io').forEach(function (s) { lights.n[s] = F.lights(s); }); }
-    ss.forEach(function (s, k) { var n = Math.min(10, lights.n[s] || 0), L = LC[s]; for (var i = 0; i < n; i++) { var a = i * 2.399 + k * 1.7, sp = 1 / (6400 + (i % 5) * 900), x = x0 + ((i * 137.3 + k * 63 + Math.sin(t * sp + a) * 54) % w + w) % w, y = 70 + (i * 41 + k * 17) % 104 + Math.sin(t * sp * 1.7 + a * 1.3) * 15, p = .6 + .4 * Math.sin(t / 760 + a), b = i === n - 1 ? 1.6 : 1; if (x < cam - 40 || x > cam + W + 40) continue; [[17, .06], [10, .11], [5, .24]].forEach(function (z) { c.fillStyle = 'rgba(' + L + ',' + Math.min(.6, z[1] * p * b).toFixed(3) + ')'; c.beginPath(); c.arc(x, y, z[0] * (b > 1 ? 1.35 : 1), 0, 7); c.fill(); }); px(x - 1.5, y - 1.5, 3, 3, 'rgba(255,250,225,' + (.6 + .4 * p).toFixed(2) + ')'); } });
+  var STAGE = ['Искра', 'Уголёк', 'Светлячок', 'Огонёк', 'Пламя', 'Факел', 'Костёр', 'Звёздочка', 'Комета', 'Солнышко', 'Звезда знаний'];
+  G.stage = function (n) { return STAGE[Math.max(0, Math.min(10, n))]; };
+  function lvl(s) { var T0 = Math.floor(performance.now() / 1000); if (!lvl.n || lvl.at !== T0) { lvl.at = T0; lvl.n = {}; C.main.concat('io').forEach(function (z) { lvl.n[z] = F.lights(z); }); } return Math.min(10, lvl.n[s] || 0); }
+  /* дома (в своей библиотеке) примерно треть времени; у каждого предмета свой ритм */
+  function home(s) { var i = C.main.indexOf(s), P = 70 + i * 9; return ((Date.now() / 1000 + i * 23) % P) < P * .32; }
+  function spirit(t, dt, s, want, door, ax0, ax1, near) {
+    var S = sc.sp = sc.sp || {}, o = S[s], n = lvl(s), L = LC[s] || '255,220,150', fl = calm ? 0 : t;
+    if (!o) { o = S[s] = { on: want, x: want ? ax0 + Math.random() * (ax1 - ax0) : door, y: want ? 90 + Math.random() * 60 : FL - 26, vx: 0, vy: 0, tx: 0, ty: 0, nt: 0, h: [], v: want ? 1 : 0 }; }
+    if (want && !o.on) { o.on = 1; o.x = door; o.y = FL - 26; o.v = 0; o.h = []; o.nt = 0; }
+    if (!o.on) return;
+    if (t > o.nt) { o.nt = t + 1800 + Math.random() * 2600; var cx = near != null ? near + (Math.random() - .5) * 220 : ax0 + Math.random() * (ax1 - ax0); o.tx = Math.max(ax0, Math.min(ax1, cx)); o.ty = near != null ? 70 + Math.random() * 110 : 140 + Math.random() * 55; if (near != null && Math.random() < .25) { o.tx = near + (Math.random() < .5 ? -22 : 22); o.ty = FOOT - 58; } }
+    if (!want) { o.tx = door; o.ty = FL - 26; }
+    var k = Math.min(dt, 60) / 1000; o.vx += ((o.tx - o.x) * 1.4 - o.vx * 1.6) * k; o.vy += ((o.ty - o.y) * 1.4 - o.vy * 1.6) * k; var mx = 70 + n * 4, sp = Math.hypot(o.vx, o.vy); if (sp > mx) { o.vx *= mx / sp; o.vy *= mx / sp; }
+    o.x += o.vx * k; o.y += o.vy * k + Math.sin(fl / 520 + s.length) * .12;
+    if (!want && Math.abs(o.x - door) < 8 && Math.abs(o.y - (FL - 26)) < 10) { o.v -= dt / 400; if (o.v <= 0) { o.on = 0; return; } } else o.v = Math.min(1, o.v + dt / 700);
+    o.h.unshift([o.x, o.y]); if (o.h.length > 16) o.h.pop();
+    (sc.spPos = sc.spPos || {})[s] = { x: o.x, y: o.y };
+    /* вырос — праздник */
+    var seen = st.litSeen = st.litSeen || {}; if (seen[s] == null) seen[s] = n; if (n > seen[s]) { seen[s] = n; C.save(); spark(o.x, o.y, 30, 'rgb(' + L + ')'); spark(o.x, o.y, 16, '#fff1b8'); o.boom = t; U.toast('Огонёк вырос: ' + C.name[s] + ' — ' + STAGE[n] + '!'); } else if (n < seen[s]) seen[s] = n;
+    drawSpirit(o, n, L, fl, o.v * (o.boom && t - o.boom < 1200 ? 1 + .6 * Math.sin((t - o.boom) / 1200 * Math.PI) : 1));
+  }
+  function drawSpirit(o, n, L, t, v) {
+    if (v <= 0) return; var x = o.x, y = o.y, r = (2.2 + n * .75) * v, pul = .85 + .15 * Math.sin(t / 300 + n), col = function (a) { return 'rgba(' + L + ',' + Math.max(0, Math.min(1, a * v)).toFixed(3) + ')'; };
+    c.save(); c.globalCompositeOperation = 'lighter';
+    /* шлейф */
+    if (n >= 2) o.h.forEach(function (p, i) { if (i % 2) return; var a = (1 - i / o.h.length) * .22 * Math.min(1, n / 5); c.fillStyle = col(a); c.beginPath(); c.arc(p[0], p[1], r * (1 - i / o.h.length) * .8, 0, 7); c.fill(); });
+    /* свечение */
+    var g = c.createRadialGradient(x, y, 0, x, y, r * (3.2 + n * .15) * pul); g.addColorStop(0, col(.55)); g.addColorStop(.4, col(.18)); g.addColorStop(1, col(0)); c.fillStyle = g; c.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+    c.restore(); c.save();
+    /* лучи у звезды */
+    if (n >= 10) { c.strokeStyle = col(.35); c.lineWidth = 1; for (var i = 0; i < 8; i++) { var a = t / 2200 + i * Math.PI / 4, l = r * (2.4 + .5 * Math.sin(t / 250 + i)); c.beginPath(); c.moveTo(x + Math.cos(a) * r * 1.2, y + Math.sin(a) * r * 1.2); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } }
+    /* крылья */
+    if (n >= 8) { var fw = Math.sin(t / 110) * .5 + .7; c.fillStyle = col(.28); [-1, 1].forEach(function (d) { c.beginPath(); c.ellipse(x + d * r * 1.25, y - r * .2, r * .95 * fw, r * .55, d * .5, 0, 7); c.fill(); }); }
+    /* язычок пламени сверху */
+    if (n >= 4) { var fh = r * (1.1 + .25 * Math.sin(t / 90)); c.fillStyle = col(.6); c.beginPath(); c.moveTo(x - r * .55, y - r * .4); c.quadraticCurveTo(x + Math.sin(t / 140) * r * .4, y - r - fh, x + r * .55, y - r * .4); c.fill(); }
+    /* ядро */
+    c.fillStyle = col(1); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,245,' + (.55 * v).toFixed(3) + ')'; c.beginPath(); c.arc(x - r * .3, y - r * .3, r * (n ? .35 : .55), 0, 7); c.fill();
+    /* искры вокруг */
+    for (var j = 0; j < Math.max(0, n - 5); j++) { var aa = t / (700 - j * 60) + j * 1.26, rr = r * 2 + j * 1.2; c.fillStyle = j % 2 ? 'rgba(255,241,184,' + (.8 * v).toFixed(2) + ')' : col(.9); c.fillRect(x + Math.cos(aa) * rr - .7, y + Math.sin(aa) * rr * .7 - .7, 1.6, 1.6); }
+    /* нимб */
+    if (n >= 9) { c.strokeStyle = 'rgba(255,230,150,' + (.7 * v).toFixed(2) + ')'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y - r * 1.9, r * .9, r * .28, 0, 0, 7); c.stroke(); }
+    c.restore();
+    /* глазки и улыбка: с Огонька он живой */
+    if (n >= 3 && v > .5) { var bl = (t % 3100) < 130, ex = o.vx > 8 ? .25 : o.vx < -8 ? -.25 : 0, es = Math.max(.8, r * .16); c.fillStyle = 'rgba(30,20,30,.85)'; [-1, 1].forEach(function (d) { c.fillRect(x + (d * .32 + ex) * r - es / 2, y - r * .1 - (bl ? 0 : es / 2), es, bl ? .5 : es * 1.4); }); if (n >= 5) { c.fillRect(x + (ex - .2) * r, y + r * .35, r * .4, .6); } }
   }
   function spark(x, y, n, col) { if (calm) return; for (var i = 0; i < n; i++) parts.push({ x: x, y: y, a: Math.random() * 7, v: .02 + Math.random() * .07, t: performance.now(), col: col }); }
   function drawParts(t) { parts = parts.filter(function (p) { var k = (t - p.t) / 900; if (k > 1) return false; px(p.x + Math.cos(p.a) * p.v * (t - p.t), p.y + Math.sin(p.a) * p.v * (t - p.t) + k * k * 24, 2, 2, p.col); return true; }); }
@@ -103,7 +145,7 @@
   function goSpot(o) { if (o) walk(o.at, function () { snd.pick(); o.f(); }); }
   el.addEventListener('mousedown', function (e) { if (DD.body.classList.contains('paper')) { e.preventDefault(); G.close(); } });
   function leave() { var d = board(live() ? 'Пробный экзамен идёт' : 'Выйти в зал?', '<div class="opts">' + opt('a', 'Решать дальше') + opt('b', live() ? 'Закончить и узнать результат' : 'Выйти в зал', live() ? '' : 'место сохранится') + '</div>'); pick(d, function (k) { if (k === 'b') { if (live()) finish(); else if (ls.S.ret) { ls.S.i = ls.S.it.length; next(); } else R.go('#/f/' + ls.s); } }); }
-  cv.onclick = function (e) { if (sc && sc.klass && !busy()) { if (e.clientY < innerHeight * .8 || !sc.dr) leave(); return; } if (sc && sc.tr) { tripEnd(); return; } if (!sc || busy() || !sc.walk) return; var x = e.clientX / K + cam, y = (e.clientY - OY) / K, o = spotAt(x, y); if (onSage(x, y)) return sc.name ? startWalk(sc.name) : again(); if (o) goSpot(o); else walk(x); };
+  cv.onclick = function (e) { if (sc && sc.klass && !busy()) { if (e.clientY < innerHeight * .8 || !sc.dr) leave(); return; } if (sc && sc.tr) { tripEnd(); return; } if (!sc || busy() || !sc.walk) return; var hit = Object.keys(sc.spPos || {}).filter(function (z) { var p = sc.spPos[z]; return Math.hypot(p.x - (e.clientX / K + cam), p.y - (e.clientY - OY) / K) < 14; })[0]; if (hit) { var nn = lvl(hit); U.toast('Огонёк: ' + C.name[hit] + ' — ' + STAGE[nn] + ' (' + nn + ' из 10).' + (nn < 10 ? ' До роста: ' + U.plural(F.toLight(hit), 'книга', 'книги', 'книг') + '.' : ' Вырос полностью!')); return; } var x = e.clientX / K + cam, y = (e.clientY - OY) / K, o = spotAt(x, y); if (onSage(x, y)) return sc.name ? startWalk(sc.name) : again(); if (o) goSpot(o); else walk(x); };
   DD.addEventListener('mousemove', function (e) { if (!sc || !sc.klass) return; var k = e.clientY / innerHeight; if (k > .86) drawer(1); else if (k < .68) drawer(0); });
   function drawer(v) { v = v && TOOLS.length ? 1 : 0; if (sc.open === v) return; sc.open = v; var t = $('.tools'), h = $('.hint0'); if (t) t.classList.toggle('on', !!v); if (h) h.hidden = !!v; }
   cv.onmousemove = function (e) { if (!sc || !sc.spots || sc.tr) return; var sx = onSage(e.clientX / K + cam, (e.clientY - OY) / K); sc.hov = sx ? null : spotAt(e.clientX / K + cam, (e.clientY - OY) / K) || null; cv.title = sx ? (sc.name ? 'Пройтись по полкам' : 'Поговорить') : ''; if (sx) { cv.style.cursor = 'pointer'; return; } cv.style.cursor = sc.hov ? 'pointer' : 'default'; };
@@ -250,8 +292,8 @@
       if (side) { px(xl - 28, FL - 26, 56, 5, PL.woodL); px(xl - 24, FL - 21, 5, 21, PL.woodD); px(xl + 19, FL - 21, 5, 21, PL.woodD); if (labs) { px(xl - 16, FL - 52, 32, 24, '#2a2d38'); px(xl - 13, FL - 49, 26, 17, '#123c34'); for (var l = 0; l < 4; l++) px(xl - 11, FL - 47 + l * 4, 8 + (l * 7 + Math.floor(t / 500)) % 14, 1, '#5DCAA5'); } else { px(xl - 12, FL - 30, 24, 4, '#efe6d8'); px(xl + 6, FL - 44, 2, 16, '#d8d2e8'); } }
       px(xe - 34, FL - 88, 84, 88, '#1c0f12'); A.tile(c, 'doors_leaf_closed', xe - 24, FL - 64, 2); c.fillStyle = 'rgba(226,75,74,' + (.1 + .06 * Math.sin(t / 400)).toFixed(2) + ')'; c.fillRect(xe - 24, FL - 64, 64, 64);
       dim(.34 * (1 - P / 100)); 
-      if (sc.tr) { tc.hidden = true; themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); return tripTick(t, dt); }
-      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; var ox = sage.x; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing(), life(t, sage.x - ox, dt)); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(60, cam + 64, Math.min(w - 60, cam + W - 64, sage.x))) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 58) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
+      if (sc.tr) { tc.hidden = true; themeTint(); themeFx(t); spirit(t, dt, s, home(s), 30, 40, w - 40, hero.x); return tripTick(t, dt); }
+      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; var ox = sage.x; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); spirit(t, dt, s, home(s), 30, 40, w - 40, hero.x); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing(), life(t, sage.x - ox, dt)); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(60, cam + 64, Math.min(w - 60, cam + W - 64, sage.x))) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 58) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
     };
     var todo = C.plan().b.filter(function (b) { return b.s === s && !b.opt; }), td = todo.filter(F.bdone).length;
     sc.enter = function () { if (sc.offer) return take(); startWalk(s); }; st.room.sc = 'f/' + s;
@@ -339,7 +381,7 @@
       [206, 318, 430, 542].forEach(function (x, i) { A.torch(c, x, 130, t + i * 300); });
       C.main.forEach(function (s, i) { var P = A.LIBPAL[s], n = Math.abs(hero.x - X[i]) < 26; px(X[i] - 37, FL - 71, 74, 71, '#17121c'); px(X[i] - 37, FL - 71, 74, 2, P.accent); A.tile(c, n ? 'doors_leaf_open' : 'doors_leaf_closed', X[i] - 32, FL - 64, 2); c.fillStyle = 'rgba(' + P.glow + ',' + (n ? .22 : .07) + ')'; c.fillRect(X[i] - 32, FL - 64, 64, 64); });
       couch(830, '#7a2a3a'); var PL = A.LIBPAL.phil; A.LP.caseFrame(c, PL, 672, 54, true); for (var r = 0; r < 4; r++) A.LP.books(c, PL, t, 672, 54, r, { fill: Math.max(0, Math.min(9, er - r * 9)) }, 900 + r, true, null); px(734, FL - 26, 40, 5, '#8a5e34'); px(738, FL - 21, 5, 21, '#5a3a1e'); px(765, FL - 21, 5, 21, '#5a3a1e'); px(744, FL - 32, 18, 6, '#efe6d8');
-      var o = act(); if (o) frameBox(o, t); sage.x = -999; var LT = C.main.reduce(function (a, z) { return a + (lights.n ? lights.n[z] || 0 : F.lights(z)); }, 0); dim(.42 * (1 - LT / (C.main.length * 10))); themeTint(); themeFx(t); lights(t, 40, w - 80, C.main); body(t);
+      var o = act(); if (o) frameBox(o, t); sage.x = -999; var LT = C.main.reduce(function (a, z) { return a + lvl(z); }, 0); dim(.42 * (1 - LT / (C.main.length * 10))); themeTint(); themeFx(t); C.main.forEach(function (z, i) { spirit(t, dt, z, !home(z), X[i], 40, w - 40, null); }); body(t);
     };
     sc.enter = function () { var o = near(); if (o) goSpot(o); }; st.room.sc = 'hall';
   };
@@ -482,7 +524,7 @@
   R.lecture = function (q) { var k = C.src(ls && sc && sc.klass ? ls.s : st.room.cur, q), x = ls && ls.S.it[ls.S.i]; if (!k || !k.t.secs) return U.toast('Лекции по этой теме нет'); if (ls && live()) return; if (x && x.a == null && x.g == null) { x.peek = 1; C.save(); } if (k.i < 0) k.i = 0; var fr = LES.frag(st.room.cur, q); G.book(st.room.cur, k.t.n, k.i, { mark: fr ? fr.best : '' }); };
 
   /* ---------- тихие реплики: сказал и убрал ---------- */
-  var SAYS = ['Хорошо тут, тихо.', 'Люблю запах старых книг.', 'Видишь огоньки? Это то, что ты уже выучил.', 'Я однажды заблудился между шкафами на два дня.', 'Говорят, по ночам книги шепчутся.', 'Не спеши.', 'Мой колпак мне велик, но я привык.', 'Когда-то я тоже сдавал экзамены. Страшно было.', 'Ошибки — это просто следы пути.', 'Чай бы сейчас.', 'Смотри, пыль в луче света.', 'Эту плиту кладут уже триста лет.', 'Хорошая погода для прогулки.', 'Кто-то опять переставил шкафы.', 'Знание легче носить, чем рюкзак.', 'Раз, два, три… сбился со счёта книг.', 'Ты сегодня бодрый.', 'Молчу, молчу.', 'Мне нравится, как ты ходишь.', 'У каждой книги свой характер.', 'Забыл, зачем сюда шёл. Бывает.', 'Если прислушаться, слышно дождь.', 'Меч у тебя красивый. Зачем он в библиотеке?', 'Сократ тоже много гулял.', 'Кто-то опять оставил свечу у Аристотеля.', 'Хочешь помолчим вместе?', 'Где-то тут я уронил очки.', 'Звёзды сегодня яркие.', 'Маленький шаг тоже шаг.', 'Не все, кто бродит, заблудились.', 'Обожаю пятницы. Сегодня пятница?', 'Даже я не прочитал всё.'], bag = [];
+  var SAYS = ['Хорошо тут, тихо.', 'Люблю запах старых книг.', 'Видишь огонёк? Он растёт, когда ты учишь.', 'Я однажды заблудился между шкафами на два дня.', 'Говорят, по ночам книги шепчутся.', 'Не спеши.', 'Мой колпак мне велик, но я привык.', 'Когда-то я тоже сдавал экзамены. Страшно было.', 'Ошибки — это просто следы пути.', 'Чай бы сейчас.', 'Смотри, пыль в луче света.', 'Эту плиту кладут уже триста лет.', 'Хорошая погода для прогулки.', 'Кто-то опять переставил шкафы.', 'Знание легче носить, чем рюкзак.', 'Раз, два, три… сбился со счёта книг.', 'Ты сегодня бодрый.', 'Молчу, молчу.', 'Мне нравится, как ты ходишь.', 'У каждой книги свой характер.', 'Забыл, зачем сюда шёл. Бывает.', 'Если прислушаться, слышно дождь.', 'Меч у тебя красивый. Зачем он в библиотеке?', 'Сократ тоже много гулял.', 'Кто-то опять оставил свечу у Аристотеля.', 'Хочешь помолчим вместе?', 'Где-то тут я уронил очки.', 'Звёзды сегодня яркие.', 'Маленький шаг тоже шаг.', 'Не все, кто бродит, заблудились.', 'Обожаю пятницы. Сегодня пятница?', 'Даже я не прочитал всё.'], bag = [];
   var SUBS = {
     phil: ['Сократ говорил: я знаю, что ничего не знаю. Но к экзамену лучше знать.', 'Платон бы сказал, что эти книги — лишь тени идей.', 'Декарт сомневался во всём. Кроме того, что ты сдашь.', 'Тут каждая полка спорит с соседней.', 'Кант вставал в одно и то же время. Мне бы так.', 'Бытие, сознание, познание… Всё на этих полках.', 'Философия начинается с удивления. Удивляйся смелее.', 'Аристотель любил порядок. Поэтому книги по темам.', 'Если не понял ответ — это тоже начало философии.', 'Гераклит прав: в одну библиотеку нельзя войти дважды.'],
     cpp: ['Точка с запятой — моя любимая буква.', 'Где-то здесь потерялась фигурная скобка.', 'Указатель на книгу — не сама книга, помни.', 'Тут тихо, как в программе без вывода.', 'Компилятор строже меня, не бойся.', 'Индексы начинаются с нуля. Полки тоже.', 'int, double, char… у каждой книги свой тип.', 'Цикл while: пока не выучишь — повторяем.', 'Деструктор приберёт за тобой. Я — нет.', 'Каждый класс — это чертёж, а объект — дом по нему.'],

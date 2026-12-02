@@ -56,6 +56,6 @@
   L.end = function (S) {
     if (S.les && !S.cnt) { S.cnt = 1; st.lessons = (st.lessons || 0) + 1; C.save(); }
     var s = st.room.cur, M = st.litm = st.litm || {}, was = M[s] || 0, now = F.lights(s); M[s] = now; C.save();
-    return now > was ? 'В библиотеке зажёгся новый огонёк. Теперь их ' + now + '.' : now < was ? 'Много ошибок, один огонёк погас. Вернуть: ' + U.plural(F.toLight(s), 'книга', 'книги', 'книг') + '.' : now < 10 ? 'До нового огонька: ' + U.plural(F.toLight(s), 'книга', 'книги', 'книг') + '.' : 'Все десять огоньков горят.';
+    return now > was ? 'Огонёк вырос! Теперь он — ' + G.stage(now) + '.' : now < was ? 'Много ошибок, огонёк ослаб до стадии «' + G.stage(now) + '». Вернуть: ' + U.plural(F.toLight(s), 'книга', 'книги', 'книг') + '.' : now < 10 ? 'Огонёк — ' + G.stage(now) + '. До роста: ' + U.plural(F.toLight(s), 'книга', 'книги', 'книг') + '.' : 'Огонёк вырос полностью: Звезда знаний.';
   };
 })();

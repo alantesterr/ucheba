@@ -261,8 +261,8 @@
   /* репетиторы из картинок: маг и волшебница (Calciumtrice, CC BY 3.0), мудрец (Purple Mage, Foozle, CC0),
      и девушки из конструктора GandalfHardcore (собираются в game/people.js) */
   var SP = {
-    wizf: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [5, 10], walk: [7, 10], talk: [6, 10], reach: [8, 10], foot: 31, cx: 15, h: 31 },
-    wizm: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [0, 10], walk: [2, 10], talk: [1, 10], reach: [3, 10], foot: 31, cx: 15, h: 31 },
+    wizf: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [5, 10], walk: [7, 10], talk: [6, 10], reach: [8, 10], foot: 31, cx: 15, h: 31, left: 1 },
+    wizm: { src: 'game/people/extra/wizard.png', fw: 32, fh: 32, idle: [0, 10], walk: [2, 10], talk: [1, 10], reach: [3, 10], foot: 31, cx: 15, h: 31, left: 1 },
     sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
   };
   var IM = {}; function im(f) { if (!IM[f]) { IM[f] = new Image(); IM[f].src = f; } return IM[f]; }
@@ -288,9 +288,10 @@
     c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
     c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 6 * s, foot - s * .6, 12 * s, s * 1.2);
     if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : 160)) % n;
-      if (img.complete && img.naturalWidth) c.drawImage(img, f * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); hy = foot - H * .55; }
+      if (d.left) { c.translate(x * 2, 0); c.scale(-1, 1); } if (img.complete && img.naturalWidth) c.drawImage(img, f * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); hy = foot - H * .55; }
     else if (PPT[k]) { var sh = ppSheet(k), sc2 = H / 42, row = act === 'walk' ? 1 : act === 'reach' ? 5 : 0, nn = row === 1 ? 8 : row === 5 ? 6 : 5, ff = Math.floor(t / (row === 1 ? (o.run ? 75 : 100) : row === 5 ? 120 : 200)) % nn;
-      if (sh) c.drawImage(sh, ff * 80, row * 64, 80, 64, x - 40 * sc2, foot - 63 * sc2 - sc2, 80 * sc2, 64 * sc2); hy = foot - H * .55; }
+      c.translate(x * 2, 0); c.scale(-1, 1); if (sh) c.drawImage(sh, ff * 80, row * 64, 80, 64, x - 40 * sc2, foot - 63 * sc2 - sc2, 80 * sc2, 64 * sc2); hy = foot - H * .55; }
+    c.restore(); c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
     if (o.carry) book(c, x + 3 * s, foot - H * .5, s * .8, o.read ? '#5DCAA5' : o.carry);
     c.restore();
     var hx = x + (flip ? -1 : 1) * 6 * s; if (o.reach > .3) hy = foot - H * .95;

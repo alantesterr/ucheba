@@ -38,8 +38,8 @@
   /* готовые персонажи: лист, размер кадра, строки ходьбы и стояния, ноги, центр, масштаб, куда смотрят */
   P.X = {
     yuki: { n: 'Юки', sex: 'f', walk: ['extra/yuki-walk.png', 32, 32, 0, 4], idle: ['extra/yuki-walk.png', 32, 32, 0, 1], foot: 31, cx: 16, h: 27, face: 1, sp: 150 },
-    sgirl: { n: 'Альтушка', sex: 'f', walk: ['extra/sgirl-walk.png', 150, 85, 0, 8], idle: ['extra/sgirl-idle.png', 150, 85, 0, 8], foot: 79, cx: 72, h: 52, face: 1, sp: 110 },
-    sphone: { n: 'Альтушка с телефоном', sex: 'f', walk: ['extra/sgirl-phone.png', 150, 85, 0, 8], idle: ['extra/sgirl-idle.png', 150, 85, 0, 8], foot: 79, cx: 72, h: 52, face: 1, sp: 120 },
+    sgirl: { n: 'Альтушка', sex: 'f', walk: ['extra/sgirl-walk.png', 150, 85, 0, 8], idle: ['extra/sgirl-idle.png', 150, 85, 0, 8], foot: 79, cx: 72, h: 52, face: -1, sp: 110 },
+    sphone: { n: 'Альтушка с телефоном', sex: 'f', walk: ['extra/sgirl-phone.png', 150, 85, 0, 8], idle: ['extra/sgirl-idle.png', 150, 85, 0, 8], foot: 79, cx: 72, h: 52, face: -1, sp: 120 },
     pboy: { n: 'Парень в куртке', sex: 'm', walk: ['extra/pboy-walk.png', 32, 64, 0, 5], idle: ['extra/pboy-idle.png', 32, 64, 0, 4], foot: 62, cx: 16, h: 53, face: -1, sp: 130 },
     cboy: { n: 'Парень в плаще', sex: 'm', walk: ['extra/cboy.png', 80, 160, 1, 5], idle: ['extra/cboy.png', 80, 160, 0, 3], foot: 158, cx: 44, h: 98, face: 1, sp: 120 }
   };
@@ -51,6 +51,6 @@
   };
   P.drawPP = function (c, sheet, t, mv, foot, H) {
     if (!sheet) return; var s = H / 42, row = mv ? 1 : 0, n = mv ? 8 : 5, f = Math.floor(t / (mv ? 95 : 190)) % n;
-    c.drawImage(sheet, f * 80, row * 64, 80, 64, -40 * s, foot - 63 * s - s, 80 * s, 64 * s);
+    c.save(); c.scale(-1, 1); c.drawImage(sheet, f * 80, row * 64, 80, 64, -40 * s, foot - 63 * s - s, 80 * s, 64 * s); c.restore();
   };
 })();

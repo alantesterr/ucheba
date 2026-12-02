@@ -1,7 +1,7 @@
 import re,json
 def syllabus(txt):
     txt=txt.replace('\r','')
-    txt=txt.split('Список вопросов для подгтовки')[0]
+    full=txt; txt=txt.split('Список вопросов для подгтовки')[0]
     L=txt.split('\n')
     def join(lines):
         out=[];cur=''
@@ -38,4 +38,12 @@ def syllabus(txt):
             t['lab']={'t':field(body,'',' Цель:'),'goal':field(body,'Цель:','Основная активность'),'act':field(body,'Основная активность студентов:')}
         else:
             t['sro']={'task':field(body,'Задания для СРО:','Форма отчётности:'),'form':field(body,'Форма отчётности:')}
+    ex=full.split('Список вопросов для подгтовки',1)
+    if len(ex)>1:
+        part=ex[1].split('Литература')[0]; cur=None
+        for l in part.split('\n'):
+            l=l.strip(); m=re.match(r'^Тема (\d+)\.',l); q=re.match(r'^(\d+)\. (.+)',l)
+            if m: cur=S.setdefault(int(m.group(1)),{'n':int(m.group(1))}); cur['qs']=[]
+            elif cur is not None and q: cur['qs'].append(q.group(2))
+            elif cur is not None and l and cur['qs']: cur['qs'][-1]+=' '+l
     return [S[k] for k in sorted(S)]

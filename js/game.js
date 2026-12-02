@@ -27,7 +27,7 @@
   function body(t) { if (sc.combo > 2 && !calm) { var R = 22 + Math.min(sc.combo, 12) * 1.5 + Math.sin(t / 120) * 2, g = c.createRadialGradient(hero.x, FOOT - 30, 4, hero.x, FOOT - 30, R); g.addColorStop(0, 'rgba(250,199,117,.5)'); g.addColorStop(1, 'rgba(250,199,117,0)'); c.fillStyle = g; c.fillRect(hero.x - R, FOOT - 30 - R, R * 2, R * 2); } c.save(); c.translate(hero.x, 0); if (hero.dir < 0) c.scale(-1, 1); A.drawHero(c, hero.mv ? 'walk' : 'idle', hero.mv ? t / 100 : t / 600, 0, FOOT, 1.5); c.restore(); }
   var TUT = { phil: 'wizzard_m', cpp: 'elf_m', ict: 'dwarf_f', arch: 'knight_m', io: 'wizzard_f' };
   function tutS() { return (sc && sc.name) || (ls && ls.s) || st.room.cur; }
-  function wiz(t, x, s, talk) { var y = FOOT - 27 * s + (talk ? Math.sin(t / 90) * 1 : 0); px(x - 9, FOOT - 2, 18, 3, 'rgba(0,0,0,.3)'); if (window.drawTutor && drawTutor(c, tutS(), t, x, FOOT + s + (talk ? Math.sin(t / 90) * 1 : 0), s, hero.x < x, talk)) return; A.tile(c, (TUT[tutS()] || 'wizzard_m') + '_idle_anim_f' + Math.floor(t / 180) % 4, x - 8 * s, y, s, hero.x < x); }
+  function wiz(t, x, s, talk, o) { var y = FOOT - 27 * s + (talk ? Math.sin(t / 90) * 1 : 0); o = o || {}; if (window.drawTutor && window.TUTORS[tutS()]) { if (talk && !o.walk && !o.run && !o.reach && !o.carry && !o.wave) { o.reach = .22 + .12 * Math.sin(t / 260); } o.talk = talk; var hp = drawTutor(c, tutS(), t, x, FOOT + s, s, o.fl != null ? o.fl : hero.x < x, o); sage.hx = hp.x; sage.hy = hp.y; return; } px(x - 9, FOOT - 2, 18, 3, 'rgba(0,0,0,.3)'); A.tile(c, (TUT[tutS()] || 'wizzard_m') + '_idle_anim_f' + Math.floor(t / 180) % 4, x - 8 * s, y, s, hero.x < x); }
   /* огоньки знаний: один за каждые 10% базы, летают по комнате; последний — ярче */
   var LC = { phil: '255,207,106', cpp: '93,202,165', ict: '237,147,177', arch: '133,183,235', io: '159,225,203' };
   function lights(t, x0, w, ss) {
@@ -193,7 +193,7 @@
   function ease(k) { k = Math.max(0, Math.min(1, k)); return k * k * k * (k * (6 * k - 15) + 10); }
   /* z = 0 в руках, 1 на полке; сначала книга выдвигается из ряда, потом плавно летит по дуге */
   function flyBook(b, z, col, t) {
-    var e = ease(z), hx = sage.x + 12, hy = FOOT - 34 + Math.sin(t / 420) * 1.5, x = hx + (b.x - hx) * e, y = hy + (b.y - b.h - hy) * e - Math.sin(e * Math.PI) * 14;
+    var e = ease(z), hx = sage.hx || sage.x + 12, hy = sage.hy || FOOT - 34, x = hx + (b.x - hx) * e, y = hy + (b.y - b.h - hy) * e - Math.sin(e * Math.PI) * 14;
     var m = 1 + .35 * (1 - e), w = 5 * m, h = b.h * m; c.fillStyle = 'rgba(255,241,184,.16)'; c.fillRect(x - 5, y - 5, w + 10, h + 10); c.fillStyle = 'rgba(255,241,184,.75)'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.fillStyle = col; c.fillRect(x, y, w, h); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y, w, 1); if (b.near) { c.fillStyle = '#FAC775'; c.fillRect(x, y + 2, w, 3); }
   }
   function glow(b, t, col) { var a = .45 + .4 * Math.sin(t / 260); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = 1.5; c.strokeRect(b.x - 2, b.y - b.h - 2, 9, b.h + 4); c.globalAlpha = 1; var y = b.y - b.h - 12 + Math.sin(t / 260) * 2; px(b.x + 1, y, 3, 4, col); px(b.x, y + 4, 5, 1, col); }
@@ -202,18 +202,19 @@
     if (T.e == null) T.e = 0; T.e += Math.min(dt, 100) * (st.set.tw || 1); var e = T.e, next = function (ph) { T.ph = ph; T.e = 0; }; if (typing()) T.q = t;
     if (T.ph === 'put') {
       var b = T.put, o0 = T.old ? COL[T.old] : '#a08c6c';
-      if (e < 3700) flyBook(b, (e - 1100) / 2600, o0, t);
+      T.o = { fl: b.x < sage.x - 2 }; if (e < 1100) T.o.carry = o0; else T.o.reach = Math.max(0, Math.min(1, (e - 1100) / 500, (4300 - e) / 500));
+      if (e < 1100) ; else if (e < 3700) flyBook(b, (e - 1100) / 2600, o0, t);
       else if (e < 5300) { var f = ease((e - 3800) / 1400), h2 = Math.round(b.h * f); if (!T.say1) { T.say1 = 1; snd.book(); say(esc(T.line)); } px(b.x - 1, b.y - b.h - 1, 7, b.h + 2, 'rgba(255,241,184,.6)'); px(b.x, b.y - b.h, 5, b.h, o0); px(b.x, b.y - h2, 5, h2, COL[b.s]); if (f > 0 && f < 1) px(b.x - 2, b.y - h2 - 1, 9, 2, '#fff1b8'); if (b.near) px(b.x, b.y - b.h + 2, 5, 3, '#FAC775'); }
       else { if (b.hide) { b.hide = 0; spark(b.x + 2, b.y - b.h / 2, 10, COL[b.s]); } glow(b, t, COL[b.s]); }
       if (e > 7000 && t - (T.q || 0) > 1100) { if (!T.b) return tripEnd(); next('go'); tripSay(T); }
     } else if (T.ph === 'go') {
       if (T.x0 == null) { T.x0 = sage.x; T.d = Math.max(900, Math.abs(T.b.x - 6 - sage.x) * 7); if (T.d > 4200) T.d = 4200; }
-      k = (e - 700) / T.d; sage.x = T.x0 + (T.b.x - 6 - T.x0) * (k <= 0 ? 0 : k >= 1 ? 1 : .5 - Math.cos(k * Math.PI) / 2); run = k > 0 && k < 1; if (run && t - lastStep > 260) { lastStep = t; snd.step(); } glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775');
+      k = (e - 700) / T.d; T.o = k > 0 && k < 1 ? { run: T.d > 1600 ? 1 : 0, walk: 1, fl: T.b.x - 6 < T.x0 } : { fl: false }; sage.x = T.x0 + (T.b.x - 6 - T.x0) * (k <= 0 ? 0 : k >= 1 ? 1 : .5 - Math.cos(k * Math.PI) / 2); run = k > 0 && k < 1; if (run && t - lastStep > 260) { lastStep = t; snd.step(); } glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775');
       if (k >= 1 && t - (T.q || 0) > 500) next('look');
-    } else if (T.ph === 'look') { glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775'); if (e > 1100) { snd.book(); T.b.hide = 1; next('take'); } }
-    else { flyBook(T.b, 1 - (e - 350) / 2700, col, t); if (e > 3050 + 1300 && t - (T.q || 0) > 900) { T.fd = (T.fd || 0) + Math.min(dt, 100); if (T.fd > 420) return tripEnd(); } }
+    } else if (T.ph === 'look') { glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775'); T.o = { reach: Math.min(1, e / 700), fl: false }; if (e > 1100) { snd.book(); T.b.hide = 1; next('take'); } }
+    else { var zt = 1 - (e - 350) / 2700; if (zt > 0) { flyBook(T.b, zt, col, t); T.o = { reach: Math.min(1, .4 + zt), fl: false }; } else T.o = { carry: col }; if (e > 3050 + 1300 && t - (T.q || 0) > 900) { T.fd = (T.fd || 0) + Math.min(dt, 100); if (T.fd > 420) return tripEnd(); } }
     to = Math.max(20, Math.min(sc.w - 20, sage.x - 40)); v = to - hero.x; var mx = dt * .3, st1 = Math.max(-mx, Math.min(mx, v * Math.min(1, dt * .006))); hero.x += st1; hero.mv = Math.abs(v) > 4; hero.dir = hero.mv && v < 0 ? -1 : 1;
-    c.save(); if (run) c.translate(0, -Math.abs(Math.sin(t / 150)) * 2); wiz(t, sage.x, 1.8, typing()); c.restore(); body(t); speak(sage.x, 190); if (T.fd) dim(.8 * Math.min(1, T.fd / 420));
+    wiz(t, sage.x, 1.8, typing(), T.o); body(t); speak(sage.x, 190); if (T.fd) dim(.8 * Math.min(1, T.fd / 420));
   }
   function tripSay(T) { var b = T.b, z = b.s; if (T.fake) return say(esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + '. ') + 'Тут открытый вопрос: ответь своими словами.'); say(T.same ? 'А вот похожая. Стоит рядом, не перепутай.' : esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + '. ') + (z === 1 ? 'Красная, тут ты ошибался.' : z === 2 ? 'Жёлтая, закрепим.' : z === 3 ? (b.dust ? 'Зелёная, но запылилась. Проверим.' : 'Зелёная, проверим память.') : 'Эту ты ещё не открывал.')); }
 
@@ -244,12 +245,26 @@
       px(xe - 34, FL - 88, 84, 88, '#1c0f12'); A.tile(c, 'doors_leaf_closed', xe - 24, FL - 64, 2); c.fillStyle = 'rgba(226,75,74,' + (.1 + .06 * Math.sin(t / 400)).toFixed(2) + ')'; c.fillRect(xe - 24, FL - 64, 64, 64);
       dim(.34 * (1 - P / 100)); 
       if (sc.tr) { tc.hidden = true; themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); return tripTick(t, dt); }
-      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing()); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(60, Math.min(w - 60, sage.x))) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 58) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
+      var o = act(); if (o) frameBox(o, t); if (!sc.fol && Math.abs(hero.x - sc.post) > 170) sc.fol = 1; var ox = sage.x; sage.x += ((sc.fol ? hero.x + (hero.dir > 0 ? -34 : 34) : sc.post) - sage.x) * Math.min(1, dt * .004); themeTint(); themeFx(t); lights(t, 60, w - 120, [s]); wiz(t, Math.max(12, Math.min(w - 12, sage.x)), 1.8, typing(), life(t, sage.x - ox, dt)); body(t); guide(t); tc.hidden = false; tc.style.left = 'calc(' + Math.round(Math.max(60, Math.min(w - 60, sage.x))) + 'px*var(--k))'; tc.style.top = 'calc(' + (FOOT - 58) + 'px*var(--k))'; (st.room.hx = st.room.hx || {})[s] = Math.round(hero.x);
     };
     var todo = C.plan().b.filter(function (b) { return b.s === s && !b.opt; }), td = todo.filter(F.bdone).length;
     sc.enter = function () { if (sc.offer) return take(); startWalk(s); }; st.room.sc = 'f/' + s;
     C.save();
   };
+  /* живой репетитор: шаги, приветствие рукой, а когда стоит без дела — оглядывается, читает, потягивается */
+  function life(t, dx, dt) {
+    var L = sage.life = sage.life || { next: t + 6000, k: null, end: 0 }, sp = Math.abs(dx) / Math.max(1, dt);
+    if (sp > .02) { L.k = null; L.next = t + 5000 + Math.random() * 5000; return { walk: 1, run: sp > .16 ? 1 : 0, fl: dx < 0 }; }
+    if (sc.offer && typing()) return { wave: 1 };
+    if (typing() || sc.offer) { L.k = null; return {}; }
+    if (L.k && t > L.end) { L.k = null; L.next = t + 7000 + Math.random() * 8000; }
+    if (!L.k && t > L.next) { var r = Math.random(); L.k = r < .35 ? 'look' : r < .7 ? 'read' : r < .9 ? 'stretch' : 'wave'; L.end = t + { look: 1800, read: 6000, stretch: 1500, wave: 1600 }[L.k]; L.t0 = t; }
+    if (L.k === 'look') return { fl: !(hero.x < sage.x) };
+    if (L.k === 'read') return { read: 1, carry: (A.LIBPAL[sc.name] || {}).accent || '#8a6d4b' };
+    if (L.k === 'stretch') { var z = (t - L.t0) / 1500; return { reach: Math.sin(Math.min(1, z) * Math.PI), both: 1 }; }
+    if (L.k === 'wave') return { wave: 1 };
+    return {};
+  }
   function altar(x, t, PL) {
     px(x - 13, FL - 30, 26, 30, '#4d4858'); px(x - 13, FL - 30, 26, 2, '#6a6478'); px(x - 17, FL - 6, 34, 6, '#3d3946'); px(x - 18, FL - 36, 36, 7, '#6a6478'); px(x - 18, FL - 36, 36, 1, '#8b85a0');
     for (var i = 0; i < 3; i++) px(x - 8 + i * 7, FL - 24, 3, 14, 'rgba(0,0,0,.25)');

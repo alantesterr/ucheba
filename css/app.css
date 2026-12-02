@@ -278,3 +278,14 @@ body.mob.game #gu:has(.bd) .bub{max-height:calc(38vh - 128px)}
 body.touch:not(.mob) .pad{display:flex;position:fixed;left:8px;right:8px;bottom:6px;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:4}
 body.touch:not(.mob) .pad button{pointer-events:auto;min-width:54px;min-height:44px;border:1px solid #6b4526;background:#2a1d12cc;color:#fff3d6;border-radius:12px;font:600 15px "Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none}
 body.touch:not(.mob) .pad [data-pe]{visibility:hidden}
+/* v62: мой герой и обучение */
+.me{display:flex;gap:16px;align-items:flex-start}.mev{flex:0 0 140px;text-align:center;position:sticky;top:0}.mev canvas{width:120px;height:150px;image-rendering:pixelated;background:radial-gradient(#ffffff14,#0000);border-radius:12px}
+.mes{flex:1;min-width:0;max-height:60vh;overflow:auto;padding-right:4px}.mes p{margin:10px 0 6px}
+.mec{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}.mec button{border:2px solid #0000;background:#00000026;border-radius:10px;padding:4px 2px;color:inherit;font-size:11px;cursor:pointer}.mec button.on{border-color:#FAC775;background:#FAC77522}.mec canvas{width:44px;height:64px;image-rendering:pixelated;display:block;margin:0 auto}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid #0006;cursor:pointer;background:conic-gradient(#E24B4A,#EF9F27,#5DCAA5,#85B7EB,#AFA9EC,#E24B4A)}.sw.on{outline:3px solid #FAC775;outline-offset:2px}
+.men{width:100%;max-width:280px;padding:8px 10px;border-radius:8px;border:1px solid #6b4526;background:#00000033;color:inherit;font-size:16px}
+.mbt{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.tour{max-width:520px;font-size:16px;line-height:1.45}.bkls{display:flex;flex-direction:column;gap:6px;margin:8px 0}.bkl{display:flex;align-items:center;gap:10px}.bkl i{flex:0 0 12px;height:30px;border-radius:2px;box-shadow:inset -2px 0 #0004}
+body.mob .me{flex-direction:column;align-items:center}body.mob .mev{position:static;flex:none}body.mob .mes{max-height:none}
+
+dialog.tourd{width:min(580px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)}

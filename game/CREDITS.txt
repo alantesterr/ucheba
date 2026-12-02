@@ -1,3 +1,5 @@
 Плитки: 16x16 DungeonTileset II, 0x72, CC0.
 Коты: Pet Cats Pack, Luiz Melo, CC0.
 Герой, библиотеки и шкафы: нарисованы для своей игры «Подземелье».
+Персонажи на выбор героя: из того же набора 0x72 DungeonTileset II (CC0).
+Репетиторы и свой герой: нарисованы кодом (game/tutors.js, game/art.js).

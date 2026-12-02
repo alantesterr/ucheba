@@ -57,6 +57,17 @@
 
   /* ---------- ГЕРОЙ: пиксельный парень в бирюзовом плаще ---------- */
   var HW = 48, HH = 44, HX = 18;   /* холст кадра; HX — центр тела, ноги внизу */
+  var LOOK = { hair: 'spiky', item: 'sword' };
+  function sh(c, k) { var n = parseInt(c.slice(1), 16), f = function (v) { return Math.max(0, Math.min(255, Math.round(v * k))); }; return '#' + [f(n >> 16), f(n >> 8 & 255), f(n & 255)].map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  /* свой герой: o = { hair: стиль, item: в руке, col: { hair, skin, coat, shirt, pants } } */
+  A.setLook = function (o) {
+    o = o || {}; var C2 = o.col || {}; LOOK.hair = o.hair || 'spiky'; LOOK.item = o.item || 'sword';
+    if (C2.hair) { PAL.hair = C2.hair; PAL.hairL = sh(C2.hair, 1.6); } if (C2.skin) { PAL.skin = C2.skin; PAL.skinS = sh(C2.skin, .85); }
+    if (C2.coat) { PAL.coat = C2.coat; PAL.coatD = sh(C2.coat, .68); PAL.coatL = sh(C2.coat, 1.45); } if (C2.shirt) { PAL.shirt = C2.shirt; PAL.shirtD = sh(C2.shirt, .7); }
+    if (C2.pants) { PAL.pants = C2.pants; PAL.pantsD = sh(C2.pants, .72); }
+    buildHero();
+  };
+  A.heroPAL = PAL;
   var PAL = { o: '#120e18', hair: '#1f1d2b', hairL: '#3a3852', skin: '#f2c4a0', skinS: '#d4977a', eye: '#14101c',
     coat: '#13807a', coatD: '#0b5752', coatL: '#2fb3a8', shirt: '#b23a40', shirtD: '#7e2530', pants: '#2b2a38', pantsD: '#1d1c27', boot: '#17141f',
     blade: '#e6e9f2', bladeD: '#9aa0b4', hilt: '#c8922a', guard: '#ffd25a' };
@@ -88,10 +99,23 @@
     /* глаз и рот (смотрит вправо) */
     px(c, X + 4, hy + 6, 1, 2, PAL.eye); px(c, X + 4, hy + 10, 2, 1, PAL.skinS);
     /* волосы: острые пряди */
-    px(c, X - 4, hy, 11, 5, PAL.hair); px(c, X - 5, hy + 2, 3, 9, PAL.hair); px(c, X + 5, hy + 3, 3, 3, PAL.hair);
-    px(c, X - 1, hy - 2, 2, 2, PAL.hair); px(c, X + 2, hy - 3, 2, 3, PAL.hair); px(c, X + 5, hy - 1, 2, 2, PAL.hair); px(c, X - 4, hy - 1, 2, 2, PAL.hair);
-    px(c, X + 6, hy + 5, 2, 3, PAL.hair); px(c, X + 2, hy + 4, 2, 2, PAL.hair);
-    px(c, X, hy + 1, 4, 1, PAL.hairL); px(c, X - 3, hy + 2, 2, 1, PAL.hairL);
+    var hs = LOOK.hair;
+    if (hs === 'spiky') {
+      px(c, X - 4, hy, 11, 5, PAL.hair); px(c, X - 5, hy + 2, 3, 9, PAL.hair); px(c, X + 5, hy + 3, 3, 3, PAL.hair);
+      px(c, X - 1, hy - 2, 2, 2, PAL.hair); px(c, X + 2, hy - 3, 2, 3, PAL.hair); px(c, X + 5, hy - 1, 2, 2, PAL.hair); px(c, X - 4, hy - 1, 2, 2, PAL.hair);
+      px(c, X + 6, hy + 5, 2, 3, PAL.hair); px(c, X + 2, hy + 4, 2, 2, PAL.hair);
+      px(c, X, hy + 1, 4, 1, PAL.hairL); px(c, X - 3, hy + 2, 2, 1, PAL.hairL);
+    } else if (hs === 'short') {
+      px(c, X - 4, hy + 1, 11, 4, PAL.hair); px(c, X - 4, hy + 3, 3, 5, PAL.hair); px(c, X + 4, hy + 3, 3, 2, PAL.hair); px(c, X - 1, hy + 1, 5, 1, PAL.hairL);
+    } else if (hs === 'long') {
+      px(c, X - 4, hy, 11, 5, PAL.hair); px(c, X - 6, hy + 2, 4, 18, PAL.hair); px(c, X + 5, hy + 3, 3, 4, PAL.hair); px(c, X - 5, hy + 18, 3, 3, PAL.hair); px(c, X - 1, hy + 1, 5, 1, PAL.hairL); px(c, X - 5, hy + 4, 1, 10, PAL.hairL);
+    } else if (hs === 'bun') {
+      px(c, X - 4, hy + 1, 11, 4, PAL.hair); px(c, X - 5, hy + 3, 3, 6, PAL.hair); px(c, X - 4, hy - 4, 6, 5, PAL.hair); px(c, X - 3, hy - 3, 3, 1, PAL.hairL); px(c, X + 4, hy + 3, 3, 2, PAL.hair);
+    } else if (hs === 'hood') {
+      px(c, X - 5, hy - 1, 13, 5, PAL.coatD); px(c, X - 6, hy + 2, 4, 12, PAL.coatD); px(c, X + 6, hy + 2, 2, 6, PAL.coatD); px(c, X - 3, hy, 8, 1, PAL.coatL);
+    } else if (hs === 'curly') {
+      for (var ci = 0; ci < 7; ci++) px(c, X - 5 + ci * 2, hy - 1 + (ci % 2), 3, 4, PAL.hair); px(c, X - 6, hy + 2, 3, 7, PAL.hair); px(c, X + 5, hy + 2, 3, 4, PAL.hair); px(c, X - 2, hy, 2, 1, PAL.hairL); px(c, X + 2, hy + 1, 2, 1, PAL.hairL);
+    }
     /* рука + меч */
     var sx = X + 4, sy = 19 + b, hx, hyy, tx, ty;
     if (pose.arm === 'up') { hx = X + 2; hyy = 12 + b; tx = X - 8; ty = -2 + b; }
@@ -100,8 +124,12 @@
     else if (pose.arm === 'hurt') { hx = X + 3; hyy = 26 + b; tx = X + 12; ty = 36 + b; }
     else { hx = X + 6; hyy = 26 + b; tx = X + 15; ty = 36 + b; }
     line(c, sx, sy, hx, hyy, PAL.coat, 3); line(c, sx + 1, sy, hx, hyy, PAL.coatL, 1);
-    line(c, hx, hyy, tx, ty, PAL.blade, 2); line(c, hx + 1, hyy + 1, tx, ty, PAL.bladeD, 1);
-    px(c, hx - 1, hyy - 1, 3, 3, PAL.guard); px(c, hx, hyy, 2, 2, PAL.skin);
+    var it = LOOK.item;
+    if (it === 'sword') { line(c, hx, hyy, tx, ty, PAL.blade, 2); line(c, hx + 1, hyy + 1, tx, ty, PAL.bladeD, 1); px(c, hx - 1, hyy - 1, 3, 3, PAL.guard); }
+    else if (it === 'book') { px(c, hx - 1, hyy - 3, 7, 9, '#7a2f2f'); px(c, hx, hyy - 2, 5, 7, '#a33b3b'); px(c, hx + 5, hyy - 2, 1, 7, '#efe6d8'); px(c, hx + 1, hyy, 3, 1, '#e0a92e'); }
+    else if (it === 'staff') { line(c, hx, hyy + 12, hx + 2, hyy - 14, '#7a4a2a', 2); px(c, hx, hyy - 18, 5, 5, '#85B7EB'); px(c, hx + 1, hyy - 17, 2, 2, '#e8f4ff'); }
+    else if (it === 'pen') { line(c, hx, hyy, hx + 5, hyy - 7, '#2b3442', 2); px(c, hx + 5, hyy - 8, 2, 2, '#e0a92e'); }
+    px(c, hx, hyy, 2, 2, PAL.skin);
   }
   function outline(cv) {
     var c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, w = cv.width, h = cv.height;

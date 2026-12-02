@@ -24,7 +24,7 @@
   N.hue = function () { var x = it(st.cloak); return x ? x[3] : 0; };
   /* перекрасить только плащ: бирюзовые точки героя */
   var base = null;
-  N.paint = function () {
+  N.paint = function () { if (C.st.me) return;
     var H = window.DA.hero, h = N.hue(); if (!H) return; if (!base) { base = {}; Object.keys(H).forEach(function (k) { base[k] = H[k].slice(); }); }
     Object.keys(base).forEach(function (k) { H[k] = base[k].map(function (cv) {
       if (!h) return cv; var n = document.createElement('canvas'), c, d, i; n.width = cv.width; n.height = cv.height; c = n.getContext('2d'); c.drawImage(cv, 0, 0); d = c.getImageData(0, 0, n.width, n.height);

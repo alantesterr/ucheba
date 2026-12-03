@@ -134,21 +134,11 @@
     }
     C.save(); return out;
   };
+  /* обычный выбор — «удача» (F.luck); перед экзаменом (фаза повторения) — всё непройденное блоками */
   F.smart = function (s, n) {
-    var a = F.pool(s), now = Date.now(), sh = C.shuf(a), c = function (q) { return st.c[q.id]; }, rp = F.rep(s);
-    var err = sh.filter(function (q) { var z = c(q); return z && z.err && now - z.seen > 36e5 * (1 + 3 * (z.fk || 0)); }).sort(function (x, y) { return c(x).seen - c(y).seen; });
-    var due = sh.filter(function (q) { var z = c(q); return z && !z.err && (z.due <= now && now - z.seen > 18e5 || now - z.seen > 5 * 864e5); }).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; });
+    var c = function (q) { return st.c[q.id]; }, rp = F.rep(s);
     if (rp && rp.length) return F.blocks(s, C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 0 : 1 + Math.min(z.b, 3); }; return p(x) - p(y); }).filter(function (q) { return !(c(q) && c(q).err) || rp.length <= n; }), n, { err: rp.filter(function (q) { return c(q) && c(q).err; }), nerr: Math.max(2, Math.round(n * .25)) });
     return F.luck(s, n);
-    /* v96: зелёные (выученные) книги не трогаем, пока не запылятся (подошёл срок повтора). Порядок: новые → красные (созрели) → жёлтые → пыльные зелёные */
-    var fresh = sh.filter(function (q) { return !c(q); }).sort(function (x, y) { return tier(x) - tier(y); });
-    var yel = sh.filter(function (q) { var z = c(q); return z && !z.err && z.b < 2 && (z.due <= now || now - z.seen > 864e5); }).sort(function (x, y) { return c(x).seen - c(y).seen; });
-    var dst = sh.filter(function (q) { var z = c(q); return z && !z.err && z.b >= 2 && z.due <= now; }).sort(function (x, y) { return c(x).due - c(y).due; });
-    var ok = {}; [fresh, err, yel, dst].forEach(function (a) { a.forEach(function (q) { ok[q.id] = 1; }); });
-    if (fresh.length >= n) return F.blocks(s, fresh, n, { err: err, nerr: err.length ? Math.max(1, Math.round(n * .2)) : 0, due: yel.concat(dst), only: ok });
-    var pool = fresh.concat(yel, dst); if (pool.length < n) pool = pool.concat(err);
-    if (!pool.length) { pool = sh.filter(function (q) { var z = c(q); return z && !z.err; }).sort(function (x, y) { return c(x).seen - c(y).seen; }); pool.forEach(function (q) { ok[q.id] = 1; }); } if (!pool.length) pool = sh;
-    return F.blocks(s, pool.slice(0, Math.max(60, n * 4)), n, { err: err, nerr: Math.max(1, Math.round(n * .25)), only: ok });
   };
   F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q && (q.dop || !z.dop || F.baseDone(s)); }) : []; };
   /* похожие идут подряд, вся группа до конца; последняя группа может выйти за число вопросов */

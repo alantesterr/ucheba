@@ -64,8 +64,11 @@
   var WSP = { ok: false, C: 176 };
   (function () { var i = new Image(); i.onload = function () { WSP.ok = true; }; i.src = 'game/people/extra/wisp.png?v=110'; WSP.im = i; })();
   /* кадр перекрашиваем на лету в маленьком холсте: так картинка остаётся чёткой и не держит в памяти 5 больших листов */
+  var WSPC = new Map();
   function wspFrame(s, row, f) {
-    var C0 = WSP.C, cv = WSP.cv || (WSP.cv = DD.createElement('canvas')); if (cv.width !== C0) { cv.width = C0; cv.height = C0; } var x = cv.getContext('2d');
+    var key = s + row + '-' + f, hit = WSPC.get(key); if (hit) { WSPC.delete(key); WSPC.set(key, hit); return hit; }
+    var C0 = WSP.C, cv = DD.createElement('canvas'); cv.width = C0; cv.height = C0; var x = cv.getContext('2d');
+    WSPC.set(key, cv); if (WSPC.size > 48) WSPC.delete(WSPC.keys().next().value);
     x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, C0, C0); x.drawImage(WSP.im, f * C0, row * C0, C0, C0, 0, 0, C0, C0);
     if (s !== 'phil') { x.globalCompositeOperation = 'color'; x.fillStyle = 'rgba(' + (LC[s] || '255,220,150') + ',.8)'; x.fillRect(0, 0, C0, C0); x.globalCompositeOperation = 'destination-in'; x.drawImage(WSP.im, f * C0, row * C0, C0, C0, 0, 0, C0, C0); x.globalCompositeOperation = 'source-over'; }
     return cv;
@@ -100,7 +103,7 @@
   function drawParts(t) { parts = parts.filter(function (p) { var k = (t - p.t) / 900; if (k > 1) return false; px(p.x + Math.cos(p.a) * p.v * (t - p.t), p.y + Math.sin(p.a) * p.v * (t - p.t) + k * k * 24, 2, 2, p.col); return true; }); }
   var last = performance.now(), err = 0;
   function frame(t) {
-    requestAnimationFrame(frame); var dt = Math.min(200, t - last); last = t; if (!ready || !sc || err > 5) return;
+    requestAnimationFrame(frame); var dt = Math.min(200, t - last); last = t; if (!ready || !sc || err > 5) return; if (DD.body.classList.contains('spOn')) return;
     try {
       c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false; c.fillStyle = '#0c0a12'; c.fillRect(0, 0, W, Math.max(400, cv.height / 2)); move(t, dt);
       cam = sc.w <= W ? (sc.w - W) / 2 : Math.max(0, Math.min(sc.w - W, (sc.tr ? (hero.x + sage.x) / 2 : hero.x) - W / 2)); if (sc.still) cam = 0; c.save(); c.translate(-Math.round(cam * 2) / 2, 0); sc.draw(t, dt); drawParts(t); c.restore();
@@ -769,8 +772,6 @@
   function head() { var S = ls.S, q = Q(), T = q && C.S[ls.s].topics.filter(function (t) { return t.n === q.t; })[0]; $('.bh').innerHTML = '<span class="tpl">' + (T ? 'тема ' + T.n + '. ' + esc(T.t) : '') + '</span><span class="clock"></span>' + (q ? U.srcHtml(q, ls.s) : '') + '<span>' + esc(S.label || '') + ' · ' + Math.min(S.i + 1, S.it.length) + ' из ' + S.it.length + '</span>'; $$('.bh [data-qm]').forEach(function (b) { b.onclick = function () { U.srcDlg(q, ls.s, !live() && (ls.state === 'rev' || (ls.state === 'tell' && ls.k > 1))); }; }); var m = $('.cmb'); m.hidden = ls.combo < 2; m.innerHTML = '<b>×' + ls.combo + '</b> подряд'; }
   function x0() { var x = ls.S.it[ls.S.i]; return x && x.gold && !x.re; }
   function live() { return ls.S.exam && !ls.S.over; }
-  /* фразы репетитора по теме, если долго думаешь: TOPIC_LINES[предмет][номер темы] = ['...', ...] — заполним позже; подсказка «точно не …» — 1 раз из 1000 */
-  window.TOPIC_LINES = window.TOPIC_LINES || {};
   function ask(atEnd) {
     clearTimeout(ls.hn); ls.exp = 0; ls.opt = null; clearTimeout(ls.at); var S = ls.S, x = S.it[S.i], q = Q(); ls.steps = null; DD.body.classList.toggle('exam', !!live()); if (needTrip(S)) return trip(ls.s); if (!x) return live() ? askEnd() : end(); if (!q) { S.i++; return ask(); }
     head(); tools(q); if (ls.lq !== x) { ls.lq = x; if (!calm && $('.bb')) $('.bb').animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: 'ease-out' }); } if (!q.v) return openQ(q, x);

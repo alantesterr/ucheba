@@ -275,7 +275,6 @@
     school: { src: 'game/people/extra/school/Idle.png', walkS: 'game/people/extra/school/Walk.png', dlg: 'game/people/extra/school/Dialogue.png', fw: 128, fh: 128, idle: [0, 9], walk: [0, 12, 'walkS'], talk: [0, 11, 'dlg'], reach: [0, 11, 'dlg'], foot: 127, cx: 63, h: 70 },
     /* ms — скорость кадров, pp — туда-обратно (без рывка в начало), fade — мягкий переход между кадрами, hold — жест проигрывается один раз и замирает */
     scholar: { src: 'game/people/extra/scholar.png?v=109', fw: 173, fh: 168, idle: [0, 4], walk: [1, 8], run: [2, 8], talk: [3, 4], reach: [4, 4], happy: [5, 4], think: [6, 4], foot: 162, cx: 86, h: 137, ms: { idle: 340, talk: 260, walk: 125, run: 85 }, pp: 1, fade: 1, hold: 1 },
-    ronin: { src: 'game/people/extra/ronin.png?v=109', fw: 153, fh: 166, idle: [0, 3], walk: [1, 6], run: [2, 7], talk: [3, 5], reach: [4, 5], happy: [5, 5], think: [6, 5], foot: 160, cx: 76, h: 135, ms: { idle: 380, talk: 260, walk: 140, run: 90 }, pp: 1, fade: 1, hold: 1 },
     sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
   };
   var XT = { cboyT: 'cboy', pboyT: 'pboy' };
@@ -297,13 +296,15 @@
   }
   /* [ключ, имя, группа]. По умолчанию: философия — монахиня, C++ — робот-девушка, ИКТ — парень в плаще, архитектура — страж знаний, ИО — школьница */
   window.TUTOR_LIST = [['nun', 'Монахиня', 'f'], ['warrior', 'Воительница', 'f'], ['school', 'Школьница', 'f'], ['ewiz', 'Тёмная волшебница', 'f'], ['robo', 'Робот-девушка', 'f'], ['keeper', 'Хранительница', 'f'], ['witch', 'Ведьма знаний', 'f'], ['queen', 'Королева знаний', 'f'], ['teacher', 'Учительница', 'f'],
-    ['cboyT', 'Парень в плаще', 'm'], ['pboyT', 'Парень в куртке', 'm'], ['libm', 'Библиотекарь', 'm'], ['guardm', 'Страж знаний', 'm'], ['reaper', 'Жнец', 'm'], ['arch', 'Робот', 'm'], ['striker', 'Киберпанк', 'm'], ['samurai', 'Самурай', 'm'], ['samurai2', 'Самурай в красном', 'm'], ['hknight', 'Рыцарь-герой', 'm'], ['king2', 'Король', 'm'], ['scholar', 'Тёмный учёный', 'm'], ['ronin', 'Странник в красном', 'm']];
+    ['cboyT', 'Парень в плаще', 'm'], ['pboyT', 'Парень в куртке', 'm'], ['libm', 'Библиотекарь', 'm'], ['guardm', 'Страж знаний', 'm'], ['reaper', 'Жнец', 'm'], ['arch', 'Робот', 'm'], ['striker', 'Киберпанк', 'm'], ['samurai', 'Самурай', 'm'], ['samurai2', 'Самурай в красном', 'm'], ['hknight', 'Рыцарь-герой', 'm'], ['king2', 'Король', 'm'], ['scholar', 'Тёмный учёный', 'm']];
   /* репетитор библиотеки: свой выбор или по умолчанию; старые (философ, программист, сетевик, мудрец, волшебница, маг) больше не выдаются */
   var DEFT = { phil: 'nun', cpp: 'robo', ict: 'cboyT', arch: 'guardm', io: 'school' };
   window.tutorOf = function (s, chosen) { var ok = window.TUTOR_LIST.some(function (z) { return z[0] === chosen; }); return ok ? chosen : DEFT[s] || 'arch'; };
   function book(c, x, y, s, col) { c.fillStyle = col || '#8a6d4b'; c.fillRect(x - 5 * s, y - 3 * s, 10 * s, 7 * s); c.fillStyle = '#efe6d8'; c.fillRect(x - 5 * s, y - 2 * s, s, 5 * s); c.fillStyle = 'rgba(250,199,117,.85)'; c.fillRect(x + 3 * s, y - 2 * s, s, 5 * s); }
   /* любой репетитор: рисованный (drawTutor), из картинок или из конструктора. H — рост, как у рисованных (32 клетки × s) */
+  var GONE = { ronin: 'scholar' }; /* убранные персонажи → замена, чтобы у выбравших их не было пусто */
   window.drawTutorAny = function (c, k, t, x, foot, s, flip, o) {
+    k = GONE[k] || k;
     if (T[k]) return window.drawTutor(c, k, t, x, foot, s, flip, o);
     if (typeof o !== 'object' || !o) o = { talk: !!o }; var H = 31 * s, mv = o.walk || o.run, act = o.atk && SP[k] && (SP[k].attack || (SP[k].fr && SP[k].fr.attack)) ? 'attack' : o.reach > .3 || o.wave ? 'reach' : mv ? 'walk' : o.talk ? 'talk' : 'idle', hy;
     c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }

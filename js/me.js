@@ -30,7 +30,10 @@
   function prePP(z) { var p = z[2].pp, s = z[1], o = { sex: s, skin: p.skin || 0, hair: idx(s, 'hair', p.hair), hairT: p.hairT || null, legs: idx(s, 'legs', p.legs), hat: idx(s, 'hat', p.hat), cloth: p.cloth || null, cloth2: null };
     if (p.dress) { o.dress = idx(s, 'dress', p.dress); o.top = 0; o.bottom = 0; } else { o.dress = -1; o.top = idx(s, 'top', p.top); o.bottom = idx(s, 'bottom', p.bottom); } return o; }
   /* вкладки гардероба */
-  function catOf(z) { var o = z[2]; return o.tu ? 'dark' : (o.x || o.drawn || /Альт|Отличница|Пикми/.test(z[0])) ? 'stud' : 'fan'; }
+  var DARK = { reaper: 1, ewiz: 1, fdemon: 1, bdemon: 1, witch: 1 }, STUD = { school: 1, teacher: 1 }, added = 0;
+  /* в гардероб — все репетиторы, которых ещё нет */
+  function addAll() { if (added || !window.TUTOR_LIST) return; added = 1; var have = {}, X = { cboyT: 1, pboyT: 1 }; PRE.forEach(function (z) { if (z[2].tu) have[z[2].tu] = 1; }); TUTOR_LIST.forEach(function (z) { if (!have[z[0]] && !X[z[0]]) PRE.push([z[1], z[2], { tu: z[0] }]); }); }
+  function catOf(z) { var o = z[2]; return o.tu ? (DARK[o.tu] ? 'dark' : STUD[o.tu] ? 'stud' : 'fan') : (o.x || o.drawn || /Альт|Отличница|Пикми/.test(z[0])) ? 'stud' : 'fan'; }
   function fromPre(z) { var o = z[2]; return o.tu ? { t: 'tu:' + o.tu } : o.x ? { t: 'x:' + o.x } : o.pp ? { t: 'pp', pp: prePP(z) } : { t: null }; }
   function def() { return { t: null, h: 0, hair: 'spiky', item: 'sword', col: { hair: '#1f1d2b', skin: '#f2c4a0', coat: '#13807a', shirt: '#b23a40', pants: '#2b2a38' }, name: '' }; }
   /* лист собранного героя: собирается один раз при смене образа */
@@ -54,7 +57,7 @@
     PE.ready.then(function () { open(first); });
   };
   function open(first) {
-    var m = st.me ? JSON.parse(JSON.stringify(st.me)) : null, raf = 0, sel = -1;
+    addAll(); var m = st.me ? JSON.parse(JSON.stringify(st.me)) : null, raf = 0, sel = -1;
     if (!m || (m.t && OLD[m.t])) m = Object.assign(def(), fromPre(PRE[0]), { name: m ? m.name : '' });
     var TABS = [['stud', 'Студенты'], ['fan', 'Фэнтези'], ['dark', 'Тёмные']], tab0 = 'stud'; PRE.forEach(function (z) { var a = fromPre(z); if (a.t === m.t && (a.t !== 'pp' || JSON.stringify(a.pp) === JSON.stringify(m.pp))) tab0 = catOf(z); });
     var html = '<div class="me"><div class="mev"><canvas width="150" height="190" aria-label="Твой герой"></canvas><p class="mut sm">' + (first ? 'Это ты в игре. Поменять можно в Гардеробе в холле.' : 'Меняется сразу.') + '</p></div><div class="mes">'

@@ -627,8 +627,10 @@
     var m = tcfg(s), p = tpool(s), now = Date.now(), n = m.n || 20, rank = function (q) { var k = st.c[q.id]; return !k ? 1 : k.err ? 0 : k.due <= now ? 2 : 3; }, ord = function (a) { return C.shuf(a).sort(function (x, y) { return rank(x) - rank(y); }); }, qs;
     if (!m.t.length) return G.tutSet(s);
     if (m.m === 'open' || !p.T.length) qs = ord(p.O).slice(0, n);
-    else if (m.m === 'test' || !p.O.length) qs = F.blocks(s, ord(p.T), n);
-    else { var k = Math.max(1, Math.round(n / 4)), O = ord(p.O).slice(0, k), T = F.blocks(s, ord(p.T), n - O.length); qs = []; T.forEach(function (q, i) { qs.push(q); if (i % 3 === 2 && O.length) qs.push(O.shift()); }); qs = qs.concat(O); }
+    /* v106: тесты у репетитора — тем же «броском удачи», что и обход: новые чаще всего, красные/жёлтые редко, зелёные почти никогда, похожие — изредка */
+    var inT = {}, luck = function (k) { return F.luck(s, k, function (q) { return inT[q.id]; }); }; p.T.forEach(function (q) { inT[q.id] = 1; });
+    if (m.m === 'test' || !p.O.length) qs = luck(n);
+    else { var k = Math.max(1, Math.round(n / 4)), O = ord(p.O).slice(0, k), T = luck(n - O.length); qs = []; T.forEach(function (q, i) { qs.push(q); if (i % 3 === 2 && O.length) qs.push(O.shift()); }); qs = qs.concat(O); }
     if (!qs.length) return U.toast('В этих темах вопросов нет');
     G.walk(s, qs, 'Репетитор: ' + tdesc(s), 0);
   };

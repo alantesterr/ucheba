@@ -20,25 +20,24 @@
 
   /* ---------- окно ---------- */
   function open(s, o) {
-    if (A) close(); A = { s: s, me: o && o.me, used: {}, t0: performance.now(), fx: [], shake: 0 };
-    root = DD.createElement('div'); root.id = 'arena'; root.innerHTML = '<div class="arh"><button class="arx" data-x>✕ Выйти</button><b class="arf"></b><span class="arhp"></span></div><div class="arcv"><canvas width="' + W * 2 + '" height="' + H * 2 + '"></canvas><div class="arm"></div></div><div class="arq"></div>';
+    if (A) close(); A = { s: s, me: o && o.me, onClose: o && o.onClose, used: {}, t0: performance.now(), fx: [], shake: 0 };
+    root = DD.createElement('div'); root.id = 'arena'; root.className = 'arin'; root.innerHTML = '<div class="arh"><button class="arx" data-x>✕ Выйти</button><b class="arf"></b><span class="arlg">АВТОМАТ</span></div><div class="arcv"><canvas width="' + W * 2 + '" height="' + H * 2 + '"></canvas><div class="arm"></div></div><div class="arq"></div>';
     DD.body.appendChild(root); cv = root.querySelector('canvas'); c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
     root.querySelector('[data-x]').onclick = close; addEventListener('keydown', key, true);
     if (window.MOOD) MOOD.scene('exam'); A.ph = 'menu'; A.mon = null; A.hp = 3; menu(); loop();
   }
-  function close() { if (!A) return; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); if (root) root.remove(); A = null; if (window.MOOD) MOOD.scene('lib'); C.save(); }
+  function close() { if (!A || A.closing) return; A.closing = 1; removeEventListener('keydown', key, true); var cb = A.onClose, el = root; el.className = 'arout'; if (window.MOOD) MOOD.scene('lib'); C.save(); setTimeout(function () { cancelAnimationFrame(raf); el.remove(); A = null; if (cb) cb(); }, 380); }
   function key(e) { if (!A) return; e.stopPropagation(); var k = e.key; if (k === 'Escape') { e.preventDefault(); return close(); }
     if (/^[1-9]$/.test(k)) { var b = root.querySelectorAll('.aro')[+k - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
     if (k === 'Enter' || k === ' ') { var n = root.querySelector('.arq .arn'); if (n) { e.preventDefault(); n.click(); } } }
   function menu() {
     var r = rec(), q = root.querySelector('.arq'); hud();
-    q.innerHTML = '<div class="armenu"><h3>Арена · ' + esc(C.name[A.s]) + '</h3><p>Монстры задают вопросы. Верно — ты бьёшь, ошибся — бьют тебя. У тебя 3 сердца. Каждые 5 этажей — босс: победишь — +1 сердце и сюда можно вернуться.</p>' + (r.best ? '<p class="arrec">Рекорд: этаж ' + r.best + '</p>' : '') +
-      '<div class="arbt">' + (r.cp > 1 ? '<button class="arn on" data-f="' + r.cp + '">С этажа ' + r.cp + '</button><button data-f="1">С начала</button>' : '<button class="arn on" data-f="1">В бой!</button>') + '</div></div>';
+    q.innerHTML = '<div class="armenu"><h3>' + esc(C.name[A.s]) + ': монстры</h3><p class="arblink">▶ ГОТОВ ИГРАТЬ?</p><h3 hidden>' + esc(C.name[A.s]) + '</h3><p>Монстры задают вопросы. Верно — ты бьёшь, ошибся — бьют тебя. У тебя 3 сердца. Каждые 5 этажей — босс: победишь — +1 сердце и сюда можно вернуться.</p>' + (r.best ? '<p class="arrec">Рекорд: этаж ' + r.best + '</p>' : '') +
+      '<div class="arbt">' + (r.cp > 1 ? '<button class="arn on" data-f="' + r.cp + '">▶ С этажа ' + r.cp + '</button><button data-f="1">С начала</button>' : '<button class="arn on" data-f="1">▶ Старт</button>') + '</div></div>';
     q.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { A.hp = 3; A.floor = +b.getAttribute('data-f'); spawn(); }; });
   }
-  function hud() { if (!A) return; var f = root.querySelector('.arf'), h = root.querySelector('.arhp'), m = A.mon;
-    f.innerHTML = A.floor ? 'Этаж ' + A.floor + (m ? ' · ' + esc(m.n) + (m.boss ? ' <em>БОСС</em>' : '') : '') : 'Арена';
-    h.innerHTML = '<i class="hrt">' + '♥'.repeat(Math.max(0, A.hp)) + '<s>' + '♥'.repeat(Math.max(0, 3 - A.hp)) + '</s></i>' + (m ? '<i class="mhp">' + Array(m.max + 1).join('■').split('').map(function (x, i) { return i < m.hp ? '■' : '<s>■</s>'; }).join('') + '</i>' : ''); }
+  function hud() { if (!A) return; var f = root.querySelector('.arf'), m = A.mon;
+    f.innerHTML = A.floor ? 'Этаж ' + A.floor + (m && m.boss ? ' <em>БОСС</em>' : '') : esc(C.name[A.s]); }
 
   /* ---------- бой ---------- */
   function spawn() {
@@ -65,8 +64,8 @@
   function why(q) { var w = q.why || String(q.ex || '').split('\n').filter(function (l) { return l && !/^(Почему не|Ловушк|[—-] )/.test(l); }).slice(0, 2).join(' '); return w.length > 320 ? w.slice(0, 317) + '…' : w; }
   function afterHit() {
     var m = A.mon, box = root.querySelector('.arq');
-    if (A.anim.who === 'hero') { m.hp--; hud(); if (m.hp <= 0) { m.st = 'die'; m.t0 = performance.now(); if (window.MOOD) MOOD.sfx.die(); setTimeout(won, m.lm ? 1300 : 900); } else setTimeout(ask, 650); A.anim = null; return; }
-    A.hp--; hud(); A.anim = null;
+    if (A.anim.who === 'hero') { hud(); if (m.hp <= 0) { m.st = 'die'; m.t0 = performance.now(); if (window.MOOD) MOOD.sfx.die(); setTimeout(won, m.lm ? 1300 : 900); } else setTimeout(ask, 650); A.anim = null; return; }
+    hud(); A.anim = null;
     box.insertAdjacentHTML('beforeend', '<div class="arfb"><b>Правильно:</b> ' + optTxt(A.q.v[0]) + (why(A.q) ? '<p>' + esc(why(A.q)) + '</p>' : '') + '<button class="arn on">' + (A.hp > 0 ? 'Дальше' : 'Итог') + '</button></div>');
     box.querySelector('.arfb .arn').onclick = function () { if (A.hp > 0) ask(); else lose(); }; box.querySelector('.arfb').scrollIntoView({ block: 'nearest' });
   }
@@ -92,6 +91,10 @@
     px(0, FY, W, H - FY, boss ? '#3a2018' : '#3a3040'); for (var i = 0; i < W; i += 24) px(i + ((i / 24) % 2) * 12, FY + 9, 22, 1, 'rgba(0,0,0,.35)'); px(0, FY, W, 2, 'rgba(255,255,255,.08)');
     if (boss) { c.save(); c.globalCompositeOperation = 'lighter'; for (var e = 0; e < 18; e++) { var ex = (e * 71 + t * .02) % W, ey = FY - ((e * 37 + t * .03) % FY); c.fillStyle = 'rgba(255,' + (90 + e * 5) + ',40,.5)'; c.fillRect(ex, ey, 2, 2); } c.restore(); }
   }
+  var HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  function heart(x, y, full, col, beat) { var sc = beat ? 2 : 1.6; HEART.forEach(function (row, j) { for (var i = 0; i < 7; i++) if (row[i] === 'X') { c.fillStyle = full ? (j === 1 && i === 1 ? '#fff' : col) : 'rgba(255,255,255,.14)'; c.fillRect(Math.round(x + (i - 3.5) * sc), Math.round(y + (j - 3) * sc), Math.ceil(sc), Math.ceil(sc)); } if (full) { c.fillStyle = 'rgba(0,0,0,.35)'; } }); }
+  function hearts(cx, y, n, max, col, name, t, hitAt) { var gap = 14, x0 = cx - (max - 1) * gap / 2; c.font = 'bold 9px system-ui,sans-serif'; c.textAlign = 'center'; c.fillStyle = 'rgba(0,0,0,.6)'; var tw = c.measureText(name).width; c.fillRect(cx - tw / 2 - 4, y - 23, tw + 8, 12); c.fillStyle = '#fff3d6'; c.fillText(name, cx, y - 14);
+    for (var i = 0; i < max; i++) { var lost = hitAt && i === n && t - hitAt < 500; heart(x0 + i * gap, y, i < n, col, lost ? false : i === n - 1 && Math.floor(t / 400) % 2 === 0 && n === 1); if (lost) { var k = (t - hitAt) / 500; c.globalAlpha = 1 - k; heart(x0 + i * gap, y - k * 10, true, '#fff', true); c.globalAlpha = 1; } } }
   function shadow(x, w) { c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x, FY + 1, w, 3, 0, 0, 7); c.fill(); }
   function hero(t, x) {
     shadow(x, 14); var hurt = A.hurt && t - A.hurt < 400; c.save(); if (hurt && Math.floor((t - A.hurt) / 60) % 2) c.globalAlpha = .45; c.translate(x, 0);
@@ -111,12 +114,12 @@
     else { var lun = 0; if (act === 'attack') { lun = Math.sin(Math.min(1, ael / 700) * Math.PI) * 120; if (!an.hit && ael > 380) impact(t); if (ael > 760) endAnim(); } if (window.drawTutorAny) drawTutorAny(c, m.k, act === 'attack' ? ael : t, x + dx - lun, fy, sc, true, { atk: act === 'attack' }); }
     c.restore(); if (white) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x - 40, FY - 110, 80, 110); c.restore(); }
   }
-  function impact(t) { var an = A.anim; an.hit = t; A.hurt = t; A.shake = t; if (window.MOOD) MOOD.sfx.hurt(); A.fx.push({ t: t, x: 95, y: FY - 70, s: '-1 ♥', col: '#ff6a6a' }); }
+  function impact(t) { var an = A.anim; an.hit = t; A.hurt = t; A.hp = Math.max(0, A.hp - 1); A.shake = t; if (window.MOOD) MOOD.sfx.hurt();  }
   function endAnim() { if (A.anim && !A.anim.done) { A.anim.done = 1; afterHit(); } }
   function heroAttack(t) {
     var an = A.anim, el = t - an.t0, k; if (el < 220) k = el / 220; else if (el < 420) k = 1; else k = Math.max(0, 1 - (el - 420) / 260);
     var hx = 95 + k * 135; A.heroMv = el < 220 || (el > 420 && el < 680);
-    if (el > 220 && !an.hit) { an.hit = t; A.shake = t; A.fx.push({ t: t, x: 290, y: FY - 80, s: '-1', col: '#FAC775' }); }
+    if (el > 220 && !an.hit) { an.hit = t; A.shake = t; A.mhit = t; if (A.mon) A.mon.hp = Math.max(0, A.mon.hp - 1);  }
     if (el > 200 && el < 420) { var p = (el - 200) / 220; c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,255,230,' + (1 - p).toFixed(2) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(262, FY - 45, 30 + p * 10, -1.2 + p * .6, .9 + p * .6); c.stroke(); c.strokeStyle = 'rgba(250,199,117,' + (.7 * (1 - p)).toFixed(2) + ')'; c.lineWidth = 1; c.beginPath(); c.arc(262, FY - 45, 22 + p * 10, -1 + p * .6, .8 + p * .6); c.stroke(); c.restore(); }
     if (el > 700) { A.heroMv = false; endAnim(); }
     return hx;
@@ -127,6 +130,7 @@
     bg(t, boss); var hx = 95; A.heroMv = false;
     if (A.anim && A.anim.who === 'hero') hx = heroAttack(t);
     monster(t, 290); hero(t, hx);
+    if (A.floor) { hearts(95, 34, A.hp, 3, '#ff4a5a', 'Ты', t, A.hurt); if (A.mon && A.mon.st !== 'die') hearts(290, 34, A.mon.hp, A.mon.max, A.mon.boss ? '#ff7a1a' : '#e0405a', A.mon.n, t, A.mhit); }
     A.fx = A.fx.filter(function (f) { var k = (t - f.t) / 900; if (k > 1) return false; c.globalAlpha = 1 - k; c.fillStyle = f.col; c.font = 'bold 14px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(f.s, f.x, f.y - k * 26); c.globalAlpha = 1; return true; });
     var vg = c.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, W * .7); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = vg; c.fillRect(-10, -10, W + 20, H + 20);
   }

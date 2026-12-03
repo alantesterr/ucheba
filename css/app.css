@@ -331,3 +331,9 @@ dialog[open]{animation:dIn .24s cubic-bezier(.2,.8,.3,1)}dialog[open]::backdrop{
 @media (prefers-reduced-motion:reduce){.bub,dialog[open],dialog[open]::backdrop{animation:none}}
 /* v99: вечер — тёплый свет поверх всего */
 body.eve::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:45;background:#ffbf85;opacity:.16;mix-blend-mode:multiply;transition:opacity 2s}
+/* v101: StudyPlay внутри игры */
+#spw{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0b0710}#spw[hidden]{display:none}
+#spw .spbar{display:flex;align-items:center;gap:12px;padding:6px 10px;background:#1d1828;border-bottom:2px solid #3a2a50;color:#f1ebdf;font:15px/1.2 system-ui,sans-serif}
+#spw .spbar button{background:#2e2740;color:#f1ebdf;border:0;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}#spw .spbar button:hover{background:#3c3354}#spw .spbar span{color:#a99fb8;font-size:13px;flex:1}
+#spw iframe{flex:1;width:100%;border:0;background:#fff}
+#spw.spin{animation:spIn .42s cubic-bezier(.2,.8,.3,1)}#spw.spout{animation:spOut .36s ease-in forwards}@keyframes spIn{0%{clip-path:inset(46% 46% 46% 46% round 12px);filter:brightness(3)}60%{filter:brightness(1.4)}100%{clip-path:inset(0 0 0 0);filter:none}}@keyframes spOut{to{clip-path:inset(46% 46% 46% 46% round 12px);filter:brightness(3);opacity:.2}}

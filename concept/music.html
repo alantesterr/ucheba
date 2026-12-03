@@ -30,6 +30,7 @@
   #list { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; margin: 8px 0; color: #e8dcc6; }
   .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #3a2e48; color: #cdbfe0; }
   .tag.ok { background: #2f4a3a; color: #bfe8cc; }
+  .tag.new { background: #4a4126; color: #f7d98f; }
   .tag.ytt { background: #4a2f33; color: #f0c3c3; }
 </style>
 </head>
@@ -39,12 +40,12 @@
   <div class="mut">Послушай и отметь галочкой «Беру», что нравится. Внизу появится список — просто скопируй его мне.</div>
 </header>
 
-<h2>Наши мелодии (сочинены для игры)</h2>
+<h2>Наши мелодии (сочинены для игры) — 5</h2>
 <div class="note">Играют прямо в браузере, файлов нет — можно ставить в игру без вопросов про права. Каждый раз звучат чуть по-разному.</div>
 <div class="grid" id="own"></div>
 
 <h2>Minecraft</h2>
-<div class="note">Официальные записи через плеер YouTube. Если видео не играет здесь — нажми «Открыть на YouTube».</div>
+<div class="note">Записи через плеер YouTube, звук сразу в 4 раза тише обычного. «Новое» — подобрал под твой вкус (как Wet Hands, Living Mice, Aria Math). Если видео не играет — «Открыть на YouTube».</div>
 <div class="grid" id="mc"></div>
 
 <h2>Другие популярные игры</h2>
@@ -65,14 +66,50 @@ var MC = [
   ['laZusNy8QiY', 'Haggstrom', 'C418 · Minecraft Volume Alpha', 'Бодрее, с ритмом — для прогулки по этажам.'],
   ['oGxQNQtnr6Q', 'Living Mice', 'C418 · Minecraft Volume Alpha', 'Задумчивая — хорошо под тест.'],
   ['maWHojZTnTg', 'Aria Math', 'C418 · Minecraft Volume Beta', 'Торжественная — для победы над экзаменом.'],
-  ['BTthtlT80Rc', 'Pigstep', 'Lena Raine · Minecraft', 'Весёлая и громкая — для арены.']
+  ['BTthtlT80Rc', 'Pigstep', 'Lena Raine · Minecraft', 'Весёлая и громкая — для арены.'],
+  ['DZ47H84Bc_Q', 'Mice on Venus', 'C418 · Minecraft Volume Alpha', 'Нежная и мечтательная, родня Living Mice.', 1],
+  ['2j8im-7KS9Y', 'Dry Hands', 'C418 · Minecraft Volume Alpha', 'Короткая сестра Wet Hands — тихое пианино.', 1],
+  ['UhWjWdlnmEw', 'Clark', 'C418 · Minecraft Volume Alpha', 'Светлая, медленная — для утра в холле.', 1],
+  ['SznnVAnkv3c', 'Danny', 'C418 · Minecraft Volume Alpha', 'Простая и добрая мелодия.', 1],
+  ['-CKR-McWeYk', 'Key', 'C418 · Minecraft Volume Alpha', 'Минута тишины между тестами.', 1],
+  ['t1o1P0tHKTc', 'Oxygène', 'C418 · Minecraft Volume Alpha', 'Воздушная, почти без мелодии.', 1],
+  ['VkynjYWG9ac', 'Équinoxe', 'C418 · Minecraft Volume Alpha', 'Тёплый синтезатор, спокойно.', 1],
+  ['C8df2pbOX6g', 'Moog City 2', 'C418 · Minecraft Volume Beta', 'Ностальгия, ровный ритм — под чтение.', 1],
+  ['j1Z_Ihkluek', 'Floating Trees', 'C418 · Minecraft Volume Beta', 'Плывущая, как Aria Math, но тише.', 1],
+  ['FVNSvz-UyuA', 'Kyoto', 'C418 · Minecraft Volume Beta', 'Задумчивая, с лёгкой грустью.', 1],
+  ['8VY2RUyY0t4', 'Ballad of the Cats', 'C418 · Minecraft Volume Beta', 'Уютная, «домашняя».', 1],
+  ['77Fv8gtZyuA', 'Blind Spots', 'C418 · Minecraft Volume Beta', 'Мягкое пианино, медленно раскрывается.', 1],
+  ['ao8U6D_F3dE', 'Haunt Muskie', 'C418 · Minecraft Volume Beta', 'Таинственная — для вечера.', 1],
+  ['2vRBjHY7ReE', 'Beginning 2', 'C418 · Minecraft Volume Beta', 'Светлое начало — для входа в игру.', 1],
+  ['rbIGUF9QmXg', 'Dreiton', 'C418 · Minecraft Volume Beta', 'Длинная и космическая, как Aria Math.', 1],
+  ['hb5TsZcAiJQ', 'Left to Bloom', 'Lena Raine · Minecraft', 'Весенняя, светлая.', 1],
+  ['uPM--9Gar60', 'Wending', 'Lena Raine · Minecraft', 'Пианино и простор — очень спокойная.', 1],
+  ['y-f8pEX1Q1M', 'Infinite Amethyst', 'Lena Raine · Minecraft', 'Мерцающая, «кристальная».', 1],
+  ['OuYA_siR8Hc', 'Stand Tall', 'Lena Raine · Minecraft', 'Вдохновляющая — перед экзаменом.', 1],
+  ['Y5KFnQYCdsk', 'One More Day', 'Lena Raine · Minecraft', 'Тихая и тёплая — конец дня.', 1],
+  ['FMJoOTOBcwE', 'Aerie', 'Lena Raine · Minecraft', 'Высоко и свободно — для прогулки.', 1],
+  ['DoUW5ZkblTs', 'Firebugs', 'Lena Raine · Minecraft', 'Как огоньки ночью — подойдёт к огонькам.', 1],
+  ['k79dMVVmvA8', 'Comforting Memories', 'Kumi Tanioka · Minecraft', 'Самая уютная — очень близко к Wet Hands.', 1],
+  ['CG7bdkACNKM', 'Floating Dream', 'Kumi Tanioka · Minecraft', 'Мечтательное пианино.', 1],
+  ['Y9menjGA86s', 'komorebi', 'Kumi Tanioka · Minecraft', 'Солнце сквозь листья — мягко и светло.', 1],
+  ['Uu3dshFseaU', 'Echo in the Wind', 'Aaron Cherof · Minecraft', 'Просторная, немного грустная.', 1],
+  ['ec9dLqGOcg0', 'A Familiar Room', 'Aaron Cherof · Minecraft', 'Как будто вернулся домой — для холла.', 1],
+  ['ray1Svv6Sl8', 'Puzzlebox', 'Aaron Cherof · Minecraft', 'Загадочная — под трудные вопросы.', 1]
 ];
 var OTH = [
   ['1I7vAflFKS4', 'Stardew Valley Overture', 'ConcernedApe · Stardew Valley', 'Уютная, «утро нового дня».'],
   ['9Vdv01LsnQM', 'Dirtmouth', 'Christopher Larkin · Hollow Knight', 'Тихая и немного грустная — атмосфера.'],
   ['ntHQOPH7CaU', 'You Can Always Come Home', 'Toby Fox · Undertale', 'Домашняя, спокойная — для холла.'],
   ['Zmd43wV2Ko4', 'Overworld Day', 'Scott Lloyd Shelly · Terraria', 'Бодрая, приключенческая.'],
-  ['f0yelOf7rGI', 'Main Theme', 'Kazumi Totaka · Animal Crossing: New Horizons', 'Солнечная и милая.']
+  ['f0yelOf7rGI', 'Main Theme', 'Kazumi Totaka · Animal Crossing: New Horizons', 'Солнечная и милая.'],
+  ['d1r5JmoqI2M', "Spring (It's a Big World Outside)", 'ConcernedApe · Stardew Valley', 'Лёгкая весенняя — для утра.', 1],
+  ['JA9glWD1WSE', "Grandpa's Theme", 'ConcernedApe · Stardew Valley', 'Короткая и трогательная.', 1],
+  ['HQcqc-MxGuY', 'Resting Grounds', 'Christopher Larkin · Hollow Knight', 'Тихая, «место отдыха».', 1],
+  ['Hf37-KDQBxw', 'City of Tears', 'Christopher Larkin · Hollow Knight', 'Красивая, дождливая, с голосом.', 1],
+  ['4argNUTtB0w', 'Memory (10 Years Later)', 'Toby Fox · Undertale', 'Нежная колыбельная.', 1],
+  ['t6vWDz5NzOY', 'Light of Nibel', 'Gareth Coker · Ori and the Blind Forest', 'Волшебная, с голосом — для огоньков.', 1],
+  ['Ig0iciWk2Uk', '5 PM', 'Kazumi Totaka · Animal Crossing: New Horizons', 'Вечерняя, спокойная.', 1],
+  ['5Amwk16RgEo', 'Night', 'Scott Lloyd Shelly · Terraria', 'Ночная, мягкая.', 1]
 ];
 
 var pick = JSON.parse(localStorage.getItem('musicPick') || '{}');
@@ -92,16 +129,22 @@ function selBox(key) {
 function ytCard(box, d) {
   var key = d[1] + ' — ' + d[2];
   var el = document.createElement('div'); el.className = 'card'; el.dataset.k = key;
-  el.innerHTML = '<div class="row"><b>' + d[1] + '</b><span class="tag ytt">YouTube</span></div><div class="who">' + d[2] + '</div><div class="why">' + d[3] + '</div>' +
+  el.innerHTML = '<div class="row"><b>' + d[1] + '</b><span class="tag ytt">YouTube</span>' + (d[4] ? '<span class="tag new">новое</span>' : '') + '</div><div class="who">' + d[2] + '</div><div class="why">' + d[3] + '</div>' +
     '<div class="yt"><img src="https://i.ytimg.com/vi/' + d[0] + '/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.75" alt=""></div>' +
     '<div class="row"><button class="play">▶ Слушать</button><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + d[0] + '">Открыть на YouTube</a></div>';
   el.querySelector('.play').onclick = function () {
     stopOwn();
-    el.querySelector('.yt').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + d[0] + '?autoplay=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-    this.remove();
+    el.querySelector('.yt').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + d[0] + '?autoplay=1&enablejsapi=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    this.remove(); quiet(el.querySelector('iframe'));
   };
   el.querySelector('.row:last-child').prepend(selBox(key));
   box.appendChild(el);
+}
+/* громкость YouTube: 25% — в 4 раза тише обычного; шлём несколько раз, пока плеер не проснётся */
+var YTV = 25;
+function quiet(f) {
+  var send = function () { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [YTV] }), '*'); } catch (e) {} };
+  f.addEventListener('load', function () { [0, 300, 800, 1500, 2500, 4000, 6000].forEach(function (ms) { setTimeout(send, ms); }); });
 }
 MC.forEach(function (d) { ytCard(document.getElementById('mc'), d); });
 OTH.forEach(function (d) { ytCard(document.getElementById('oth'), d); });
@@ -122,6 +165,13 @@ function ctx() {
 }
 var hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
 /* одна нота: тип звука, высота (midi), время, длительность, громкость */
+/* шум дождя для «Дождя на страницах» */
+function rain(out) {
+  var len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0), last = 0;
+  for (var i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5 + (Math.random() < .0006 ? (Math.random() - .5) * .6 : 0); }
+  var s = AC.createBufferSource(); s.buffer = buf; s.loop = true; var f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2200;
+  var g = AC.createGain(); g.gain.value = .5; s.connect(f); f.connect(g); g.connect(out); s.start(); return s;
+}
 function note(kind, m, t, dur, vol, out) {
   var g = AC.createGain(), f = hz(m), o1 = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter();
   lp.type = 'lowpass'; g.connect(lp); lp.connect(out); lp.connect(verb);
@@ -137,6 +187,10 @@ function note(kind, m, t, dur, vol, out) {
     o1.type = 'sawtooth'; o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f * 1.006;
     lp.frequency.value = 900; lp.Q.value = .3;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur);
+  } else if (kind === 'arp') {  /* синтезатор-арпеджио, как в электронных треках */
+    o1.type = 'square'; o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f * 1.004;
+    lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(500, t + dur); lp.Q.value = 2;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0006, t + dur);
   } else {                      /* bass */
     o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = f; o2.frequency.value = f;
     lp.frequency.value = 500;
@@ -183,13 +237,61 @@ var OWN = [
         pos += d;
       }
     }
+  },
+  {
+    k: 'Дождь на страницах', who: 'наша мелодия · по мотивам твоего выбора (как Wet Hands)',
+    why: 'Редкие ноты пианино и тихий дождь за окном. Много воздуха — не мешает думать.',
+    bpm: 60, start: rain,
+    /* ре мажор с септаккордами: Dmaj7 – Bm7 – Gmaj7 – A(sus) */
+    ch: [[50, [0, 4, 7, 11]], [47, [0, 3, 7, 10]], [43, [0, 4, 7, 11]], [45, [0, 5, 7, 12]], [50, [0, 4, 7, 11]], [42, [0, 3, 7, 10]], [43, [0, 4, 7, 11, 14]], [45, [0, 4, 7]]],
+    bar: function (t, b, c, out) {
+      var r = c[0], iv = c[1];
+      note('keys', r - 12, t, b * 5, .1, out); note('keys', r, t + b * .02, b * 5, .05, out);
+      /* левая рука: два мягких аккорда */
+      [1, 2].forEach(function (k) { note('keys', r + 12 + iv[k], t + b * (k - 1) * 2, b * 4, .04, out); });
+      /* правая рука: 2–4 ноты, редко и медленно */
+      var n = 2 + Math.floor(Math.random() * 3), used = {};
+      for (var j = 0; j < n; j++) { var pos = Math.floor(Math.random() * 8) / 2; if (used[pos]) continue; used[pos] = 1;
+        note('keys', r + 24 + pickOf(iv), t + pos * b, b * 3.5, .07, out); }
+    }
+  },
+  {
+    k: 'Тихие шаги в архиве', who: 'наша мелодия · по мотивам твоего выбора (как Living Mice)',
+    why: 'Ровные низкие ноты, как шаги, и задумчивая мелодия сверху. Для длинных тестов.',
+    bpm: 72,
+    /* до мажор / ля минор: C – Em – Am – F – C – G – F – G */
+    ch: [[48, [0, 4, 7]], [52, [0, 3, 7]], [45, [0, 3, 7]], [41, [0, 4, 7]], [48, [0, 4, 7]], [43, [0, 4, 7]], [41, [0, 4, 7, 11]], [43, [0, 5, 7]]],
+    motif: null,
+    bar: function (t, b, c, out) {
+      var r = c[0], iv = c[1], self = this;
+      for (var i = 0; i < 4; i++) note('keys', (i % 2 ? r + 7 : r) - (r > 46 ? 12 : 0), t + i * b, b * 1.6, i ? .07 : .1, out);
+      note('pad', r + 12, t, b * 4, .02, out);
+      /* одна короткая фраза, которая повторяется и чуть меняется */
+      if (!self.motif || Math.random() < .2) self.motif = [0, 1, 2, 3].map(function () { return [Math.floor(Math.random() * 8) / 2, Math.floor(Math.random() * 3)]; });
+      if (Math.random() < .8) self.motif.forEach(function (m) { note('keys', r + 24 + iv[m[1]], t + m[0] * b, b * 2, .06, out); });
+    }
+  },
+  {
+    k: 'Формула звёзд', who: 'наша мелодия · по мотивам твоего выбора (как Aria Math)',
+    why: 'Бегущее арпеджио синтезатора и большие аккорды. Торжественно — для экзамена и победы.',
+    bpm: 96,
+    /* фа минор → ля-бемоль: Fm – Db – Ab – Eb – Fm – Bbm – Db – C */
+    ch: [[53, [0, 3, 7, 12]], [49, [0, 4, 7, 11]], [44, [0, 4, 7, 12]], [51, [0, 4, 7, 10]], [53, [0, 3, 7, 10]], [46, [0, 3, 7, 12]], [49, [0, 4, 7, 9]], [48, [0, 4, 7, 10]]],
+    bar: function (t, b, c, out) {
+      var r = c[0], iv = c[1];
+      note('bass', r - 12, t, b * 2, .3, out); note('bass', r - 12, t + b * 2, b * 2, .24, out);
+      iv.forEach(function (x) { note('pad', r + x, t, b * 4, .025, out); });
+      var up = [0, 1, 2, 3, 2, 1, 2, 3];
+      for (var i = 0; i < 16; i++) { var k = up[i % 8], oc = i >= 8 ? 24 : 12; note('arp', r + oc + iv[k % iv.length], t + i * b / 4, b * .7, .04, out); }
+      if (Math.random() < .6) note('bell', r + 24 + pickOf(iv), t + pickOf([0, 1, 2]) * b, b * 3, .06, out);
+    }
   }
 ];
 
 function stopOwn() {
   if (!playing) return; clearInterval(timer); timer = null;
   var p = playing; playing = null; p.out.gain.setTargetAtTime(0, AC.currentTime, .3);
-  setTimeout(function () { p.out.disconnect(); }, 1500);
+  setTimeout(function () { p.out.disconnect(); if (p.src) p.src.stop(); }, 1500);
   p.btn.textContent = '▶ Слушать'; p.btn.classList.remove('on');
 }
 function playOwn(tr, btn, viz) {
@@ -197,7 +299,7 @@ function playOwn(tr, btn, viz) {
   stopOwn(); ctx(); AC.resume();
   var out = AC.createGain(); out.gain.value = 1; out.connect(master);
   var b = 60 / tr.bpm, bar = 0, next = AC.currentTime + .1;
-  playing = { tr: tr, btn: btn, out: out, viz: viz };
+  playing = { tr: tr, btn: btn, out: out, viz: viz, src: tr.start ? tr.start(out) : null };
   btn.textContent = '■ Стоп'; btn.classList.add('on');
   function sched() { while (next < AC.currentTime + 1.2) { tr.bar(next, b, tr.ch[bar % tr.ch.length], out); next += b * 4; bar++; } }
   sched(); timer = setInterval(sched, 250);

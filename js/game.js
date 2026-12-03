@@ -91,19 +91,19 @@
   function say(html, keys) {
     var b = $('.bub'), key = html + '|' + (keys || '');
     if (b && !b.hidden && b._k === key) return; /* та же фраза уже на экране — не печатаем заново */
-    stop(); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); } b._k = key;
+    var was = b && !b.hidden && b._full ? b._full.slice(0, talk ? talk.i : b._full.length) : ''; stop(); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); } b._k = key;
     b.hidden = false; b.classList.toggle('talk', !(sc && sc.klass)); b.style.setProperty('--tc', 'rgb(' + (LC[tutS()] || '58,36,18') + ')'); b.innerHTML = '<div class="bt">' + html + '</div><div class="bk">' + (keys || '') + '</div>'; b.classList.toggle('long', b.textContent.length > 330);
     /* весь текст сразу занимает своё место (невидимый), печать только «проявляет» буквы — пузырь не прыгает и не меняет размер */
     var nodes = [], tw = DD.createTreeWalker($('.bt', b), 4), n; while ((n = tw.nextNode())) if (n.nodeValue) nodes.push(n);
     nodes = nodes.map(function (x) { var v = DD.createElement('span'), h = DD.createElement('span'), s = x.nodeValue; h.className = 'tz'; h.textContent = s; x.parentNode.insertBefore(v, x); x.parentNode.insertBefore(h, x); x.parentNode.removeChild(x); return [v, h, s]; });
     $('.bt', b).style.height = Math.ceil($('.bt', b).getBoundingClientRect().height) + 'px'; if (sc && sc.klass && ls && ls.state) fit();
-    var full = nodes.map(function (x) { return x[2]; }).join(''); b.setAttribute('aria-label', full);
+    var full = nodes.map(function (x) { return x[2]; }).join(''); b.setAttribute('aria-label', full); b._full = full; var from = was && full.indexOf(was) === 0 ? was.length : 0;
     var show = function (r) { nodes.forEach(function (x) { var k = Math.max(0, Math.min(x[2].length, r)); if (x[0].textContent.length !== k) { x[0].textContent = x[2].slice(0, k); x[1].textContent = x[2].slice(k); } r -= x[2].length; }); };
     var T = talk = { i: 0, n: full.length, end: function () { clearInterval(T.h); show(T.n); T.i = T.n; } };
     if (calm) { T.end(); return; }
     /* ритм как в играх: ровно, с короткими паузами на точках и запятых */
     var per = 1000 / (full.length > 260 ? 85 : 55), at = [], acc = 0, cap = 0; for (var i = 0; i < full.length; i++) { acc += per; var ch = full[i], pz = /[.!?…]/.test(ch) ? 200 : /[,;:—]/.test(ch) ? 90 : 0; if (pz && cap < 900 && /\s/.test(full[i + 1] || ' ')) { acc += pz; cap += pz; } at.push(acc); }
-    var t0 = performance.now(), last = -1;
+    var t0 = performance.now() - (from ? at[from - 1] : 0), last = from; T.i = from; show(from);
     T.h = setInterval(function () { var e = performance.now() - t0, k = T.i; while (k < T.n && at[k] <= e) k++; if (k !== T.i) { T.i = k; show(k); if (k - last >= 3 && /\S/.test(full[k - 1] || '')) { last = k; snd.type(); } } if (T.i >= T.n) T.end(); }, 30);
   }
   function stop() { if (talk) clearInterval(talk.h); talk = null; }
@@ -277,7 +277,7 @@
 
   /* ---------- зал предмета ---------- */
   G.lib = function (s) {
-    MOOD.scene('lib'); if (!G._hi) { G._hi = 1; setTimeout(MOOD.greet, 1800); } else setTimeout(MOOD.tip, 1800); st.room.cur = s; var sh = F.shelves(s), cs = [], l2 = [], x0 = 300, er = F.errs(s), a = F.all(s, 'test'), P = F.pct(a), anim = { t0: performance.now() }, nf = 0;
+    G._boot = 1; MOOD.scene('lib'); if (!G._hi) { G._hi = 1; setTimeout(MOOD.greet, 1800); } else setTimeout(MOOD.tip, 1800); st.room.cur = s; var sh = F.shelves(s), cs = [], l2 = [], x0 = 300, er = F.errs(s), a = F.all(s, 'test'), P = F.pct(a), anim = { t0: performance.now() }, nf = 0;
     sh.forEach(function (f, i) { var L = bookOrder(f), per = Math.max(9, Math.ceil(L.length / 4)), k = { x: x0, w: per * 6 + 11, f: f, i: i, gold: L.length && f.pct === 100, b: [] }; L.forEach(function (q, j) { var ro = Math.floor(j / per), R = A.libRowRect(k.x, k.w, ro), v = (parseInt(q.id.replace(/\D/g, ''), 10) || 0), z = bookSt(q), b = { q: q, s: z, x: R.x + 2 + (j % per) * 6, y: R.y + R.h - 3, r: ro, v: v, h: 19 + (v * 7) % 10, near: q.pg != null && ((L[j - 1] && L[j - 1].pg === q.pg) || (L[j + 1] && L[j + 1].pg === q.pg)), dust: z === 3 && st.c[q.id].due <= Date.now() }; if (was[q.id] != null && was[q.id] !== 3 && z === 3) b.fresh = nf++; was[q.id] = z; k.b.push(b); }); cs.push(k); x0 += k.w + 14; });
     var xA = 100, xe = 236, labs = C.S[s].labs.length > 0, xl = x0 + 26, hasSide = labs || s === 'io' || s === 'phil', errC = { x: (hasSide ? xl + 52 : x0 + 6), w: 63, fill: Math.min(36, er.length) }, xs = errC.x + 63 + 62, xa = xs + 92, w = Math.max((FUN.can(s) ? xa : xs) + 70, 640);
     scene({ w: w, walk: 1, spots: [], row: 0, esc: function () { R.go('#/hall'); } }); sc.name = s; sc.cs = cs; hud('холл', C.name[s], 'выучено ' + P + '%' + (norm(s) ? ' · сегодня ' + (norm(s).left ? norm(s).d + ' из ' + norm(s).n : '✓ готово') : '') + ' · прогноз ' + FUN.fore(s) + '%' + (F.leftText(s) ? ' · экзамен ' + F.when(s) : '')); tipEl();

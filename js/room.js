@@ -125,7 +125,7 @@
   }
   function finish() {
     S.over = 1; S.it.forEach(function (x) { var q = q0(x.id); if (!q || x.g != null) return; x.g = x.a === 0 ? 2 : 0; if (x.a > 0) { var p = st.pairs[q.id] || { n: 0 }; p.n++; p.w = q.v[x.a][0]; st.pairs[q.id] = p; } if (x.a != null) C.rate(cs, q.id, x.g); });
-    S.i = S.it.length; st.exres = st.exres || {}; var pe = Math.round(S.it.filter(function (x) { return x.a === 0; }).length / S.it.length * 100); if (S.it.length >= 10) st.exres[cs] = Math.max(st.exres[cs] || 0, pe); C.save(); R.show(cs);
+    S.i = S.it.length; st.exres = st.exres || {}; var pe = Math.round(S.it.filter(function (x) { return x.a === 0; }).length / S.it.length * 100); if (S.it.length >= 10) st.exres[cs] = Math.max(st.exres[cs] || 0, pe); C.save(); if (S.exam) { MOOD.scene('lib'); MOOD.sfx.win(pe); } R.show(cs);
   }
   function endT() { if (S.ret) return 'К вопросу'; if (S.back) return 'Готово'; if (S.fl != null) { var f = F.next(cs, cf.mode, S.fl); return f && f.k !== S.fl ? 'Урок ' + (f.k + 1) : 'В библиотеку'; } return S.exam ? 'В библиотеку' : 'Ещё ' + ((cf.mode === 'open' ? cf.on : cf.n) || 'все'); }
   function result() {
@@ -233,7 +233,7 @@
   };
   R.exam = function () {
     var tot = F.all(cs, 'test').length, d = U.dlg('Пробный экзамен', '<label><span>Сколько вопросов</span><input type="number" id="en" min="1" max="' + tot + '" value="' + Math.min(40, tot) + '"></label><label><span>Минут</span><input type="number" id="em" min="1" max="300" value="40"></label><p class="mut sm">Без подсказок, ответ можно менять, итог в конце.</p><button class="btn p w" id="eg">Начать</button>');
-    $('#eg', d).onclick = function () { var n = Math.max(1, Math.min(tot, +$('#en', d).value || 20)), m = Math.max(1, +$('#em', d).value || n); d.close(); R.start({ s: cs, qs: C.shuf(F.all(cs, 'test')).slice(0, n), exam: Date.now() + m * 6e4 }); };
+    $('#eg', d).onclick = function () { var n = Math.max(1, Math.min(tot, +$('#en', d).value || 20)), m = Math.max(1, +$('#em', d).value || n); d.close(); MOOD.scene('exam'); R.start({ s: cs, qs: C.shuf(F.all(cs, 'test')).slice(0, n), exam: Date.now() + m * 6e4 }); };
   };
   R.key = function (e) {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var b = DD.getElementById(e.key === 'ArrowRight' ? 'nf' : 'nb'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }

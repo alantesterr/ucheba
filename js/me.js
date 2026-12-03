@@ -29,6 +29,8 @@
   function idx(sex, k, name) { if (name == null) return -1; if (typeof name === 'number') return name; var a = PE.opt[sex][k] || []; for (var i = 0; i < a.length; i++) if (a[i].indexOf(name) >= 0) return i; return 0; }
   function prePP(z) { var p = z[2].pp, s = z[1], o = { sex: s, skin: p.skin || 0, hair: idx(s, 'hair', p.hair), hairT: p.hairT || null, legs: idx(s, 'legs', p.legs), hat: idx(s, 'hat', p.hat), cloth: p.cloth || null, cloth2: null };
     if (p.dress) { o.dress = idx(s, 'dress', p.dress); o.top = 0; o.bottom = 0; } else { o.dress = -1; o.top = idx(s, 'top', p.top); o.bottom = idx(s, 'bottom', p.bottom); } return o; }
+  /* вкладки гардероба */
+  function catOf(z) { var o = z[2]; return o.tu ? 'dark' : (o.x || o.drawn || /Альт|Отличница|Пикми/.test(z[0])) ? 'stud' : 'fan'; }
   function fromPre(z) { var o = z[2]; return o.tu ? { t: 'tu:' + o.tu } : o.x ? { t: 'x:' + o.x } : o.pp ? { t: 'pp', pp: prePP(z) } : { t: null }; }
   function def() { return { t: null, h: 0, hair: 'spiky', item: 'sword', col: { hair: '#1f1d2b', skin: '#f2c4a0', coat: '#13807a', shirt: '#b23a40', pants: '#2b2a38' }, name: '' }; }
   /* лист собранного героя: собирается один раз при смене образа */
@@ -54,9 +56,10 @@
   function open(first) {
     var m = st.me ? JSON.parse(JSON.stringify(st.me)) : null, raf = 0, sel = -1;
     if (!m || (m.t && OLD[m.t])) m = Object.assign(def(), fromPre(PRE[0]), { name: m ? m.name : '' });
+    var TABS = [['stud', 'Студенты'], ['fan', 'Фэнтези'], ['dark', 'Тёмные']], tab0 = 'stud'; PRE.forEach(function (z) { var a = fromPre(z); if (a.t === m.t && (a.t !== 'pp' || JSON.stringify(a.pp) === JSON.stringify(m.pp))) tab0 = catOf(z); });
     var html = '<div class="me"><div class="mev"><canvas width="150" height="190" aria-label="Твой герой"></canvas><p class="mut sm">' + (first ? 'Это ты в игре. Поменять можно в Гардеробе в холле.' : 'Меняется сразу.') + '</p></div><div class="mes">'
-      + '<p><b>Девушки</b></p><div class="mec">' + PRE.map(function (z, i) { return z[1] === 'f' ? card(z, i) : ''; }).join('') + '</div>'
-      + '<p><b>Парни</b></p><div class="mec">' + PRE.map(function (z, i) { return z[1] === 'm' ? card(z, i) : ''; }).join('') + '</div>'
+      + '<div class="metbs">' + TABS.map(function (tb, j) { return '<button class="metb' + (tb[0] === tab0 ? ' on' : '') + '" onclick="var r=this.closest(\'.mes\');r.querySelectorAll(\'.metab\').forEach(function(x){x.hidden=x.getAttribute(\'data-tab\')!==\'' + tb[0] + '\'});r.querySelectorAll(\'.metb\').forEach(function(x){x.classList.remove(\'on\')});this.classList.add(\'on\')">' + tb[1] + '</button>'; }).join('') + '</div>'
+      + TABS.map(function (tb) { var f = PRE.map(function (z, i) { return z[1] === 'f' && catOf(z) === tb[0] ? card(z, i) : ''; }).join(''), mm = PRE.map(function (z, i) { return z[1] === 'm' && catOf(z) === tb[0] ? card(z, i) : ''; }).join(''); return '<div class="metab" data-tab="' + tb[0] + '"' + (tb[0] === tab0 ? '' : ' hidden') + '>' + (f ? '<p><b>Девушки</b></p><div class="mec">' + f + '</div>' : '') + (mm ? '<p><b>Парни</b></p><div class="mec">' + mm + '</div>' : '') + '</div>'; }).join('')
       + '<div class="meo"></div><p><b>Имя</b> <span class="mut sm">(репетиторы будут так здороваться)</span></p><input class="men" maxlength="16" placeholder="без имени"></div></div>'
       + '<div class="mbt"><button class="btn" data-rnd>Случайно</button><button class="btn p" data-ok>Готово</button></div>';
     function card(z, i) { return '<button data-pre="' + i + '" aria-label="' + esc(z[0]) + '"><canvas width="56" height="72"></canvas><span>' + esc(z[0]) + '</span></button>'; }

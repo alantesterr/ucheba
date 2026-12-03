@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Огонёк — все состояния</title>
+<style>
+  body { margin: 0; background: #17121f; color: #f1ebdf; font: 15px/1.4 system-ui, sans-serif; }
+  header { padding: 22px 24px 8px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .mut { color: #a99fb8; }
+  .cols { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+  .cols button { border: 0; border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; background: #2a2236; color: #f1ebdf; display: flex; align-items: center; gap: 8px; }
+  .cols button i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .cols button.on { outline: 2px solid #f7c76a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; padding: 16px 24px 30px; }
+  .card { background: linear-gradient(180deg, #2a2133, #1f1828); border: 1px solid #3a2e48; border-radius: 14px; padding: 12px; text-align: center; }
+  .card canvas { width: 176px; height: 176px; display: block; margin: 0 auto; background: radial-gradient(circle at 50% 55%, #3a2f2a 0, #221b29 70%); border-radius: 10px; }
+  .card b { display: block; margin-top: 8px; font-size: 16px; }
+  .card p { margin: 4px 0 0; font-size: 13px; color: #a99fb8; }
+  h2 { margin: 10px 24px 0; font-size: 18px; color: #f7c76a; }
+  .speed { margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Огонёк — все состояния</h1>
+  <div class="mut">Так огонёк двигается в игре: над дверями в холле и на подставке в библиотеке. Цвет — как у предмета.</div>
+  <div class="cols" id="cols"></div>
+  <label class="speed mut"><input type="checkbox" id="slow"> замедлить в 3 раза</label>
+</header>
+<h2>Поведение</h2>
+<div class="grid" id="g1"></div>
+<h2>Формы (растут с учёбой)</h2>
+<div class="grid" id="g2"></div>
+<script>
+  var C = 176, img = new Image(); img.src = '../game/people/extra/wisp.png?v=110';
+  var COLS = [['Философия', '255,207,106', 'phil'], ['C++', '93,202,165'], ['ИКТ', '237,147,177'], ['Архитектура', '133,183,235'], ['ИО', '159,225,203']];
+  var col = COLS[0];
+  /* [название, пояснение, ряд, кадры, мс на кадр] */
+  var BEH = [
+    ['Покой', 'Покачивается в воздухе, пламя колышется', 0, [0,1,2,3,4,5,6,7], 140],
+    ['Моргает', 'Иногда, раз в несколько секунд', 1, [0,1,2,3], 120],
+    ['Смотрит влево', 'Когда герой слева, недалеко', 2, [0,1,2,3], 300],
+    ['Смотрит вправо', 'Когда герой справа, недалеко', 2, [4,5,6,7], 300],
+    ['Радуется', 'Герой подошёл совсем близко', 3, [0,1,2,3,4,5,6,7], 110],
+    ['Грустит', 'Есть в картинке, в игре пока не используется', 4, [0,1,2,3,4,5], 220],
+    ['Спит', 'Вечерний режим после 22:00', 5, [0,1,2,3,4,5], 380],
+    ['Вспышка роста', 'Когда огонёк растёт (каждые 10% выученного)', 6, [0,1,2,3,4,5,6,7], 160]
+  ];
+  var FORMS = [
+    ['1. Искорка', '0–10% выучено: обычный огонёк, поменьше', 0, [0,1,2,3,4,5,6,7], 140, .8],
+    ['2. Огонёк', '20–40%: живой, моргает, радуется', 0, [0,1,2,3,4,5,6,7], 140, 1],
+    ['3. Дух', '50–60%: с завитками пламени', 7, [2], 999, 1],
+    ['4. Хранитель', '70–80%: крылья и нимб', 8, [0,1,2], 260, 1],
+    ['5. Звезда знаний', '90–100%: корона и кольцо', 8, [3,4,5,6,7], 220, 1],
+    ['Все формы рядом', 'Как они выглядят в листе картинки', 7, [0,1,2,3,4], 900, 1]
+  ];
+  var cards = [];
+  function make(box, d) {
+    var el = document.createElement('div'); el.className = 'card';
+    el.innerHTML = '<canvas width="' + C + '" height="' + C + '"></canvas><b>' + d[0] + '</b><p>' + d[1] + '</p>';
+    box.appendChild(el); cards.push({ cv: el.querySelector('canvas'), d: d });
+  }
+  BEH.forEach(function (d) { make(document.getElementById('g1'), d); });
+  FORMS.forEach(function (d) { make(document.getElementById('g2'), d); });
+  var tmp = document.createElement('canvas'); tmp.width = C; tmp.height = C; var tx = tmp.getContext('2d');
+  function frame(row, f) {
+    tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, C, C); tx.drawImage(img, f * C, row * C, C, C, 0, 0, C, C);
+    if (!col[2]) { tx.globalCompositeOperation = 'color'; tx.fillStyle = 'rgba(' + col[1] + ',.8)'; tx.fillRect(0, 0, C, C); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(img, f * C, row * C, C, C, 0, 0, C, C); }
+    return tmp;
+  }
+  function tick(t) {
+    requestAnimationFrame(tick); if (!img.complete || !img.naturalWidth) return;
+    var k = document.getElementById('slow').checked ? 3 : 1;
+    cards.forEach(function (c, i) {
+      var d = c.d, x = c.cv.getContext('2d'), fr = d[3][Math.floor(t / (d[4] * k)) % d[3].length], s = d[5] || 1, bob = Math.sin(t / 700 + i) * 3;
+      x.clearRect(0, 0, C, C);
+      var g = x.createRadialGradient(C / 2, C / 2, 4, C / 2, C / 2, C / 2); g.addColorStop(0, 'rgba(' + col[1] + ',.22)'); g.addColorStop(1, 'rgba(' + col[1] + ',0)'); x.fillStyle = g; x.fillRect(0, 0, C, C);
+      x.imageSmoothingEnabled = true; x.drawImage(frame(d[2], fr), C / 2 - C * s / 2, C / 2 - C * s / 2 + bob, C * s, C * s);
+    });
+  }
+  var cb = document.getElementById('cols');
+  COLS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.innerHTML = '<i style="background:rgb(' + c[1] + ')"></i>' + c[0]; if (!i) b.className = 'on';
+    b.onclick = function () { col = c; [].forEach.call(cb.children, function (z) { z.className = ''; }); b.className = 'on'; }; cb.appendChild(b);
+  });
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

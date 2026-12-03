@@ -59,10 +59,10 @@
     if (F >= 5) { c.fillStyle = 'rgba(255,215,90,.95)'; [-2, 0, 2].forEach(function (d) { c.fillRect(x + d * 2 - 1, by - R * .8 - (d ? 2 : 4), 2, d ? 3 : 5); }); }
     c.restore();
   }
-  /* v107: огонёк-картинка (лист game/people/extra/wisp.png, клетка 183): ряды 0 покой, 1 моргает, 2 смотрит, 3 радуется, 4 грустит, 5 спит, 6 вспышка роста, 7 пять форм, 8 формы 4 и 5 в движении.
+  /* v107: огонёк-картинка (лист game/people/extra/wisp.png, клетка 176): ряды 0 покой, 1 моргает, 2 смотрит, 3 радуется, 4 грустит, 5 спит, 6 вспышка роста, 7 пять форм, 8 формы 4 и 5 в движении.
      Перекрашивается в цвет предмета. Если картинка не загрузилась — рисуется старый огонёк. */
-  var WSP = { ok: false, C: 183 };
-  (function () { var i = new Image(); i.onload = function () { WSP.ok = true; }; i.src = 'game/people/extra/wisp.png?v=107'; WSP.im = i; })();
+  var WSP = { ok: false, C: 176 };
+  (function () { var i = new Image(); i.onload = function () { WSP.ok = true; }; i.src = 'game/people/extra/wisp.png?v=110'; WSP.im = i; })();
   /* кадр перекрашиваем на лету в маленьком холсте: так картинка остаётся чёткой и не держит в памяти 5 больших листов */
   function wspFrame(s, row, f) {
     var C0 = WSP.C, cv = WSP.cv || (WSP.cv = DD.createElement('canvas')); if (cv.width !== C0) { cv.width = C0; cv.height = C0; } var x = cv.getContext('2d');

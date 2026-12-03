@@ -347,3 +347,5 @@ body.eve::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:45
 @keyframes spGlow{50%{box-shadow:0 0 0 1px #ffe2a3 inset,0 2px 0 #8a4f16,0 0 28px rgba(255,190,90,.75)}}
 @media (prefers-reduced-motion:reduce){#spw .spbar .spback{animation:none}}
 @media (max-width:560px){#spw .spback kbd,#spw .spbar span{display:none}}
+/* v103: список «что переносится» */
+.sylist{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:4px;font-size:14px}.sylist li{padding:5px 9px;border-radius:7px;background:rgba(93,202,165,.12)}.sylist li.no{background:rgba(255,255,255,.04);opacity:.6}.sylist li.ok{color:inherit}

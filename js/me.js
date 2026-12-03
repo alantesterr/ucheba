@@ -130,27 +130,56 @@
     show();
   };
   /* ---------- перенос прогресса между устройствами: код или файл, ответы объединяются ---------- */
-  var LOCAL = { room: 1, rnd: 1, tut: 1, set: 1, sec: 1, bk: 1, read: 1, t: 1, tr: 1 }; /* у каждого устройства своё */
+  /* v103: переносится ВСЁ — ответы, репетиторы, герой, настройки, книги, удача, монеты, лаборатории.
+     Ответы объединяются (по каждому вопросу — самый свежий), счётчики — максимум,
+     а выбор (репетиторы, герой, настройки) берётся с того устройства, откуда отправили. */
+  var LSX = /^(study-lab-v1|arch-edits-v1|show-speed|spTip|dgAsm:|dgLab:|ewbs:|vclw:)/; /* остальные хранилища сайта: лаборатории, схемы, проекты */
   function num(a, b) { return Math.max(+a || 0, +b || 0); }
-  function deepMax(a, b) { if (a == null) return b; if (b == null) return a; if (typeof a === 'number' || typeof b === 'number') return num(a, b); if (typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) { var o = Object.assign({}, a); Object.keys(b).forEach(function (k) { o[k] = deepMax(a[k], b[k]); }); return o; } return a; }
+  function deepMax(a, b) { if (a == null) return b; if (b == null) return a; if (typeof a === 'number' || typeof b === 'number') return num(a, b); if (typeof a === 'string' && typeof b === 'string') return b > a ? b : a; if (typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) { var o = Object.assign({}, a); Object.keys(b).forEach(function (k) { o[k] = deepMax(a[k], b[k]); }); return o; } return b; }
+  var MAXK = ['days', 'lits', 'litm', 'litSeen', 'exres', 'trips', 'arena', 'read', 'calD'], MIXK = ['exams', 'edits', 'hide', 'pairs', 'labs', 'notes', 'def', 'tut', 'tutor', 'rnd', 'luck', 'rec', 'own2'];
   G.merge = function (L, I) {
     var n = 0;
     Object.keys(I.c || {}).forEach(function (id) { var a = L.c[id], b = I.c[id]; if (!a) { L.c[id] = b; n++; } else if ((b.seen || 0) > (a.seen || 0)) { L.c[id] = b; n++; } });
-    L.days = deepMax(L.days || {}, I.days || {});
-    ['exams', 'edits', 'hide', 'pairs', 'labs', 'notes', 'def'].forEach(function (k) { if (I[k]) L[k] = Object.assign({}, I[k], L[k] || {}); });
-    if (I.own) { L.own = L.own || { q: [], lab: [] }; ['q', 'lab'].forEach(function (k) { var ids = {}; (L.own[k] || []).forEach(function (x) { ids[x.id] = 1; }); (I.own[k] || []).forEach(function (x) { if (!ids[x.id]) L.own[k].push(x); }); }); }
-    ['lits', 'litm', 'litSeen', 'exres'].forEach(function (k) { if (I[k]) L[k] = deepMax(L[k] || {}, I[k]); });
-    L.lessons = num(L.lessons, I.lessons); if (I.tour) L.tour = 1; if (!L.me && I.me) L.me = I.me; if (!L.plan && I.plan) L.plan = I.plan;
-    Object.keys(I).forEach(function (k) { if (!(k in L) && !LOCAL[k]) L[k] = I[k]; });
+    MAXK.forEach(function (k) { if (I[k]) L[k] = deepMax(L[k] || {}, I[k]); });
+    MIXK.forEach(function (k) { if (I[k] && typeof I[k] === 'object') L[k] = Object.assign({}, L[k] || {}, I[k]); });
+    if (I.own) { L.own = L.own || { q: [], lab: [] }; ['q', 'lab'].forEach(function (k) { var ids = {}; L.own[k] = L.own[k] || []; L.own[k].forEach(function (x) { ids[x.id] = 1; }); (I.own[k] || []).forEach(function (x) { if (!ids[x.id]) L.own[k].push(x); }); }); }
+    L.lessons = num(L.lessons, I.lessons); L.coin = num(L.coin, I.coin); if (I.tour) L.tour = 1;
+    if (I.me) L.me = I.me; if (I.set) L.set = Object.assign({}, L.set || {}, I.set); if (I.sec) L.sec = I.sec; if (I.plan) L.plan = I.plan;
+    if (I.room && I.room.cur) { L.room = L.room || { cur: I.room.cur, s: {} }; L.room.cur = I.room.cur; }
+    if (I.bk) { var lb = L.bk || {}; L.bk = Object.assign({}, lb, I.bk, { pos: Object.assign({}, lb.pos || {}, I.bk.pos || {}), read: deepMax(lb.read || {}, I.bk.read || {}) }); }
+    var DONE = { v: 1, c: 1, own: 1, lessons: 1, coin: 1, tour: 1, me: 1, set: 1, sec: 1, plan: 1, room: 1, bk: 1, _ls: 1 };
+    Object.keys(I).forEach(function (k) { if (!DONE[k] && MAXK.indexOf(k) < 0 && MIXK.indexOf(k) < 0) L[k] = I[k]; });
+    if (I._ls) Object.keys(I._ls).forEach(function (k) { if (LSX.test(k)) try { localStorage.setItem(k, I._ls[k]); } catch (e) {} });
     return n;
   };
+  /* что лежит в посылке — показываем списком, чтобы было видно: всё на месте */
+  G.syncList = function (o) {
+    var cnt = function (x) { return x ? Object.keys(x).length : 0; }, c = o.c || {}, ids = Object.keys(c), gr = 0, rd = 0, yl = 0;
+    ids.forEach(function (id) { var z = c[id]; if (z.err) rd++; else if (z.b < 2) yl++; else gr++; });
+    var ls = o._ls || {}, lab = Object.keys(ls).filter(function (k) { return k !== 'spTip' && k !== 'show-speed'; }).length;
+    var tu = {}; Object.keys(o.tut || {}).forEach(function (s) { tu[s] = 1; }); Object.keys(o.tutor || {}).forEach(function (s) { tu[s] = 1; });
+    var row = function (ok, t) { return '<li class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓' : '—') + ' ' + t + '</li>'; };
+    return '<ul class="sylist">' + row(ids.length, 'Книги (ответы): <b>' + ids.length + '</b> — зелёных ' + gr + ', жёлтых ' + yl + ', красных ' + rd)
+      + row(cnt(tu), 'Репетиторы и их полки: ' + (cnt(tu) ? Object.keys(tu).map(function (s) { return C.name[s] || s; }).join(', ') : 'не выбраны'))
+      + row(o.me, 'Мой герой' + (o.me && o.me.name ? ': ' + U.esc(o.me.name) : ''))
+      + row(cnt(o.days), 'Дни занятий и серия: ' + cnt(o.days))
+      + row(cnt(o.exams), 'Даты экзаменов: ' + cnt(o.exams))
+      + row(o.bk || o.read || cnt(o.litSeen), 'Книги-лекции: где остановился и что прочитано')
+      + row(cnt(o.luck) || cnt(o.trips) || cnt(o.arena), 'Удача репетитора, обходы, арена')
+      + row(o.coin || o.lessons, 'Монеты: ' + (o.coin || 0) + ', уроков: ' + (o.lessons || 0))
+      + row((o.own && ((o.own.q || []).length + (o.own.lab || []).length)) || cnt(o.edits) || cnt(o.notes), 'Свои вопросы, правки и заметки')
+      + row(lab, 'Лаборатории и проекты: ' + lab)
+      + row(o.set, 'Настройки (тема, двери, размер теста)') + '</ul>';
+  };
+  /* старый вариант: прямо в объект + записи лабораторий из localStorage */
+  function bundle() { var o = {}; Object.keys(st).forEach(function (k) { if (k === 'room') o.room = { cur: st.room.cur }; else o[k] = st[k]; }); o._ls = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (LSX.test(k)) o._ls[k] = localStorage.getItem(k); } } catch (e) {} return o; }
   function b64(u8) { var s = '', i; for (i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
   function pipe(u8, T) { return new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
-  function pack() { var o = {}; Object.keys(st).forEach(function (k) { if (!LOCAL[k]) o[k] = st[k]; }); var u = new TextEncoder().encode(JSON.stringify(o)); return window.CompressionStream ? pipe(u, new CompressionStream('gzip')).then(function (z) { return 'УЧ1' + b64(z); }) : Promise.resolve('УЧ0' + b64(u)); }
+  function pack() { var o = bundle(); var u = new TextEncoder().encode(JSON.stringify(o)); return window.CompressionStream ? pipe(u, new CompressionStream('gzip')).then(function (z) { return 'УЧ1' + b64(z); }) : Promise.resolve('УЧ0' + b64(u)); }
   function unpack(code) { code = String(code || '').replace(/\s+/g, ''); var m = code.match(/УЧ([01])([A-Za-z0-9_-]+)/); if (!m) return Promise.reject(new Error('Это не код прогресса.')); var u = unb64(m[2]); return (m[1] === '1' ? pipe(u, new DecompressionStream('gzip')) : Promise.resolve(u)).then(function (x) { return JSON.parse(new TextDecoder().decode(x)); }); }
   G.sync = function () {
-    var d = U.dlg('Перенос прогресса', '<div class="syn"><p>Ответы с компьютера и телефона можно соединить. Ничего не потеряется: по каждому вопросу останется самый свежий ответ.</p>'
+    var d = U.dlg('Перенос прогресса', '<div class="syn"><p>Переносится всё: ответы, выбранные репетиторы и их полки, твой герой, дни, экзамены, книги-лекции, монеты, лаборатории и настройки. Ответы не теряются: по каждому вопросу остаётся самый свежий.</p>'
       + '<ol><li>На одном устройстве нажми <b>«Отправить отсюда»</b> → <b>«Сохранить файл»</b> (на телефоне — «Поделиться»).</li><li>Перешли этот файл себе — например, в Telegram в «Избранное».</li><li>На другом устройстве скачай файл, открой Стол → «Перенос прогресса» → <b>«Принять сюда»</b> → «Выбрать файл».</li></ol>'
       + '<p class="mut sm">Чтобы прогресс был одинаковый везде, потом сделай то же самое в обратную сторону.</p>'
       + '<div class="mbt"><button class="btn" data-in>Принять сюда</button><button class="btn p" data-out>Отправить отсюда</button></div><div class="sya"></div></div>');
@@ -159,7 +188,7 @@
       box.innerHTML = '<p>Готовлю код…</p>';
       pack().then(function (code) {
         var kb = Math.ceil(code.length / 1024);
-        box.innerHTML = '<div class="mbt"><button class="btn" data-cp>Скопировать код</button>' + (navigator.share ? '<button class="btn p" data-sh>Поделиться</button>' : '') + '<button class="btn' + (navigator.share ? '' : ' p') + '" data-fl>Сохранить файл</button></div><p class="mut sm">Прогресс: ' + kb + ' КБ. Код можно и скопировать, но в Telegram длинный текст разрежется на части — лучше файлом.</p><textarea class="syc" readonly rows="3"></textarea>';
+        box.innerHTML = '<div class="mbt"><button class="btn" data-cp>Скопировать код</button>' + (navigator.share ? '<button class="btn p" data-sh>Поделиться</button>' : '') + '<button class="btn' + (navigator.share ? '' : ' p') + '" data-fl>Сохранить файл</button></div><p><b>Что поедет:</b></p>' + G.syncList(bundle()) + '<p class="mut sm">Прогресс: ' + kb + ' КБ. Код можно и скопировать, но в Telegram длинный текст разрежется на части — лучше файлом.</p><textarea class="syc" readonly rows="3"></textarea>';
         var ta = box.querySelector('textarea'); ta.value = code;
         box.querySelector('[data-cp]').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { U.toast('Код скопирован. Отправь его себе и вставь на другом устройстве.'); }, function () { ta.select(); document.execCommand('copy'); U.toast('Код скопирован.'); }); };
         box.querySelector('[data-fl]').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); a.download = 'progress-ucheba-' + C.day() + '.txt'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); };
@@ -171,7 +200,7 @@
       var ta = box.querySelector('textarea');
       box.querySelector('input[type=file]').onchange = function () { var f = this.files[0]; if (f) f.text().then(function (t) { ta.value = t; box.querySelector('[data-go]').click(); }); };
       box.querySelector('[data-go]').onclick = function () {
-        unpack(ta.value).then(function (inc) { var was = Object.keys(st.c).length, n = G.merge(st, inc); C.save(); var add = Object.keys(st.c).length - was; d.close(); U.toast('Готово! Новых вопросов: ' + add + ', обновлено ответов: ' + (n - add) + '. Перезагружаю…'); setTimeout(function () { location.reload(); }, 1600); },
+        unpack(ta.value).then(function (inc) { box.innerHTML = '<p><b>В коде есть:</b></p>' + G.syncList(inc) + '<p class="mut sm">Ответы объединятся (по каждому вопросу останется самый свежий), а репетиторы, герой и настройки возьмутся из этого кода.</p><div class="mbt"><button class="btn" data-no>Отмена</button><button class="btn p" data-ok>Перенести сюда</button></div>'; box.querySelector('[data-no]').onclick = function () { d.close(); }; box.querySelector('[data-ok]').onclick = function () { var was = Object.keys(st.c).length, n = G.merge(st, inc); C.save(); var add = Object.keys(st.c).length - was; d.close(); U.toast('Готово! Новых книг: ' + add + ', обновлено ответов: ' + (n - add) + '. Репетиторы, герой и настройки перенесены. Перезагружаю…'); setTimeout(function () { location.reload(); }, 1900); }; },
           function (e) { U.toast(e && e.message === 'Это не код прогресса.' ? 'Это не код прогресса. Скопируй его целиком.' : 'Код повреждён: скопируй его целиком ещё раз.'); });
       };
     };

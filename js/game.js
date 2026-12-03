@@ -92,7 +92,7 @@
   function say(html, keys) {
     var b = $('.bub'), key = html + '|' + (keys || '');
     if (b && !b.hidden && b._k === key) return; /* та же фраза уже на экране — не печатаем заново */
-    var was = b && !b.hidden && b._full ? b._full.slice(0, talk ? talk.i : b._full.length) : ''; stop(); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); } b._k = key;
+    var was = b && !b.hidden && b._full ? b._full.slice(0, talk ? talk.i : b._full.length) : '', pop = !b || b.hidden; stop(); $$('.bubg').forEach(function (z) { z.remove(); }); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); } b._k = key;
     b.hidden = false; b.classList.toggle('talk', !(sc && sc.klass)); b.style.setProperty('--tc', 'rgb(' + (LC[tutS()] || '58,36,18') + ')'); b.innerHTML = '<div class="bt">' + html + '</div><div class="bk">' + (keys || '') + '</div>'; b.classList.toggle('long', b.textContent.length > 330);
     /* весь текст сразу занимает своё место (невидимый), печать только «проявляет» буквы — пузырь не прыгает и не меняет размер */
     var nodes = [], tw = DD.createTreeWalker($('.bt', b), 4), n; while ((n = tw.nextNode())) if (n.nodeValue) nodes.push(n);
@@ -104,7 +104,7 @@
     if (calm) { T.end(); return; }
     /* ритм как в играх: ровно, с короткими паузами на точках и запятых */
     var per = 1000 / (full.length > 260 ? 85 : 55), at = [], acc = 0, cap = 0; for (var i = 0; i < full.length; i++) { acc += per; var ch = full[i], pz = /[.!?…]/.test(ch) ? 200 : /[,;:—]/.test(ch) ? 90 : 0; if (pz && cap < 900 && /\s/.test(full[i + 1] || ' ')) { acc += pz; cap += pz; } at.push(acc); }
-    var t0 = performance.now() - (from ? at[from - 1] : 0), last = from; T.i = from; show(from);
+    var t0 = performance.now() - (from ? at[from - 1] : 0) + (pop ? 220 : 0), last = from; T.i = from; show(from);
     T.h = setInterval(function () { var e = performance.now() - t0, k = T.i; while (k < T.n && at[k] <= e) k++; if (k !== T.i) { T.i = k; show(k); if (k - last >= 3 && /\S/.test(full[k - 1] || '')) { last = k; snd.type(); } } if (T.i >= T.n) T.end(); }, 30);
   }
   function stop() { if (talk) clearInterval(talk.h); talk = null; }
@@ -116,11 +116,12 @@
     b.classList.add('wide'); put(); if (b.getBoundingClientRect().top >= h) return;
     b.classList.add('side'); var w = b.offsetWidth, right = p + 34 * K + w < innerWidth - 10, l = right ? p + 30 * K : Math.max(10, p - 30 * K - w); b.style.left = l + 'px'; b.style.bottom = Math.max(10, innerHeight - FOOT * K - OY) + 'px';
   }
-  function hush() { stop(); var b = $('.bub'); if (b) b.hidden = true; }
+  function curtain() { if (calm) return; var f = DD.createElement('div'); f.className = 'curt'; DD.body.appendChild(f); f.animate([{ opacity: .92 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }).onfinish = function () { f.remove(); }; setTimeout(function () { f.remove(); }, 480); }
+  function hush() { stop(); var b = $('.bub'); if (b && !b.hidden && !calm && b.parentNode) { var z = b.cloneNode(true); z.classList.add('bubg'); z.removeAttribute('role'); z.setAttribute('aria-hidden', 'true'); z.innerHTML = z.innerHTML.replace(/ data-[a-z]+(="[^"]*")?/g, ''); b.parentNode.insertBefore(z, b.nextSibling); z.animate([{ opacity: 1 }, { opacity: 0, translate: '0 8px' }], { duration: 200, easing: 'ease-in' }).onfinish = function () { z.remove(); }; setTimeout(function () { z.remove(); }, 240); } if (b) b.hidden = true; }
   function busy() { return !!DD.querySelector('dialog[open]') || DD.body.classList.contains('paper') || U.labOpen(); }
 
   /* ---------- сцены ---------- */
-  function scene(o) { hush(); hero.dz = 0; hero.pz = 0; parts = []; held = {}; hero.to = null; hero.cb = null; sc = o; layer.innerHTML = ''; ui.innerHTML = ''; DD.body.classList.remove('paper', 'two'); DD.body.classList.add('game'); if (o.walk) pad(); }
+  function scene(o) { hush(); curtain(); hero.dz = 0; hero.pz = 0; parts = []; held = {}; hero.to = null; hero.cb = null; sc = o; layer.innerHTML = ''; ui.innerHTML = ''; DD.body.classList.remove('paper', 'two'); DD.body.classList.add('game'); if (o.walk) pad(); }
   /* телефон: ◀ взять ▶ — держишь стрелку, герой идёт; средняя кнопка — как E */
   function pad() {
     ui.insertAdjacentHTML('beforeend', '<div class="pad"><button data-pl aria-label="Влево">◀</button><button data-pe>Взять / войти</button><button data-pr aria-label="Вправо">▶</button></div>');
@@ -610,7 +611,8 @@
   }
   function tools(q) { document.body.classList.toggle('on-sofa', !!(ls && ls.S.sofa)); TOOLS = live() || ls.S.sofa ? [] : ALL.filter(function (t) { return t[0] === 'r' ? canTry(q) : t[0] === 'e' ? ls.state !== 'q' || ls.S.it[ls.S.i].a != null : t[0] === 'p' ? ls.s === 'cpp' && !!q && !!q.tr : true; }); $('.tools').innerHTML = TOOLS.map(function (t) { return '<button data-tool="' + t[0] + '"><kbd>' + LT[t[0]] + '</kbd>' + (t[0] === 'p' && st.set.ru ? 'Без перевода' : t[1]) + '</button>'; }).join(''); $$('[data-tool]').forEach(function (b) { b.onclick = function () { b.blur(); tool(b.getAttribute('data-tool')); }; }); place(); }
   function place() { var n = TOOLS.length, sp = SP, dx = W / 2 - sp * (n - 1) / 2; $$('[data-tool]').forEach(function (b, i) { b.style.left = (dx + sp * i) * K + 'px'; b.style.top = (FL + 22) * K + 'px'; b.style.width = (sp - 1) * K + 'px'; }); }
-  function fit() { var b = $('.bb'); if (!b) return; var bd = $('.bd'); var bu = $('.bub'); bd.classList.toggle('tall', !bu || bu.hidden); bd.style.bottom = bu && !bu.hidden ? Math.max(92 * K, 88 * K + bu.offsetHeight) + 'px' : ''; var go = function (min) { for (var f = Math.min(40, Math.max(21, K * 9.6)); f >= min; f -= 1) { b.style.fontSize = f + 'px'; if (b.scrollHeight <= b.clientHeight + 1) return true; } return false; }; if (go(17)) return; var xo = ls.S && ls.S.it[ls.S.i]; if (ls.state === 'open' && xo && xo.sh) { b.style.fontSize = Math.max(17, Math.min(22, K * 7)) + 'px'; return; } if (ls.state === 'q' || ls.state === 'open') { bd.classList.add('tall'); hush(); bd.style.bottom = DD.body.classList.contains('mob') ? '' : 14 * K + 'px'; if (go(17)) return; } go(14); b.scrollTop = 0; }
+  function fit() { var bd = $('.bd'); if (!bd || calm) return fit0(); var pr = bd.offsetParent ? bd.offsetParent.getBoundingClientRect() : null, r0 = bd.getBoundingClientRect(); if (bd._an) { bd._an.cancel(); bd._an = null; } fit0(); var r1 = bd.getBoundingClientRect(); if (pr && r0.height > 20 && Math.abs(r0.bottom - r1.bottom) > 3) { bd.classList.add('anim'); var an = bd._an = bd.animate([{ bottom: (pr.bottom - r0.bottom) + 'px', offset: 0 }], { duration: 360, easing: 'cubic-bezier(.2,.8,.3,1)' }); var done = function () { if (bd._an === an) bd._an = null; if (!bd._an) bd.classList.remove('anim'); }; an.onfinish = an.oncancel = done; setTimeout(done, 400); } }
+  function fit0() { var b = $('.bb'); if (!b) return; var bd = $('.bd'); var bu = $('.bub'); bd.classList.toggle('tall', !bu || bu.hidden); bd.style.bottom = bu && !bu.hidden ? Math.max(92 * K, 88 * K + bu.offsetHeight) + 'px' : ''; var go = function (min) { for (var f = Math.min(40, Math.max(21, K * 9.6)); f >= min; f -= 1) { b.style.fontSize = f + 'px'; if (b.scrollHeight <= b.clientHeight + 1) return true; } return false; }; if (go(17)) return; var xo = ls.S && ls.S.it[ls.S.i]; if (ls.state === 'open' && xo && xo.sh) { b.style.fontSize = Math.max(17, Math.min(22, K * 7)) + 'px'; return; } if (ls.state === 'q' || ls.state === 'open') { bd.classList.add('tall'); hush(); bd.style.bottom = DD.body.classList.contains('mob') ? '' : 14 * K + 'px'; if (go(17)) return; } go(14); b.scrollTop = 0; }
   function head() { var S = ls.S, q = Q(), T = q && C.S[ls.s].topics.filter(function (t) { return t.n === q.t; })[0]; $('.bh').innerHTML = '<span class="tpl">' + (T ? 'тема ' + T.n + '. ' + esc(T.t) : '') + '</span><span class="clock"></span>' + (q ? U.srcHtml(q, ls.s) : '') + '<span>' + esc(S.label || '') + ' · ' + Math.min(S.i + 1, S.it.length) + ' из ' + S.it.length + '</span>'; $$('.bh [data-qm]').forEach(function (b) { b.onclick = function () { U.srcDlg(q, ls.s, !live() && (ls.state === 'rev' || (ls.state === 'tell' && ls.k > 1))); }; }); var m = $('.cmb'); m.hidden = ls.combo < 2; m.innerHTML = '<b>×' + ls.combo + '</b> подряд'; }
   function x0() { var x = ls.S.it[ls.S.i]; return x && x.gold && !x.re; }
   function live() { return ls.S.exam && !ls.S.over; }
@@ -618,7 +620,7 @@
   window.TOPIC_LINES = window.TOPIC_LINES || {};
   function ask(atEnd) {
     clearTimeout(ls.hn); ls.exp = 0; ls.opt = null; clearTimeout(ls.at); var S = ls.S, x = S.it[S.i], q = Q(); ls.steps = null; DD.body.classList.toggle('exam', !!live()); if (needTrip(S)) return trip(ls.s); if (!x) return live() ? askEnd() : end(); if (!q) { S.i++; return ask(); }
-    head(); tools(q); if (!q.v) return openQ(q, x);
+    head(); tools(q); if (ls.lq !== x) { ls.lq = x; if (!calm && $('.bb')) $('.bb').animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: 'ease-out' }); } if (!q.v) return openQ(q, x);
     if (LES.reading(S, x, ls.s, q)) return read(q, x); if (!S.exam && x.first) x.first = 0;
     if (!x.ord || x.ord.length !== q.v.length) x.ord = C.shuf(q.v.map(function (_, i) { return i; }));
     var ru = ls.s === 'cpp' && st.set.ru, code = /```|\n/.test(q.q) && q.q.length > 60, long = q.v.some(function (v) { return v[0].length > 46 || /\n/.test(v[0]); }), done = x.a != null && !live(); ls.state = done ? 'rev' : 'q'; if (!done && ls.tx !== x) { ls.tx = x; ls.t0 = Date.now(); }
@@ -634,7 +636,10 @@
     var S = ls.S, x = S.it[S.i], q = Q(); if (live()) { x.a = k; C.save(); snd.pick(); S.i++; return ask(); } if (x.a != null || ls.state !== 'q') return;
     x.a = k; x.prev = st.c[q.id] ? JSON.stringify(st.c[q.id]) : ''; if (k) { var p = st.pairs[q.id] || { n: 0 }; p.n++; p.w = q.v[k][0]; st.pairs[q.id] = p; }
     var was = st.c[q.id] && st.c[q.id].err; LES.rate(S, x, ls.s, k); if (!k) { ls.combo++; ls.best = Math.max(ls.best, ls.combo); snd.ok(ls.combo); spark(hero.x, FOOT - 40, 6 + Math.min(ls.combo, 14), '#FAC775'); if (x.g === 2) fly(true); } else { ls.combo = 0; snd.bad(); fly(false); } FUN.answer(x, q, k, ls.combo, ls.s, was); MOOD.answer(!k, ls.combo); if (!x.re) F.after(ls.s, S, x, q, k, ls.tx === x ? Date.now() - ls.t0 : 0); C.save();
-    var b = $('.bd'); b.classList.remove('g', 'r'); void b.offsetWidth; b.classList.add(k ? 'r' : 'g'); ask();
+    var b = $('.bd'); b.classList.remove('g', 'r'); void b.offsetWidth; b.classList.add(k ? 'r' : 'g'); if (calm) return ask();
+    $$('.bb [data-a]').forEach(function (e) { var a = +e.getAttribute('data-a'); e.disabled = true; e.classList.add(a === 0 ? 'ok' : a === k ? 'no' : 'off'); });
+    var hi = S.i, bb = $('.bb'), same = function () { return ls && ls.S === S && S.i === hi && ls.state === 'q'; };
+    setTimeout(function () { if (!same()) return; var fo = bb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }); setTimeout(function () { fo.cancel(); if (!same()) return; ask(); bb.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: 'ease-out' }); }, 140); }, 320);
   }
   /* разбор: верно — одна фраза, ошибка — рассказ по репликам; код и таблицы выносятся на доску */
   function strip(t) { return String(t || '').replace(/^#+ /, '').replace(/^!\s*/, '').replace(/^\s*(?:[-•—]|\d+[.)])\s+/, ''); }
@@ -824,7 +829,7 @@
   function tellDone() { var x = ls.S.it[ls.S.i], q = Q(); if (x.told) return; x.told = 1; x.g = 1; if (!st.c[q.id]) C.rate(ls.s, q.id, 1); FUN.ev('ans', 1, ls.s); if (!ls.S.sofa) LES.again(ls.S, x); C.save(); }
   /* после ответа: любой вариант можно спросить */
   function askOpt(k) { var q = Q(); ls.opt = k; $$('.bb [data-a]').forEach(function (b) { b.classList.toggle('cur', +b.getAttribute('data-a') === k); }); say(U.inl(optWhy(q, k)), '<button data-nx><kbd>Enter</kbd> дальше</button>' + keysRev(q)); wire(); fit(); }
-  function keysRev(q) { var x = ls.S.it[ls.S.i]; return (x.a === 0 && x.g === 2 && !x.re && x.prev != null ? '<button data-gu><kbd>U</kbd> угадал</button>' : '') + '<button data-d><kbd>E</kbd> ' + (x.a === 0 && !ls.exp ? 'почему так' : 'подробнее') + '</button>' + (pg(Q()) && !(ls.steps || []).some(function (s) { return s.pair; }) ? '<button data-pq><kbd>X</kbd> похожие</button>' : ''); }
+  function keysRev(q) { var x = ls.S.it[ls.S.i]; return '<button data-d><kbd>E</kbd> ' + (x.a === 0 && !ls.exp ? 'почему так' : 'подробнее') + '</button>'; }
   function hasWo(q) { return q.v.some(function (_, k) { return k && optLine(q, k); }); }
   function detail(q) { if (q.why && /[=:]/.test(q.why)) return ''; var t = String(q.ex || '').split('\n').filter(function (l) { return l && !/^(Почему|Ловушк|Как в тесте|[—-] )/.test(l); }).join(' ').trim(); return t.length > 12 && t.length < 330 && /[0-9=⊕]/.test(t) ? 'Расчёт: ' + t : ''; }
   function vrHtml(q) {
@@ -852,7 +857,7 @@
     if (!ls) return; if (/^[1-9]$/.test(e.key)) { if (ls.state === 'q') { var b = $$('.bb [data-a]')[+e.key - 1]; if (b) b.click(); } else if (ls.state === 'open' && ls.S.it[ls.S.i].sh && +e.key < 4) ogr(+e.key); return; }
     if (k === 'ArrowLeft' && ls.state === 'talk') { if (ls.k) { ls.k--; step(); } return; }
     if (k === 'ArrowLeft' && ls.S.i > 0) { ls.S.i--; C.save(); return ask(); } if (k === 'ArrowRight' && ls.S.i < ls.S.it.length && (ls.state === 'q' || ls.state === 'rev')) return next();
-    if (ls.state === 'tell') { if (k === 'ArrowLeft') return tellBack(); if (k === 'ArrowRight') return enter(); if (k === 'KeyE' && ls.steps[ls.k].offer) return showEx(); if (k === 'KeyR') return tool('r'); return; } if (k === 'KeyD' && ls.state === 'rev') return topicTalk(); if (/^[1-9]$/.test(e.key) && ls.state === 'rev') { var bo = $$('.bb [data-a]')[+e.key - 1]; if (bo) askOpt(+bo.getAttribute('data-a')); return; } if (k === 'ArrowLeft' && ls.state === 'talk' && ls.k) { ls.k--; return step(); } if (k === 'KeyX') return showPair(); if (k === 'KeyU') return guessed(); if (k === 'KeyV' && ls.state === 'rev' && Q().ex) return variants(); var t = TOOLS.filter(function (z) { return z[2] === k; })[0]; if (t) { e.preventDefault(); tool(t[0]); }
+    if (ls.state === 'tell') { if (k === 'ArrowLeft') return tellBack(); if (k === 'ArrowRight') return enter(); if (k === 'KeyE' && ls.steps[ls.k].offer) return showEx(); if (k === 'KeyR') return tool('r'); return; } if (k === 'KeyD' && ls.state === 'rev') return topicTalk(); if (/^[1-9]$/.test(e.key) && ls.state === 'rev') { var bo = $$('.bb [data-a]')[+e.key - 1]; if (bo) askOpt(+bo.getAttribute('data-a')); return; } if (k === 'ArrowLeft' && ls.state === 'talk' && ls.k) { ls.k--; return step(); } if (k === 'KeyV' && ls.state === 'rev' && Q().ex) return variants(); var t = TOOLS.filter(function (z) { return z[2] === k; })[0]; if (t) { e.preventDefault(); tool(t[0]); }
   };
   DD.addEventListener('keyup', function (e) { if (e.code === 'KeyA' || e.code === 'ArrowLeft') held.l = 0; if (e.code === 'KeyD' || e.code === 'ArrowRight') held.r = 0; }); addEventListener('blur', function () { held = {}; });
   R.show = G.lesson; F.show = G.lib; F.hall = G.hall; R.leave = G.leave;

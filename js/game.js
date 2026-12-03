@@ -89,13 +89,22 @@
   /* ---------- речь: текст печатается по буквам ---------- */
   var talk = null;
   function say(html, keys) {
-    stop(); var b = $('.bub'); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); }
+    var b = $('.bub'), key = html + '|' + (keys || '');
+    if (b && !b.hidden && b._k === key) return; /* та же фраза уже на экране — не печатаем заново */
+    stop(); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); } b._k = key;
     b.hidden = false; b.classList.toggle('talk', !(sc && sc.klass)); b.style.setProperty('--tc', 'rgb(' + (LC[tutS()] || '58,36,18') + ')'); b.innerHTML = '<div class="bt">' + html + '</div><div class="bk">' + (keys || '') + '</div>'; b.classList.toggle('long', b.textContent.length > 330);
+    /* весь текст сразу занимает своё место (невидимый), печать только «проявляет» буквы — пузырь не прыгает и не меняет размер */
+    var nodes = [], tw = DD.createTreeWalker($('.bt', b), 4), n; while ((n = tw.nextNode())) if (n.nodeValue) nodes.push(n);
+    nodes = nodes.map(function (x) { var v = DD.createElement('span'), h = DD.createElement('span'), s = x.nodeValue; h.className = 'tz'; h.textContent = s; x.parentNode.insertBefore(v, x); x.parentNode.insertBefore(h, x); x.parentNode.removeChild(x); return [v, h, s]; });
     $('.bt', b).style.height = Math.ceil($('.bt', b).getBoundingClientRect().height) + 'px'; if (sc && sc.klass && ls && ls.state) fit();
-    var nodes = [], tw = DD.createTreeWalker($('.bt', b), 4), n; while ((n = tw.nextNode())) { nodes.push([n, n.nodeValue]); n.nodeValue = ''; }
-    var full = nodes.map(function (x) { return x[1]; }).join(''); b.setAttribute('aria-label', full); var T = talk = { i: 0, n: full.length, end: function () { clearInterval(T.h); nodes.forEach(function (x) { x[0].nodeValue = x[1]; }); T.i = T.n; } };
-    if (calm) { T.end(); return; } var t0 = performance.now(), sp = full.length > 260 ? 90 : 60;
-    T.h = setInterval(function () { T.i = Math.min(T.n, Math.floor((performance.now() - t0) / 1000 * sp)); var r = T.i; nodes.forEach(function (x) { x[0].nodeValue = x[1].slice(0, Math.max(0, r)); r -= x[1].length; }); if (T.i % 3 === 0) snd.type(); if (T.i >= T.n) T.end(); }, 33);
+    var full = nodes.map(function (x) { return x[2]; }).join(''); b.setAttribute('aria-label', full);
+    var show = function (r) { nodes.forEach(function (x) { var k = Math.max(0, Math.min(x[2].length, r)); if (x[0].textContent.length !== k) { x[0].textContent = x[2].slice(0, k); x[1].textContent = x[2].slice(k); } r -= x[2].length; }); };
+    var T = talk = { i: 0, n: full.length, end: function () { clearInterval(T.h); show(T.n); T.i = T.n; } };
+    if (calm) { T.end(); return; }
+    /* ритм как в играх: ровно, с короткими паузами на точках и запятых */
+    var per = 1000 / (full.length > 260 ? 85 : 55), at = [], acc = 0, cap = 0; for (var i = 0; i < full.length; i++) { acc += per; var ch = full[i], pz = /[.!?…]/.test(ch) ? 200 : /[,;:—]/.test(ch) ? 90 : 0; if (pz && cap < 900 && /\s/.test(full[i + 1] || ' ')) { acc += pz; cap += pz; } at.push(acc); }
+    var t0 = performance.now(), last = -1;
+    T.h = setInterval(function () { var e = performance.now() - t0, k = T.i; while (k < T.n && at[k] <= e) k++; if (k !== T.i) { T.i = k; show(k); if (k - last >= 3 && /\S/.test(full[k - 1] || '')) { last = k; snd.type(); } } if (T.i >= T.n) T.end(); }, 30);
   }
   function stop() { if (talk) clearInterval(talk.h); talk = null; }
   function typing() { return !!talk && talk.i < talk.n; }

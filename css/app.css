@@ -351,3 +351,12 @@ body.eve::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:45
 .sylist{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:4px;font-size:14px}.sylist li{padding:5px 9px;border-radius:7px;background:rgba(93,202,165,.12)}.sylist li.no{background:rgba(255,255,255,.04);opacity:.6}.sylist li.ok{color:inherit}
 /* v104: вариант, который зачеркнул репетитор */
 .bb .pl.dim{opacity:.4;text-decoration:line-through;text-decoration-thickness:2px;filter:grayscale(.6);transition:opacity .6s,filter .6s;pointer-events:none}
+
+/* музыка: выбор трека */
+.musd .musl{display:grid;gap:6px;max-height:60vh;overflow:auto;padding-right:4px}
+.musd .mus1{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:2px solid transparent;background:#3a2412;color:#fff3d6;border-radius:8px;padding:7px 12px;cursor:pointer}
+.musd .mus1 span{font-size:.8em;color:#e0c79a}.musd .mus1 i{font-style:normal;font-size:.7em;background:#5d7a3a;border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.musd .mus1:hover{background:#85592e}.musd .mus1.on{border-color:#FAC775;background:#6b4526}.musd .mus1.on b::after{content:'  ♫ играет';color:#FAC775;font-size:.8em}
+.musd .musc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.musd .musn{font-size:.8em;opacity:.8;margin:8px 0 0}
+[data-mus]{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.mob [data-mus]{max-width:120px}

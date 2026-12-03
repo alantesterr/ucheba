@@ -17,3 +17,13 @@ oco (oco.itch.io/cyberpunk-character-pack): Striker — бесплатный п�
 - "Evil Wizard" by Luiz Melo — https://luizmelo.itch.io/evil-wizard — CC0 1.0 (evilwizard)
 - "Boss: Demon Slime" (FREE v1.0) by chierit — https://chierit.itch.io/boss-demon-slime — CC BY 4.0 (demonslime; кадры склеены в полосы)
 Огонёк (wisp.png) и «Тёмный учёный» (scholar.png) в game/people/extra/: сгенерированы ChatGPT по заказу автора игры, нарезаны на кадры.
+
+Музыка (кнопка ♫ в игре):
+- «Тихая библиотека», «Огоньки над залом», «Тихие шаги в архиве», «Формула звёзд» — наши мелодии, рисуются кодом (js/music.js).
+- Wet Hands, Living Mice, Aria Math — C418 (Minecraft).
+- City of Tears — Christopher Larkin (Hollow Knight).
+- Memory (10 Years Later) — Toby Fox (Undertale).
+- Light of Nibel — Gareth Coker (Ori and the Blind Forest).
+- 5 PM — Kazumi Totaka (Animal Crossing: New Horizons).
+- Night — Scott Lloyd Shelly (Terraria).
+Чужие треки не лежат в проекте: они играют через официальный плеер YouTube, права у авторов.

@@ -32,8 +32,8 @@
   function eve() { var h = new Date().getHours(); return h >= 22 || h < 6; }
   function eveTick() { var e = eve(); document.body.classList.toggle('eve', e); if (on && ac && out._e !== e) { out._e = e; try { out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(e ? .3 : .55, ac.currentTime + 4); } catch (x) {} } }
   setInterval(eveTick, 60000); setTimeout(eveTick, 50);
-  function start() { if (on || mode() !== 1 || document.hidden) return; try { ctx(); if (ac.state === 'suspended') ac.resume(); on = true; t0 = ac.currentTime + .1; out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(eve() ? .3 : .55, ac.currentTime + 3); tm = setInterval(tick, 200); } catch (e) { on = false; } }
-  function stop() { if (!on) return; on = false; clearInterval(tm); try { out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .6); } catch (e) { } }
+  function start() { if (window.MUS && MUS.own()) { if (mode() === 1 && !document.hidden) MUS.play(); return; } if (on || mode() !== 1 || document.hidden) return; try { ctx(); if (ac.state === 'suspended') ac.resume(); on = true; t0 = ac.currentTime + .1; out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(eve() ? .3 : .55, ac.currentTime + 3); tm = setInterval(tick, 200); } catch (e) { on = false; } }
+  function stop() { if (window.MUS) MUS.pause(); if (!on) return; on = false; clearInterval(tm); try { out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .6); } catch (e) { } }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
   ['pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { if (!on) start(); }, { passive: true }); });
 
@@ -106,6 +106,7 @@
     upd(); o.querySelector('button').onclick = fin; }
 
   window.MOOD = {
+    restart: function () { stop(); if (window.MUS && !MUS.own()) MUS.stop(true); start(); },
     scene: function (k) { next = M[k] ? k : 'lib'; if (k === 'exam') sfx.gong(); },
     start: start, stop: function () { stop(); }, mode: mode, sfx: sfx, tip: tip, greet: greet, card: card, breathe: breathe, rest: rest,
     toggle: function () { var v = mode(), n = v === 1 ? 2 : v === 2 ? 0 : 1; set().snd = n; C.save(); if (n === 1) start(); else stop(); return n; },

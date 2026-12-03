@@ -337,3 +337,13 @@ body.eve::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:45
 #spw .spbar button{background:#2e2740;color:#f1ebdf;border:0;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}#spw .spbar button:hover{background:#3c3354}#spw .spbar span{color:#a99fb8;font-size:13px;flex:1}
 #spw iframe{flex:1;width:100%;border:0;background:#fff}
 #spw.spin{animation:spIn .42s cubic-bezier(.2,.8,.3,1)}#spw.spout{animation:spOut .36s ease-in forwards}@keyframes spIn{0%{clip-path:inset(46% 46% 46% 46% round 12px);filter:brightness(3)}60%{filter:brightness(1.4)}100%{clip-path:inset(0 0 0 0);filter:none}}@keyframes spOut{to{clip-path:inset(46% 46% 46% 46% round 12px);filter:brightness(3);opacity:.2}}
+/* v102: кнопка «В зал» — тёплая, как свет из дверей зала: видно, что это дорога назад */
+#spw .spbar .spback{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:999px;background:linear-gradient(180deg,#f7c76a,#d98e32);color:#3a1f08;font-weight:700;box-shadow:0 0 0 1px #ffe2a3 inset,0 2px 0 #8a4f16,0 0 18px rgba(255,190,90,.45);animation:spGlow 2.6s ease-in-out infinite;transition:transform .2s,box-shadow .2s,filter .2s}
+#spw .spbar .spback:hover{background:linear-gradient(180deg,#ffd57f,#e69a3c);transform:translateY(-1px);box-shadow:0 0 0 1px #fff0c8 inset,0 3px 0 #8a4f16,0 0 26px rgba(255,200,100,.7)}
+#spw .spbar .spback:active{transform:translateY(1px);box-shadow:0 0 0 1px #ffe2a3 inset,0 1px 0 #8a4f16}
+#spw .spback i{font-style:normal;font-size:18px;line-height:1;transition:transform .25s}#spw .spback:hover i{transform:translateX(-4px)}
+#spw .spback svg{width:15px;height:17px}
+#spw .spback kbd{font:600 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:5px;background:rgba(58,31,8,.18);color:#5a3210}
+@keyframes spGlow{50%{box-shadow:0 0 0 1px #ffe2a3 inset,0 2px 0 #8a4f16,0 0 28px rgba(255,190,90,.75)}}
+@media (prefers-reduced-motion:reduce){#spw .spbar .spback{animation:none}}
+@media (max-width:560px){#spw .spback kbd,#spw .spbar span{display:none}}

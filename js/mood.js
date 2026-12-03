@@ -88,7 +88,7 @@
   /* перерывы: считаем активные минуты (было действие в последние 2 минуты) */
   setInterval(function () { if (document.hidden || Date.now() - lastAct > 120e3) return; studied += 15; if (studied >= 25 * 60 && !document.querySelector('dialog[open]')) { studied = 0; offerBreak(); } }, 15000);
   ['pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
-  function offerBreak() { sfx.soft(); card('<b>25 минут учёбы — ты молодец.</b><br>Короткий перерыв помогает мозгу уложить выученное. Встань, попей воды, посмотри в окно.', 0, [['Подышать 1 мин', breathe], ['Перерыв 5 мин', function () { rest(5); }], ['Ещё 10 минут', function () { studied = 15 * 60; }]]); }
+  function offerBreak() { sfx.soft(); card('<b>25 минут учёбы — ты молодец.</b><br>Короткий перерыв помогает мозгу уложить выученное. Встань, попей воды, посмотри в окно.' + (C.st.goal ? '<br><i>Помни, зачем: ' + U.esc(C.st.goal) + '</i>' : ''), 0, [['Подышать 1 мин', breathe], ['Перерыв 5 мин', function () { rest(5); }], ['Ещё 10 минут', function () { studied = 15 * 60; }]]); }
   function overlay(html) { var o = document.createElement('div'); o.className = 'mrest'; o.innerHTML = html; document.body.appendChild(o); return o; }
   function breathe() { var was = next; next = 'rest'; var o = overlay('<div class="mbr"><i></i></div><p class="mtx">Вдох</p><p class="msm">Дыши за кругом: вдох 4 — пауза 4 — выдох 4 — пауза 4</p><button>Готово</button>'), ph = ['Вдох', 'Пауза', 'Выдох', 'Пауза'], k = 0, txt = o.querySelector('.mtx'), h = setInterval(function () { k++; txt.textContent = ph[k % 4]; if (k >= 16) end(); }, 4000);
     function end() { clearInterval(h); o.remove(); next = was; card('Отлично. Голова свежее — продолжаем.', 4000); }
@@ -103,6 +103,6 @@
     start: start, stop: function () { stop(); }, mode: mode, sfx: sfx, tip: tip, greet: greet, card: card, breathe: breathe, rest: rest,
     toggle: function () { var v = mode(), n = v === 1 ? 2 : v === 2 ? 0 : 1; set().snd = n; C.save(); if (n === 1) start(); else stop(); return n; },
     label: function () { var v = mode(); return v === 1 ? '♫ музыка' : v === 2 ? '♪ звуки' : '♪ выкл'; },
-    answer: function (ok, combo) { if (ok) { bad = 0; if (PRAISE[combo]) { sfx.combo(combo); card('🔥 ' + PRAISE[combo], 3500); } } else { bad++; if (bad === 3 || bad === 7) card('🤍 ' + CHEER[Math.floor(Math.random() * CHEER.length)], 6000); } }
+    answer: function (ok, combo) { if (ok) { bad = 0; if (PRAISE[combo]) { sfx.combo(combo); card('🔥 ' + PRAISE[combo], 3500); } } else { bad++; if (bad === 3 || bad === 7) card('🤍 ' + (bad === 7 && C.st.goal ? 'Тяжело — это нормально. Помни, зачем: ' + U.esc(C.st.goal) : CHEER[Math.floor(Math.random() * CHEER.length)]), 7000); } }
   };
 })();

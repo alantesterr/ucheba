@@ -104,11 +104,40 @@
     }
     return out;
   };
+
+  /* ---------- «удача»: какую книгу репетитор возьмёт следующей ----------
+     Каждая следующая книга — бросок кубика с весами, который помнит, что было раньше.
+     • новые (серые): вес 75, никогда не подрезается — библиотека заполняется быстро;
+       после новой с шансом 40% следующая — тоже новая из того же раздела;
+     • похожая книга идёт следом с шансом 40%; после каждой похожей шанс режется вдвое, после обычной — снова 40%;
+     • красные (созрели: прошёл час+) вес 9, жёлтые 6 — вместе ~10–15%; попалась красная — её шанс ×0.35, потом понемногу восстанавливается;
+     • пыльные зелёные вес 2.5 и режутся сильнее (×0.2), восстанавливаются медленно;
+     • зелёные без пыли вес 0.15 (≈0.2–1%), по-настоящему — когда остальное кончилось.
+     Подрезки хранятся в st.luck[предмет], поэтому учитываются и между заходами. */
+  F.luck = function (s, n, flt) {
+    var now = Date.now(), rnd = Math.random, A = F.pool(s).filter(function (q) { return !flt || flt(q); }), used = {}, out = [], prev = null, pSim = .4;
+    var cat = function (q) { var z = st.c[q.id]; return !z ? 'n' : z.err ? (now - (z.seen || 0) > 36e5 * (1 + 3 * (z.fk || 0)) ? 'r' : 'x') : z.b < 2 ? 'y' : z.due <= now ? 'd' : 'g'; };
+    var CT = {}; A.forEach(function (q) { CT[q.id] = cat(q); });
+    var L = st.luck = st.luck || {}, m = L[s] = L[s] || { r: 1, y: 1, d: 1, g: 1 }, W = { n: 75, r: 9, y: 6, d: 2.5, g: .15 }, CUT = { r: .35, y: .4, d: .2, g: .1 }, REC = { r: .2, y: .2, d: .08, g: .03 }, ORD = ['n', 'r', 'y', 'd', 'g'];
+    var left = function (k, t) { return A.filter(function (q) { return !used[q.id] && CT[q.id] === k && (t == null || q.t === t); }); };
+    var one = function (a) { return a[rnd() * a.length | 0]; };
+    while (out.length < n) {
+      var q = null, k = null;
+      if (prev) { var ms = F.mates(s, prev).filter(function (z) { return !used[z.id] && CT[z.id] && CT[z.id] !== 'g' && CT[z.id] !== 'x' && !!z.v === !!prev.v; }); if (ms.length && rnd() < pSim) { q = one(ms); pSim *= .5; } else pSim = .4; }
+      if (!q && prev && CT[prev.id] === 'n' && rnd() < .4) { var sn = left('n', prev.t); if (sn.length) q = one(sn); }
+      if (!q) { var ws = {}, sum = 0; ORD.forEach(function (z) { ws[z] = left(z).length ? (z === 'n' ? W.n : W[z] * m[z]) : 0; sum += ws[z]; });
+        if (sum > 0) { var x = rnd() * sum; for (var i = 0; i < ORD.length; i++) { k = ORD[i]; if ((x -= ws[k]) <= 0 && ws[k] > 0) break; } q = one(left(k)); }
+        else { var rest = A.filter(function (z) { return !used[z.id]; }); if (!rest.length) break; q = one(rest); } }
+      used[q.id] = 1; out.push(q); var kk = CT[q.id]; ['r', 'y', 'd', 'g'].forEach(function (z) { m[z] = z === kk ? m[z] * CUT[z] : Math.min(1, m[z] + REC[z]); }); prev = q;
+    }
+    C.save(); return out;
+  };
   F.smart = function (s, n) {
     var a = F.pool(s), now = Date.now(), sh = C.shuf(a), c = function (q) { return st.c[q.id]; }, rp = F.rep(s);
     var err = sh.filter(function (q) { var z = c(q); return z && z.err && now - z.seen > 36e5 * (1 + 3 * (z.fk || 0)); }).sort(function (x, y) { return c(x).seen - c(y).seen; });
     var due = sh.filter(function (q) { var z = c(q); return z && !z.err && (z.due <= now && now - z.seen > 18e5 || now - z.seen > 5 * 864e5); }).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; });
     if (rp && rp.length) return F.blocks(s, C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 0 : 1 + Math.min(z.b, 3); }; return p(x) - p(y); }).filter(function (q) { return !(c(q) && c(q).err) || rp.length <= n; }), n, { err: rp.filter(function (q) { return c(q) && c(q).err; }), nerr: Math.max(2, Math.round(n * .25)) });
+    return F.luck(s, n);
     /* v96: зелёные (выученные) книги не трогаем, пока не запылятся (подошёл срок повтора). Порядок: новые → красные (созрели) → жёлтые → пыльные зелёные */
     var fresh = sh.filter(function (q) { return !c(q); }).sort(function (x, y) { return tier(x) - tier(y); });
     var yel = sh.filter(function (q) { var z = c(q); return z && !z.err && z.b < 2 && (z.due <= now || now - z.seen > 864e5); }).sort(function (x, y) { return c(x).seen - c(y).seen; });

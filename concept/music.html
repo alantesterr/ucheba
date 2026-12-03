@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Музыка для игры — выбор</title>
+<style>
+  body { margin: 0; background: #17121f; color: #f1ebdf; font: 15px/1.45 system-ui, sans-serif; }
+  header { padding: 22px 24px 6px; max-width: 980px; }
+  h1 { margin: 0 0 6px; font-size: 25px; }
+  h2 { margin: 22px 24px 4px; font-size: 19px; color: #f7c76a; }
+  .mut { color: #a99fb8; }
+  .note { margin: 2px 24px 0; font-size: 13px; color: #a99fb8; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; padding: 12px 24px 8px; }
+  .card { background: linear-gradient(180deg, #2a2133, #1f1828); border: 1px solid #3a2e48; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .card.pick { border-color: #f7c76a; box-shadow: 0 0 0 1px #f7c76a inset; }
+  .card b { font-size: 16px; }
+  .card .who { font-size: 13px; color: #a99fb8; }
+  .card .why { font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button { border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; background: #3a2e48; color: #f1ebdf; }
+  button.play { background: #f7c76a; color: #2a1d10; font-weight: 600; }
+  button.play.on { background: #e9775e; color: #fff; }
+  label.sel { display: flex; gap: 6px; align-items: center; cursor: pointer; font-size: 14px; }
+  .yt { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: #000; }
+  .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  a { color: #f7c76a; }
+  .viz { height: 46px; border-radius: 10px; background: #15101c; }
+  #out { margin: 10px 24px 34px; padding: 14px; background: #221a2c; border-radius: 12px; max-width: 900px; }
+  #list { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; margin: 8px 0; color: #e8dcc6; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #3a2e48; color: #cdbfe0; }
+  .tag.ok { background: #2f4a3a; color: #bfe8cc; }
+  .tag.ytt { background: #4a2f33; color: #f0c3c3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Музыка для игры «Учёба»</h1>
+  <div class="mut">Послушай и отметь галочкой «Беру», что нравится. Внизу появится список — просто скопируй его мне.</div>
+</header>
+
+<h2>Наши мелодии (сочинены для игры)</h2>
+<div class="note">Играют прямо в браузере, файлов нет — можно ставить в игру без вопросов про права. Каждый раз звучат чуть по-разному.</div>
+<div class="grid" id="own"></div>
+
+<h2>Minecraft</h2>
+<div class="note">Официальные записи через плеер YouTube. Если видео не играет здесь — нажми «Открыть на YouTube».</div>
+<div class="grid" id="mc"></div>
+
+<h2>Другие популярные игры</h2>
+<div class="grid" id="oth"></div>
+
+<div id="out">
+  <b>Мой выбор</b>
+  <div id="list" class="mut">Пока ничего не выбрано.</div>
+  <button id="copy">Скопировать список</button> <span id="cmsg" class="mut"></span>
+</div>
+
+<script>
+/* ---------- треки с YouTube ---------- */
+var MC = [
+  ['aBkTkxKDduc', 'Sweden', 'C418 · Minecraft Volume Alpha', 'Самая узнаваемая, спокойная и тёплая — для зала.'],
+  ['lq1vZxM-Iic', 'Wet Hands', 'C418 · Minecraft Volume Alpha', 'Лёгкое пианино, не отвлекает — для библиотеки.'],
+  ['Gpd85y_iTxY', 'Subwoofer Lullaby', 'C418 · Minecraft Volume Alpha', 'Мягкая колыбельная — для вечернего режима.'],
+  ['laZusNy8QiY', 'Haggstrom', 'C418 · Minecraft Volume Alpha', 'Бодрее, с ритмом — для прогулки по этажам.'],
+  ['oGxQNQtnr6Q', 'Living Mice', 'C418 · Minecraft Volume Alpha', 'Задумчивая — хорошо под тест.'],
+  ['maWHojZTnTg', 'Aria Math', 'C418 · Minecraft Volume Beta', 'Торжественная — для победы над экзаменом.'],
+  ['BTthtlT80Rc', 'Pigstep', 'Lena Raine · Minecraft', 'Весёлая и громкая — для арены.']
+];
+var OTH = [
+  ['1I7vAflFKS4', 'Stardew Valley Overture', 'ConcernedApe · Stardew Valley', 'Уютная, «утро нового дня».'],
+  ['9Vdv01LsnQM', 'Dirtmouth', 'Christopher Larkin · Hollow Knight', 'Тихая и немного грустная — атмосфера.'],
+  ['ntHQOPH7CaU', 'You Can Always Come Home', 'Toby Fox · Undertale', 'Домашняя, спокойная — для холла.'],
+  ['Zmd43wV2Ko4', 'Overworld Day', 'Scott Lloyd Shelly · Terraria', 'Бодрая, приключенческая.'],
+  ['f0yelOf7rGI', 'Main Theme', 'Kazumi Totaka · Animal Crossing: New Horizons', 'Солнечная и милая.']
+];
+
+var pick = JSON.parse(localStorage.getItem('musicPick') || '{}');
+function save() { localStorage.setItem('musicPick', JSON.stringify(pick)); showList(); }
+function showList() {
+  var a = Object.keys(pick).filter(function (k) { return pick[k]; });
+  document.getElementById('list').textContent = a.length ? a.map(function (k, i) { return (i + 1) + '. ' + k; }).join('\n') : 'Пока ничего не выбрано.';
+  [].forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.toggle('pick', !!pick[c.dataset.k]); });
+}
+function selBox(key) {
+  var l = document.createElement('label'); l.className = 'sel';
+  l.innerHTML = '<input type="checkbox"> Беру';
+  var cb = l.querySelector('input'); cb.checked = !!pick[key];
+  cb.onchange = function () { pick[key] = cb.checked; save(); };
+  return l;
+}
+function ytCard(box, d) {
+  var key = d[1] + ' — ' + d[2];
+  var el = document.createElement('div'); el.className = 'card'; el.dataset.k = key;
+  el.innerHTML = '<div class="row"><b>' + d[1] + '</b><span class="tag ytt">YouTube</span></div><div class="who">' + d[2] + '</div><div class="why">' + d[3] + '</div>' +
+    '<div class="yt"><img src="https://i.ytimg.com/vi/' + d[0] + '/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.75" alt=""></div>' +
+    '<div class="row"><button class="play">▶ Слушать</button><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + d[0] + '">Открыть на YouTube</a></div>';
+  el.querySelector('.play').onclick = function () {
+    stopOwn();
+    el.querySelector('.yt').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + d[0] + '?autoplay=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    this.remove();
+  };
+  el.querySelector('.row:last-child').prepend(selBox(key));
+  box.appendChild(el);
+}
+MC.forEach(function (d) { ytCard(document.getElementById('mc'), d); });
+OTH.forEach(function (d) { ytCard(document.getElementById('oth'), d); });
+
+/* ---------- свои мелодии: маленький синтезатор ---------- */
+var AC = null, master, verb, ana, playing = null, timer = null;
+function ctx() {
+  if (AC) return AC;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = .55;
+  ana = AC.createAnalyser(); ana.fftSize = 256;
+  /* «зал» — искусственное эхо */
+  verb = AC.createConvolver(); var len = AC.sampleRate * 3.2, ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (var ch = 0; ch < 2; ch++) { var b = ir.getChannelData(ch); for (var i = 0; i < len; i++) b[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  verb.buffer = ir; var vg = AC.createGain(); vg.gain.value = .42; verb.connect(vg); vg.connect(master);
+  master.connect(ana); ana.connect(AC.destination);
+  return AC;
+}
+var hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+/* одна нота: тип звука, высота (midi), время, длительность, громкость */
+function note(kind, m, t, dur, vol, out) {
+  var g = AC.createGain(), f = hz(m), o1 = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter();
+  lp.type = 'lowpass'; g.connect(lp); lp.connect(out); lp.connect(verb);
+  if (kind === 'keys') {        /* мягкое пианино */
+    o1.type = 'triangle'; o2.type = 'sine'; o2.frequency.value = f * 2; o1.frequency.value = f;
+    lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  } else if (kind === 'bell') { /* музыкальная шкатулка / челеста */
+    o1.type = 'sine'; o2.type = 'sine'; o1.frequency.value = f; o2.frequency.value = f * 3.01;
+    lp.frequency.value = 6000;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  } else if (kind === 'pad') {  /* тёплый фон */
+    o1.type = 'sawtooth'; o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f * 1.006;
+    lp.frequency.value = 900; lp.Q.value = .3;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur);
+  } else {                      /* bass */
+    o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = f; o2.frequency.value = f;
+    lp.frequency.value = 500;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  }
+  var g2 = AC.createGain(); g2.gain.value = kind === 'bell' ? .18 : .35; o1.connect(g); o2.connect(g2); g2.connect(g);
+  o1.start(t); o2.start(t); o1.stop(t + dur + .05); o2.stop(t + dur + .05);
+}
+var pickOf = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+
+/* Каждая мелодия — аккорды по тактам + как играть один такт */
+var OWN = [
+  {
+    k: 'Тихая библиотека', who: 'наша мелодия · для библиотеки и тестов',
+    why: 'Медленное пианино с шкатулкой. Спокойно, не отвлекает от вопросов.',
+    bpm: 66,
+    /* ля минор: Am – F – C – G – Am – Dm – E – Am  (корень, аккорд) */
+    ch: [[57, [0, 3, 7]], [53, [0, 4, 7]], [48, [0, 4, 7]], [55, [0, 4, 7]], [57, [0, 3, 7]], [50, [0, 3, 7]], [52, [0, 4, 7, 10]], [57, [0, 3, 7]]],
+    bar: function (t, b, c, out) {
+      var r = c[0], iv = c[1];
+      note('bass', r - 12, t, b * 4, .32, out);
+      note('pad', r, t, b * 4, .035, out); note('pad', r + iv[1], t, b * 4, .03, out); note('pad', r + iv[2], t, b * 4, .03, out);
+      var arp = [0, 1, 2, 1, 2, 1, 0, 1];
+      for (var i = 0; i < 8; i++) { var s = iv[arp[i] % iv.length] + 12; note('keys', r + s, t + i * b / 2, b * 1.6, i % 4 ? .08 : .12, out); }
+      /* мелодия шкатулкой — не в каждом такте */
+      if (Math.random() < .7) { var sc = [0, 2, 3, 5, 7, 8, 10], n = 2 + Math.floor(Math.random() * 3);
+        for (var j = 0; j < n; j++) note('bell', 57 + 12 + pickOf(iv.concat([pickOf(sc)])), t + (j * 4 / n + (Math.random() < .3 ? .5 : 0)) * b, b * 3, .07, out); }
+    }
+  },
+  {
+    k: 'Огоньки над залом', who: 'наша мелодия · для холла',
+    why: 'Светлая и немного волшебная: челеста, мягкий бас. Под неё приятно гулять.',
+    bpm: 84,
+    /* ре дорийский: Dm7 – G – Bm7b5→F – C ... */
+    ch: [[50, [0, 3, 7, 10]], [55, [0, 4, 7, 9]], [53, [0, 4, 7, 11]], [48, [0, 4, 7, 9]], [50, [0, 3, 7, 10]], [46, [0, 4, 7, 11]], [48, [0, 4, 7]], [57, [0, 3, 7]]],
+    bar: function (t, b, c, out) {
+      var r = c[0], iv = c[1];
+      note('bass', r - 12, t, b * 1.8, .3, out); note('bass', r - 12 + 7, t + b * 2.5, b * 1.2, .2, out);
+      iv.forEach(function (x, i) { note('pad', r + x + 12, t, b * 4, .022, out); note('keys', r + x + 12, t + i * .04, b * 2.5, .05, out); });
+      var pent = [0, 2, 5, 7, 9], base = 74, pos = 0;
+      while (pos < 4) {
+        var d = pickOf([.5, .5, 1, 1, 1.5]); if (pos + d > 4) d = 4 - pos;
+        if (Math.random() < .8) note('bell', base + pickOf(pent) + (Math.random() < .25 ? 12 : 0), t + pos * b, b * 2.2, .085, out);
+        pos += d;
+      }
+    }
+  }
+];
+
+function stopOwn() {
+  if (!playing) return; clearInterval(timer); timer = null;
+  var p = playing; playing = null; p.out.gain.setTargetAtTime(0, AC.currentTime, .3);
+  setTimeout(function () { p.out.disconnect(); }, 1500);
+  p.btn.textContent = '▶ Слушать'; p.btn.classList.remove('on');
+}
+function playOwn(tr, btn, viz) {
+  if (playing && playing.tr === tr) { stopOwn(); return; }
+  stopOwn(); ctx(); AC.resume();
+  var out = AC.createGain(); out.gain.value = 1; out.connect(master);
+  var b = 60 / tr.bpm, bar = 0, next = AC.currentTime + .1;
+  playing = { tr: tr, btn: btn, out: out, viz: viz };
+  btn.textContent = '■ Стоп'; btn.classList.add('on');
+  function sched() { while (next < AC.currentTime + 1.2) { tr.bar(next, b, tr.ch[bar % tr.ch.length], out); next += b * 4; bar++; } }
+  sched(); timer = setInterval(sched, 250);
+}
+OWN.forEach(function (tr) {
+  var key = tr.k + ' — ' + tr.who;
+  var el = document.createElement('div'); el.className = 'card'; el.dataset.k = key;
+  el.innerHTML = '<div class="row"><b>' + tr.k + '</b><span class="tag ok">можно в игру</span></div><div class="who">' + tr.who + '</div><div class="why">' + tr.why + '</div><canvas class="viz" width="560" height="92"></canvas><div class="row"><button class="play">▶ Слушать</button></div>';
+  var btn = el.querySelector('.play'), viz = el.querySelector('canvas');
+  btn.onclick = function () { playOwn(tr, btn, viz); };
+  el.querySelector('.row:last-child').prepend(selBox(key));
+  document.getElementById('own').appendChild(el);
+});
+/* полоски-эквалайзер у играющей мелодии */
+(function draw() {
+  requestAnimationFrame(draw); if (!playing || !ana) return;
+  var cv = playing.viz, x = cv.getContext('2d'), d = new Uint8Array(ana.frequencyBinCount); ana.getByteFrequencyData(d);
+  x.clearRect(0, 0, cv.width, cv.height); var n = 48, w = cv.width / n;
+  for (var i = 0; i < n; i++) { var v = d[i * 2] / 255, h = Math.max(3, v * cv.height * .9); x.fillStyle = 'rgba(247,199,106,' + (.35 + v * .65) + ')'; x.fillRect(i * w + 2, cv.height - h, w - 4, h); }
+})();
+
+document.getElementById('copy').onclick = function () {
+  var t = document.getElementById('list').textContent;
+  navigator.clipboard.writeText('Музыка для игры:\n' + t).then(function () { document.getElementById('cmsg').textContent = 'Скопировано — вставь мне в чат.'; });
+};
+showList();
+</script>
+</body>
+</html>

@@ -109,10 +109,15 @@
     var err = sh.filter(function (q) { var z = c(q); return z && z.err && now - z.seen > 36e5 * (1 + 3 * (z.fk || 0)); }).sort(function (x, y) { return c(x).seen - c(y).seen; });
     var due = sh.filter(function (q) { var z = c(q); return z && !z.err && (z.due <= now && now - z.seen > 18e5 || now - z.seen > 5 * 864e5); }).sort(function (x, y) { return c(x).b - c(y).b || c(x).seen - c(y).seen; });
     if (rp && rp.length) return F.blocks(s, C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 0 : 1 + Math.min(z.b, 3); }; return p(x) - p(y); }).filter(function (q) { return !(c(q) && c(q).err) || rp.length <= n; }), n, { err: rp.filter(function (q) { return c(q) && c(q).err; }), nerr: Math.max(2, Math.round(n * .25)) });
+    /* v96: зелёные (выученные) книги не трогаем, пока не запылятся (подошёл срок повтора). Порядок: новые → красные (созрели) → жёлтые → пыльные зелёные */
     var fresh = sh.filter(function (q) { return !c(q); }).sort(function (x, y) { return tier(x) - tier(y); });
-    if (fresh.length >= n) return F.blocks(s, fresh, n, { err: err, nerr: Math.random() < .25 ? 0 : Math.max(1, Math.round(n * .1)), due: due });
-    var rest = sh.filter(function (q) { var z = c(q); return z && !z.err; }).sort(function (x, y) { var p = function (q) { var z = c(q); return (z.due <= now ? 0 : 10) + z.b; }; return p(x) - p(y) || c(x).seen - c(y).seen; });
-    var pool = fresh.concat(rest); if (pool.length < n) pool = pool.concat(err); if (!pool.length) pool = sh; return F.blocks(s, pool.slice(0, Math.max(60, n * 4)), n, { err: err, nerr: Math.max(1, Math.round(n * .25)) });
+    var yel = sh.filter(function (q) { var z = c(q); return z && !z.err && z.b < 2 && (z.due <= now || now - z.seen > 864e5); }).sort(function (x, y) { return c(x).seen - c(y).seen; });
+    var dst = sh.filter(function (q) { var z = c(q); return z && !z.err && z.b >= 2 && z.due <= now; }).sort(function (x, y) { return c(x).due - c(y).due; });
+    var ok = {}; [fresh, err, yel, dst].forEach(function (a) { a.forEach(function (q) { ok[q.id] = 1; }); });
+    if (fresh.length >= n) return F.blocks(s, fresh, n, { err: err, nerr: err.length ? Math.max(1, Math.round(n * .2)) : 0, due: yel.concat(dst), only: ok });
+    var pool = fresh.concat(yel, dst); if (pool.length < n) pool = pool.concat(err);
+    if (!pool.length) { pool = sh.filter(function (q) { var z = c(q); return z && !z.err; }).sort(function (x, y) { return c(x).seen - c(y).seen; }); pool.forEach(function (q) { ok[q.id] = 1; }); } if (!pool.length) pool = sh;
+    return F.blocks(s, pool.slice(0, Math.max(60, n * 4)), n, { err: err, nerr: Math.max(1, Math.round(n * .25)), only: ok });
   };
   F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q && (q.dop || !z.dop || F.baseDone(s)); }) : []; };
   /* похожие идут подряд, вся группа до конца; последняя группа может выйти за число вопросов */
@@ -128,8 +133,8 @@
     if (!k && c && ms > 25000 + q.q.length * 60 && ms < 24e4) { c.b = Math.min(c.b, 2); c.due = C.midnight(1); }
     S.bad = k ? (S.bad || 0) + 1 : 0; var pool = C.S[s].q;
     if (k && q.v[k] && q.v[k][0].length > 3) { var tw = pool.filter(function (z) { return z !== q && z.v && z.v[0][0] === q.v[k][0] && !(st.c[z.id] && st.c[z.id].b > 3); }); if (tw.length && S.it.length < 30 && Math.random() < .3) put(tw[Math.random() * tw.length | 0], 6); }
-    if (k) { var mt = F.mates(s, q).filter(function (z) { return !S.it.some(function (y) { return y.id === z.id; }); })[0]; if (mt && S.it.length < 30) put(mt, 1); }
-    if (S.bad === 3) { S.bad = 0; var e = pool.filter(function (z) { var w = st.c[z.id]; return z.v && w && !w.err && w.b >= 2; }); put(e[Math.random() * e.length | 0], 1); }
+    var fg = function (z) { var w = st.c[z.id]; return w && !w.err && w.b >= 2 && w.due > Date.now(); }; if (k) { var mt = F.mates(s, q).filter(function (z) { return !fg(z) && !S.it.some(function (y) { return y.id === z.id; }); })[0]; if (mt && S.it.length < 30) put(mt, 1); }
+    if (S.bad === 3) { S.bad = 0; var e = pool.filter(function (z) { var w = st.c[z.id]; return z.v && w && !w.err && w.b >= 2 && !fg(z); }); if (e.length) put(e[Math.random() * e.length | 0], 1); }
   };
   F.bdone = function (b) { return !!b.done || (b.t === 'rand' && (C.today().s[b.s] || 0) >= b.n) || ((b.t === 'floor' || b.t === 'open') && F.done(F.list(b.s, b.t === 'open' ? 'open' : 'test')[b.k] || { qs: [] })) || (b.t === 'err' && !F.errs(b.s).length); };
   F.bname = function (b) { return b.t === 'rand' ? 'Случайные, ' + Math.min(b.n, C.today().s[b.s] || 0) + ' из ' + b.n : b.t === 'floor' ? 'Урок ' + (b.k + 1) : b.t === 'open' ? (b.s === 'phil' ? 'Письменно' : 'Своими словами') + ', урок ' + (b.k + 1) : b.t === 'err' ? 'Полка ошибок' : b.t === 'rep' ? 'Повторение' : 'Пробный экзамен'; };

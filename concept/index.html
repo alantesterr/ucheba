@@ -47,7 +47,18 @@ footer{max-width:1180px;margin:auto;padding:30px 16px 60px;color:var(--mut);font
 <h1>Концепты для <span>Учёбы</span></h1>
 <p class="lead">Всё нарисовано так, как будет в игре: пиксели, свет, движение. Нажми на картинку или на «Войти», и дверь откроется внутрь, а герой зайдёт. Кружки меняют цвет предмета. В конце каждой карточки написано, зачем это нужно.</p>
 </header>
-<nav><div><a href="#doors">Двери</a><a href="#halls">Начальная комната</a><a href="#feats">Новые фишки</a><a href="#refs">Откуда идеи</a></div></nav>
+<nav><div><a href="#arch">Арка с витражом</a><a href="#doors">Двери</a><a href="#halls">Начальная комната</a><a href="#feats">Новые фишки</a><a href="#more">Ещё идеи</a><a href="#refs">Откуда идеи</a></div></nav>
+
+<section id="arch">
+<h2>Арка с витражом <small>4 моих варианта, выбери один</small></h2>
+<div class="grid" id="ag"></div>
+<p class="lead" style="margin-top:18px"><b>Из интернета.</b> Готовой пиксельной двери-арки с витражом я не нашёл, есть только окна и плитки. Бесплатные (CC0) можно взять как основу для стекла:
+<a href="https://opengameart.org/node/138633" target="_blank" rel="noopener">готические окна, OpenGameArt (CC0)</a>,
+<a href="https://actg.itch.io/stained-glass" target="_blank" rel="noopener">витражи, itch.io (CC0)</a>.
+Платные, для настроения: <a href="https://killer-rabbit-media.itch.io/pixel-gothic-pack" target="_blank" rel="noopener">Pixel Gothic Pack</a>,
+<a href="https://harusha.itch.io/stained-glass-windows/purchase" target="_blank" rel="noopener">Gothic windows</a>,
+<a href="https://ariaw.itch.io/setting-pack-stained-glass-windows" target="_blank" rel="noopener">Stained Glass Windows</a>.</p>
+</section>
 
 <section id="doors">
 <h2>Двери к предметам <small>5 вариантов, все открываются внутрь</small></h2>
@@ -62,6 +73,11 @@ footer{max-width:1180px;margin:auto;padding:30px 16px 60px;color:var(--mut);font
 <section id="feats">
 <h2>Новые фишки <small>что добавить и зачем</small></h2>
 <div class="grid" id="fg"></div>
+</section>
+
+<section id="more">
+<h2>Ещё идеи <small>вторая порция</small></h2>
+<div class="grid" id="mg"></div>
 </section>
 
 <section id="refs" class="refs">
@@ -149,6 +165,40 @@ var dg=document.getElementById('dg');
 DOORS.forEach(function(D){var card=document.createElement('div');card.className='card';card.innerHTML='<div class="b"><h3>'+D.n+'</h3><p>'+D.d+'</p><p class="why"><b>Зачем:</b> '+D.why+'</p><div class="row"><button class="go">▶ Войти</button><div class="subj">'+SUB.map(function(x,i){return '<button title="'+x[0]+'" style="background:'+x[1]+'"'+(i?'':' class="on"')+'></button>';}).join('')+'</div></div></div>';dg.appendChild(card);
  var s=mk(card,120,100,D.f);card.querySelector('.go').onclick=function(){s.t0=performance.now();};card.querySelectorAll('.subj button').forEach(function(b,i){b.onclick=function(){s.col=SUB[i][1];card.querySelectorAll('.subj button').forEach(function(z){z.classList.remove('on');});b.classList.add('on');};});});
 
+/* ---------------- АРКИ С ВИТРАЖОМ ---------------- */
+function archP(c,cx,top,sy,bot,hw,pt){c.beginPath();c.moveTo(cx-hw,bot);c.lineTo(cx-hw,sy);if(pt){c.quadraticCurveTo(cx-hw,top+(sy-top)*.15,cx,top);c.quadraticCurveTo(cx+hw,top+(sy-top)*.15,cx+hw,sy);}else c.arc(cx,sy,hw,Math.PI,0);c.lineTo(cx+hw,bot);c.closePath();}
+var GL=['#FAC775','#85B7EB','#ED93B1','#5DCAA5','#c9a0ff'];
+function glass(c,x0,y0,x1,y1,col,t,cell,a){cell=cell||5;var i=0;for(var y=y0;y<y1;y+=cell)for(var x=x0;x<x1;x+=cell){var k=(Math.floor(x/cell)*3+Math.floor(y/cell)*7)%6,cl=k<2?col:GL[k%5];R(c,x,y,cell,cell,hex(cl,(a||.85)*(.85+.15*Math.sin(t/700+i++))));}c.fillStyle='#1e1824';for(y=y0;y<=y1;y+=cell)c.fillRect(x0,y,x1-x0,1);for(x=x0;x<=x1;x+=cell)c.fillRect(x,y0,1,y1-y0);}
+function rose(c,x,y,r,col,t){c.fillStyle='#2a2430';c.beginPath();c.arc(x,y,r+2,0,7);c.fill();for(var i=0;i<12;i++){c.fillStyle=hex(i%2?col:GL[i%5],.85);c.beginPath();c.moveTo(x,y);c.arc(x,y,r,i*Math.PI/6+t/9000,(i+1)*Math.PI/6+t/9000);c.fill();}c.strokeStyle='#2a2430';c.lineWidth=1;for(i=0;i<12;i++){c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(i*Math.PI/6+t/9000)*r,y+Math.sin(i*Math.PI/6+t/9000)*r);c.stroke();}c.beginPath();c.arc(x,y,r*.55,0,7);c.stroke();c.fillStyle=col;c.beginPath();c.arc(x,y,r*.25,0,7);c.fill();glow(c,x,y,r*2.2,col,.18);}
+function stones(c,cx,sy,hw,top,pt){c.strokeStyle='#4e4856';c.lineWidth=1;for(var i=0;i<=8;i++){var a=Math.PI+i*Math.PI/8,x=cx+Math.cos(a)*hw,y=(pt?top+(sy-top)*(1-Math.abs(Math.sin(a))):sy+Math.sin(a)*hw);c.beginPath();c.moveTo(cx+Math.cos(a)*(hw-5),pt?y+3:sy+Math.sin(a)*(hw-5));c.lineTo(x+Math.cos(a)*1,y);c.stroke();}}
+function beams(c,x0,x1,top,fy,H,col,a,t){c.save();c.globalCompositeOperation='lighter';for(var i=0;i<4;i++){var u=x0+(x1-x0)*(i+.5)/4;poly(c,[[u-3,top],[u+3,top],[u+14+i*6,H],[u+2+i*6,H]],hex(i%2?col:GL[i],a*(.8+.2*Math.sin(t/1200+i))));}c.restore();}
+var ARCH=[
+ {n:'А1. Готическая стрельчатая',d:'Острая арка, как в соборе. Над дверью круглая роза-витраж, она медленно поворачивается. Створки из тёмного дуба уходят внутрь.',why:'Самая «соборная» и торжественная. Роза — большой цветной значок предмета.',f:function(c,s,t){var W=s.W,H=s.H,fy=H-16,T=tl(s,t),col=s.col;wall(c,W,H,'#2b2638','#231f30',fy);floor(c,W,H,fy,'#3e3a48','#34303e');
+  c.fillStyle='#7a7482';archP(c,60,8,40,fy,26,1);c.fill();stones(c,60,40,26,8,1);c.save();archP(c,60,14,42,fy,20,1);c.clip();inside(c,40,14,80,fy,col,t,T.p);R(c,40,14,40,34,'#2a2430');rose(c,60,32,12,col,t);R(c,40,46,40,3,'#5e5866');
+  var dd=function(q,k){q(.15,.08,.85,.45,mix('#2e1c10',k));q(.15,.55,.85,.92,mix('#2e1c10',k));q(0,.2,.8,.25,mix('#4a4650',k));q(0,.78,.8,.83,mix('#4a4650',k));q(.8,.5,.92,.55,mix('#c8a050',k));};
+  leaf(c,40,49,fy,20,1,T.p,'#4a2e1a',dd);leaf(c,80,49,fy,20,-1,T.p,'#4a2e1a',dd);c.restore();beams(c,48,72,40,fy,H,col,.06,t);lightOut(c,40,80,fy,W,H,col,T.p);enter(c,s,t,60,fy);
+  R(c,32,fy-4,56,4,'#6e6876');R(c,28,fy,64,3,'#5e5866');}},
+ {n:'А2. Полукруглая с веером',d:'Круглая арка из крупных камней, сверху витраж-веер в цвет предмета. На пол падают цветные лучи.',why:'Тёплая и простая, хорошо читается даже маленькой. Цветные лучи сразу говорят, какой предмет.',f:function(c,s,t){var W=s.W,H=s.H,fy=H-16,T=tl(s,t),col=s.col;wall(c,W,H,'#2f2a3e','#262234',fy);floor(c,W,H,fy,'#3e3a48','#34303e');
+  c.fillStyle='#86808e';archP(c,60,0,42,fy,26,0);c.fill();stones(c,60,42,26,16,0);R(c,56,12,8,8,hex(col,.9));c.save();archP(c,60,0,42,fy,20,0);c.clip();inside(c,40,20,80,fy,col,t,T.p);
+  for(var i=0;i<7;i++){c.fillStyle=hex(i%2?col:GL[i%5],.85);c.beginPath();c.moveTo(60,42);c.arc(60,42,20,Math.PI+i*Math.PI/7,Math.PI+(i+1)*Math.PI/7);c.fill();}c.strokeStyle='#2a2430';c.lineWidth=1.5;for(i=0;i<=7;i++){c.beginPath();c.moveTo(60,42);c.lineTo(60+20*Math.cos(Math.PI+i*Math.PI/7),42+20*Math.sin(Math.PI+i*Math.PI/7));c.stroke();}c.fillStyle='#2a2430';c.beginPath();c.arc(60,42,6,Math.PI,0);c.fill();R(c,40,41,40,3,'#5e5866');
+  var dd=function(q,k){q(.15,.1,.85,.9,mix('#3a2416',k));for(var v=.2;v<.9;v+=.2)q(.15,v,.85,v+.015,mix('#2a1a10',k));q(.75,.5,.9,.56,mix('#c8a050',k));};leaf(c,40,44,fy,20,1,T.p,'#5a3a22',dd);leaf(c,80,44,fy,20,-1,T.p,'#5a3a22',dd);c.restore();
+  beams(c,42,78,30,fy,H,col,.08,t);lightOut(c,40,80,fy,W,H,col,T.p);enter(c,s,t,60,fy);}},
+ {n:'А3. Стеклянные створки',d:'Сами двери — витраж от пола до верха. Свет библиотеки просвечивает сквозь стекло, на полу цветная мозаика даже когда закрыто.',why:'Самая яркая: из зала видно, что за дверью светло и уютно. Цвета стекла = цвет предмета.',f:function(c,s,t){var W=s.W,H=s.H,fy=H-16,T=tl(s,t),col=s.col;wall(c,W,H,'#262134','#1f1b2c',fy);floor(c,W,H,fy,'#3a3644','#302c3a');
+  c.fillStyle='#6e6876';archP(c,60,10,36,fy,24,1);c.fill();c.save();archP(c,60,16,38,fy,19,1);c.clip();inside(c,41,16,79,fy,col,t,T.p);glass(c,41,16,79,40,col,t,4);
+  var gd=function(q,k){for(var j=0;j<6;j++)for(var i=0;i<3;i++){var cl=(i+j)%3===0?col:GL[(i*2+j)%5];q(.12+i*.27,.05+j*.155,.36+i*.27,.18+j*.155,hex(cl,.55+.4*k));}};
+  leaf(c,41,40,fy,19,1,T.p,'#3a2a3a',gd);leaf(c,79,40,fy,19,-1,T.p,'#3a2a3a',gd);c.restore();
+  c.save();c.globalCompositeOperation='lighter';for(var i=0;i<10;i++){R(c,36+i*6+Math.sin(t/900+i),fy+3+(i%3)*4,5,3,hex(i%2?col:GL[i%5],.22+.08*Math.sin(t/600+i)));}c.restore();glow(c,60,60,40,col,.12);lightOut(c,41,79,fy,W,H,col,T.p);enter(c,s,t,60,fy);}},
+ {n:'А4. Портал с колоннами',d:'Арка на двух колоннах, ступени, над дверью роза и два узких окна. Над аркой горит табличка предмета.',why:'Солидно, как вход в университетскую библиотеку. Колонны выделяют двери среди стен зала.',f:function(c,s,t){var W=s.W,H=s.H,fy=H-16,T=tl(s,t),col=s.col;wall(c,W,H,'#2b2638','#231f30',fy);floor(c,W,H,fy,'#3e3a48','#34303e');
+  for(var sx of [26,88]){R(c,sx,26,8,fy-30,'#8a8492');R(c,sx-2,24,12,4,'#a09aa8');R(c,sx+2,30,1,fy-36,'#6e6876');R(c,sx+5,30,1,fy-36,'#6e6876');}
+  c.fillStyle='#7a7482';archP(c,61,6,40,fy,24,0);c.fill();c.save();archP(c,61,6,40,fy,19,0);c.clip();inside(c,42,20,80,fy,col,t,T.p);R(c,42,20,38,26,'#2a2430');rose(c,61,32,9,col,t);glass(c,44,24,48,42,col,t,2);glass(c,74,24,78,42,col,t,2);R(c,42,44,38,3,'#5e5866');
+  var dd=function(q,k){q(.15,.08,.85,.92,mix('#2e1c10',k));q(.3,.15,.7,.4,mix('#4a2e1a',k));q(.3,.55,.7,.85,mix('#4a2e1a',k));q(.8,.5,.92,.55,mix('#c8a050',k));};leaf(c,42,47,fy,19,1,T.p,'#4a2e1a',dd);leaf(c,80,47,fy,19,-1,T.p,'#4a2e1a',dd);c.restore();
+  R(c,46,2,30,8,'#3a2412');R(c,47,3,28,6,hex(col,.85+.15*Math.sin(t/500)));glow(c,61,6,22,col,.25);
+  R(c,30,fy-2,62,2,'#6e6876');R(c,24,fy,74,3,'#5e5866');R(c,18,fy+3,86,3,'#4e4856');lightOut(c,42,80,fy,W,H,col,T.p);enter(c,s,t,61,fy);}}
+];
+var ag=document.getElementById('ag');
+ARCH.forEach(function(D){var card=document.createElement('div');card.className='card';card.innerHTML='<div class="b"><h3>'+D.n+'</h3><p>'+D.d+'</p><p class="why"><b>Зачем:</b> '+D.why+'</p><div class="row"><button class="go">▶ Войти</button><div class="subj">'+SUB.map(function(x,i){return '<button title="'+x[0]+'" style="background:'+x[1]+'"'+(i?'':' class="on"')+'></button>';}).join('')+'</div></div></div>';ag.appendChild(card);
+ var s=mk(card,120,100,D.f);card.querySelector('.go').onclick=function(){s.t0=performance.now();};card.querySelectorAll('.subj button').forEach(function(b,i){b.onclick=function(){s.col=SUB[i][1];card.querySelectorAll('.subj button').forEach(function(z){z.classList.remove('on');});b.classList.add('on');};});});
+
 /* ---------------- ЗАЛЫ ---------------- */
 function smallDoor(c,x,fy,col,t,kind){var h=30;if(kind==='arch'){c.fillStyle='#6e6672';c.beginPath();c.moveTo(x-9,fy);c.lineTo(x-9,fy-h+8);c.arc(x,fy-h+8,9,Math.PI,0);c.lineTo(x+9,fy);c.fill();c.fillStyle='#3a2416';c.beginPath();c.moveTo(x-6,fy);c.lineTo(x-6,fy-h+8);c.arc(x,fy-h+8,6,Math.PI,0);c.lineTo(x+6,fy);c.fill();R(c,x,fy-h+3,1,h-3,'#2a1a10');glow(c,x,fy-h+4,7,col,.6);R(c,x-2,fy-h+2,4,4,col);}
  else if(kind==='portal'){glow(c,x,fy-16,20,col,.3);c.fillStyle='#5a5464';c.beginPath();c.ellipse(x,fy-16,9,15,0,0,7);c.fill();c.fillStyle='#120c1c';c.beginPath();c.ellipse(x,fy-16,6,12,0,0,7);c.fill();for(var k=0;k<4;k++){c.strokeStyle=hex(col,.7);c.lineWidth=1;c.beginPath();c.ellipse(x,fy-16,2+k*1.2,3+k*2.5,0,t/400+k,t/400+k+2);c.stroke();}}
@@ -201,6 +251,16 @@ var FEATS=[
 ];
 var fg=document.getElementById('fg');
 FEATS.forEach(function(D){var card=document.createElement('div');card.className='card feat';card.innerHTML='<div class="b"><h3>'+D.n+'</h3><p>'+D.d+'</p><p class="why"><b>Зачем:</b> '+D.why+'</p></div>';fg.appendChild(card);mk(card,100,50,D.f);});
+
+var MORE=[
+ {n:'Пыльная полка',d:'В зале видно: «запылилось 14 книг». Подходишь с тряпкой — репетитор гоняет только по пыльным, пыль слетает облачком.',why:'Повторять ровно то, что начал забывать. Не тратишь время на то, что и так помнишь.',f:function(c,s,t){var W=s.W,H=s.H;R(c,0,0,W,H,'#3a2a1e');R(c,10,8,80,34,'#2a1c12');for(var i=0;i<13;i++){var g=i%3===0;R(c,14+i*6,18,5,20,g?'#1D9E75':'#EF9F27');if(g){R(c,14+i*6,18,5,20,'rgba(140,130,115,.55)');R(c,14+i*6,18,5,2,'#d8d2c2');}}R(c,10,38,80,3,'#5a3a22');var k=(t%3000)/3000;for(i=0;i<8;i++)R(c,20+i*9+Math.sin(t/300+i)*3,16-k*14-(i%3)*2,2,2,'rgba(220,215,200,'+(1-k)+')');}},
+ {n:'Дуэль с репетитором',d:'5 вопросов на время: у тебя и у репетитора полоски. Ответил быстрее и верно — твоя полоска толкает его.',why:'Тренирует скорость, как на настоящем экзамене. Азарт без наград.',f:function(c,s,t){var W=s.W,H=s.H;R(c,0,0,W,H,'#1e1a2a');var k=(Math.sin(t/700)+1)/2;R(c,10,20,80,8,'#2e2740');R(c,10,20,20+k*40,8,'#378ADD');R(c,30+k*40,20,60-k*40,8,'#ED93B1');hero(c,14,H-4,1,1,t);R(c,82,H-20,6,16,'#ED93B1');c.fillStyle='#FAC775';c.font='bold 7px sans-serif';c.fillText('VS',45,14);}},
+ {n:'Закладки-заметки',d:'Свои заметки к вопросу видны на полке как жёлтые стикеры-закладки, торчащие из книги.',why:'Когда пишешь своими словами, запоминается лучше. А стикер напоминает, что тут был твой вывод.',f:function(c,s,t){var W=s.W,H=s.H;R(c,0,0,W,H,'#3a2a1e');R(c,10,10,80,32,'#2a1c12');for(var i=0;i<12;i++){R(c,14+i*6,18,5,22,['#1D9E75','#EF9F27','#E24B4A'][i%3]);if(i%4===1){R(c,15+i*6,12+Math.sin(t/500+i),3,7,'#ffe38a');}}R(c,10,40,80,3,'#5a3a22');}},
+ {n:'Тихий повтор перед сном',d:'После 22:00 в зале гаснет свет, горит лампа. Кнопка «10 лёгких повторов» с тихой музыкой.',why:'Повтор перед сном закрепляет память, а тихий режим не мешает уснуть.',f:function(c,s,t){var W=s.W,H=s.H;R(c,0,0,W,H,'#0c0a16');glow(c,50,22,40,'#ffcf5a',.3+.05*Math.sin(t/900));R(c,46,26,8,2,'#c8a050');R(c,49,28,2,12,'#888');R(c,44,40,12,2,'#555');poly(c,[[42,26],[58,26],[54,18],[46,18]],'#ffcf5a');c.fillStyle='#a99fb8';c.font='6px sans-serif';c.fillText('z z',70,14-(t/500%4));}},
+ {n:'Книга дня',d:'На столе в зале лежит одна трудная книга дня. Ответил верно — она светится и встаёт на полку.',why:'Маленькая понятная цель на день. Самые трудные вопросы не прячутся.',f:function(c,s,t){var W=s.W,H=s.H;R(c,0,0,W,H,'#2a2236');R(c,20,34,60,4,'#6a4428');R(c,24,38,3,12,'#4a2e1a');R(c,73,38,3,12,'#4a2e1a');var b=Math.sin(t/600)*2;glow(c,50,26+b,22,'#FAC775',.35);R(c,42,22+b,16,11,'#E24B4A');R(c,42,22+b,16,1,'#fff6');R(c,49,22+b,2,11,'#8a2a2a');}},
+ {n:'Замок на экзамене',d:'Дверь пробного экзамена закрыта на замок с цифрой «осталось 37 серых книг». Все открыл — замок падает.',why:'Цель видна в библиотеке, а не в цифрах меню. Хочется «снять замок».',f:function(c,s,t){var W=s.W,H=s.H;R(c,0,0,W,H,'#262134');R(c,34,6,32,44,'#4a2e1a');R(c,36,8,28,42,'#5a3a22');var sw=Math.sin(t/500)*2;R(c,44+sw,22,12,10,'#c8a050');c.strokeStyle='#c8a050';c.lineWidth=2;c.beginPath();c.arc(50+sw,22,4,Math.PI,0);c.stroke();c.fillStyle='#2a1a0a';c.font='bold 6px sans-serif';c.textAlign='center';c.fillText('37',50+sw,30);c.textAlign='start';}}
+];
+var mg=document.getElementById('mg');MORE.forEach(function(D){var card=document.createElement('div');card.className='card feat';card.innerHTML='<div class="b"><h3>'+D.n+'</h3><p>'+D.d+'</p><p class="why"><b>Зачем:</b> '+D.why+'</p></div>';mg.appendChild(card);mk(card,100,50,D.f);});
 
 var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function loop(t){scenes.forEach(function(o){if(!o.s.vis)return;o.x.setTransform(S,0,0,S,0,0);o.x.clearRect(0,0,o.s.W,o.s.H);o.draw(o.x,o.s,calm?0:t);});requestAnimationFrame(loop);}

@@ -267,6 +267,11 @@
     reaper: { src: 'game/people/extra/reaper.png', fw: 64, fh: 64, idle: [0, 4], walk: [1, 9], talk: [0, 4], reach: [0, 4], attack: [3, 8], foot: 63, cx: 32, h: 37 },
     warrior: { fr: { idle: [1, 2, 3, 4, 5, 6].map(function (i) { return 'game/people/extra/warrior/idle' + i + '.png'; }), walk: [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return 'game/people/extra/warrior/run' + i + '.png'; }), attack: [1, 2, 3, 4, 5, 6].map(function (i) { return 'game/people/extra/warrior/atk' + i + '.png'; }) }, fw: 64, fh: 44, foot: 42, cx: 26, h: 33 },
     ewiz: { src: 'game/people/extra/ewiz3/Idle.png', walkS: 'game/people/extra/ewiz3/Walk.png', atk: 'game/people/extra/ewiz3/Attack.png', fw: 140, fh: 140, idle: [0, 10], walk: [0, 8, 'walkS'], talk: [0, 10], reach: [0, 10], attack: [0, 13, 'atk'], foot: 96, cx: 70, h: 50 },
+    samurai: { src: 'game/people/extra/samurai/idle.png', walkS: 'game/people/extra/samurai/run.png', atk: 'game/people/extra/samurai/attack1.png', attack: [0, 6, 'atk'], fw: 200, fh: 200, idle: [0, 8], walk: [0, 8, 'walkS'], talk: [0, 8], reach: [0, 8], foot: 121, cx: 94, h: 52 },
+    samurai2: { src: 'game/people/extra/samurai2/idle.png', walkS: 'game/people/extra/samurai2/run.png', atk: 'game/people/extra/samurai2/attack1.png', attack: [0, 4, 'atk'], fw: 200, fh: 200, idle: [0, 4], walk: [0, 8, 'walkS'], talk: [0, 4], reach: [0, 4], foot: 127, cx: 97, h: 56 },
+    hknight: { src: 'game/people/extra/hknight/idle.png', walkS: 'game/people/extra/hknight/run.png', atk: 'game/people/extra/hknight/attack1.png', attack: [0, 7, 'atk'], fw: 180, fh: 180, idle: [0, 11], walk: [0, 8, 'walkS'], talk: [0, 11], reach: [0, 11], foot: 113, cx: 96, h: 51 },
+    king2: { src: 'game/people/extra/king2/idle.png', walkS: 'game/people/extra/king2/run.png', atk: 'game/people/extra/king2/attack1.png', attack: [0, 4, 'atk'], fw: 160, fh: 111, idle: [0, 8], walk: [0, 8, 'walkS'], talk: [0, 8], reach: [0, 8], foot: 104, cx: 77, h: 54 },
+    striker: { src: 'game/people/extra/striker/idle.png', walkS: 'game/people/extra/striker/run.png', fw: 96, fh: 96, idle: [0, 8], walk: [0, 8, 'walkS'], talk: [0, 8], reach: [0, 8], foot: 67, cx: 37, h: 45 },
     school: { src: 'game/people/extra/school/Idle.png', walkS: 'game/people/extra/school/Walk.png', dlg: 'game/people/extra/school/Dialogue.png', fw: 128, fh: 128, idle: [0, 9], walk: [0, 12, 'walkS'], talk: [0, 11, 'dlg'], reach: [0, 11, 'dlg'], foot: 127, cx: 63, h: 70 },
     sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
   };
@@ -289,7 +294,7 @@
   }
   /* [ключ, имя, группа]. По умолчанию: философия — монахиня, C++ — робот-девушка, ИКТ — парень в плаще, архитектура — страж знаний, ИО — школьница */
   window.TUTOR_LIST = [['nun', 'Монахиня', 'f'], ['warrior', 'Воительница', 'f'], ['school', 'Школьница', 'f'], ['ewiz', 'Тёмная волшебница', 'f'], ['robo', 'Робот-девушка', 'f'], ['keeper', 'Хранительница', 'f'], ['witch', 'Ведьма знаний', 'f'], ['queen', 'Королева знаний', 'f'], ['teacher', 'Учительница', 'f'],
-    ['cboyT', 'Парень в плаще', 'm'], ['pboyT', 'Парень в куртке', 'm'], ['libm', 'Библиотекарь', 'm'], ['guardm', 'Страж знаний', 'm'], ['reaper', 'Жнец', 'm'], ['arch', 'Робот', 'm']];
+    ['cboyT', 'Парень в плаще', 'm'], ['pboyT', 'Парень в куртке', 'm'], ['libm', 'Библиотекарь', 'm'], ['guardm', 'Страж знаний', 'm'], ['reaper', 'Жнец', 'm'], ['arch', 'Робот', 'm'], ['striker', 'Киберпанк', 'm'], ['samurai', 'Самурай', 'm'], ['samurai2', 'Самурай в красном', 'm'], ['hknight', 'Рыцарь', 'm'], ['king2', 'Король', 'm']];
   /* репетитор библиотеки: свой выбор или по умолчанию; старые (философ, программист, сетевик, мудрец, волшебница, маг) больше не выдаются */
   var DEFT = { phil: 'nun', cpp: 'robo', ict: 'cboyT', arch: 'guardm', io: 'school' };
   window.tutorOf = function (s, chosen) { var ok = window.TUTOR_LIST.some(function (z) { return z[0] === chosen; }); return ok ? chosen : DEFT[s] || 'arch'; };

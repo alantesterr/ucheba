@@ -11,3 +11,8 @@
 
 LuizMelo (luizmelo.itch.io), CC0: Martial Hero, Martial Hero 2, Hero Knight, Medieval King Pack 2 — game/people/extra/{samurai,samurai2,hknight,king2}
 oco (oco.itch.io/cyberpunk-character-pack): Striker — бесплатный персонаж, можно в своих проектах, указан автор — game/people/extra/striker
+
+Арена (game/people/extra/mon/, взято из игры Dungeon):
+- "Monsters Creatures Fantasy" by Luiz Melo — https://luizmelo.itch.io/monsters-creatures-fantasy — CC0 1.0 (mushroom, goblin, skeleton, flyingeye)
+- "Evil Wizard" by Luiz Melo — https://luizmelo.itch.io/evil-wizard — CC0 1.0 (evilwizard)
+- "Boss: Demon Slime" (FREE v1.0) by chierit — https://chierit.itch.io/boss-demon-slime — CC BY 4.0 (demonslime; кадры склеены в полосы)

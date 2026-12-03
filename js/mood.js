@@ -42,6 +42,10 @@
     gong: function () { blip(110, 2.2, .07, 'sine', 104); blip(220, 1.4, .03, 'sine', 214); },
     win: function (p) { var a = p >= 80 ? [60, 64, 67, 72, 76, 79, 84] : p >= 50 ? [60, 64, 67, 72] : [57, 60, 64]; a.forEach(function (k, i) { blip(hz(k), .6, .045, 'triangle', 0, i * .11); }); },
     soft: function () { blip(hz(76), .9, .03, 'sine'); blip(hz(81), 1.1, .025, 'sine', 0, .18); },
+    slash: function () { blip(1400, .12, .03, 'sawtooth', 300); blip(220, .1, .05, 'square', 90, .05); },
+    hurt: function () { blip(180, .25, .06, 'sawtooth', 70); blip(90, .3, .05, 'square', 50, .04); },
+    die: function () { blip(300, .5, .05, 'triangle', 60); blip(hz(67), .4, .03, 'sine', 0, .35); blip(hz(72), .6, .035, 'sine', 0, .5); },
+    boss: function () { blip(80, 1.4, .08, 'sawtooth', 60); blip(hz(45), 1.2, .04, 'square', 0, .2); },
     coin: function () { blip(1320, .08, .03, 'square'); blip(1760, .16, .025, 'square', 0, .07); }
   };
 

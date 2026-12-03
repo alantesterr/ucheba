@@ -302,15 +302,15 @@
   /* любой репетитор: рисованный (drawTutor), из картинок или из конструктора. H — рост, как у рисованных (32 клетки × s) */
   window.drawTutorAny = function (c, k, t, x, foot, s, flip, o) {
     if (T[k]) return window.drawTutor(c, k, t, x, foot, s, flip, o);
-    if (typeof o !== 'object' || !o) o = { talk: !!o }; var H = 31 * s, mv = o.walk || o.run, act = o.reach > .3 || o.wave ? 'reach' : mv ? 'walk' : o.talk ? 'talk' : 'idle', hy;
+    if (typeof o !== 'object' || !o) o = { talk: !!o }; var H = 31 * s, mv = o.walk || o.run, act = o.atk && SP[k] && (SP[k].attack || (SP[k].fr && SP[k].fr.attack)) ? 'attack' : o.reach > .3 || o.wave ? 'reach' : mv ? 'walk' : o.talk ? 'talk' : 'idle', hy;
     c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
     c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 6 * s, foot - s * .6, 12 * s, s * 1.2);
     if (XT[k] && window.PEOPLE) { c.save(); c.translate(x, 0); PEOPLE.drawX(c, XT[k], t, !!mv, foot, H * 1.05); c.restore(); hy = foot - H * .55; }
     else if (window.RIGX && RIGX.has(k)) { RIGX.draw(c, k, t, x, foot, H, act, o); hy = foot - H * .55; }
     else if (SP[k] && SP[k].one) { var dz = SP[k], iz = im(dz.one), sz = H / dz.h, bz = mv ? -Math.abs(Math.sin(t / 130)) * 2.2 * s : 0, br = mv ? 0 : Math.sin(t / 520) * .025, lz = act === 'reach' ? -.06 : mv ? .04 * Math.sin(t / 130) : 0;
       c.save(); c.translate(x, foot + bz); c.rotate(lz); c.scale(1 - br * .5, 1 + br); if (iz.complete && iz.naturalWidth) c.drawImage(iz, -dz.cx * sz, -dz.foot * sz - sz, dz.fw * sz, dz.fh * sz); c.restore(); hy = foot - H * .55; }
-    else if (SP[k] && SP[k].fr) { var dq = SP[k], L = dq.fr[act] || dq.fr.idle, sq = H / dq.h, fq = Math.floor(t / (act === 'walk' ? 110 : 160)) % L.length, iq = im(L[fq]); if (iq.complete && iq.naturalWidth) c.drawImage(iq, x - dq.cx * sq, foot - dq.foot * sq - sq, dq.fw * sq, dq.fh * sq); hy = foot - H * .55; }
-    else if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : 160)) % n;
+    else if (SP[k] && SP[k].fr) { var dq = SP[k], L = dq.fr[act] || dq.fr.idle, sq = H / dq.h, fq = Math.floor(t / (act === 'walk' ? 110 : act === 'attack' ? 90 : 160)) % L.length, iq = im(L[fq]); if (iq.complete && iq.naturalWidth) c.drawImage(iq, x - dq.cx * sq, foot - dq.foot * sq - sq, dq.fw * sq, dq.fh * sq); hy = foot - H * .55; }
+    else if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : act === 'attack' ? 90 : 160)) % n;
       if (d.left) { c.translate(x * 2, 0); c.scale(-1, 1); } if (img.complete && img.naturalWidth) c.drawImage(img, f * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); hy = foot - H * .55; }
     else if (PPT[k]) { var sh = ppSheet(k), sc2 = H / 42, row = act === 'walk' ? 1 : act === 'reach' ? 5 : 0, nn = row === 1 ? 8 : row === 5 ? 6 : 5, ff = Math.floor(t / (row === 1 ? (o.run ? 75 : 100) : row === 5 ? 120 : 200)) % nn;
       c.translate(x * 2, 0); c.scale(-1, 1); if (sh) c.drawImage(sh, ff * 80, row * 64, 80, 64, x - 40 * sc2, foot - 63 * sc2 - sc2, 80 * sc2, 64 * sc2); hy = foot - H * .55; }

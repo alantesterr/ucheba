@@ -329,3 +329,5 @@ body.mob .arh{gap:8px;padding:6px 8px;font-size:14px}body.mob .arh b{font-size:1
 dialog[open]{animation:dIn .24s cubic-bezier(.2,.8,.3,1)}dialog[open]::backdrop{animation:dFd .24s}@keyframes dIn{from{opacity:0;translate:0 16px;scale:.97}}@keyframes dFd{from{opacity:0}}
 .bb .pl{transition:background-color .25s,opacity .25s,border-color .25s}
 @media (prefers-reduced-motion:reduce){.bub,dialog[open],dialog[open]::backdrop{animation:none}}
+/* v99: вечер — тёплый свет поверх всего */
+body.eve::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:45;background:#ffbf85;opacity:.16;mix-blend-mode:multiply;transition:opacity 2s}

@@ -29,7 +29,10 @@
       t0 += e; step++;
     }
   }
-  function start() { if (on || mode() !== 1 || document.hidden) return; try { ctx(); if (ac.state === 'suspended') ac.resume(); on = true; t0 = ac.currentTime + .1; out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(.55, ac.currentTime + 3); tm = setInterval(tick, 200); } catch (e) { on = false; } }
+  function eve() { var h = new Date().getHours(); return h >= 22 || h < 6; }
+  function eveTick() { var e = eve(); document.body.classList.toggle('eve', e); if (on && ac && out._e !== e) { out._e = e; try { out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(e ? .3 : .55, ac.currentTime + 4); } catch (x) {} } }
+  setInterval(eveTick, 60000); setTimeout(eveTick, 50);
+  function start() { if (on || mode() !== 1 || document.hidden) return; try { ctx(); if (ac.state === 'suspended') ac.resume(); on = true; t0 = ac.currentTime + .1; out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(eve() ? .3 : .55, ac.currentTime + 3); tm = setInterval(tick, 200); } catch (e) { on = false; } }
   function stop() { if (!on) return; on = false; clearInterval(tm); try { out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .6); } catch (e) { } }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
   ['pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { if (!on) start(); }, { passive: true }); });

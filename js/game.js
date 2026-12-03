@@ -78,12 +78,12 @@
     requestAnimationFrame(frame); var dt = Math.min(200, t - last); last = t; if (!ready || !sc || err > 5) return;
     try {
       c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false; c.fillStyle = '#0c0a12'; c.fillRect(0, 0, W, Math.max(400, cv.height / 2)); move(t, dt);
-      cam = sc.w <= W ? (sc.w - W) / 2 : Math.max(0, Math.min(sc.w - W, hero.x - W / 2)); if (sc.still) cam = 0; c.save(); c.translate(-Math.round(cam * 2) / 2, 0); sc.draw(t, dt); drawParts(t); c.restore();
+      cam = sc.w <= W ? (sc.w - W) / 2 : Math.max(0, Math.min(sc.w - W, (sc.tr ? (hero.x + sage.x) / 2 : hero.x) - W / 2)); if (sc.still) cam = 0; c.save(); c.translate(-Math.round(cam * 2) / 2, 0); sc.draw(t, dt); drawParts(t); c.restore();
       layer.style.transform = 'translate(' + (-cam * K) + 'px,' + OY + 'px)';
     } catch (e) { err++; console.error(e); }
   }
   requestAnimationFrame(frame);
-  function walls(s, w) { var P = A.LIBPAL[s] || A.LIBPAL.phil, L = A.LP; for (var i = 0; i * 480 < w; i++) { c.save(); c.translate(i * 480, 0); (L.wall[s] || L.wall.phil)(c, P, performance.now()); L.floor(c, P, s); L.windowLight(c, P, performance.now(), s); L.lamp(c, P, performance.now(), 120, s); L.lamp(c, P, performance.now(), 360, s); c.restore(); } return P; }
+  function walls(s, w) { var P = TP(s), L = A.LP; for (var i = 0; i * 480 < w; i++) { c.save(); c.translate(i * 480, 0); (L.wall[s] || L.wall.phil)(c, P, performance.now()); L.floor(c, P, s); L.windowLight(c, P, performance.now(), s); L.lamp(c, P, performance.now(), 120, s); L.lamp(c, P, performance.now(), 360, s); c.restore(); } var tw = (THP[theme()] || {}).wall; if (tw) { c.globalAlpha = .38; c.fillStyle = tw; c.fillRect(0, 0, w, FL - 2); c.globalAlpha = 1; } themeDecor(performance.now(), w); return P; }
   function dim(a) { if (a > .01) { c.fillStyle = 'rgba(6,4,14,' + a.toFixed(3) + ')'; c.fillRect(cam - 10, 0, W + 20, 400); } }
 
   /* ---------- речь: текст печатается по буквам ---------- */
@@ -134,7 +134,29 @@
   function useTheme() { el.setAttribute('data-th', theme()); }
   function pickTheme() { var k = Object.keys(THEMES), d = board('Оформление', '<div class="ths">' + k.map(function (x) { var T = THEMES[x]; return '<button data-t="' + x + '" aria-pressed="' + (x === theme()) + '" style="background:' + T[2] + ';color:' + T[3] + '"><b>' + T[0] + '</b><span>' + T[1] + '</span></button>'; }).join('') + '</div>'); U.on('[data-t]', function (b) { st.set.th = b.getAttribute('data-t'); C.save(); useTheme(); d.close(); var t = $('[data-th]'); if (t) t.textContent = THEMES[theme()][0]; if (sc.klass) fit(); }, d); }
   useTheme();
-  var TINT = { paper: 'rgba(255,240,205,.30)', forest: 'rgba(30,110,50,.24)', space: 'rgba(12,16,60,.5)', cafe: 'rgba(120,64,18,.26)', sea: 'rgba(10,90,140,.32)', sakura: 'rgba(150,40,90,.2)', dusk: 'rgba(0,0,0,.6)' };
+  var TINT = { paper: 'rgba(255,240,205,.12)', forest: 'rgba(30,110,50,.1)', space: 'rgba(12,16,60,.22)', cafe: 'rgba(120,64,18,.1)', sea: 'rgba(10,90,140,.14)', sakura: 'rgba(150,40,90,.08)', dusk: 'rgba(0,0,0,.45)' };
+  var THP = {
+    paper: { wall: '#e9dcc0', wall2: '#dccdab', floorA: '#e4d6bb', floorB: '#cdbd9c', carpet: '#b5543c', carpet2: '#f0c98a', wood: '#a8754a', woodD: '#7a5232', woodL: '#c99868', board: '#b07c50' },
+    forest: { wall: '#1f3324', wall2: '#182a1d', floorA: '#3a3a2a', floorB: '#303022', carpet: '#2f5a2a', carpet2: '#a8d070', wood: '#4a3520', woodD: '#2c1f12', woodL: '#6e5232', board: '#56402a' },
+    space: { wall: '#141833', wall2: '#0f1229', floorA: '#22263f', floorB: '#1c2036', carpet: '#3a2a7a', carpet2: '#9f8cff', wood: '#3a3f5a', woodD: '#22263a', woodL: '#6a7398', board: '#454b6a' },
+    cafe: { wall: '#4a2f22', wall2: '#3d261b', floorA: '#5a3e2a', floorB: '#4a3222', carpet: '#7a3a22', carpet2: '#e8b070', wood: '#6a4226', woodD: '#43291a', woodL: '#8f5e38', board: '#704a2c' },
+    sea: { wall: '#0f3044', wall2: '#0b2636', floorA: '#1c4050', floorB: '#163744', carpet: '#0f5a6e', carpet2: '#7fdcd0', wood: '#355058', woodD: '#1f343a', woodL: '#5a7c84', board: '#3f5f68' },
+    sakura: { wall: '#4a2a3e', wall2: '#3e2234', floorA: '#5a3a4a', floorB: '#4a2f3e', carpet: '#8a2f4e', carpet2: '#ffb3cf', wood: '#5a2f2a', woodD: '#3a1c1a', woodL: '#8a4a42', board: '#6a3a34' },
+    dusk: { wall: '#0c0c0c', wall2: '#050505', floorA: '#1a1a1a', floorB: '#111', carpet: '#262626', carpet2: '#ffffff', wood: '#222', woodD: '#000', woodL: '#666', board: '#333' }
+  }, TPc = {};
+  function TP(s) { var k = theme() + ':' + s; return TPc[k] || (TPc[k] = Object.assign({}, A.LIBPAL[s] || A.LIBPAL.phil, THP[theme()] || {})); }
+  /* свой декор у каждой темы — поверх стен, дёшево */
+  function themeDecor(t, w) {
+    var k = theme(), T = calm ? 0 : t, x0 = Math.max(0, cam - 40), x1 = Math.min(w, cam + W + 40), x, i;
+    if (k === 'forest') { for (x = Math.floor(x0 / 70) * 70 + 20; x < x1; x += 70) { var vl = 22 + (x * 7) % 34, sw = Math.sin(T / 1500 + x) * 2; px(x + sw * .3, 0, 2, vl, '#2f5a2a'); for (i = 6; i < vl; i += 7) { px(x + sw * (i / vl) + (i % 14 ? 2 : -4), i, 4, 3, i % 21 ? '#4f8a3a' : '#7fb850'); } px(x - 8, FL - 3, 22, 3, '#3f6a2a'); px(x - 4, FL - 5, 10, 2, '#5a8a3a'); }
+      for (i = 0; i < 6; i++) { var lx = cam + ((i * 151 + T * .012) % W), ly = (T * .02 + i * 67) % 230; px(lx + Math.sin(T / 600 + i) * 10, ly, 3, 2, i % 2 ? '#7fb850' : '#c8a040'); } }
+    else if (k === 'cafe') { for (x = Math.floor(x0 / 120) * 120; x < x1; x += 120) { for (i = 0; i <= 12; i++) { var bx = x + i * 10, by = 30 + Math.sin(i / 12 * Math.PI) * 14; px(bx, by, 10, 1, '#2a1a10'); if (i % 2 === 0 && i < 12) { var on = .6 + .4 * Math.sin(T / 400 + bx); c.fillStyle = 'rgba(255,200,120,' + (.18 * on).toFixed(2) + ')'; c.fillRect(bx - 4, by - 1, 10, 10); px(bx + 1, by + 2, 3, 4, 'rgba(255,214,140,' + on.toFixed(2) + ')'); } } } }
+    else if (k === 'space') { var pxx = cam * .6 + 200 + Math.sin(T / 9000) * 20; c.fillStyle = '#5a4aa8'; c.beginPath(); c.arc(pxx, 44, 16, 0, 7); c.fill(); c.fillStyle = '#7a6ad0'; c.beginPath(); c.arc(pxx - 4, 40, 10, 0, 7); c.fill(); c.strokeStyle = 'rgba(200,190,255,.6)'; c.lineWidth = 1; c.beginPath(); c.ellipse(pxx, 44, 26, 6, -.3, 0, 7); c.stroke(); c.fillStyle = '#c86a4a'; c.beginPath(); c.arc(cam * .6 + 470, 70, 6, 0, 7); c.fill();
+      var sh = (T % 7000) / 7000; if (sh < .12) { var sx = cam + W * .2 + sh * 900, sy = 20 + sh * 300; c.strokeStyle = 'rgba(255,255,255,' + (1 - sh / .12).toFixed(2) + ')'; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx - 18, sy - 6); c.stroke(); } }
+    else if (k === 'sea') { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(140,230,240,.08)'; c.lineWidth = 2; for (i = 0; i < 7; i++) { c.beginPath(); for (x = x0; x < x1; x += 12) { var yy = 30 + i * 28 + Math.sin(x / 40 + T / 900 + i) * 5; if (x === x0) c.moveTo(x, yy); else c.lineTo(x, yy); } c.stroke(); } c.restore(); for (x = Math.floor(x0 / 90) * 90 + 30; x < x1; x += 90) { for (i = 0; i < 4; i++) { var sw2 = Math.sin(T / 800 + x + i) * (i + 1); px(x + i * 3 + sw2, FL - 8 - i * 7, 3, 8, i % 2 ? '#2a8a6a' : '#3aa07a'); } } }
+    else if (k === 'sakura') { for (x = Math.floor(x0 / 160) * 160 + 40; x < x1; x += 160) { px(x - 30, 8, 70, 3, '#3a1c1a'); px(x + 10, 11, 3, 10, '#3a1c1a'); for (i = 0; i < 9; i++) px(x - 28 + i * 8, 4 + (i % 3) * 4, 5, 4, i % 2 ? '#ffb3cf' : '#ff8fb8'); var lw = Math.sin(T / 1200 + x) * 1.5; px(x + 8 + lw, 21, 1, 8, '#3a1c1a'); px(x + 3 + lw, 29, 11, 14, '#d8403a'); px(x + 3 + lw, 29, 11, 2, '#2a1010'); px(x + 3 + lw, 41, 11, 2, '#2a1010'); c.fillStyle = 'rgba(255,170,120,.16)'; c.fillRect(x - 6 + lw, 24, 29, 24); } }
+    else if (k === 'paper') { c.fillStyle = 'rgba(255,248,225,.10)'; c.fillRect(x0, 0, x1 - x0, FL); }
+  }
   function themeTint() { var x = TINT[theme()]; if (x) { c.fillStyle = x; c.fillRect(cam - 10, 0, W + 20, 290); } }
   function themeFx(t) {
     var k = theme(), i, x, y, p; if (calm) t = 0;
@@ -270,7 +292,7 @@
       if (k >= 1 && (t - (T.q || 0)) * SPD > 500) next('look');
     } else if (T.ph === 'look') { glow(T.b, t, T.b.s ? COL[T.b.s] : '#FAC775'); T.o = { reach: Math.min(1, e / 700), fl: false }; if (e > 1100) { snd.book(); T.b.hide = 1; next('take'); } }
     else { var zt = 1 - (e - 350) / 2000; if (zt > 0) { flyBook(T.b, zt, col, t); T.o = { reach: Math.min(1, .4 + zt), fl: false }; } else { T.o = { fl: hero.x < sage.x }; var gz = ease((e - 2350) / 800), sx = hero.x + 6, sy = FOOT - 62, gx = sx + (hero.x - sx) * gz, gy = sy + (FOOT - 70 - sy) * gz - Math.sin(gz * Math.PI) * 22, gm = 1 + gz * 1.6, gw = 9 * gm, gh = 7 * gm; c.fillStyle = 'rgba(255,241,184,' + (.25 * gz).toFixed(2) + ')'; c.fillRect(gx - gw, gy - gh, gw * 2, gh * 2); if (gz < .6) { c.fillStyle = col; c.fillRect(gx - gw / 2, gy - gh / 2, gw, gh); c.fillStyle = '#efe6d8'; c.fillRect(gx - gw / 2, gy - gh / 2, 2, gh); } else { var op = (gz - .6) / .4; c.fillStyle = '#efe6d8'; c.fillRect(gx - gw / 2 - gw / 2 * op, gy - gh / 2, gw / 2 + gw / 2 * op, gh); c.fillRect(gx, gy - gh / 2, gw / 2 + gw / 2 * op, gh); c.fillStyle = col; c.fillRect(gx - 1, gy - gh / 2, 2, gh); if (!T.sp) { T.sp = 1; spark(gx, gy, 16, '#fff1b8'); } } if (e > 3300) { T.fd = (T.fd || 0) + Math.min(dt, 100) * SPD; if (T.fd > 380) return tripEnd(); } } }
-    to = Math.max(20, Math.min(sc.w - 20, sage.x - 40)); v = to - hero.x; var mx = dt * .3 * SPD, st1 = Math.max(-mx, Math.min(mx, v * Math.min(1, dt * .006 * SPD))); hero.x += st1; hero.mv = Math.abs(v) > 4; hero.dir = hero.mv && v < 0 ? -1 : 1;
+    to = Math.max(20, Math.min(sc.w - 20, sage.x - 40)); v = to - hero.x; var mx = dt * .7 * SPD, st1 = Math.max(-mx, Math.min(mx, v * Math.min(1, dt * .009 * SPD))); hero.x += st1; hero.mv = Math.abs(v) > 4; hero.dir = hero.mv && v < 0 ? -1 : 1;
     wiz(t, sage.x, 1.8, typing(), T.o); body(t); speak(sage.x, 190); if (T.fd) dim(.8 * Math.min(1, T.fd / 420));
   }
   function tripSay(T) { var b = T.b, z = b.s; if (T.fake) return say(esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + '. ') + 'Тут открытый вопрос: ответь своими словами.'); say(T.same ? 'А вот похожая. Стоит рядом, не перепутай.' : esc((T.put ? 'Теперь тема ' : 'Иду к теме ') + T.k.f.n + '. ') + (z === 1 ? 'Красная, тут ты ошибался.' : z === 2 ? 'Жёлтая, закрепим.' : z === 3 ? (b.dust ? 'Зелёная, но запылилась. Проверим.' : 'Зелёная, проверим память.') : 'Эту ты ещё не открывал.')); }
@@ -295,7 +317,7 @@
     var tc = DD.createElement('div'); tc.className = 'tutc'; tc.innerHTML = '<button data-go' + ((st.trips || {})[s] ? '' : ' class="pulse"') + '><b>▶ Начать</b><span>' + esc(tdesc(s)) + '</span></button><button data-gear title="Какие темы и вопросы" aria-label="Настроить темы">⚙</button>'; layer.appendChild(tc); $('[data-go]', tc).onclick = function () { G.tut(s); }; $('[data-gear]', tc).onclick = function () { G.tutSet(s); }; sc.tc = tc;
     var ex = (st.exres || {})[s], lock = !(st.exres || {})[s] && ((st.trips || {})[s] || 0) < 2, exam = function () { if (lock) { return say('Экзамен пока закрыт. Пробегись со мной ещё ' + (2 - ((st.trips || {})[s] || 0)) + ' раз — нажми «Начать». С репетитором учиться легче.'); } if (sc.exE) return; sc.exE = performance.now(); sc.walk = 0; held = {}; hero.to = null; snd.door(); }; add({ x0: xe - 40, x1: xe + 40, y0: 120, y1: FL, at: xe, tip: 'Пробный экзамен', f: exam }); label(xe, 98, 'Экзамен<span>' + (lock ? '🔒 после 2 обходов' : ex ? 'лучший ' + ex + '%' : 'на время') + '</span>', function () { walk(xe, exam); });
     sc.draw = function (t, dt) {
-      l2.forEach(function (z) { z[0].classList.toggle('far', Math.abs(hero.x - z[1]) > 120); }); var L = A.LP, PL = walls(s, w); sc.dop = (sc.dop || 0) + (((sc.ex || sc.inA || hero.x < 96) ? 1 : 0) - (sc.dop || 0)) * Math.min(1, dt * .006); libDoor(40, sc.dop, A.LIBPAL[s], t); L.caseFrame(c, PL, errC.x, errC.w, true); for (var r = 0; r < 4; r++) L.books(c, PL, t, errC.x, errC.w, r, { fill: Math.max(0, Math.min(9, errC.fill - r * 9)) }, 900 + r, true, null);
+      l2.forEach(function (z) { z[0].classList.toggle('far', Math.abs(hero.x - z[1]) > 120); }); var L = A.LP, PL = walls(s, w); sc.dop = (sc.dop || 0) + (((sc.ex || sc.inA || hero.x < 96) ? 1 : 0) - (sc.dop || 0)) * Math.min(1, dt * .006); libDoor(40, sc.dop, TP(s), t); L.caseFrame(c, PL, errC.x, errC.w, true); for (var r = 0; r < 4; r++) L.books(c, PL, t, errC.x, errC.w, r, { fill: Math.max(0, Math.min(9, errC.fill - r * 9)) }, 900 + r, true, null);
       cs.forEach(function (k) { if (k.x < cam + W + 20 && k.x + k.w > cam - 20) L.caseFrame(c, PL, k.x, k.w, false); caseBooks(k, PL, t, anim); });
       if (FUN.can(s)) { px(xa - 18, FL - 72, 36, 72, '#2a2140'); px(xa - 18, FL - 72, 36, 3, PL.accent); px(xa - 13, FL - 64, 26, 22, '#0c1420'); for (var z = 0; z < 5; z++) px(xa - 11 + (z * 7 + Math.floor(t / 160)) % 22, FL - 62 + z * 4, 3, 2, ['#E24B4A', '#FAC775', '#5DCAA5', '#85B7EB', '#ED93B1'][z]); px(xa - 18, FL - 38, 36, 5, '#4a3d6b'); px(xa - 10, FL - 43, 3, 6, '#d8d2e8'); px(xa - 11, FL - 46, 5, 4, '#E24B4A'); px(xa + 4, FL - 40, 4, 3, '#5DCAA5'); px(xa + 10, FL - 40, 4, 3, '#FAC775'); px(xa - 9, FL - 24, 18, 12, '#17121f'); }
       couch(xs, PL.carpet); altar(xA, t, PL);
@@ -319,7 +341,7 @@
     if (L.k && t > L.end) { L.k = null; L.next = t + 7000 + Math.random() * 8000; }
     if (!L.k && t > L.next) { var r = Math.random(); L.k = r < .35 ? 'look' : r < .7 ? 'read' : r < .9 ? 'stretch' : 'wave'; L.end = t + { look: 1800, read: 6000, stretch: 1500, wave: 1600 }[L.k]; L.t0 = t; }
     if (L.k === 'look') return { fl: !(hero.x < sage.x) };
-    if (L.k === 'read') return { read: 1, carry: (A.LIBPAL[sc.name] || {}).accent || '#8a6d4b' };
+    if (L.k === 'read') return { read: 1, carry: ((sc.name ? TP(sc.name) : {})).accent || '#8a6d4b' };
     if (L.k === 'stretch') { var z = (t - L.t0) / 1500; return { reach: Math.sin(Math.min(1, z) * Math.PI), both: 1 }; }
     if (L.k === 'wave') return { wave: 1 };
     return {};
@@ -358,9 +380,9 @@
   /* «атмосфера» библиотеки: столбы света, пылинки, тёплая виньетка */
   function libVibe(t, w, s) {
     var L = LC[s] || '255,220,150', T = calm ? 0 : t; c.save(); c.globalCompositeOperation = 'lighter';
-    for (var sx = 260; sx < w; sx += 540) { if (sx + 140 < cam || sx - 60 > cam + W) continue; var a = .07 + .025 * Math.sin(T / 2200 + sx); var gr = c.createLinearGradient(0, 0, 0, FL); gr.addColorStop(0, 'rgba(255,236,190,' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = gr; c.beginPath(); c.moveTo(sx - 18, 0); c.lineTo(sx + 22, 0); c.lineTo(sx + 120, FL); c.lineTo(sx + 40, FL); c.fill(); }
+    var th = theme(), lc = { forest: '210,255,170', space: '190,190,255', sea: '170,240,255', sakura: '255,210,230' }[th] || '255,236,190'; for (var sx = 260; sx < w; sx += 540) { if (sx + 140 < cam || sx - 60 > cam + W) continue; var a = .07 + .025 * Math.sin(T / 2200 + sx); var gr = c.createLinearGradient(0, 0, 0, FL); gr.addColorStop(0, 'rgba(' + lc + ',' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + lc + ',0)'); c.fillStyle = gr; c.beginPath(); c.moveTo(sx - 18, 0); c.lineTo(sx + 22, 0); c.lineTo(sx + 120, FL); c.lineTo(sx + 40, FL); c.fill(); }
     for (var i = 0; i < 46; i++) { var mx = (i * 97.3) % w + Math.sin(T / 2600 + i) * 12; if (mx < cam - 4 || mx > cam + W + 4) continue; var my = FL - 6 - ((i * 53 + T * .005 * (1 + i % 3)) % 190), al = .18 + .2 * Math.sin(T / 700 + i * 2); if (al <= 0) continue; c.fillStyle = (i % 3 ? 'rgba(255,236,190,' : 'rgba(' + L + ',') + al.toFixed(3) + ')'; c.fillRect(mx, my, i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
-    c.restore(); var vg = c.createRadialGradient(cam + W / 2, 140, W * .3, cam + W / 2, 140, W * .8); vg.addColorStop(0, 'rgba(20,10,4,0)'); vg.addColorStop(1, 'rgba(20,10,4,.38)'); c.fillStyle = vg; c.fillRect(cam, 0, W, 300);
+    c.restore(); if (th === 'paper' || th === 'dusk') return; var vg = c.createRadialGradient(cam + W / 2, 140, W * .3, cam + W / 2, 140, W * .8); vg.addColorStop(0, 'rgba(20,10,4,0)'); vg.addColorStop(1, 'rgba(20,10,4,.38)'); c.fillStyle = vg; c.fillRect(cam, 0, W, 300);
   }
   /* дверь-арка в стене библиотеки: створки открываются, когда ты рядом или уходишь */
   function door(x, o, PL) {
@@ -475,11 +497,11 @@
     C.main.forEach(function (s, i) { var f = function () { if (sc.hin) return; snd.door(); st.room.cur = s; sc.hin = { x: X[i], t0: performance.now(), go: function () { G._in = s; R.go('#/f/' + s); } }; sc.walk = 0; held = {}; }, o = { x0: X[i] - 36, x1: X[i] + 36, y0: FL - 72, y1: FL, at: X[i], tip: C.name[s] + ': войти', f: f }; sc.spots.push(o); label(X[i], 30, '<em>' + (i + 1) + '</em>' + C.name[s] + '<span>' + F.pct(F.all(s, 'test')) + '%' + (norm(s) ? norm(s).left ? ' · сегодня ' + norm(s).left : ' · ✓' : '') + '</span><span class="d">' + (F.when(s) || '') + '</span>', function () { goSpot(o); }, 'sptag').style.setProperty('--sc', 'rgb(' + (LC[s] || '255,220,150') + ')'); });
     var xd = 760, o3 = { x0: xd - 40, x1: xd + 40, y0: 150, y1: FL, at: xd, tip: 'Стол: план, ошибки, итоги, отдых, настройки', f: function () { G.desk(er); } }; sc.spots.push(o3); label(xd, 120, 'Стол<span>план · ошибки · итоги</span>', function () { goSpot(o3); }); sc.pickN = function (n) { if (C.main[n]) { snd.door(); st.room.cur = C.main[n]; (st.room.hx = st.room.hx || {})[C.main[n]] = 60; R.go('#/f/' + C.main[n]); } };
     sc.draw = function (t, dt) {
-      for (var i = 0; i * 480 < w; i++) { c.save(); c.translate(i * 480, 0); A.bgRoom(c, t, { theme: 'crypt' }); c.restore(); } c.fillStyle = 'rgba(120,84,40,.12)'; c.fillRect(0, 0, w, 270);
+      for (var i = 0; i * 480 < w; i++) { c.save(); c.translate(i * 480, 0); A.bgRoom(c, t, { theme: 'crypt' }); c.restore(); } c.fillStyle = 'rgba(120,84,40,.12)'; c.fillRect(0, 0, w, 270); var hw = (THP[theme()] || {}).wall; if (hw) { c.globalAlpha = .45; c.fillStyle = hw; c.fillRect(0, 0, w, FL); c.globalAlpha = 1; } themeDecor(t, w);
       clock(58, t);
       [206, 318, 430, 542].forEach(function (x, i) { A.torch(c, x, 130, t + i * 300); });
       wardrobe(xw, t);
-      C.main.forEach(function (s, i) { var P = A.LIBPAL[s], n = Math.abs(hero.x - X[i]) < 26; sc.dO = sc.dO || {}; sc.dO[s] = (sc.dO[s] || 0) + (((n || (sc.hin && sc.hin.x === X[i])) ? 1 : 0) - (sc.dO[s] || 0)) * .12; libDoor(X[i], sc.dO[s], P, t); });
+      C.main.forEach(function (s, i) { var P = TP(s), n = Math.abs(hero.x - X[i]) < 26; sc.dO = sc.dO || {}; sc.dO[s] = (sc.dO[s] || 0) + (((n || (sc.hin && sc.hin.x === X[i])) ? 1 : 0) - (sc.dO[s] || 0)) * .12; libDoor(X[i], sc.dO[s], P, t); });
       desk(760, t, Math.abs(hero.x - 760) < 44);
       var o = act(); if (o) frameBox(o, t); sage.x = -999; var LT = C.main.reduce(function (a, z) { return a + lvl(z); }, 0); dim(.42 * (1 - LT / (C.main.length * 10))); themeTint(); themeFx(t); C.main.forEach(function (z, i) { spiritAt(t, z, X[i], FL - 106); }); body(t); if (sc.hin) { var hk = (performance.now() - sc.hin.t0) / 750; c.fillStyle = 'rgba(5,4,10,' + Math.min(1, Math.max(0, hk * 1.3 - .2)).toFixed(3) + ')'; c.save(); archP(sc.hin.x); c.clip(); c.fillRect(sc.hin.x - 32, FL - 80, 64, 80); c.restore(); hero.x += (sc.hin.x - hero.x) * .15; hero.dz = Math.max(0, Math.min(1, hk * 1.5 - .25)); if (hk > .75) { c.fillStyle = 'rgba(6,4,14,' + Math.min(1, (hk - .75) * 4).toFixed(3) + ')'; c.fillRect(cam - 10, 0, W + 20, 400); } if (hk >= 1 && !sc.hin.done) { sc.hin.done = 1; sc.hin.go(); } } if (sc.hout) { var ho = (performance.now() - sc.hout.t0) / 700; if (ho < 1) { c.fillStyle = 'rgba(5,4,10,' + (1 - ho).toFixed(3) + ')'; c.save(); archP(sc.hout.x); c.clip(); c.fillRect(sc.hout.x - 32, FL - 80, 64, 80); c.restore(); } else sc.hout = null; }
     };

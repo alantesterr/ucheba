@@ -115,7 +115,7 @@
      • зелёные без пыли вес 0.15 (≈0.2–1%), по-настоящему — когда остальное кончилось.
      Подрезки хранятся в st.luck[предмет], поэтому учитываются и между заходами. */
   F.luck = function (s, n, flt) {
-    var now = Date.now(), rnd = Math.random, A = F.pool(s).filter(function (q) { return !flt || flt(q); }), used = {}, out = [], prev = null, pSim = .4;
+    var now = Date.now(), rnd = Math.random, A = F.pool(s).filter(function (q) { return !flt || flt(q); }), used = {}, out = [], prev = null, P0 = .2, pSim = P0;
     var cat = function (q) { var z = st.c[q.id]; return !z ? 'n' : z.err ? (now - (z.seen || 0) > 36e5 * (1 + 3 * (z.fk || 0)) ? 'r' : 'x') : z.b < 2 ? 'y' : z.due <= now ? 'd' : 'g'; };
     var CT = {}; A.forEach(function (q) { CT[q.id] = cat(q); });
     var L = st.luck = st.luck || {}, m = L[s] = L[s] || { r: 1, y: 1, d: 1, g: 1 }, W = { n: 75, r: 9, y: 6, d: 2.5, g: .15 }, CUT = { r: .35, y: .4, d: .2, g: .1 }, REC = { r: .2, y: .2, d: .08, g: .03 }, ORD = ['n', 'r', 'y', 'd', 'g'];
@@ -123,7 +123,9 @@
     var one = function (a) { return a[rnd() * a.length | 0]; };
     while (out.length < n) {
       var q = null, k = null;
-      if (prev) { var ms = F.mates(s, prev).filter(function (z) { return !used[z.id] && CT[z.id] && CT[z.id] !== 'g' && CT[z.id] !== 'x' && !!z.v === !!prev.v; }); if (ms.length && rnd() < pSim) { q = one(ms); pSim *= .5; } else pSim = .4; }
+      /* v105: похожая следом — 20%, после каждой похожей вдвое реже; похожая, но уже зелёная (и пыльная) — только 2% */
+      if (prev) { var mm = F.mates(s, prev).filter(function (z) { return !used[z.id] && CT[z.id] && CT[z.id] !== 'x' && !!z.v === !!prev.v; }), ms = mm.filter(function (z) { return CT[z.id] !== 'g' && CT[z.id] !== 'd'; }), mg = mm.filter(function (z) { return CT[z.id] === 'g' || CT[z.id] === 'd'; });
+        if (ms.length && rnd() < pSim) { q = one(ms); pSim *= .5; } else if (mg.length && rnd() < .02) { q = one(mg); pSim *= .5; } else pSim = P0; }
       if (!q && prev && CT[prev.id] === 'n' && rnd() < .4) { var sn = left('n', prev.t); if (sn.length) q = one(sn); }
       if (!q) { var ws = {}, sum = 0; ORD.forEach(function (z) { ws[z] = left(z).length ? (z === 'n' ? W.n : W[z] * m[z]) : 0; sum += ws[z]; });
         if (sum > 0) { var x = rnd() * sum; for (var i = 0; i < ORD.length; i++) { k = ORD[i]; if ((x -= ws[k]) <= 0 && ws[k] > 0) break; } q = one(left(k)); }
@@ -162,7 +164,7 @@
     if (!k && c && ms > 25000 + q.q.length * 60 && ms < 24e4) { c.b = Math.min(c.b, 2); c.due = C.midnight(1); }
     S.bad = k ? (S.bad || 0) + 1 : 0; var pool = C.S[s].q;
     if (k && q.v[k] && q.v[k][0].length > 3) { var tw = pool.filter(function (z) { return z !== q && z.v && z.v[0][0] === q.v[k][0] && !(st.c[z.id] && st.c[z.id].b > 3); }); if (tw.length && S.it.length < 30 && Math.random() < .3) put(tw[Math.random() * tw.length | 0], 6); }
-    var fg = function (z) { var w = st.c[z.id]; return w && !w.err && w.b >= 2 && w.due > Date.now(); }; if (k) { var mt = F.mates(s, q).filter(function (z) { return !fg(z) && !S.it.some(function (y) { return y.id === z.id; }); })[0]; if (mt && S.it.length < 30) put(mt, 1); }
+    var fg = function (z) { var w = st.c[z.id]; return w && !w.err && w.b >= 2 && w.due > Date.now(); }; if (k) { var gr = function (z) { var w = st.c[z.id]; return w && !w.err && w.b >= 2; }, mf = F.mates(s, q).filter(function (z) { return !S.it.some(function (y) { return y.id === z.id; }); }), mt = mf.filter(function (z) { return !gr(z); })[0], mgr = mf.filter(gr)[0]; /* v105: после ошибки похожая — 35%, зелёная похожая — 2% */ if (S.it.length < 30) { if (mt && Math.random() < .35) put(mt, 1); else if (mgr && Math.random() < .02) put(mgr, 1); } }
     if (S.bad === 3) { S.bad = 0; var e = pool.filter(function (z) { var w = st.c[z.id]; return z.v && w && !w.err && w.b >= 2 && !fg(z); }); if (e.length) put(e[Math.random() * e.length | 0], 1); }
   };
   F.bdone = function (b) { return !!b.done || (b.t === 'rand' && (C.today().s[b.s] || 0) >= b.n) || ((b.t === 'floor' || b.t === 'open') && F.done(F.list(b.s, b.t === 'open' ? 'open' : 'test')[b.k] || { qs: [] })) || (b.t === 'err' && !F.errs(b.s).length); };

@@ -1,11 +1,11 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лаборатория</title>
-<link rel="stylesheet" href="css/game.css?v=92"><link rel="stylesheet" href="css/show.css?v=92"><style>html,body{margin:0;height:100%;background:#24506b}#wait{color:#fff;font:16px system-ui;padding:24px}#lx{position:fixed;left:50%;transform:translateX(-50%);top:0;z-index:99999;border:0;border-radius:0 0 10px 10px;padding:5px 16px 6px;background:#14181f;color:#fff;font:600 13px system-ui;cursor:pointer}#tst{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:99999;background:#14181f;color:#fff;padding:10px 16px;border-radius:10px;font:14px system-ui;max-width:90vw}</style></head><body>
+<link rel="stylesheet" href="css/game.css?v=93"><link rel="stylesheet" href="css/show.css?v=93"><style>html,body{margin:0;height:100%;background:#24506b}#wait{color:#fff;font:16px system-ui;padding:24px}#lx{position:fixed;left:50%;transform:translateX(-50%);top:0;z-index:99999;border:0;border-radius:0 0 10px 10px;padding:5px 16px 6px;background:#14181f;color:#fff;font:600 13px system-ui;cursor:pointer}#tst{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:99999;background:#14181f;color:#fff;padding:10px 16px;border-radius:10px;font:14px system-ui;max-width:90vw}</style></head><body>
 <div id="wait">Открываю…</div><button id="lx">← Назад к учёбе</button><div id="tst" hidden></div>
 <script>
 window.LABHOST=true;
 window.DGame={toast:function(m){var t=document.getElementById('tst');t.textContent=m;t.hidden=false;clearTimeout(DGame.t);DGame.t=setTimeout(function(){t.hidden=true},3500)},lib:function(){}};
 </script>
-<script src="js/data.js?v=92"></script><script src="js/practice.js?v=92"></script><script src="js/try.js?v=92"></script><script src="js/asm.js?v=92"></script><script src="js/archpc.js?v=92"></script><script src="js/win.js?v=92"></script><script src="js/show-map.js?v=92"></script><script src="js/show.js?v=92"></script>
+<script src="js/data.js?v=93"></script><script src="js/practice.js?v=93"></script><script src="js/try.js?v=93"></script><script src="js/asm.js?v=93"></script><script src="js/archpc.js?v=93"></script><script src="js/win.js?v=93"></script><script src="js/show-map.js?v=93"></script><script src="js/show.js?v=93"></script>
 <script>
 (function(){
   var out=function(){parent.postMessage({lab:'exit'},'*')};

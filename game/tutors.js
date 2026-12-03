@@ -273,7 +273,8 @@
     king2: { src: 'game/people/extra/king2/idle.png', walkS: 'game/people/extra/king2/run.png', atk: 'game/people/extra/king2/attack1.png', attack: [0, 4, 'atk'], fw: 160, fh: 111, idle: [0, 8], walk: [0, 8, 'walkS'], talk: [0, 8], reach: [0, 8], foot: 104, cx: 77, h: 54 },
     striker: { src: 'game/people/extra/striker/idle.png', walkS: 'game/people/extra/striker/run.png', fw: 96, fh: 96, idle: [0, 8], walk: [0, 8, 'walkS'], talk: [0, 8], reach: [0, 8], foot: 67, cx: 37, h: 45 },
     school: { src: 'game/people/extra/school/Idle.png', walkS: 'game/people/extra/school/Walk.png', dlg: 'game/people/extra/school/Dialogue.png', fw: 128, fh: 128, idle: [0, 9], walk: [0, 12, 'walkS'], talk: [0, 11, 'dlg'], reach: [0, 11, 'dlg'], foot: 127, cx: 63, h: 70 },
-    scholar: { src: 'game/people/extra/scholar.png', fw: 148, fh: 113, idle: [0, 7], walk: [1, 8], talk: [2, 6], reach: [3, 4], foot: 110, cx: 74, h: 95 },
+    /* ms — скорость кадров, pp — туда-обратно (без рывка в начало), fade — мягкий переход между кадрами, hold — жест проигрывается один раз и замирает */
+    scholar: { src: 'game/people/extra/scholar.png?v=108', fw: 164, fh: 113, idle: [0, 6], walk: [1, 8], talk: [2, 6], reach: [3, 4], foot: 110, cx: 82, h: 95, ms: { idle: 300, talk: 230, walk: 135 }, pp: 1, fade: 1, hold: 1 },
     sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
   };
   var XT = { cboyT: 'cboy', pboyT: 'pboy' };
@@ -311,8 +312,10 @@
     else if (SP[k] && SP[k].one) { var dz = SP[k], iz = im(dz.one), sz = H / dz.h, bz = mv ? -Math.abs(Math.sin(t / 130)) * 2.2 * s : 0, br = mv ? 0 : Math.sin(t / 520) * .025, lz = act === 'reach' ? -.06 : mv ? .04 * Math.sin(t / 130) : 0;
       c.save(); c.translate(x, foot + bz); c.rotate(lz); c.scale(1 - br * .5, 1 + br); if (iz.complete && iz.naturalWidth) c.drawImage(iz, -dz.cx * sz, -dz.foot * sz - sz, dz.fw * sz, dz.fh * sz); c.restore(); hy = foot - H * .55; }
     else if (SP[k] && SP[k].fr) { var dq = SP[k], L = dq.fr[act] || dq.fr.idle, sq = H / dq.h, fq = Math.floor(t / (act === 'walk' ? 110 : act === 'attack' ? 90 : 160)) % L.length, iq = im(L[fq]); if (iq.complete && iq.naturalWidth) c.drawImage(iq, x - dq.cx * sq, foot - dq.foot * sq - sq, dq.fw * sq, dq.fh * sq); hy = foot - H * .55; }
-    else if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], f = Math.floor(t / (act === 'walk' ? (o.run ? 80 : 120) : act === 'attack' ? 90 : 160)) % n;
-      if (d.left) { c.translate(x * 2, 0); c.scale(-1, 1); } if (img.complete && img.naturalWidth) c.drawImage(img, f * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); hy = foot - H * .55; }
+    else if (SP[k]) { var d = SP[k], a = d[act], img = im(a[2] ? d[a[2]] : d.src), sc = H / d.h, n = a[1], spd = (d.ms && d.ms[act]) || (act === 'walk' ? 120 : act === 'attack' ? 90 : 160), ph = t / (act === 'walk' && o.run ? spd * .65 : spd), f = Math.floor(ph) % n, f2 = (f + 1) % n, fr = ph - Math.floor(ph);
+      if (d.pp && act !== 'walk' && n > 2) { var m = 2 * n - 2, i0 = Math.floor(ph) % m; f = i0 < n ? i0 : m - i0; f2 = (i0 + 1) % m; f2 = f2 < n ? f2 : m - f2; }
+      if (d.hold && act === 'reach') { f = Math.min(n - 1, Math.floor(Math.max(0, Math.min(1, ((o.reach || 1) - .3) / .5)) * n)); fr = 0; }
+      if (d.left) { c.translate(x * 2, 0); c.scale(-1, 1); } if (img.complete && img.naturalWidth) { var dw = function (ff) { c.drawImage(img, ff * d.fw, a[0] * d.fh, d.fw, d.fh, x - d.cx * sc, foot - d.foot * sc - sc, d.fw * sc, d.fh * sc); }; dw(f); if (d.fade && fr > .55 && f2 !== f) { c.save(); c.globalAlpha = (fr - .55) / .45; dw(f2); c.restore(); } } hy = foot - H * .55; }
     else if (PPT[k]) { var sh = ppSheet(k), sc2 = H / 42, row = act === 'walk' ? 1 : act === 'reach' ? 5 : 0, nn = row === 1 ? 8 : row === 5 ? 6 : 5, ff = Math.floor(t / (row === 1 ? (o.run ? 75 : 100) : row === 5 ? 120 : 200)) % nn;
       c.translate(x * 2, 0); c.scale(-1, 1); if (sh) c.drawImage(sh, ff * 80, row * 64, 80, 64, x - 40 * sc2, foot - 63 * sc2 - sc2, 80 * sc2, 64 * sc2); hy = foot - H * .55; }
     c.restore(); c.save(); if (flip) { c.translate(x * 2, 0); c.scale(-1, 1); }

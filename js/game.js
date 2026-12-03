@@ -47,9 +47,10 @@
     c.save(); c.globalCompositeOperation = 'lighter';
     if (gp < 1) { for (var ri = 0; ri < (gw.big ? 4 : 2); ri++) { var rp = gp * 1.3 - ri * .18; if (rp <= 0 || rp >= 1) continue; c.strokeStyle = 'rgba(' + L + ',' + (.7 * (1 - rp)).toFixed(3) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(x, by, 8 + rp * (gw.big ? 90 : 55), 0, 7); c.stroke(); } c.fillStyle = 'rgba(255,241,184,' + (.35 * (1 - gp)).toFixed(3) + ')'; c.fillRect(x - 1, by - 120 * (1 - gp), 2, 120 * (1 - gp)); }
     var g = c.createRadialGradient(x, by, 1, x, by, R * 2.2); g.addColorStop(0, 'rgba(' + L + ',' + (.28 + F * .05) + ')'); g.addColorStop(1, 'rgba(' + L + ',0)'); c.fillStyle = g; c.fillRect(x - R * 2.4, by - R * 2.4, R * 4.8, R * 4.8);
-    if (F >= 5) { c.strokeStyle = 'rgba(' + L + ',.22)'; c.lineWidth = 1; for (var i = 0; i < 8; i++) { var aa = T / 2400 + i * Math.PI / 4, l = R * (1.15 + .15 * Math.sin(T / 260 + i)); c.beginPath(); c.moveTo(x + Math.cos(aa) * R * .7, by + Math.sin(aa) * R * .7); c.lineTo(x + Math.cos(aa) * l, by + Math.sin(aa) * l); c.stroke(); } }
-    if (F >= 4) { var fw = .65 + .35 * Math.sin(T / 120); c.fillStyle = 'rgba(' + L + ',.3)'; [-1, 1].forEach(function (d) { c.beginPath(); c.ellipse(x + d * R * .7, by - R * .05, R * .45 * fw, R * .28, d * .5, 0, 7); c.fill(); }); }
+    if (F >= 5 && !WSP.ok) { c.strokeStyle = 'rgba(' + L + ',.22)'; c.lineWidth = 1; for (var i = 0; i < 8; i++) { var aa = T / 2400 + i * Math.PI / 4, l = R * (1.15 + .15 * Math.sin(T / 260 + i)); c.beginPath(); c.moveTo(x + Math.cos(aa) * R * .7, by + Math.sin(aa) * R * .7); c.lineTo(x + Math.cos(aa) * l, by + Math.sin(aa) * l); c.stroke(); } }
+    if (F >= 4 && !WSP.ok) { var fw = .65 + .35 * Math.sin(T / 120); c.fillStyle = 'rgba(' + L + ',.3)'; [-1, 1].forEach(function (d) { c.beginPath(); c.ellipse(x + d * R * .7, by - R * .05, R * .45 * fw, R * .28, d * .5, 0, 7); c.fill(); }); }
     c.restore();
+    if (wispSp(x, by, F, T, s, gp)) return;
     wisp(x, by, R, L, F, T, s);
     c.save(); c.globalCompositeOperation = 'lighter';
     if (F >= 2) { for (var j = 0; j < 3; j++) { var fh = R * (.35 + .12 * Math.sin(T / 90 + j * 2)), fx = x + (j - 1) * R * .22; c.fillStyle = 'rgba(' + L + ',' + (.5 - j % 2 * .15) + ')'; c.beginPath(); c.moveTo(fx - R * .12, by - R * .55); c.quadraticCurveTo(fx + Math.sin(T / 130 + j) * R * .1, by - R * .55 - fh, fx + R * .12, by - R * .55); c.fill(); } }
@@ -57,6 +58,29 @@
     if (F >= 4) { c.strokeStyle = 'rgba(255,230,150,.75)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, by - R * .95, R * .4, R * .12, 0, 0, 7); c.stroke(); }
     if (F >= 5) { c.fillStyle = 'rgba(255,215,90,.95)'; [-2, 0, 2].forEach(function (d) { c.fillRect(x + d * 2 - 1, by - R * .8 - (d ? 2 : 4), 2, d ? 3 : 5); }); }
     c.restore();
+  }
+  /* v107: огонёк-картинка (лист game/people/extra/wisp.png, клетка 183): ряды 0 покой, 1 моргает, 2 смотрит, 3 радуется, 4 грустит, 5 спит, 6 вспышка роста, 7 пять форм, 8 формы 4 и 5 в движении.
+     Перекрашивается в цвет предмета. Если картинка не загрузилась — рисуется старый огонёк. */
+  var WSP = { ok: false, C: 183 };
+  (function () { var i = new Image(); i.onload = function () { WSP.ok = true; }; i.src = 'game/people/extra/wisp.png?v=107'; WSP.im = i; })();
+  /* кадр перекрашиваем на лету в маленьком холсте: так картинка остаётся чёткой и не держит в памяти 5 больших листов */
+  function wspFrame(s, row, f) {
+    var C0 = WSP.C, cv = WSP.cv || (WSP.cv = DD.createElement('canvas')); if (cv.width !== C0) { cv.width = C0; cv.height = C0; } var x = cv.getContext('2d');
+    x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, C0, C0); x.drawImage(WSP.im, f * C0, row * C0, C0, C0, 0, 0, C0, C0);
+    if (s !== 'phil') { x.globalCompositeOperation = 'color'; x.fillStyle = 'rgba(' + (LC[s] || '255,220,150') + ',.8)'; x.fillRect(0, 0, C0, C0); x.globalCompositeOperation = 'destination-in'; x.drawImage(WSP.im, f * C0, row * C0, C0, C0, 0, 0, C0, C0); x.globalCompositeOperation = 'source-over'; }
+    return cv;
+  }
+  function wispSp(x, by, F, T, s, gp) {
+    if (!WSP.ok) return false; var dx = hero.x - x, near = Math.abs(dx) < 46, ph = s.length * 1.7, tk = calm ? 0 : T, row, f;
+    if (gp < 1) { row = 6; f = Math.min(7, Math.floor(gp * 8)); }
+    else if (F === 3) { row = 7; f = 2; }
+    else if (F === 4) { row = 8; f = Math.floor(tk / 260) % 3; }
+    else if (F === 5) { row = 8; f = 3 + Math.floor(tk / 220) % 5; }
+    else if (near) { row = 3; f = Math.floor(tk / 110) % 8; }
+    else if (DD.body.classList.contains('eve')) { row = 5; f = Math.floor(tk / 380) % 6; }
+    else { var bt = (tk + ph * 997) % 4200; if (bt < 480) { row = 1; f = Math.min(3, Math.floor(bt / 120)); } else if (Math.abs(dx) < 160) { row = 2; f = dx < 0 ? 1 : 5; } else { row = 0; f = Math.floor(tk / 140) % 8; } }
+    var hop = near && F > 2 && !calm ? Math.abs(Math.sin(T / 210 + ph)) * 3 : 0, sz = WSP.C * .42 * [1, .8, 1, .95, .82, .78][F] * (calm ? 1 : 1 + Math.sin(T / 600 + ph) * .03);
+    c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(wspFrame(s, row, f), x - sz / 2, by - hop - sz / 2, sz, sz); c.restore(); return true;
   }
   /* огонёк: пламя-капля с глазами; смотрит на героя, моргает, радуется, когда ты рядом */
   function wisp(x, by, R, L, F, T, s) {

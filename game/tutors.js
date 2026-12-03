@@ -273,6 +273,7 @@
     king2: { src: 'game/people/extra/king2/idle.png', walkS: 'game/people/extra/king2/run.png', atk: 'game/people/extra/king2/attack1.png', attack: [0, 4, 'atk'], fw: 160, fh: 111, idle: [0, 8], walk: [0, 8, 'walkS'], talk: [0, 8], reach: [0, 8], foot: 104, cx: 77, h: 54 },
     striker: { src: 'game/people/extra/striker/idle.png', walkS: 'game/people/extra/striker/run.png', fw: 96, fh: 96, idle: [0, 8], walk: [0, 8, 'walkS'], talk: [0, 8], reach: [0, 8], foot: 67, cx: 37, h: 45 },
     school: { src: 'game/people/extra/school/Idle.png', walkS: 'game/people/extra/school/Walk.png', dlg: 'game/people/extra/school/Dialogue.png', fw: 128, fh: 128, idle: [0, 9], walk: [0, 12, 'walkS'], talk: [0, 11, 'dlg'], reach: [0, 11, 'dlg'], foot: 127, cx: 63, h: 70 },
+    scholar: { src: 'game/people/extra/scholar.png', fw: 148, fh: 113, idle: [0, 7], walk: [1, 8], talk: [2, 6], reach: [3, 4], foot: 110, cx: 74, h: 95 },
     sage: { src: 'game/people/extra/pmage-idle.png', run: 'game/people/extra/pmage-run.png', cast: 'game/people/extra/pmage-cast.png', fw: 128, fh: 128, idle: [0, 6], walk: [0, 6, 'run'], talk: [0, 6], reach: [0, 10, 'cast'], foot: 127, cx: 64, h: 60 }
   };
   var XT = { cboyT: 'cboy', pboyT: 'pboy' };
@@ -294,7 +295,7 @@
   }
   /* [ключ, имя, группа]. По умолчанию: философия — монахиня, C++ — робот-девушка, ИКТ — парень в плаще, архитектура — страж знаний, ИО — школьница */
   window.TUTOR_LIST = [['nun', 'Монахиня', 'f'], ['warrior', 'Воительница', 'f'], ['school', 'Школьница', 'f'], ['ewiz', 'Тёмная волшебница', 'f'], ['robo', 'Робот-девушка', 'f'], ['keeper', 'Хранительница', 'f'], ['witch', 'Ведьма знаний', 'f'], ['queen', 'Королева знаний', 'f'], ['teacher', 'Учительница', 'f'],
-    ['cboyT', 'Парень в плаще', 'm'], ['pboyT', 'Парень в куртке', 'm'], ['libm', 'Библиотекарь', 'm'], ['guardm', 'Страж знаний', 'm'], ['reaper', 'Жнец', 'm'], ['arch', 'Робот', 'm'], ['striker', 'Киберпанк', 'm'], ['samurai', 'Самурай', 'm'], ['samurai2', 'Самурай в красном', 'm'], ['hknight', 'Рыцарь-герой', 'm'], ['king2', 'Король', 'm']];
+    ['cboyT', 'Парень в плаще', 'm'], ['pboyT', 'Парень в куртке', 'm'], ['libm', 'Библиотекарь', 'm'], ['guardm', 'Страж знаний', 'm'], ['reaper', 'Жнец', 'm'], ['arch', 'Робот', 'm'], ['striker', 'Киберпанк', 'm'], ['samurai', 'Самурай', 'm'], ['samurai2', 'Самурай в красном', 'm'], ['hknight', 'Рыцарь-герой', 'm'], ['king2', 'Король', 'm'], ['scholar', 'Тёмный учёный', 'm']];
   /* репетитор библиотеки: свой выбор или по умолчанию; старые (философ, программист, сетевик, мудрец, волшебница, маг) больше не выдаются */
   var DEFT = { phil: 'nun', cpp: 'robo', ict: 'cboyT', arch: 'guardm', io: 'school' };
   window.tutorOf = function (s, chosen) { var ok = window.TUTOR_LIST.some(function (z) { return z[0] === chosen; }); return ok ? chosen : DEFT[s] || 'arch'; };

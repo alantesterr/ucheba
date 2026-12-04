@@ -30,6 +30,7 @@
   function onMsg(m) {
     if (m.t === 'hi') { applySet(); MAP = m.map; WORLD.build(MAP); COLORS = m.colors; ME = m.id; $('#join').classList.add('hide'); $('#ctl').classList.remove('hide'); fsBtn(); if (!TOPICS) fetch('/topics').then(function (r) { return r.json(); }).then(function (t) { TOPICS = t; lobbyUI(true); }); return; }
     if (m.t === 'toast') return toast(m.m, m.long);
+    if (m.t === 'col') { myCol = m.c; localStorage.setItem('pt-col', m.c); SND.fx('ok'); return; }
     if (m.t === 'ask') return askUI(m);
     if (m.t === 'res') return resUI(m);
     if (m.t === 'st') return state(m);
@@ -50,7 +51,8 @@
       prevPhase = m.phase;
     }
     var host = m.me.host; $('#lobby').classList.toggle('hide', m.phase !== 'lobby' || lobbyHidden || !host); $('#showL').classList.toggle('hide', m.phase !== 'lobby' || (host && !lobbyHidden)); $('#showL').textContent = host ? 'Настройки ↑ · игроков ' + m.ps.length : 'Ждём, когда ведущий начнёт · игроков ' + m.ps.length; $('#showL').classList.toggle('wait', !host);
-    $('#hud').classList.toggle('hide', m.phase !== 'play');
+    $('#hud').classList.toggle('hide', m.phase !== 'play'); $('#bWard').classList.toggle('hide', m.phase === 'play'); if (m.phase === 'play') $('#ward').classList.add('hide'); else if (!$('#ward').classList.contains('hide')) wardUI();
+    if (mine && myCol && mine.c !== myCol && !state.warned) { state.warned = 1; toast('Твой цвет уже занят — дали другой. Поменять: 👕 вверху справа', 1); }
     if (m.phase === 'lobby') lobbyUI(false);
     if (m.phase === 'play') hud();
     if (m.phase === 'end') endUI();
@@ -275,6 +277,22 @@
       c.fillStyle = '#1b130b'; c.textAlign = 'center'; lines.forEach(function (l, k) { c.fillText(l, o.x, y + 19 + k * 16); }); c.globalAlpha = 1;
     });
   }
+
+  /* ---------- гардероб 👕: цвет до начала игры, два одинаковых нельзя ---------- */
+  var wardKey = '', wardT = 0;
+  function wardUI() {
+    if (!S) return; var mine = S.ps.filter(function (p) { return p.id === ME; })[0] || {}, own = {};
+    S.ps.forEach(function (p) { if (p.id !== ME) own[p.c] = p.n; });
+    var key = mine.c + JSON.stringify(own); if (key === wardKey && !$('#ward').classList.contains('hide')) return; wardKey = key;
+    $('#ward').innerHTML = '<div class="k">👕 Гардероб<span class="sp"></span><button class="x" id="wx">✕</button></div><div class="wb"><canvas id="wcv" width="150" height="150"></canvas><div class="wc">' +
+      COLORS.map(function (k) { var t = own[k]; return '<button data-c="' + k + '" style="background:' + k + '" class="' + (k === mine.c ? 'on' : '') + (t ? ' taken' : '') + '"' + (t ? ' title="Занят: ' + esc(t) + '"' : '') + '>' + (t ? '<i>' + esc(t.slice(0, 6)) + '</i>' : '') + '</button>'; }).join('') +
+      '</div></div><div class="hk">Цвет можно менять, пока игра не началась. Занятый цвет зачёркнут — под ним имя игрока.</div>';
+    $('#ward').classList.remove('hide');
+    $('#wx').onclick = function () { $('#ward').classList.add('hide'); };
+    $('#ward .wc').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; if (b.classList.contains('taken')) return toast('Этот цвет уже занят: ' + own[b.getAttribute('data-c')]); send({ t: 'color', c: b.getAttribute('data-c') }); };
+    if (!wardT) (function spin(t) { var cv = $('#wcv'); if (!cv || $('#ward').classList.contains('hide')) { wardT = 0; return; } wardT = 1; var x = cv.getContext('2d'), mm = S.ps.filter(function (p) { return p.id === ME; })[0]; x.clearRect(0, 0, 150, 150); x.imageSmoothingEnabled = false; x.save(); x.translate(75, 120); x.scale(1.6, 1.6); WORLD.hero(x, 0, 0, mm ? mm.c : '#fff', Math.floor(t / 1500) % 2 ? 1 : -1, 1, t, false, '', false, ME); x.restore(); requestAnimationFrame(spin); })(performance.now());
+  }
+  $('#bWard').onclick = function () { if ($('#ward').classList.contains('hide')) { wardKey = ''; wardUI(); } else $('#ward').classList.add('hide'); };
 
   /* ---------- настройки ⚙ ---------- */
   var SET = (function () { var d = { mus: 35, sfx: 70, vib: 1, hint: 1, bub: 1, size: 1, swap: 0 }; try { var x = JSON.parse(localStorage.getItem('pt-set') || '{}'); for (var k in x) d[k] = x[k]; } catch (e) {} return d; })();

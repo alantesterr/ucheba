@@ -142,6 +142,14 @@ def act(p, m):
         G['phase'] = 'lobby'; G['win'] = None
         for q in G['players'].values(): q.reset()
         return None
+    if t == 'color':                    # гардероб: только до начала игры, цвет не должен быть занят
+        c = m.get('c')
+        if G['phase'] == 'play': return {'t': 'toast', 'm': 'Цвет меняется только до начала игры'}
+        if c not in COLORS: return None
+        who = next((q for q in G['players'].values() if q.color == c and q.id != p.id), None)
+        if who: return {'t': 'toast', 'm': 'Этот цвет уже занят: ' + who.name}
+        p.color = c
+        return {'t': 'col', 'c': c}
     if t == 'typing':
         p.typ = T if m.get('on') else 0
         return None

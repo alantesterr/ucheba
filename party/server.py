@@ -223,7 +223,8 @@ def act(p, m):
     if t == 'kill':
         if p.role != 'traitor' or p.dead or not p.knife: return None
         v = G['players'].get(m.get('id'))
-        if not v or v.dead or v.role == 'traitor' or not near(p, v.x, v.y, 80): return {'t': 'toast', 'm': 'Слишком далеко'}
+        if not v or v.dead or v.role == 'traitor': return None
+        if not near(p, v.x, v.y, 130): return {'t': 'toast', 'm': 'Слишком далеко — подойди вплотную'}   # запас на задержку интернета
         if v.ask:
             p.wk = v.id
             return {'t': 'toast', 'm': '🔪 Нож ждёт ответа'}
@@ -252,7 +253,7 @@ def waits():
         if p.dead or not p.knife or not v or v.dead: p.wk = None; continue
         if v.ask: continue
         p.wk = None
-        if near(p, v.x, v.y, 110): do_kill(p, v)
+        if near(p, v.x, v.y, 140): do_kill(p, v)
         else: p.msgs.append('Не успел: %s ответил и убежал далеко' % v.name)
 
 # ---------- рассылка ----------

@@ -101,9 +101,9 @@ def start_game():
 
 def new_task(p, done):
     """Вместо сделанного задания — новое место. Редко то же самое снова."""
+    # то же место сразу не даём (иначе кажется, что задание не засчиталось); позже оно может вернуться снова
     free = [i for i in TASK_IDS if i not in p.tasks and i != done]
-    if done in TASK_IDS and (random.random() < .1 or not free): return done
-    return random.choice(free) if free else None
+    return random.choice(free) if free else done
 
 # ---------- действия игроков ----------
 def give_question(p, kind):

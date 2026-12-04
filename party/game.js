@@ -128,7 +128,7 @@
     $('#ax').onclick = function () { send({ t: 'cancel' }); closeAsk(); };
   }
   function resUI(r) {
-    if (!asking) return; var bs = $('#ask').querySelectorAll('[data-i]');
+    if (!asking) return; var bs = $('#ask').querySelectorAll('[data-i]'); if (r.ok && r.kind === 'task') { var ns = nearStation(); if (ns) DONE = { x: ns.x, y: ns.y, t: performance.now() }; }
     if (bs[r.i]) bs[r.i].classList.add(r.ok ? 'ok' : 'bad');
     $('#ask .res').innerHTML = r.ok ? '<span style="color:#7fe39a">✓ Верно!' + (r.knife ? ' 🔪 Нож у тебя!' : r.kind === 'knife' ? ' Нож у тебя.' : r.kind === 'fix' ? ' Свет горит.' : ' +1 задание') + '</span>' : '<span style="color:#ff7a6a">✗ Неверно. Жди ' + r.wait + ' с — потом этот же вопрос ещё раз.</span>';
     SND.fx(r.ok ? (r.kind === 'task' ? 'task' : 'ok') : 'bad'); if (!r.ok) vib(200); resT = setTimeout(closeAsk, r.ok ? 1100 : 2600);
@@ -217,6 +217,7 @@
 
   var BOOKC = ['#8c2f2f', '#2f5a8c', '#3b7a3b', '#9a7b2f', '#5c3b7a', '#7a4a2f', '#2f7a72', '#a05a2a'];
   function drawMap() { c.imageSmoothingEnabled = false; c.drawImage(WORLD.cv, 0, 0); }
+  var DONE = null;
   function drawStations(t) {
     var tr = S.me.role === 'traitor', play = S.phase === 'play';
     MAP.stations.forEach(function (s) {
@@ -230,6 +231,10 @@
       if (on) { c.strokeStyle = learn ? 'rgba(190,120,255,' + p + ')' : s.fix ? 'rgba(255,80,60,' + p + ')' : 'rgba(255,215,90,' + p + ')'; c.lineWidth = 4; c.beginPath(); c.arc(s.x, s.y, 26 + 3 * Math.sin(t / 250), 0, 7); c.stroke(); }
       if (play && !s.fix && !tr && rest) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(s.x - 14, s.y - 14, 28, 28); c.fillStyle = '#fff'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(rest, s.x, s.y + 4); }
     });
+  }
+  function drawDone(t) {   // зелёная галочка над сделанным местом
+    if (!DONE) return; var a = (t - DONE.t) / 1400; if (a > 1) { DONE = null; return; }
+    c.globalAlpha = 1 - a * a; c.font = 'bold 34px system-ui'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#0b3d18'; c.strokeText('✓', DONE.x, DONE.y - 26 - a * 40); c.fillStyle = '#5fe37f'; c.fillText('✓', DONE.x, DONE.y - 26 - a * 40); c.globalAlpha = 1;
   }
   function hero(x, y, col, d, mv, t, ghost, name, red, id) { WORLD.hero(c, x, y, col, d, mv, t, ghost, name, red, id); }
   function body(b) { WORLD.body(c, b); }
@@ -368,7 +373,7 @@
     if (MAP && S && placed) {
       var Z = ZOOM, CT = camT(), cx = CT.x - W / 2 / Z, cy = CT.y - H / 2 / Z;
       c.setTransform(DPR * Z, 0, 0, DPR * Z, -cx * Z * DPR, -cy * Z * DPR);
-      drawMap(t); drawStations(t);
+      drawMap(t); drawStations(t); drawDone(t);
       var V = vision(), see = function (x, y) { return Math.hypot(x - me.x, y - me.y) < V + 20; };
       (S.bodies || []).forEach(function (b) { if (see(b.x, b.y)) body(b); });
       var list = Object.keys(others).map(function (k) { return others[k]; }).filter(function (o) { return o.p && see(o.x, o.y); });

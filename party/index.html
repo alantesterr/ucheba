@@ -41,14 +41,14 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 .foot{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.foot .sp{flex:1}
 .mini{position:fixed;left:50%;top:10px;transform:translateX(-50%);padding:6px 12px;font-weight:700}
 /* игра: верх */
-#hud{position:fixed;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;gap:10px;align-items:center;pointer-events:none}
+#hud{position:fixed;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) calc(max(12px,env(safe-area-inset-right)) + 150px) 0 max(12px,env(safe-area-inset-left));display:flex;gap:10px;align-items:center;pointer-events:none}
 .bar{flex:1;max-width:420px;height:22px;background:rgba(0,0,0,.55);border:2px solid #8a5a2b;border-radius:99px;overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#5fd17a,#2f9a4a);transition:width .3s}
 .bar b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px;text-shadow:0 1px 2px #000}
 .role{padding:3px 10px;border-radius:99px;font-weight:800;font-size:13px;background:#2f6a3f}.role.tr{background:#a3261c}
-#goal{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 36px);transform:translateX(-50%);max-width:min(620px,62vw);background:rgba(0,0,0,.78);border:2px solid #ffd24a;border-radius:12px;padding:6px 14px;font-size:14px;font-weight:600;text-align:center;pointer-events:none;z-index:3}
+#goal{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(520px,42vw);background:rgba(0,0,0,.78);border:2px solid #ffd24a;border-radius:12px;padding:6px 14px;font-size:14px;font-weight:600;text-align:center;pointer-events:none;z-index:3}
 .ab.hot{box-shadow:0 0 16px 5px rgba(255,90,60,.75);animation:hot 1s infinite alternate}.ab.use.hot{box-shadow:0 0 16px 5px rgba(255,210,90,.7)}@keyframes hot{to{transform:scale(1.06)}}
-#log{position:fixed;left:50%;top:92px;transform:translateX(-50%);text-align:center;pointer-events:none}
+#log{position:fixed;left:50%;top:44px;max-width:44vw;transform:translateX(-50%);text-align:center;pointer-events:none}
 #log div{background:rgba(0,0,0,.6);padding:4px 12px;border-radius:99px;margin-top:4px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 16px;border-radius:10px;pointer-events:none;font-weight:600;text-align:center;max-width:80vw}
 /* управление */
@@ -65,7 +65,18 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 .ab.spec{background:rgba(60,90,140,.85);width:74px;height:74px;font-size:11px}
 #showL.wait{background:rgba(0,0,0,.6);border-color:#8a5a2b;cursor:default;font-weight:600}
 .share{font-size:13px;background:#1d130b;border-radius:10px;padding:7px 10px;margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.share code{flex:1;min-width:200px;word-break:break-all;color:#ffcf7a}.share button{font-size:12px;padding:5px 10px}
-#fs{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid #8a5a2b;border-radius:8px;padding:4px 10px;font-size:13px}
+#topr{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));display:flex;gap:6px;z-index:6}
+.tb{pointer-events:auto;background:rgba(0,0,0,.55);border:1px solid #8a5a2b;border-radius:9px;padding:3px 9px;font-size:18px;line-height:1.2;color:#fff}.tb.on{background:#8a5a2b}
+#chat{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 38px);width:min(300px,38vw);z-index:6;pointer-events:none}
+#chatL div{background:rgba(0,0,0,.6);border-radius:8px;padding:3px 8px;margin-bottom:3px;font-size:13px;word-wrap:break-word}
+#chatI{pointer-events:auto;background:rgba(28,18,10,.95);border:2px solid #8a5a2b;border-radius:10px;padding:6px;margin-top:4px}
+#chatI .row{display:flex;gap:6px}#chatIn{flex:1;min-width:0;font:inherit;font-size:15px;background:#1d130b;color:#fff;border:1px solid #8a5a2b;border-radius:8px;padding:6px 8px}
+#chatQ{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.qp{font:inherit;font-size:12px;background:#4a321c;color:#fff;border:1px solid #8a5a2b;border-radius:99px;padding:3px 8px}
+#setp{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,94vw);max-height:92vh;overflow:auto;padding:12px 16px;z-index:20}
+#setp .k{display:flex;font-weight:800;color:#ffcf7a;margin-bottom:6px}#setp .k .sp{flex:1}#setp .x{background:none;border:0;color:#fff;font-size:20px}
+.sr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}.sr span:first-child{flex:1}.sr input[type=range]{width:45%}.sr input[type=checkbox]{width:22px;height:22px}
+.seg{display:flex;gap:4px}.seg .tb{font-size:12px;padding:4px 8px}.sf{display:flex;gap:8px;margin-top:10px}.sf .btn{flex:1}.hk{font-size:12px;opacity:.7;margin-top:8px}
+#acts,#joy{zoom:var(--z,1)}body.swap #joy{left:auto;right:max(22px,env(safe-area-inset-right))}body.swap #acts{right:auto;left:max(18px,env(safe-area-inset-left))}
 /* вопрос */
 #ask{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:94vh;overflow:auto;padding:14px 16px}
 #ask .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#ffcf7a;display:flex}#ask .k .sp{flex:1}
@@ -125,11 +136,14 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
     <button class="ab use" id="bUse"><span>✋</span>Использовать</button>
   </div>
 </div>
-<button id="fs" class="hide">⛶ Во весь экран</button>
+<div id="topr"><button id="fs" class="tb hide">⛶</button><button id="bChat" class="tb" title="Чат">💬</button><button id="bSet" class="tb" title="Настройки">⚙</button></div>
+<div id="chat"><div id="chatL"></div><div id="chatI" class="hide"><div class="row"><input id="chatIn" maxlength="90" placeholder="Сообщение…" autocomplete="off"><button class="btn p" id="chatGo">➤</button></div>
+<div id="chatQ"><button class="qp">Где все?</button><button class="qp">Иду!</button><button class="qp">Свет погас!</button><button class="qp">Помогите!</button><button class="qp">Он подозрительный</button><button class="qp">Я тут</button></div></div></div>
+<div id="setp" class="panel hide"></div>
 
 <div id="ask" class="panel hide"></div>
 <div id="big" class="hide"></div>
 <div id="rot"><b>📱</b>Поверни телефон горизонтально — так шире видно карту</div>
 
-<script src="world.js?v=5"></script><script src="game.js?v=5"></script>
+<script src="sound.js?v=7"></script><script src="world.js?v=7"></script><script src="game.js?v=7"></script>
 </body></html>

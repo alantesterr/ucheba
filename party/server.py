@@ -35,6 +35,7 @@ def make_question(q):
 # ---------- карта (общая с клиентом: map.json) ----------
 MAP = json.load(open(os.path.join(HERE, 'map.json'), encoding='utf-8'))
 STATIONS = {s['id']: s for s in MAP['stations']}
+TASK_IDS = [s['id'] for s in MAP['stations'] if not s.get('fix')]
 
 # ---------- состояние ----------
 class P:
@@ -51,13 +52,16 @@ class P:
         self.sabOk = False  # предатель сходил к щитку и умеет выключать свет
         self.wk = None      # нож ждёт: id читателя, который сейчас отвечает на вопрос
         self.msgs = []      # личные сообщения (покажутся всплывашкой)
+        self.tasks = []     # личные задания: id станций, которые сейчас светятся у игрока
+        self.chatT = 0
         self.x, self.y = MAP['spawn'][0] + random.randint(-60, 60), MAP['spawn'][1] + random.randint(-40, 40)
 
 G = {
     'phase': 'lobby', 'players': {}, 'host': None, 'seq': 0, 'bodies': [], 'progress': 0, 'lights': True,
     'win': None, 'log': [],
     'set': {'subj': {'arch': [t['n'] for t in TOPICS.get('arch', {}).get('topics', [])]}, 'tasks': 30, 'traitors': 1,
-            'wrongCd': 20, 'killCd': 25, 'sabCd': 40, 'stationCd': 25},
+            'wrongCd': 20, 'killCd': 25, 'sabCd': 40, 'myTasks': 5},
+    'chat': [],
 }
 
 def pool():
@@ -90,8 +94,16 @@ def start_game():
     k = max(1, min(G['set']['traitors'], len(ps) - 1))
     for p in random.sample(ps, k): p.role = 'traitor'
     G.update(phase='play', bodies=[], progress=0, lights=True, win=None, log=[], t0=now(), sab=0)
+    for p in ps:
+        if p.role != 'traitor': p.tasks = random.sample(TASK_IDS, min(G['set'].get('myTasks', 5), len(TASK_IDS)))
     note('Игра началась. Читатели — делайте задания, предатель — среди вас.')
     return None
+
+def new_task(p, done):
+    """Вместо сделанного задания — новое место. Редко то же самое снова."""
+    free = [i for i in TASK_IDS if i not in p.tasks and i != done]
+    if done in TASK_IDS and (random.random() < .1 or not free): return done
+    return random.choice(free) if free else None
 
 # ---------- действия игроков ----------
 def give_question(p, kind):
@@ -116,7 +128,7 @@ def act(p, m):
         s = m.get('set', {})
         if isinstance(s.get('subj'), dict):
             G['set']['subj'] = {k: [int(n) for n in v] for k, v in s['subj'].items() if k in BANK and v}
-        for k, lo, hi in (('tasks', 3, 200), ('traitors', 1, 3), ('wrongCd', 0, 120), ('killCd', 0, 180), ('sabCd', 0, 300), ('stationCd', 0, 300)):
+        for k, lo, hi in (('tasks', 3, 200), ('traitors', 1, 3), ('wrongCd', 0, 120), ('killCd', 0, 180), ('sabCd', 0, 300), ('myTasks', 1, 10)):
             if k in s:
                 try: G['set'][k] = max(lo, min(hi, int(s[k])))
                 except Exception: pass
@@ -127,6 +139,13 @@ def act(p, m):
     if t == 'lobby' and p.id == G['host']:
         G['phase'] = 'lobby'; G['win'] = None
         for q in G['players'].values(): q.reset()
+        return None
+    if t == 'chat':
+        txt = ' '.join(str(m.get('m', '')).split())[:90]
+        if not txt or T - p.chatT < 1.2: return None
+        p.chatT = T
+        G['chat'].append({'id': p.id, 'n': p.name, 'c': p.color, 'm': txt, 't': T, 'dead': p.dead and G['phase'] == 'play'})
+        del G['chat'][:-30]
         return None
     if G['phase'] != 'play': return None
 
@@ -146,7 +165,7 @@ def act(p, m):
         if p.role == 'traitor': return {'t': 'toast', 'm': 'Это задание читателей. Тебе нужен нож.'}
         if not G['lights']: return {'t': 'toast', 'm': 'Темно — задания не работают. Сначала почините свет у красного щитка!'}
         if p.cd.get('task', 0) > T: return {'t': 'toast', 'm': 'Ошибка: подожди %d с' % math.ceil(p.cd['task'] - T)}
-        if p.stcd.get(st['id'], 0) > T: return {'t': 'toast', 'm': 'Тут ты уже сделал. Беги к другому месту (%d с)' % math.ceil(p.stcd[st['id']] - T)}
+        if st['id'] not in p.tasks: return {'t': 'toast', 'm': 'Это не твоё задание. Твои светятся жёлтым (и на мини-карте)'}
         q = give_question(p, 'task'); p.st = st['id']
         return {'t': 'ask', **q} if q else {'t': 'toast', 'm': 'Нет вопросов'}
     if t == 'knife':
@@ -162,12 +181,15 @@ def act(p, m):
         res = {'t': 'res', 'kind': kind, 'ok': ok, 'right': q['right'], 'i': int(m.get('i', -1))}
         p.ask = None
         if not ok:
-            p.cd[kind] = T + S['wrongCd']; res['wait'] = S['wrongCd']
+            p.cd[kind] = T + S['wrongCd']; res['wait'] = S['wrongCd']; del res['right']
             return res
         del p.pend[kind]
         if kind == 'task':
             G['progress'] += 1; p.done += 1
-            if getattr(p, 'st', None): p.stcd[p.st] = T + S['stationCd']
+            d = getattr(p, 'st', None)
+            if d in p.tasks:
+                p.tasks.remove(d); n = new_task(p, d)
+                if n: p.tasks.append(n)
             check_win()
         elif kind == 'knife':
             p.knife = True
@@ -224,11 +246,14 @@ def view_for(p):
     cd = lambda k: max(0, round(p.cd.get(k, 0) - T, 1))
     me = {'id': p.id, 'role': p.role if G['phase'] != 'lobby' else None, 'dead': p.dead, 'knife': p.knife, 'host': p.id == G['host'],
           'cd': {'task': cd('task'), 'knife': cd('knife'), 'kill': cd('kill'), 'fix': cd('fix'), 'sab': max(0, round(G.get('sab', 0) - T, 1))},
-          'stcd': {k: round(v - T) for k, v in p.stcd.items() if v > T}, 'done': p.done, 'sabOk': p.sabOk,
+          'tasks': p.tasks, 'done': p.done, 'sabOk': p.sabOk,
           'wk': (G['players'][p.wk].name if p.wk in G['players'] else None)}
     st = {'t': 'st', 'phase': G['phase'], 'ps': ps, 'me': me, 'progress': G['progress'], 'tasks': G['set']['tasks'], 'lights': G['lights'],
           'bodies': G['bodies'], 'win': G['win'], 'log': [l['m'] for l in G['log'] if T - l['t'] < 8]}
     if G['phase'] == 'lobby': st['set'] = G['set']; st['pool'] = len(pool())
+    # чат за последние 60 с; сообщения призраков видят только призраки
+    st['chat'] = [{'id': c['id'], 'n': c['n'], 'c': c['c'], 'm': c['m'], 'a': round(T - c['t'], 1), 'k': round(c['t'], 2), 'dead': c['dead']}
+                  for c in G['chat'] if T - c['t'] < 60 and (not c['dead'] or p.dead or G['phase'] != 'play')][-12:]
     if p.msgs: st['msg'] = p.msgs[:]; p.msgs.clear()
     return st
 

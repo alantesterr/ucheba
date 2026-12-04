@@ -28,7 +28,7 @@
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
   function onMsg(m) {
-    if (m.t === 'hi') { MAP = m.map; WORLD.build(MAP); COLORS = m.colors; ME = m.id; $('#join').classList.add('hide'); $('#ctl').classList.remove('hide'); fsBtn(); if (!TOPICS) fetch('/topics').then(function (r) { return r.json(); }).then(function (t) { TOPICS = t; lobbyUI(true); }); return; }
+    if (m.t === 'hi') { applySet(); MAP = m.map; WORLD.build(MAP); COLORS = m.colors; ME = m.id; $('#join').classList.add('hide'); $('#ctl').classList.remove('hide'); fsBtn(); if (!TOPICS) fetch('/topics').then(function (r) { return r.json(); }).then(function (t) { TOPICS = t; lobbyUI(true); }); return; }
     if (m.t === 'toast') return toast(m.m, m.long);
     if (m.t === 'ask') return askUI(m);
     if (m.t === 'res') return resUI(m);
@@ -38,7 +38,7 @@
   /* ---------- состояние от сервера ---------- */
   var prevPhase = null;
   function state(m) {
-    var was = S; S = m; window.PT = { S: m, me: me };
+    var was = S; S = m; window.PT = { S: m, me: me }; events(was, m); chatIn(m);
     var mine = m.ps.filter(function (p) { return p.id === ME; })[0];
     if (mine && (!placed || (was && was.phase !== m.phase && m.phase === 'play'))) { me.x = mine.x; me.y = mine.y; placed = true; }
     m.ps.forEach(function (p) { if (p.id === ME) return; var o = others[p.id] || (others[p.id] = { x: p.x, y: p.y }); o.tx = p.x; o.ty = p.y; o.p = p; o.seen = performance.now(); });
@@ -72,7 +72,7 @@
     var key = JSON.stringify(S.set) + host; if (!force && key === lobbyKey) return; lobbyKey = key;
     var ls = $('#ls'), open = {}; Array.prototype.forEach.call(ls.querySelectorAll('details[open]'), function (d) { open[d.getAttribute('data-s')] = 1; });
     var st = S.set, dis = host ? '' : ' disabled';
-    var h = '<div class="nums">' + [['tasks', 'Заданий для победы'], ['traitors', 'Предателей'], ['wrongCd', 'Ждать после ошибки, с'], ['killCd', 'Нож остывает, с'], ['sabCd', 'Саботаж раз в, с'], ['stationCd', 'Место отдыхает, с']].map(function (z) { return '<label><input type="number" data-n="' + z[0] + '" value="' + st[z[0]] + '"' + dis + '>' + z[1] + '</label>'; }).join('') + '</div>';
+    var h = '<div class="nums">' + [['tasks', 'Заданий для победы'], ['traitors', 'Предателей'], ['wrongCd', 'Ждать после ошибки, с'], ['killCd', 'Нож остывает, с'], ['sabCd', 'Саботаж раз в, с'], ['myTasks', 'Заданий сразу у игрока']].map(function (z) { return '<label><input type="number" data-n="' + z[0] + '" value="' + st[z[0]] + '"' + dis + '>' + z[1] + '</label>'; }).join('') + '</div>';
     h += Object.keys(TOPICS).map(function (s) {
       var T = TOPICS[s], sel = st.subj[s] || [], tot = T.topics.reduce(function (a, t) { return a + (T.n[t.n] || 0); }, 0);
       return '<details class="subj" data-s="' + s + '"' + (open[s] || sel.length ? ' open' : '') + '><summary>' + esc(T.title) + '<em>' + (sel.length ? 'тем ' + sel.length + ' из ' + T.topics.length : 'не выбран') + ' · тестов ' + tot + '</em></summary>' +
@@ -123,21 +123,37 @@
     asking = m; var a = $('#ask'); clearTimeout(resT);
     a.innerHTML = '<div class="k">' + KIND[m.kind] + '<span class="sp"></span><button class="x" id="ax">✕</button></div><div class="q">' + fmt(m.q) + '</div>' + (m.tr ? '<div class="tr">' + fmt(m.tr) + '</div>' : '') +
       '<div class="ops">' + m.opts.map(function (o, i) { return '<button data-i="' + i + '">' + (i + 1) + '. ' + fmt(o) + '</button>'; }).join('') + '</div><div class="res"></div>';
-    a.classList.remove('hide');
+    a.classList.remove('hide'); SND.fx('open');
     a.querySelector('.ops').onclick = function (e) { var b = e.target.closest('[data-i]'); if (!b || !asking || asking.done) return; asking.done = 1; send({ t: 'answer', kind: m.kind, i: +b.getAttribute('data-i') }); };
     $('#ax').onclick = function () { send({ t: 'cancel' }); closeAsk(); };
   }
   function resUI(r) {
     if (!asking) return; var bs = $('#ask').querySelectorAll('[data-i]');
-    if (bs[r.i]) bs[r.i].classList.add(r.ok ? 'ok' : 'bad'); if (!r.ok && bs[r.right]) bs[r.right].classList.add('ok');
+    if (bs[r.i]) bs[r.i].classList.add(r.ok ? 'ok' : 'bad');
     $('#ask .res').innerHTML = r.ok ? '<span style="color:#7fe39a">✓ Верно!' + (r.kind === 'knife' ? ' Нож у тебя.' : r.kind === 'fix' ? ' Свет горит.' : ' +1 задание') + '</span>' : '<span style="color:#ff7a6a">✗ Неверно. Жди ' + r.wait + ' с — потом этот же вопрос ещё раз.</span>';
-    beep(r.ok); resT = setTimeout(closeAsk, r.ok ? 1100 : 2600);
+    SND.fx(r.ok ? (r.kind === 'task' ? 'task' : 'ok') : 'bad'); if (!r.ok) vib(200); resT = setTimeout(closeAsk, r.ok ? 1100 : 2600);
   }
   function closeAsk() { asking = null; $('#ask').classList.add('hide'); }
 
+  /* ---------- звуки по событиям ---------- */
+  function vib(ms) { if (SET.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+  function events(a, b) {
+    SND.dark = b.phase === 'play' && !b.lights;
+    if (!a) return;
+    if (a.phase !== b.phase) { if (b.phase === 'play') SND.fx('start'); if (b.phase === 'end') SND.fx((b.win === 'crew') === (b.me.role !== 'traitor') ? 'win' : 'lose'); }
+    if (b.phase !== 'play' || a.phase !== 'play') return;
+    if (a.lights && !b.lights) { SND.fx('dark'); vib(300); }
+    if (!a.lights && b.lights) SND.fx('light');
+    if (!a.me.dead && b.me.dead) { SND.fx('death'); vib([200, 100, 400]); }
+    if (!a.me.knife && b.me.knife) SND.fx('knife');
+    if (!a.me.sabOk && b.me.sabOk) SND.fx('learn');
+    if ((b.bodies || []).length > (a.bodies || []).length) { var bd = b.bodies[b.bodies.length - 1]; if (b.me.role === 'traitor' || Math.hypot(bd.x - me.x, bd.y - me.y) < vision() + 40) SND.fx('kill'); }
+    if (b.progress > a.progress && b.me.done === a.me.done) SND.fx('prog');
+  }
+
   /* ---------- звук без файлов ---------- */
   var AC = null;
-  function beep(ok) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = ok ? 660 : 180; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.15, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + (ok ? .35 : .5)); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .5); if (ok) { var o2 = AC.createOscillator(), g2 = AC.createGain(); o2.frequency.value = 990; o2.type = 'triangle'; g2.gain.setValueAtTime(.12, AC.currentTime + .12); g2.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .5); o2.connect(g2); g2.connect(AC.destination); o2.start(AC.currentTime + .12); o2.stop(AC.currentTime + .6); } } catch (e) {} }
+  function beep(ok) { SND.fx(ok ? 'ok' : 'bad'); return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = ok ? 660 : 180; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.15, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + (ok ? .35 : .5)); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .5); if (ok) { var o2 = AC.createOscillator(), g2 = AC.createGain(); o2.frequency.value = 990; o2.type = 'triangle'; g2.gain.setValueAtTime(.12, AC.currentTime + .12); g2.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .5); o2.connect(g2); g2.connect(AC.destination); o2.start(AC.currentTime + .12); o2.stop(AC.currentTime + .6); } } catch (e) {} }
 
   var tT = 0; function toast(m, long) { var t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tT); tT = setTimeout(function () { t.classList.add('hide'); }, long ? 4500 : 2400); }
 
@@ -158,6 +174,7 @@
 
   function nearStation() { if (!MAP) return null; var best = null, bd = 80; MAP.stations.forEach(function (s) { var d = Math.hypot(s.x - me.x, s.y - me.y); if (d < bd) { bd = d; best = s; } }); return best; }
   function nearVictim() { if (!S) return null; var best = null, bd = 80; S.ps.forEach(function (p) { if (p.id === ME || p.dead || p.tr) return; var o = others[p.id]; if (!o) return; var d = Math.hypot(o.x - me.x, o.y - me.y); if (d < bd) { bd = d; best = p; } }); return best; }
+  document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.ab:not(.off),.btn,.tb,.qp')) SND.fx('click'); }, true);
   function doUse() { if (!S || S.phase !== 'play' || asking) return; var s = nearStation(); if (!s) return toast('Подойди к светящемуся месту'); send({ t: 'use', st: s.id }); }
   function doKill() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead || asking) return; if (!S.me.knife) return send({ t: 'knife' }); var v = nearVictim(); if (!v) return toast('Рядом никого'); send({ t: 'kill', id: v.id }); }
   function doSab() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead) return; send({ t: 'sab' }); }
@@ -171,7 +188,7 @@
 
   function buttons() {
     if (!S) return; var play = S.phase === 'play', tr = S.me.role === 'traitor' && play && !S.me.dead, cd = S.me.cd;
-    var st = nearStation(), learn = st && st.fix && tr && !S.me.sabOk && S.lights, canUse = play && st && (st.fix ? (!S.lights && !tr && !S.me.dead) || learn : !tr && S.lights);
+    var st = nearStation(), learn = st && st.fix && tr && !S.me.sabOk && S.lights, canUse = play && st && (st.fix ? (!S.lights && !tr && !S.me.dead) || learn : !tr && S.lights && mineT(st));
     var bu = $('#bUse'); bu.classList.toggle('off', !canUse); bu.classList.toggle('hot', !!canUse); bu.innerHTML = '<span>' + (learn ? '🔌' : st && st.fix ? '🔧' : '✋') + '</span>' + (learn ? 'Научиться' : st && st.fix ? 'Починить' : 'Использовать') + (play && !tr && cd.task > 0 ? '<em>' + Math.ceil(cd.task) + '</em>' : '');
     var bk = $('#bKill'); bk.classList.toggle('hide', !tr); bk.classList.toggle('kill', !!S.me.knife); bk.classList.toggle('knife', !S.me.knife);
     var wait = Math.max(cd.kill, S.me.knife ? 0 : cd.knife), vic = S.me.knife && nearVictim();
@@ -203,13 +220,13 @@
   function drawStations(t) {
     var tr = S.me.role === 'traitor', play = S.phase === 'play';
     MAP.stations.forEach(function (s) {
-      var rest = S.me.stcd && S.me.stcd[s.id], on;
+      var mine = mineT(s), rest = 0, on;
       var learn = s.fix && play && tr && !S.me.dead && !S.me.sabOk && S.lights;
-      if (s.fix) on = play && (!S.lights || learn); else on = play && !tr && !rest && S.lights;
+      if (s.fix) on = play && (!S.lights || learn); else on = play && !tr && mine && S.lights;
       var p = .6 + .4 * Math.sin(t / 300);
       if (s.fix) { c.fillStyle = '#555'; c.fillRect(s.x - 16, s.y - 22, 32, 44); c.fillStyle = on ? 'rgba(255,60,40,' + p + ')' : '#2a8a3a'; c.fillRect(s.x - 8, s.y - 14, 16, 10); c.fillStyle = '#ddd'; c.fillRect(s.x - 10, s.y + 2, 20, 4); c.fillRect(s.x - 10, s.y + 10, 20, 4); }
       else { c.fillStyle = '#6b4526'; c.fillRect(s.x - 14, s.y - 14, 28, 28); c.fillStyle = '#e8d6a8'; c.fillRect(s.x - 9, s.y - 9, 18, 18); c.fillStyle = '#8c2f2f'; c.fillRect(s.x - 9, s.y - 9, 4, 18); }
-      if (play && !s.fix && !tr && !S.lights) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(s.x - 14, s.y - 14, 28, 28); }
+      if (play && !s.fix && !tr && mine && !S.lights) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(s.x - 14, s.y - 14, 28, 28); }
       if (on) { c.strokeStyle = learn ? 'rgba(190,120,255,' + p + ')' : s.fix ? 'rgba(255,80,60,' + p + ')' : 'rgba(255,215,90,' + p + ')'; c.lineWidth = 4; c.beginPath(); c.arc(s.x, s.y, 26 + 3 * Math.sin(t / 250), 0, 7); c.stroke(); }
       if (play && !s.fix && !tr && rest) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(s.x - 14, s.y - 14, 28, 28); c.fillStyle = '#fff'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(rest, s.x, s.y + 4); }
     });
@@ -217,14 +234,74 @@
   function hero(x, y, col, d, mv, t, ghost, name, red, id) { WORLD.hero(c, x, y, col, d, mv, t, ghost, name, red, id); }
   function body(b) { WORLD.body(c, b); }
 
+  /* ---------- чат: справа сверху и облачко над игроком ---------- */
+  var CHT = {}, chatKey = '', chatOpen = false;
+  function chatIn(m) {
+    var now = performance.now(), fresh = false;
+    (m.chat || []).forEach(function (c) { if (!CHT[c.k + c.id]) { CHT[c.k + c.id] = now - c.a * 1000; if (c.a < 2 && chatKey) fresh = true; } });
+    var list = (m.chat || []).slice(-6), key = list.map(function (c) { return c.k + c.id; }).join();
+    if (fresh) SND.fx('chat');
+    if (key !== chatKey || now - (chatIn.t || 0) > 1000) {
+      chatKey = key || ' '; chatIn.t = now;
+      $('#chatL').innerHTML = list.map(function (c) { var age = (now - CHT[c.k + c.id]) / 1000; return '<div style="opacity:' + Math.max(.25, Math.min(1, (60 - age) / 12)).toFixed(2) + '"><b style="color:' + c.c + '">' + esc(c.n) + (c.dead ? ' 👻' : '') + ':</b> ' + esc(c.m) + '</div>'; }).join('');
+    }
+  }
+  function sendChat(txt) { txt = (txt || '').trim(); if (!txt) return; send({ t: 'chat', m: txt.slice(0, 90) }); }
+  function openChat(v) { chatOpen = v; $('#chatI').classList.toggle('hide', !v); if (v) setTimeout(function () { $('#chatIn').focus(); }, 30); else $('#chatIn').blur(); }
+  $('#bChat').onclick = function () { openChat(!chatOpen); };
+  $('#chatIn').onkeydown = function (e) { if (e.key === 'Enter') { sendChat(this.value); this.value = ''; openChat(false); } if (e.key === 'Escape') openChat(false); e.stopPropagation(); };
+  $('#chatGo').onclick = function () { sendChat($('#chatIn').value); $('#chatIn').value = ''; openChat(false); };
+  $('#chatQ').onclick = function (e) { var b = e.target.closest('.qp'); if (b) { sendChat(b.textContent); openChat(false); } };
+  addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT' || asking || !S) return; if (e.code === 'Enter' || e.code === 'KeyT') { e.preventDefault(); openChat(true); } });
+  function bubbles(t, see) {
+    if (!SET.bub || !S || !S.chat) return; var now = performance.now();
+    S.chat.forEach(function (ch) {
+      var age = (now - CHT[ch.k + ch.id]) / 1000; if (!(age < 8)) return;
+      var o = ch.id === ME ? me : others[ch.id]; if (!o || (ch.id !== ME && !see(o.x, o.y))) return;
+      c.font = 'bold 13px system-ui'; var words = ch.m.split(' '), lines = [''], i;
+      for (i = 0; i < words.length; i++) { var tl = lines[lines.length - 1], nx = tl ? tl + ' ' + words[i] : words[i]; if (c.measureText(nx).width > 170 && tl) { if (lines.length === 3) { lines[2] += '…'; break; } lines.push(words[i]); } else lines[lines.length - 1] = nx; }
+      var w = Math.max.apply(null, lines.map(function (l) { return c.measureText(l).width; })) + 18, h = lines.length * 16 + 10, x = o.x - w / 2, y = o.y - 78 - h;
+      c.globalAlpha = age > 7 ? 8 - age : 1; c.fillStyle = '#fffaf0'; c.strokeStyle = ch.c; c.lineWidth = 2.5;
+      c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, 9); else c.rect(x, y, w, h); c.moveTo(o.x - 7, y + h); c.lineTo(o.x, y + h + 9); c.lineTo(o.x + 7, y + h); c.fill(); c.stroke();
+      c.fillStyle = '#1b130b'; c.textAlign = 'center'; lines.forEach(function (l, k) { c.fillText(l, o.x, y + 19 + k * 16); }); c.globalAlpha = 1;
+    });
+  }
+
+  /* ---------- настройки ⚙ ---------- */
+  var SET = (function () { var d = { mus: 35, sfx: 70, vib: 1, hint: 1, bub: 1, size: 1, swap: 0 }; try { var x = JSON.parse(localStorage.getItem('pt-set') || '{}'); for (var k in x) d[k] = x[k]; } catch (e) {} return d; })();
+  function applySet() {
+    localStorage.setItem('pt-set', JSON.stringify(SET)); SND.setVol(SET.mus / 100, SET.sfx / 100); SND.music(SET.mus > 0);
+    document.body.classList.toggle('swap', !!SET.swap); document.body.style.setProperty('--z', [.8, 1, 1.2][SET.size]);
+  }
+  function setUI() {
+    var row = function (lab, html) { return '<label class="sr"><span>' + lab + '</span>' + html + '</label>'; }, tg = function (k) { return '<input type="checkbox" data-k="' + k + '"' + (SET[k] ? ' checked' : '') + '>'; };
+    $('#setp').innerHTML = '<div class="k">⚙ Настройки<span class="sp"></span><button class="x" id="sx">✕</button></div>' +
+      row('🎵 Музыка', '<input type="range" min="0" max="100" data-k="mus" value="' + SET.mus + '">') +
+      row('🔊 Звуки', '<input type="range" min="0" max="100" data-k="sfx" value="' + SET.sfx + '">') +
+      row('🧭 Подсказки и стрелки', tg('hint')) + row('💬 Облачка чата над игроками', tg('bub')) + row('📳 Вибрация (Android)', tg('vib')) +
+      row('🔘 Размер кнопок', '<span class="seg">' + ['Меньше', 'Обычные', 'Больше'].map(function (n, i) { return '<button class="tb' + (SET.size === i ? ' on' : '') + '" data-size="' + i + '">' + n + '</button>'; }).join('') + '</span>') +
+      row('↔ Джойстик справа, кнопки слева', tg('swap')) +
+      '<div class="sf"><button class="btn" id="sTest">🔔 Проверить звук</button><button class="btn" id="sExit">🚪 Выйти в меню</button></div>' +
+      '<div class="hk">На ПК: WASD — ходить, E — использовать, Q — нож, R — свет, Enter или T — чат, 1–4 — ответ.</div>';
+    var p = $('#setp'); p.classList.remove('hide');
+    p.oninput = function (e) { var k = e.target.getAttribute('data-k'); if (!k) return; SET[k] = e.target.type === 'checkbox' ? (e.target.checked ? 1 : 0) : +e.target.value; applySet(); };
+    p.onclick = function (e) { var b = e.target.closest('[data-size]'); if (b) { SET.size = +b.getAttribute('data-size'); applySet(); setUI(); } };
+    $('#sx').onclick = function () { p.classList.add('hide'); };
+    $('#sTest').onclick = function () { SND.fx('ok'); };
+    $('#sExit').onclick = function () { if (!confirm('Выйти из игры в меню?')) return; localStorage.removeItem('pt-in'); location.reload(); };
+  }
+  $('#bSet').onclick = function () { if ($('#setp').classList.contains('hide')) setUI(); else $('#setp').classList.add('hide'); };
+  applySet();
+
   /* ---------- помощник: подсказка сверху и стрелки по коридорам к цели ---------- */
   var GD = { t0: 0, act: 0, g: null, path: null, pt: 0, key: '', keyT: 0, done: -1, near: [], nearT: 0 };
   var YEL = '#ffd24a', RED = '#ff4a3a', VIO = '#c08aff';
+  function mineT(s) { return !!(S && S.me.tasks && S.me.tasks.indexOf(s.id) >= 0); }
   function fuse() { return MAP.stations.filter(function (s) { return s.fix; })[0]; }
   function nearTask() {   // ближайшее доступное задание по длине пути
     var now = performance.now(); if (now - GD.nearT < 1500 && GD.near.length) return GD.near[0];
     GD.nearT = now; var best = null, bl = 1e9;
-    MAP.stations.forEach(function (s) { if (s.fix || (S.me.stcd && S.me.stcd[s.id])) return; if (Math.hypot(s.x - me.x, s.y - me.y) > bl * 20) return; var p = WORLD.path(me.x, me.y, s.x, s.y); if (p && p.length < bl) { bl = p.length; best = s; } });
+    MAP.stations.forEach(function (s) { if (s.fix || !mineT(s)) return; if (Math.hypot(s.x - me.x, s.y - me.y) > bl * 20) return; var p = WORLD.path(me.x, me.y, s.x, s.y); if (p && p.length < bl) { bl = p.length; best = s; } });
     GD.near = best ? [best] : []; return best;
   }
   function goal() {
@@ -254,7 +331,7 @@
     return null;
   }
   function guideUI() {
-    var g = goal(), el = $('#goal'), now = performance.now(); GD.g = g && g.arrow ? g : null;
+    var g = SET.hint ? goal() : null, el = $('#goal'), now = performance.now(); GD.g = g && g.arrow ? g : null;
     if (GD.g && (now - GD.pt > 400 || !GD.path)) { GD.pt = now; GD.path = WORLD.path(me.x, me.y, g.x, g.y); } else if (!GD.g) GD.path = null;
     var key = g ? g.txt.replace(/\d+/g, '') : ''; if (key !== GD.key) { GD.key = key; GD.keyT = now; }
     var show = g && (g.arrow || g.col === RED && S.lights === false || S.me.wk || now - GD.t0 < 60000 || now - GD.keyT < 8000 || /^✗|^🔪 Нож в/.test(g.txt));
@@ -278,7 +355,7 @@
   var fog = document.createElement('canvas'), fc = fog.getContext('2d');
   function vision() { if (!S || S.phase !== 'play' || S.me.dead) return 9999; if (!S.lights && S.me.role !== 'traitor') return 130; return 360; }
 
-  var last = performance.now();
+  var last = performance.now(), stepT = 0, alarmT = 0;
   function frame(t) {
     var dt = Math.min(.05, (t - last) / 1000); last = t; step(dt); buttons();
     c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#0b0704'; c.fillRect(0, 0, W, H);
@@ -292,6 +369,7 @@
       list.push({ x: me.x, y: me.y, me: 1 }); list.sort(function (a, b) { return a.y - b.y; });
       var mine = S.ps.filter(function (p) { return p.id === ME; })[0] || {};
       list.forEach(function (o) { if (o.me) hero(me.x, me.y, mine.c || '#fff', me.d, me.mv, t, S.me.dead, mine.n || '', S.me.role === 'traitor' && S.phase === 'play', ME); else hero(o.x, o.y, o.p.c, o.p.d, o.p.mv, t, o.p.dead, o.p.n + (o.p.on ? '' : ' (нет связи)'), o.p.tr, o.p.id); });
+      bubbles(t, see);
       // лампы
       c.globalCompositeOperation = 'lighter'; (MAP.lamps || []).forEach(function (l) { var g = c.createRadialGradient(l[0], l[1], 0, l[0], l[1], 220); g.addColorStop(0, S.lights ? 'rgba(255,190,100,.16)' : 'rgba(255,190,100,.02)'); g.addColorStop(1, 'rgba(255,190,100,0)'); c.fillStyle = g; c.fillRect(l[0] - 220, l[1] - 220, 440, 440); }); c.globalCompositeOperation = 'source-over';
       // туман: видно только вокруг себя
@@ -303,6 +381,10 @@
         c.drawImage(fog, 0, 0);
       }
       c.setTransform(DPR * Z, 0, 0, DPR * Z, -cx * Z * DPR, -cy * Z * DPR); drawGuide(t);
+    }
+    if (S && S.phase === 'play') {
+      if (me.mv && t - stepT > 330) { stepT = t; SND.fx('step'); }
+      if (!S.lights && !S.me.dead && S.me.role !== 'traitor' && t - alarmT > 2400) { alarmT = t; SND.fx('alarm'); }
     }
     guideUI(); mini(t); requestAnimationFrame(frame);
   }
@@ -316,7 +398,7 @@
     mc.imageSmoothingEnabled = true; mc.drawImage(WORLD.cv, ox, oy, MAP.w * k, MAP.h * k);
     if (mmBig) { mc.textAlign = 'center'; mc.font = 'bold ' + Math.round(9 * DPR) + 'px system-ui'; MAP.rooms.forEach(function (r) { var p = P(r.x + r.w / 2, r.y + r.h / 2); mc.fillStyle = 'rgba(0,0,0,.6)'; mc.fillText(r.n, p[0] + 1, p[1] + 1); mc.fillStyle = '#fff3d6'; mc.fillText(r.n, p[0], p[1]); }); }
     var play = S.phase === 'play', tr = S.me.role === 'traitor', bl = .5 + .5 * Math.sin(t / 250);
-    MAP.stations.forEach(function (s) { var p = P(s.x, s.y), on = s.fix ? play && !S.lights : play && !tr && S.lights && !(S.me.stcd && S.me.stcd[s.id]); if (!on && !(s.fix && play)) { if (!play || tr) return; mc.fillStyle = 'rgba(160,160,160,.6)'; } else mc.fillStyle = s.fix ? (S.lights ? 'rgba(120,120,120,.7)' : 'rgba(255,60,40,' + (.5 + bl / 2) + ')') : '#ffd24a'; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 6 : 3.2) * DPR, 0, 7); mc.fill(); });
+    MAP.stations.forEach(function (s) { var p = P(s.x, s.y), on = s.fix ? play && !S.lights : play && !tr && S.lights && mineT(s); if (!on && !(s.fix && play)) return; else mc.fillStyle = s.fix ? (S.lights ? 'rgba(120,120,120,.7)' : 'rgba(255,60,40,' + (.5 + bl / 2) + ')') : '#ffd24a'; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 6 : 3.2) * DPR, 0, 7); mc.fill(); });
     if (S.me.dead || S.phase === 'lobby') Object.keys(others).forEach(function (id) { var o = others[id]; if (!o.p || (o.p.dead && !S.me.dead)) return; var p = P(o.x, o.y); mc.fillStyle = o.p.c; mc.globalAlpha = o.p.dead ? .45 : 1; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 5 : 2.6) * DPR, 0, 7); mc.fill(); mc.globalAlpha = 1; });
     if (GD.path && GD.g) { mc.strokeStyle = GD.g.col; mc.lineWidth = (mmBig ? 3 : 2) * DPR; mc.setLineDash([4 * DPR, 3 * DPR]); mc.beginPath(); GD.path.forEach(function (a, i) { var p = P(a[0], a[1]); if (i) mc.lineTo(p[0], p[1]); else mc.moveTo(p[0], p[1]); }); mc.stroke(); mc.setLineDash([]); var tp = P(GD.g.x, GD.g.y); mc.beginPath(); mc.arc(tp[0], tp[1], (mmBig ? 10 : 6) * DPR * (1 + .3 * bl), 0, 7); mc.stroke(); }
     var m0 = S.ps.filter(function (p) { return p.id === ME; })[0], q = P(me.x, me.y); mc.fillStyle = m0 ? m0.c : '#fff'; mc.strokeStyle = '#fff'; mc.lineWidth = 1.5 * DPR; mc.beginPath(); mc.arc(q[0], q[1], (mmBig ? 7 : 4) * DPR, 0, 7); mc.fill(); mc.stroke();

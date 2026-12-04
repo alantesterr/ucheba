@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Предатель">
+<meta name="theme-color" content="#120c08">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Предатель в библиотеке</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#120c08;color:#f6ead2;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#120c08}
+#home{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{width:min(520px,100%);background:rgba(28,18,10,.95);border:2px solid #8a5a2b;border-radius:16px;padding:18px;text-align:center}
+img{width:72px;height:72px;border-radius:16px}h1{margin:6px 0 2px;font-size:22px;color:#ffcf7a}p{margin:6px 0;opacity:.85;font-size:14px}
+input{font:inherit;width:100%;margin:10px 0;background:#1d130b;color:#fff;border:2px solid #8a5a2b;border-radius:10px;padding:11px 12px}
+button{font:inherit;font-weight:800;color:#fff;cursor:pointer;border-radius:12px;padding:12px 18px;border:2px solid #ff8a70;background:#c0392b;width:100%}
+.sec{background:#6b4526;border-color:#c08a4a;margin-top:8px;font-weight:600}
+.tip{font-size:13px;text-align:left;background:#1d130b;border-radius:10px;padding:8px 12px;margin-top:10px}.tip b{color:#ffcf7a}
+#back{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:9;display:none;background:rgba(0,0,0,.55);border:0;border-radius:0 0 10px 10px;padding:2px 14px;font-size:12px;width:auto;font-weight:600;opacity:.5}
+</style></head><body>
+<div id="home"><div class="box">
+  <img src="icon-192.png" alt="">
+  <h1>Предатель в библиотеке</h1>
+  <p>Вставь ссылку, которую скинул ведущий<br>(вида https://…trycloudflare.com)</p>
+  <input id="u" type="url" inputmode="url" autocomplete="off" placeholder="https://….trycloudflare.com">
+  <button id="go">Играть</button>
+  <button id="paste" class="sec">Вставить из буфера</button>
+  <div class="tip" id="tip"></div>
+</div></div>
+<iframe id="f" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>
+<button id="back">⟵ сменить ссылку</button>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var standalone = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('#tip').innerHTML = standalone ? '<b>Готово:</b> игра откроется на весь экран. Держи телефон горизонтально.' :
+    ios ? '<b>Чтобы было на весь экран:</b> нажми «Поделиться» ⬆ внизу Safari → «На экран Домой». Потом открывай игру с этой иконки.' :
+    '<b>Чтобы было на весь экран:</b> в Chrome нажми ⋮ → «Установить приложение» (или «Добавить на гл. экран»). Появится иконка — открывай игру с неё.';
+  function norm(s) { s = (s || '').trim(); var m = s.match(/https?:\/\/[^\s]+/); if (m) s = m[0]; else if (s && !/^https?:/.test(s)) s = 'https://' + s; return s.replace(/\/+$/, ''); }
+  function play(u) {
+    u = norm(u); if (!/^https?:\/\/[\w.-]+(:\d+)?$/.test(u)) { alert('Это не похоже на ссылку игры. Нужна ссылка вида https://что-то.trycloudflare.com'); return; }
+    localStorage.setItem('pt-url', u); $('#home').style.display = 'none'; var f = $('#f'); f.src = u + '/'; f.style.display = 'block'; $('#back').style.display = 'block';
+    var de = document.documentElement; if (!standalone && de.requestFullscreen) de.requestFullscreen().then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {});
+  }
+  $('#u').value = new URLSearchParams(location.search).get('u') || localStorage.getItem('pt-url') || '';
+  $('#go').onclick = function () { play($('#u').value); };
+  $('#u').onkeydown = function (e) { if (e.key === 'Enter') play($('#u').value); };
+  $('#paste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { $('#u').value = norm(t); }).catch(function () { $('#u').focus(); }); else $('#u').focus(); };
+  $('#back').onclick = function () { if (!confirm('Выйти из игры и сменить ссылку?')) return; $('#f').src = 'about:blank'; $('#f').style.display = 'none'; $('#back').style.display = 'none'; $('#home').style.display = 'flex'; };
+  if (new URLSearchParams(location.search).get('u')) play($('#u').value);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body></html>

@@ -58,6 +58,11 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 .ab span{font-size:30px;line-height:1}.ab.off{opacity:.35;filter:grayscale(1)}
 .ab.use{background:rgba(196,150,50,.8)}.ab.kill{background:rgba(170,30,30,.85)}.ab.knife{background:rgba(110,40,40,.85)}.ab.sab{background:rgba(70,40,110,.85);width:74px;height:74px}
 .ab em{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+#mm{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 32px);width:190px;height:124px;border:2px solid #8a5a2b;border-radius:10px;pointer-events:auto;z-index:2;transition:all .2s}
+#mm.big{left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,860px);height:min(78vh,560px);z-index:5}
+.ab.spec{background:rgba(60,90,140,.85);width:74px;height:74px;font-size:11px}
+#showL.wait{background:rgba(0,0,0,.6);border-color:#8a5a2b;cursor:default;font-weight:600}
+.share{font-size:13px;background:#1d130b;border-radius:10px;padding:7px 10px;margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.share code{flex:1;min-width:200px;word-break:break-all;color:#ffcf7a}.share button{font-size:12px;padding:5px 10px}
 #fs{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid #8a5a2b;border-radius:8px;padding:4px 10px;font-size:13px}
 /* вопрос */
 #ask{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:94vh;overflow:auto;padding:14px 16px}
@@ -79,7 +84,7 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 @keyframes r{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot.need{display:flex}}
 @media (pointer:fine){#joy{display:none}}
-@media (max-height:430px){.ab{width:76px;height:76px}.ab span{font-size:24px}.ab.sab{width:62px;height:62px}#joy{width:130px;height:130px}.ops{gap:5px}.ops button{padding:6px 9px;font-size:14px}#ask .q{font-size:15px}}
+@media (max-height:430px){#mm{width:150px;height:98px}.ab{width:76px;height:76px}.ab span{font-size:24px}.ab.sab{width:62px;height:62px}#joy{width:130px;height:130px}.ops{gap:5px}.ops button{padding:6px 9px;font-size:14px}#ask .q{font-size:15px}}
 </style>
 </head><body>
 <canvas id="c"></canvas>
@@ -99,11 +104,13 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
     <div class="lp"><b>Игроки</b><ul id="pl"></ul><p id="who" style="font-size:13px;opacity:.8"></p></div>
     <div class="ls" id="ls"></div>
   </div>
+  <div class="share" id="share"></div>
   <div class="foot"><span id="sum"></span><span class="sp"></span><button class="btn p" id="start">Начать игру</button></div>
 </div>
 <button id="showL" class="btn mini hide">Лобби ↑</button>
 
 <div id="hud" class="hide"><div class="bar"><i id="pb"></i><b id="pt"></b></div><span id="role" class="role"></span></div>
+<canvas id="mm" class="hide"></canvas>
 <div id="log"></div>
 <div id="toast" class="hide"></div>
 
@@ -111,7 +118,7 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
   <div id="joy"><i></i></div>
   <div id="acts">
     <button class="ab sab hide" id="bSab"><span>💡</span>Саботаж</button>
-    <span></span>
+    <button class="ab spec hide" id="bSpec"><span>👁</span>Смотреть</button>
     <button class="ab knife hide" id="bKill"><span>🔪</span><b>Нож</b></button>
     <button class="ab use" id="bUse"><span>✋</span>Использовать</button>
   </div>

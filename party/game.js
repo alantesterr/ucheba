@@ -38,7 +38,7 @@
   /* ---------- состояние от сервера ---------- */
   var prevPhase = null;
   function state(m) {
-    var was = S; S = m; window.PT = { S: m, me: me }; events(was, m); chatIn(m);
+    var was = S; S = m; window.PT = { S: m, me: me, GD: GD }; events(was, m); chatIn(m);
     var mine = m.ps.filter(function (p) { return p.id === ME; })[0];
     if (mine && (!placed || (was && was.phase !== m.phase && m.phase === 'play'))) { me.x = mine.x; me.y = mine.y; placed = true; }
     m.ps.forEach(function (p) { if (p.id === ME) return; var o = others[p.id] || (others[p.id] = { x: p.x, y: p.y }); o.tx = p.x; o.ty = p.y; o.p = p; o.seen = performance.now(); });
@@ -97,7 +97,7 @@
   /* ---------- роль, верх, конец ---------- */
   function showRole() {
     var tr = S.me.role === 'traitor', mates = S.ps.filter(function (p) { return p.tr && p.id !== ME; }).map(function (p) { return esc(p.n); });
-    var b = $('#big'); b.innerHTML = '<h1 style="color:' + (tr ? '#ff5a4a' : '#7fe39a') + '">' + (tr ? 'Ты — ПРЕДАТЕЛЬ' : 'Ты — читатель') + '</h1><p>' + (tr ? '🔪 Чтобы убить, нужен нож. Нож даётся за задание: беги по жёлтой стрелке и ответь верно. Одно задание = один нож.<br>Если читатель в это время отвечает на вопрос, нож подождёт и ударит сразу после ответа.<br>💡 Свет закрыт, пока не сходишь к щитку в Щитовой (фиолетовая стрелка).' + (mates.length ? '<br>Твои напарники: ' + mates.join(', ') : '') : 'Бегай по станции к жёлтым местам и отвечай на вопросы. Вместе наберите ' + S.tasks + ' заданий.<br>Жёлтые стрелки показывают твои задания. Если свет погаснет — задания гаснут, беги по красной стрелке к щитку.') + '</p>';
+    var b = $('#big'); b.innerHTML = '<h1 style="color:' + (tr ? '#ff5a4a' : '#7fe39a') + '">' + (tr ? 'Ты — ПРЕДАТЕЛЬ' : 'Ты — читатель') + '</h1><p>' + (tr ? '🔪 Чтобы убить, нужен нож. Нож даётся за задание: беги к своему жёлтому месту (видно на мини-карте) и ответь верно. Одно задание = один нож.<br>Если читатель в это время отвечает на вопрос, нож подождёт и ударит сразу после ответа.<br>💡 Свет закрыт, пока не сходишь к щитку в Щитовой (фиолетовая стрелка).' + (mates.length ? '<br>Твои напарники: ' + mates.join(', ') : '') : 'Бегай по станции к жёлтым местам и отвечай на вопросы. Вместе наберите ' + S.tasks + ' заданий.<br>Твои задания светятся жёлтым и видны на мини-карте; если долго ничего не делаешь — появится стрелка-помощь. Если свет погаснет — задания гаснут, беги по красной стрелке к щитку.') + '</p>';
     b.classList.remove('hide'); GD.t0 = GD.act = performance.now(); setTimeout(function () { if (S.phase === 'play') b.classList.add('hide'); }, tr ? 7000 : 5000);
   }
   function hud() {
@@ -176,7 +176,7 @@
   function nearVictim() { if (!S) return null; var best = null, bd = 80; S.ps.forEach(function (p) { if (p.id === ME || p.dead || p.tr) return; var o = others[p.id]; if (!o) return; var d = Math.hypot(o.x - me.x, o.y - me.y); if (d < bd) { bd = d; best = p; } }); return best; }
   document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.ab:not(.off),.btn,.tb,.qp')) SND.fx('click'); }, true);
   function doUse() { if (!S || S.phase !== 'play' || asking) return; var s = nearStation(); if (!s) return toast('Подойди к светящемуся месту'); send({ t: 'use', st: s.id }); }
-  function doKill() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead || asking) return; if (!S.me.knife) return toast('Нож даётся за задание: беги по жёлтой стрелке к своему месту и ответь верно', 1); var v = nearVictim(); if (!v) return toast('Рядом никого'); send({ t: 'kill', id: v.id }); }
+  function doKill() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead || asking) return; if (!S.me.knife) return toast('Нож даётся за задание: беги к своему жёлтому месту (мини-карта) и ответь верно', 1); var v = nearVictim(); if (!v) return toast('Рядом никого'); send({ t: 'kill', id: v.id }); }
   function doSab() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead) return; send({ t: 'sab' }); }
 
   function fsBtn() {
@@ -317,14 +317,14 @@
     if (!S || S.phase !== 'play' || !MAP) return null;
     var tr = S.me.role === 'traitor', dead = S.me.dead, cd = S.me.cd, now = performance.now();
     if (asking) GD.act = now;
-    if (S.me.done !== GD.done) { GD.done = S.me.done; GD.act = now; }
+    if (S.me.done !== GD.done || S.me.knife !== GD.kn) { GD.done = S.me.done; GD.kn = S.me.knife; GD.act = now; }
     if (cd.task > 0 && !dead) return { txt: '✗ Ошибка: жди ' + Math.ceil(cd.task) + ' с, потом этот же вопрос', col: tr ? RED : YEL };
     if (tr) {
       if (dead) return null;
       if (S.me.wk) return { txt: '🔪 Нож ждёт: ' + S.me.wk + ' отвечает на вопрос. Стой рядом — ударит, как только ответит', col: RED };
       if (!S.me.sabOk && S.lights && now - GD.t0 > 12000) return { txt: '💡 Свет пока закрыт: иди по фиолетовой стрелке к щитку в Щитовой и нажми «Научиться»', col: VIO };
       if (S.me.knife) return { txt: '🔪 Нож в руке! Подойди к читателю и жми «Убить». Один нож — одно убийство', col: RED };
-      return { txt: '🔪 Чтобы убить, нужен нож: выполни задание у жёлтого места (по жёлтой стрелке). Одно задание = один нож', col: RED };
+      return { txt: '🔪 Чтобы убить, нужен нож: выполни задание у жёлтого места (смотри мини-карту). Одно задание = один нож', col: RED };
     }
     if (!S.lights) {
       if (dead) return { txt: '🌑 Темно: задания стоят, пока живые чинят свет', col: RED };
@@ -332,13 +332,16 @@
     }
     var s = nearTask(), close = s && Math.hypot(s.x - me.x, s.y - me.y) < 80;
     if (close) return { txt: '✋ Ты у задания — нажми «Использовать» и ответь на вопрос', col: YEL };
-    if (S.me.done === 0 || now - GD.act > 20000) return { txt: S.me.done === 0 ? '📚 Жёлтые стрелки показывают, где твои задания' : '📚 Давно без заданий — иди по жёлтой стрелке', col: YEL, keep: 1 };
+    if (idle()) return { txt: '📚 Давно без заданий — жёлтая стрелка покажет ближайшее', col: YEL, keep: 1 };
+    if (S.me.done === 0) return { txt: '📚 Твои задания светятся жёлтым — смотри мини-карту', col: YEL };
     return null;
   }
+  var IDLE = 75000;   // через 75 с без заданий появляется стрелка-помощь
+  function idle() { return S && !asking && performance.now() - GD.act > IDLE && !(S.me.cd && S.me.cd.task > 0); }
   function targets() {   // куда показывают стрелки: только цели, без дорожки
     if (!SET.hint || !S || S.phase !== 'play' || !MAP) return [];
     var tr = S.me.role === 'traitor', dead = S.me.dead, out = [], f = fuse();
-    var tasks = MAP.stations.filter(function (s) { return !s.fix && mineT(s); }).map(function (s) { return { x: s.x, y: s.y, col: YEL }; });
+    var n = idle() && nearTask(), tasks = n ? [{ x: n.x, y: n.y, col: YEL }] : [];   // одна стрелка — к ближайшему, только если долго без заданий
     if (tr) { if (dead) return []; if (!S.me.sabOk && S.lights) out.push({ x: f.x, y: f.y, col: VIO }); if (!S.me.knife) out = out.concat(tasks); return out; }
     if (!S.lights) return dead ? [] : [{ x: f.x, y: f.y, col: RED }];
     return tasks;

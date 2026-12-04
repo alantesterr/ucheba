@@ -294,7 +294,7 @@ class Runtime{
         if(n==='Text') return this.lv(T.str(true),()=>o.items.join('\r\n')+(o.items.length?'\r\n':''),v=>{ o.items=String(v).replace(/\r?\n$/,'').split(/\r?\n/); if(v==='') o.items=[]; self.changed(o); });
         if(n==='Strings') return {t:Ty().tVoid,v:{vcl:'idx',index:(i,l)=>{ if(i<0||i>=o.items.length) throw rerr(`List index out of bounds (${i}) — в списке ${o.items.length} строк (EStringListError)`,l); return self.lv(T.str(true),()=>o.items[i],v=>{ o.items[i]=String(v); self.changed(o); }); }}};
         const m={Add:a=>{ o.items.push(it.toJsStr(a[0],line)); self.changed(o); return {t:Ty().tInt,v:o.items.length-1}; },
-          Clear:()=>{ o.items=[]; self.changed(o); }, Delete:a=>{ o.items.splice(a[0].v,1); self.changed(o); },
+          Clear:()=>{ o.items=[]; self.changed(o); }, Assign:a=>{ const p=a[0]&&a[0].v, src=p&&p.arr?p.arr[p.i].v:p; if(src&&src.items){ o.items=src.items.slice(); self.changed(o); } }, Delete:a=>{ o.items.splice(a[0].v,1); self.changed(o); },
           Insert:a=>{ o.items.splice(a[0].v,0,it.toJsStr(a[1],line)); self.changed(o); }, IndexOf:a=>({t:Ty().tInt,v:o.items.indexOf(it.toJsStr(a[0],line))}),
           LoadFromFile:a=>{ const f=it.toJsStr(a[0],line); if(!self.fs.has(f)) throw rerr(`Cannot open file "${f}" (EFOpenError)`,line); o.items=self.fs.get(f).replace(/\r?\n$/,'').split(/\r?\n/); self.changed(o); },
           SaveToFile:a=>{ self.fs.set(it.toJsStr(a[0],line),o.items.join('\r\n')+'\r\n'); self.ui.files&&self.ui.files(); }};
@@ -325,6 +325,8 @@ class Runtime{
       if(n==='ComponentCount') return ro(Ty().tInt,()=>P.comps.length);
       if(n==='Components') return {t:Ty().tVoid,v:{vcl:'idx',index:(i,l)=>{ const x=P.comps[i]; if(!x) throw rerr(`List index out of bounds (${i}) — компонентов ${P.comps.length}`,l); return {t:T.ptr(T.cls('TComponent')),v:self.ptrOf(x)}; }}};
       if(n==='Active') return ro(Ty().tBool,()=>this.ui.activeForm&&this.ui.activeForm()===o?1:0); }
+    if(o.vcl==='TEdit'&&(n==='SelStart'||n==='SelLength')){ const s=o.sel||(o.sel={s:0,l:0}); return this.lv(Ty().tInt,()=>n==='SelStart'?s.s:s.l,v=>{ v=Math.max(0,Math.min(String(o.p.Text).length,v|0)); if(n==='SelStart'){ s.s=v; s.l=0; } else s.l=Math.min(v,String(o.p.Text).length-s.s); s.fresh=1; self.changed(o); }); }
+    if(o.vcl==='TEdit'&&n==='SelText') return ro(T.str(true),()=>{ const s=o.sel||{s:0,l:0}; return String(o.p.Text).substr(s.s,s.l); });
     const d=COMP[o.vcl];
     if(d){
       if(n==='Name') return ro(T.str(true),()=>o.Name);
@@ -332,7 +334,7 @@ class Runtime{
         const t=this.propType(o,n);
         if(t.k==='ptr'){ return this.lv(t,()=>this.ptrOf(o.p[n]),v=>{ const src=v&&v.arr[v.i].v; if(n==='Font'&&src&&src.vcl==='TFont'){ Object.assign(o.p.Font.p,src.p); self.changed(); } else if(n==='PopupMenu'){ o.p[n]=src; } else throw cerr(`Свойству ${n} так присвоить нельзя`,line); }); }
         if(t.k==='cls') return this.lv(t,()=>o.p[n]||mkDate(self.now()),v=>{ o.p[n]=v; self.changed(o); });
-        return this.lv(t,()=>{ if(n==='Checked'&&o.vcl==='TCheckBox') return o.p.Checked?1:0; return o.p[n]; },v=>self.setProp(o,n,v,line));
+        return this.lv(t,()=>{ if(n==='Checked'&&o.vcl==='TCheckBox') return o.p.Checked?1:0; return typeof o.p[n]==='boolean'?(o.p[n]?1:0):o.p[n]; },v=>self.setProp(o,n,v,line));
       }
       const m=this.compMethod(o,n,line);
       if(m) return meth(m);
@@ -378,7 +380,13 @@ class Runtime{
           const ans=self.ask(o.vcl,{comp:o}); if(!ans) return ret(Ty().tBool,0);
           if(o.vcl==='TFontDialog') Object.assign(o.p.Font.p,ans); else if(o.vcl==='TColorDialog') o.p.Color=ans; else { o.p.FileName=ans.name||ans; if(o.p.Files) o.p.Files.items=ans.files||[o.p.FileName]; }
           return ret(Ty().tBool,1); }; break;
-      case 'SelectAll': case 'CopyToClipboard': case 'CutToClipboard': case 'PasteFromClipboard': return ()=>{ self.ui.clip&&self.ui.clip(o,n); };
+      case 'SelectAll': case 'CopyToClipboard': case 'CutToClipboard': case 'PasteFromClipboard': return ()=>{
+        if(o.vcl!=='TEdit'){ self.ui.clip&&self.ui.clip(o,n); return; }
+        const tx=String(o.p.Text), s=o.sel||(o.sel={s:0,l:0});
+        if(n==='SelectAll'){ s.s=0; s.l=tx.length; s.fresh=1; self.changed(o); return; }
+        if(n==='PasteFromClipboard'){ const c=self.clipText||''; o.p.Text=tx.slice(0,s.s)+c+tx.slice(s.s+s.l); s.s+=c.length; s.l=0; self.changed(o); self.fire(o,'OnChange'); return; }
+        self.clipText=tx.substr(s.s,s.l); try{ navigator.clipboard&&navigator.clipboard.writeText(self.clipText).catch(()=>{}); }catch(e){}
+        if(n==='CutToClipboard'&&s.l){ o.p.Text=tx.slice(0,s.s)+tx.slice(s.s+s.l); s.l=0; self.changed(o); self.fire(o,'OnChange'); } };
       case 'Click': return ()=>self.fire(o,'OnClick');
       case 'BringToFront': case 'SendToBack': return ()=>{};
     }

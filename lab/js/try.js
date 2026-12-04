@@ -389,9 +389,28 @@
     OnResize: 'изменился размер', OnTimer: 'прошло Interval миллисекунд — срабатывает снова и снова, пока Enabled = true' };
   var ARGS = { OnMouseMove: 'TObject *Sender, TShiftState Shift, int X, int Y', OnMouseDown: 'TObject *Sender, TMouseButton Button, TShiftState Shift, int X, int Y', OnMouseUp: 'TObject *Sender, TMouseButton Button, TShiftState Shift, int X, int Y',
     OnKeyPress: 'TObject *Sender, char &Key', OnKeyDown: 'TObject *Sender, WORD &Key, TShiftState Shift' };
+  /* код из правильного ответа, который можно честно запустить в мини-Builder (только Edit, Button, Label, Memo) */
+  function codeOf(s) {
+    s = String(s || '').replace(/\/\/[^\n]*/g, '').trim();
+    if (!/->/.test(s) || !/[;=(]/.test(s) || /\s{2,}\(|\bor\b|\(or /i.test(s)) return null;
+    if (/Application|Screen|Format|ARRAYOFCONST|dynamic_cast|Style|BeginUpdate|Fill->|ParentBackground|BorderColor|Sender|Canvas|Brush/.test(s)) return null;
+    var nre = /(^|[^>\w])([A-Z][A-Za-z]*\d*)\s*->/g, m, ok = true;
+    while ((m = nre.exec(s))) if (!/^(Edit|Button|Label|Memo)\w*$/.test(m[2])) ok = false;
+    if (!ok || /Button\w*\s*->\s*Color/.test(s) || /[А-Яа-яЁё]/.test(s.replace(/"[^"]*"/g, ''))) return null;
+    return s;
+  }
   function vclFind(q) {
     var rights = (q.opts || []).filter(function (o) { return o.right; }), ra = rights.map(function (o) { return o.t; }).join(' ') + ' ' + (q.answer || '');
     var all = String(q.q || '') + ' ' + String(q.tr || '') + ' ' + ra + ' ' + rights.map(function (o) { return o.tr || ''; }).join(' ');
+    var qtxt = String(q.q || '') + ' ' + String(q.tr || ''), mm = /OnMouseMove|moving over|moves over/.test(qtxt);
+    if (/ParentBackground|BeginUpdate|BorderColor|Style|Fill->|FMX|CursorPos|dynamic_cast/.test(ra) || /line break/.test(qtxt)) return null;   /* в мини-Builder такого нет — лучше без примера, чем неверный */
+    if (/Caption/.test(qtxt) && /empty string|\(""\)/.test(qtxt)) return { kind: 'vcl', label: 'Как в Builder: код из ответа', v: { kind: 'code', comp: 'TForm', code: 'Button1->Caption = "";', ev: '' } };
+    if (/__fastcall\s+\w+\s*\(/.test(ra) || /^\s*T[A-Z]\w+ and T[A-Z]\w+\s*$/.test(ra)) return null;   /* объявление в .h и «какой компонент» — это не про запуск */
+    var cc = codeOf(rights.map(function (o) { return o.t; }).join('\n'));
+    if (cc && !(/^\s*Memo1->Lines->(Add|Insert|Delete|Clear)\([^;]*\);?\s*$/.test(cc) && !/Edit|Label/.test(cc)))
+      return { kind: 'vcl', label: 'Как в Builder: код из ответа', v: { kind: 'code', comp: 'TForm', code: cc, ev: mm ? 'OnMouseMove' : '' } };
+    if (/SelStart/.test(ra) && /SelLength/.test(ra))
+      return { kind: 'vcl', label: 'Как в Builder: SelStart и SelLength', v: { kind: 'code', comp: 'TForm', code: 'Edit1->SelStart = 0;\nEdit1->SelLength = 5;', ev: mm ? 'OnMouseMove' : '' } };
     var comp = null; for (var i = 0; i < VC.length; i++) if (VC[i][0].test(String(q.q || '') + ' ' + String(q.tr || ''))) { comp = VC[i][1]; break; }
     var cm = ra.match(/\b(Edit|Button|Label|Memo|StaticText|BitBtn|Timer|CheckBox|Panel)\d*\s*->/); if (cm) comp = 'T' + cm[1];   /* компонент из кода ответа важнее */
     if (/BorderStyle/.test(ra) && comp !== 'TStaticText') return null;   /* BorderStyle формы в мини-Builder не показать */
@@ -403,7 +422,7 @@
       if (qws.length) words = qws.concat(words);
     }
     var kind = null, name = null;
-    if (/Shift\.Contains|ssAlt|ssShift|ssCtrl/.test(ra)) { kind = 'shift'; comp = 'TLabel'; }
+    if (/Shift\.Contains|ssAlt|ssShift|ssCtrl|ssLeft|modifier key/.test(ra)) { kind = 'shift'; comp = 'TLabel'; }
     else if (/Now\(\)|TimeString/.test(ra)) { kind = 'now'; comp = 'TLabel'; }
     else if (/Lines\s*->\s*(Add|Insert|Delete|Clear|Count|Strings|Text)/.test(ra) || /^(Lines)$/.test(ra.trim())) { kind = 'lines'; comp = 'TMemo'; }
     else if (/^\s*(Hide|Show)\b/.test(ra)) { kind = 'hide'; comp = comp && comp !== 'TForm' && comp !== 'TTimer' ? comp : 'TEdit'; }
@@ -421,7 +440,10 @@
       if (kind === 'prop' && name === 'Font' && /Size/.test(ra)) name = 'FontSize';
     }
     if (!kind) return null;
-    return { kind: 'vcl', label: 'Как в Builder: ' + (kind === 'prop' ? (name === 'FontSize' ? 'Font->Size' : name) : kind === 'event' ? name : kind === 'lines' ? 'Memo->Lines' : kind === 'hide' ? 'Hide() / Show()' : kind === 'shift' ? 'Shift в OnMouseDown' : 'Now()'), v: { kind: kind, name: name, comp: comp } };
+    /* слово взято из вопроса, а ответ про другое («в OnMouseMove … какое свойство?») — такой пример врёт, не показываем */
+    if ((kind === 'prop' || kind === 'event') && ra.indexOf(name === 'FontSize' ? 'Font' : name.replace(/^On/, '')) < 0 && !/^\s*(X and Y|\d+)\s*$/.test(ra) &&
+      /(in|using|within|inside) (an? |the )?(VCL )?OnMouseMove|OnMouseMove (event )?(handler|signature)/i.test(qtxt)) return null;
+    return { kind: 'vcl', fc: /Font\s*->\s*Color/.test(ra), ev: mm ? 'OnMouseMove' : '', label: 'Как в Builder: ' + (kind === 'prop' ? (name === 'FontSize' ? 'Font->Size' : name) : kind === 'event' ? name : kind === 'lines' ? 'Memo->Lines' : kind === 'hide' ? 'Hide() / Show()' : kind === 'shift' ? 'Shift в ' + (mm ? 'OnMouseMove' : 'OnMouseDown') : 'Now()'), v: { kind: kind, name: name, comp: comp, fc: /Font\s*->\s*Color/.test(ra), ev: mm ? 'OnMouseMove' : '' } };
   }
   /* собрать проект: форма + нужный компонент + кнопка «Показать» + надпись/журнал; код — только то, что нужно */
   function vclBuild(v) {
@@ -445,8 +467,14 @@
         if (tgt && tgt[P] == null) tgt[P] = /^(Enabled|Visible)$/.test(P);   /* явное начальное значение, иначе первое переключение «не видно» */
         lines = '  ' + N + '->' + P + ' = !' + N + '->' + P + ';   // переключаем true / false\n  if (' + N + '->' + P + ') Label9->Caption = "' + P + ' = true";\n  else Label9->Caption = "' + P + ' = false";\n';
         tip = 'нажимай «Переключить ' + P + '» и смотри на ' + N + (P === 'ShowHint' ? ' (наведи на него мышь)' : P === 'ReadOnly' ? ' (попробуй что-нибудь напечатать в поле)' : '') + '.';
+        if (C === 'TTimer') {   /* таймер невидим — рядом счётчик, который он крутит */
+          add({ type: 'TLabel', Name: 'Label8', Left: 16, Top: 60, Caption: '0' }); tgt.events = { OnTimer: 'Timer1Timer' };
+          code += H('Timer1Timer', '  Label8->Caption = IntToStr(StrToInt(Label8->Caption) + 1);   // каждый «тик» +1\n');
+          tip = 'счётчик растёт, пока таймер работает. Нажми «Переключить Enabled» — счётчик встанет, нажми ещё — пойдёт снова.';
+        }
       } else if (P === 'Caption' || P === 'Text') { lines = '  ' + N + '->' + P + ' = "Новый текст!";\n'; tip = 'нажми кнопку — ' + P + ' поменяется.'; if (C === 'TForm') tip = 'нажми кнопку — поменяется заголовок окна.'; }
       else if (/^(Width|Height|Left|Top)$/.test(P)) { lines = '  ' + N + '->' + P + ' = ' + N + '->' + P + ' + 30;\n  Label9->Caption = "' + P + ' = " + IntToStr(' + N + '->' + P + ');\n'; tip = 'каждое нажатие — ' + P + ' + 30 пикселей.'; }
+      else if (P === 'Font' && v.fc) { lines = '  ' + N + '->Font->Color = clRed;\n'; tip = 'нажми — текст станет красным.'; }
       else if (P === 'Font' || P === 'FontSize') { lines = '  ' + N + '->Font->Size = ' + N + '->Font->Size + 3;\n  Label9->Caption = "Font->Size = " + IntToStr(' + N + '->Font->Size);\n'; row = 'Font'; tip = 'каждое нажатие — шрифт больше.'; P = 'Font'; }
       else if (P === 'Color') { lines = '  ' + N + '->Color = clYellow;\n'; tip = 'нажми — фон станет жёлтым.'; }
       else if (P === 'Alignment') { lines = '  if (' + N + '->Alignment == taLeftJustify) ' + N + '->Alignment = taCenter;\n  else if (' + N + '->Alignment == taCenter) ' + N + '->Alignment = taRightJustify;\n  else ' + N + '->Alignment = taLeftJustify;\n'; tgt.Width = 200; tgt.Caption = 'Текст'; tip = 'нажимай — текст поедет: слева → по центру → справа.'; }
@@ -457,7 +485,7 @@
       else if (P === 'BorderStyle') { lines = '  if (StaticText1->BorderStyle == sbsSunken) StaticText1->BorderStyle = sbsSingle;\n  else StaticText1->BorderStyle = sbsSunken;\n'; tip = 'нажимай — рамка то вдавленная, то линия.'; }
       else if (P === 'Lines') { v.kind = 'lines'; }
       else return null;
-      if (v.kind === 'prop') { btn('Button9', P === 'Font' ? 'Шрифт больше' : bools.test(P) ? 'Переключить ' + P : 'Показать', 150, 16); info(); code += H('Button9Click', lines); why = '<b>' + C + ' → ' + P + '</b> — ' + (PWHY[P] || 'свойство компонента') + '.'; }
+      if (v.kind === 'prop') { btn('Button9', P === 'Font' ? (v.fc ? 'Красный текст' : 'Шрифт больше') : bools.test(P) ? 'Переключить ' + P : 'Показать', 150, 16); info(); code += H('Button9Click', lines); why = '<b>' + C + ' → ' + P + '</b> — ' + (PWHY[P] || 'свойство компонента') + '.'; }
     }
     if (v.kind === 'event') {
       var E = v.name, fn = (C === 'TForm' ? 'Form' : N) + E.slice(2), body;
@@ -495,7 +523,13 @@
       code += H('Button9Click', '  ' + N + '->Hide();   // то же, что Visible = false\n  Label9->Caption = "Visible = false";\n') + H('Button8Click', '  ' + N + '->Show();   // то же, что Visible = true\n  Label9->Caption = "Visible = true";\n');
       why = '<b>Hide()</b> прячет компонент (Visible = false), <b>Show()</b> показывает (Visible = true). Это методы — их вызывают из кода со скобками.'; tip = 'нажимай Hide и Show.'; row = 'Visible';
     }
-    if (v.kind === 'shift') {
+    if (v.kind === 'shift' && v.ev === 'OnMouseMove') {
+      info('…'); tgt.events = { OnMouseMove: 'Label1MouseMove' }; tgt.Caption = 'Води мышью здесь'; tgt.Width = 200; tgt.Height = 70;
+      code += H('Label1MouseMove', '  if (Shift.Contains(ssLeft)) Label9->Caption = "зажата левая кнопка мыши";\n  else if (Shift.Contains(ssShift)) Label9->Caption = "зажат Shift";\n  else if (Shift.Contains(ssCtrl)) Label9->Caption = "зажат Ctrl";\n  else if (Shift.Contains(ssAlt)) Label9->Caption = "зажат Alt";\n  else Label9->Caption = "ничего не зажато";\n', ARGS.OnMouseMove);
+      why = 'В <b>OnMouseMove</b> параметр <b>Shift</b> говорит, что зажато, пока мышь двигается: <code>ssShift</code>, <code>ssCtrl</code>, <code>ssAlt</code>, <code>ssLeft</code> (левая кнопка мыши). Проверка: <code>Shift.Contains(ssLeft)</code>.';
+      tip = 'води мышью над надписью: просто, с зажатым Shift или Ctrl, с нажатой левой кнопкой.'; row = 'OnMouseMove';
+    }
+    if (v.kind === 'shift' && v.ev !== 'OnMouseMove') {
       log(); tgt.events = { OnMouseDown: 'Label1MouseDown' }; tgt.Caption = 'Нажми сюда мышью (с Shift, Alt, Ctrl)';
       code += H('Label1MouseDown', '  if (Shift.Contains(ssShift)) Memo9->Lines->Add("зажат Shift");\n  else if (Shift.Contains(ssAlt)) Memo9->Lines->Add("зажат Alt");\n  else if (Shift.Contains(ssCtrl)) Memo9->Lines->Add("зажат Ctrl");\n  else Memo9->Lines->Add("просто щелчок");\n', ARGS.OnMouseDown);
       why = 'В обработчике <b>OnMouseDown</b> параметр <b>Shift</b> — набор зажатых клавиш. Проверка: <code>Shift.Contains(ssShift)</code>, <code>ssAlt</code>, <code>ssCtrl</code>.'; tip = 'нажимай на надпись с зажатым Shift, Alt или Ctrl.'; row = 'OnMouseDown';
@@ -504,6 +538,39 @@
       btn('Button9', 'Который час?', 150, 16); tgt.Caption = '—'; tgt.Width = 200; tgt.Color = 'clBtnFace';
       code += H('Button9Click', '  Label1->Caption = Now().TimeString();   // Now() — текущие дата и время\n');
       why = '<b>Now()</b> возвращает текущие дату и время, <b>.TimeString()</b> — только время строкой. Для часов это ставят в OnTimer.'; tip = 'нажми кнопку.'; row = 'Caption';
+    }
+    if (v.kind === 'code') {
+      var src = v.code, names = [], nre = /(^|[^>\w])([A-Z][A-Za-z]*\d*)\s*->/g, nm, top = 16, left = 16;
+      while ((nm = nre.exec(src))) if (names.indexOf(nm[2]) < 0) names.push(nm[2]);
+      var sel0 = /SelStart/.test(src);
+      names.forEach(function (n) {
+        var ty = /^Edit/.test(n) ? 'TEdit' : /^Memo/.test(n) ? 'TMemo' : /^Label/.test(n) ? 'TLabel' : 'TButton';
+        var o = Object.assign({ type: ty, Name: n, Left: left, Top: top }, base[ty] || {});
+        if (ty === 'TEdit') { o.Text = sel0 ? 'Привет, мир! Это Edit1' : /Source/.test(n) ? 'текст из ' + n : 'Привет'; o.Width = sel0 ? 200 : 170; }
+        if (ty === 'TMemo') { o.Lines = /Dest/.test(n) ? 'старый текст' : 'первая строка\nвторая строка'; o.Width = 170; o.Height = 80; }
+        if (ty === 'TLabel') { o.Caption = n; o.Width = 170; o.Height = 24; }
+        if (ty === 'TButton') { o.Caption = n; o.Width = 140; }
+        add(o); top += ty === 'TMemo' ? 92 : ty === 'TLabel' ? 34 : 36;
+        if (top > 150) { top = 16; left += 200; }
+      });
+      var body = '  ' + src.trim().replace(/;\s*(?=\S)/g, ';\n  ') + (/;\s*$/.test(src) ? '' : ';') + '\n', first = names[0], prop = (src.match(/->\s*(\w+)/) || [])[1];
+      if (v.ev === 'OnMouseMove') {
+        comps.filter(function (o) { return o.Name === first; })[0].events = { OnMouseMove: first + 'MouseMove' };
+        info('Води мышью над ' + first); code += H(first + 'MouseMove', body, ARGS.OnMouseMove);
+        tip = 'води мышью над ' + first + ' — каждый сдвиг мыши запускает этот код.'; row = 'OnMouseMove';
+      } else {
+        btn('Button9', 'Выполнить код', 190, 16); code += H('Button9Click', body);
+        tip = 'нажми «Выполнить код» и смотри, что поменялось.'; row = prop;
+        if (/(Copy|Cut)ToClipboard/.test(src)) {
+          comps.filter(function (o) { return o.Name === 'Edit1'; }).forEach(function (o) { o.Text = 'Привет, мир!'; });
+          add({ type: 'TEdit', Name: 'Edit2', Left: 16, Top: 60, Width: 170, Text: '' }); btn('Button8', 'Вставить в Edit2', 190, 160);
+          code += H('Button8Click', '  Edit2->PasteFromClipboard();   // вставить из буфера обмена\n');
+          tip = 'выдели мышью часть текста в Edit1, нажми «Выполнить код», потом «Вставить в Edit2».';
+        }
+      }
+      sel = first;
+      why = '<b>Это код из правильного ответа.</b> ' + (v.ev === 'OnMouseMove' ? 'Он стоит в событии <b>OnMouseMove</b> у ' + first + ': срабатывает, пока мышь двигается над ним.' : 'Он стоит в обработчике кнопки «Выполнить код».') +
+        (sel0 ? ' <b>SelStart</b> — с какой буквы начать выделение (счёт с нуля), <b>SelLength</b> — сколько букв выделить. Выделение видно синим.' : '');
     }
     if (!code) return null;
     return { cfg: { form: form, comps: comps, code: code }, why: why, tip: tip, sel: sel, row: row };
@@ -539,6 +606,30 @@
     { re: /private|public|protected|инкапсул|encapsul|доступ/i, n: 'private и public', why: '<b>private</b> — видно только внутри класса, <b>public</b> — снаружи. Поле прячут и меняют через метод, который проверяет значение. Убери // перед a.money = -5 — будет ошибка компиляции.', code: HC + 'class Account\n{\nprivate:\n  int money;\npublic:\n  Account() { money = 0; }\n  void put(int x) { if (x > 0) money += x; else cout << "nelzya: " << x << endl; }\n  int get() { return money; }\n};\n\nint main()\n{\n  Account a;\n  a.put(100);\n  a.put(-5);\n  // a.money = -5;   // oshibka: money - private\n  cout << "na schetu: " << a.get() << endl;\n  return 0;\n}\n' },
     { re: /класс|объект|экземпляр|instance|object|class|метод|method|поле|field/i, n: 'класс и объекты', why: '<b>Класс</b> — чертёж, <b>объект</b> (экземпляр) — вещь по чертежу в памяти. У каждого объекта свои поля: поменяли у a — у b не изменилось. Методы общие.', code: HC + 'class Point\n{\npublic:\n  int x, y;\n  void show() { cout << "(" << x << ", " << y << ")" << endl; }\n};\n\nint main()\n{\n  Point a, b;      // dva obekta - dva mesta v pamyati\n  a.x = 1; a.y = 2;\n  b.x = 10; b.y = 20;\n  a.show();\n  b.show();\n  cout << "sizeof(a) = " << sizeof(a) << " bayt" << endl;\n  return 0;\n}\n' }
   ];
+  /* строки char[]: своя программа для каждой функции из вопроса, а не одна общая */
+  var SFN = {
+    len: ['strlen — длина строки: сколько букв до невидимого \'\0\' (сам \'\0\' не считается).', 'char s[20] = "Hello";\n  cout << "s = " << s << endl;\n  cout << "strlen(s) = " << strlen(s) << endl;   // 5\n  char e[20] = "";\n  cout << "strlen(\\"\\") = " << strlen(e) << endl;   // 0'],
+    cpy: ['strcpy(a, b) — копирует строку b в a. Старое содержимое a пропадает.', 'char a[20] = "cat";\n  char b[20] = "dog";\n  cout << "before: a = " << a << ", b = " << b << endl;\n  strcpy(a, b);   // a = b\n  cout << "after strcpy(a, b): a = " << a << ", b = " << b << endl;'],
+    cat: ['strcat(a, b) — приписывает b в конец a. b не меняется.', 'char a[30] = "Hello";\n  char b[20] = " world";\n  cout << "before: a = " << a << endl;\n  strcat(a, b);   // a = a + b\n  cout << "after strcat(a, b): a = " << a << endl;\n  cout << "b = " << b << " (not changed)" << endl;'],
+    cmp: ['strcmp(a, b) — сравнивает строки по буквам: 0 — одинаковые, меньше 0 — a раньше по алфавиту, больше 0 — a позже.', 'cout << "strcmp(\\"abc\\", \\"abc\\") = " << strcmp("abc", "abc") << endl;   // 0: equal\n  cout << "strcmp(\\"abc\\", \\"abd\\") = " << strcmp("abc", "abd") << endl;   // < 0\n  cout << "strcmp(\\"b\\", \\"a\\") = " << strcmp("b", "a") << endl;   // > 0'],
+    str: ['strstr(s, t) — ищет строку t внутри s. Нашла — возвращает указатель на начало найденного, нет — NULL.', 'char s[30] = "Hello world";\n  char *p = strstr(s, "wor");\n  cout << "strstr(s, \\"wor\\") -> " << p << endl;   // world\n  cout << "found at position " << (p - s) << endl;\n  if (strstr(s, "cat") == NULL) cout << "strstr(s, \\"cat\\") -> NULL (not found)" << endl;'],
+    chr: ['strchr(s, ch) — ищет символ ch слева направо и возвращает указатель на первый найденный.', 'char s[30] = "Hello world";\n  char *p = strchr(s, \'o\');\n  cout << "strchr(s, \'o\') -> " << p << endl;   // o world\n  cout << "first \'o\' at position " << (p - s) << endl;'],
+    rchr: ['strrchr(s, ch) — ищет символ ch с конца строки и возвращает указатель на последний.', 'char s[30] = "Hello world";\n  char *p = strrchr(s, \'o\');\n  cout << "strrchr(s, \'o\') -> " << p << endl;   // orld\n  cout << "last \'o\' at position " << (p - s) << endl;'],
+    rev: ['strrev(s) — переворачивает строку задом наперёд.', 'char s[20] = "Hello";\n  cout << "before: " << s << endl;\n  strrev(s);\n  cout << "after strrev: " << s << endl;   // olleH'],
+    upr: ['strupr(s) — все буквы делает большими.', 'char s[20] = "Hello World";\n  cout << "before: " << s << endl;\n  strupr(s);\n  cout << "after strupr: " << s << endl;   // HELLO WORLD'],
+    lwr: ['strlwr(s) — все буквы делает маленькими.', 'char s[20] = "Hello World";\n  cout << "before: " << s << endl;\n  strlwr(s);\n  cout << "after strlwr: " << s << endl;   // hello world'],
+    ncpy: ['strncpy(a, b, k) — копирует только первые k символов b в начало a.', 'char a[20] = "xxxxxxxx";\n  cout << "before: a = " << a << endl;\n  strncpy(a, "Hello", 3);\n  cout << "after strncpy(a, \\"Hello\\", 3): a = " << a << endl;   // Helxxxxx'],
+    nset: ['strnset(s, ch, k) — заменяет первые k символов строки на символ ch.', 'char s[20] = "Hello world";\n  cout << "before: " << s << endl;\n  strnset(s, \'*\', 3);\n  cout << "after strnset(s, \'*\', 3): " << s << endl;   // ***lo world'],
+    ncat: ['strncat(a, b, k) — приписывает в конец a только первые k символов b.', 'char a[30] = "Hello";\n  cout << "before: a = " << a << endl;\n  strncat(a, " world!!!", 6);\n  cout << "after strncat(a, \\" world!!!\\", 6): a = " << a << endl;   // Hello world'],
+    ncmp: ['strncmp(a, b, k) — сравнивает только первые k символов: 0 — они одинаковые.', 'cout << "strncmp(\\"Hello\\", \\"Help\\", 3) = " << strncmp("Hello", "Help", 3) << endl;   // 0: Hel = Hel\n  cout << "strncmp(\\"Hello\\", \\"Help\\", 4) = " << strncmp("Hello", "Help", 4) << endl;   // not 0: l != p'],
+    icmp: ['stricmp(a, b) — сравнивает строки, не обращая внимания на большие и маленькие буквы.', 'cout << "strcmp(\\"Hello\\", \\"hello\\") = " << strcmp("Hello", "hello") << endl;   // not 0\n  cout << "stricmp(\\"Hello\\", \\"hello\\") = " << stricmp("Hello", "hello") << endl;   // 0: equal']
+  };
+  function strDemo(d, q) {
+    if (d.n !== 'строки char[]') return d;
+    var m = (String(q.q || '') + ' ' + (q.opts || []).filter(function (o) { return o.right; }).map(function (o) { return o.t; }).join(' ')).match(/\bstr(ncpy|nset|ncat|ncmp|icmp|rchr|chr|rev|upr|lwr|str|len|cpy|cat|cmp)\b/);
+    if (!m || !SFN[m[1]]) return d;
+    return { n: d.n, re: d.re, why: SFN[m[1]][0], code: '#include <iostream.h>\n#include <string.h>\n\nint main()\n{\n  ' + SFN[m[1]][1] + '\n  return 0;\n}\n' };
+  }
   /* ================= поиск примеров ================= */
   T.find = function (q, sid) {
     if (!q) return [];
@@ -563,7 +654,7 @@
       if (q.type === 'keyboard') code.push(String(q.answer || ''));
       var noLat = function (s) { return plain(s).replace(/[CС]\+\+/g, ' ').replace(/[A-Za-z_]+/g, ' '); };
       var t = (code.join(' ') + ' ' + noLat(qq) + ' ' + noLat(qtr) + ' ' + rights.map(function (o) { return noLat(o.tr || '') + ' ' + noLat(o.t); }).join(' ')).replace(/[CС]\+\+/g, ' ');
-      for (var i = 0; i < DEMOS.length; i++) if (DEMOS[i].re.test(t)) { out.push({ kind: 'cpp', label: 'Как работает: ' + DEMOS[i].n, demo: DEMOS[i] }); break; }
+      for (var i = 0; i < DEMOS.length; i++) if (DEMOS[i].re.test(t)) { out.push({ kind: 'cpp', label: 'Как работает: ' + DEMOS[i].n, demo: strDemo(DEMOS[i], q) }); break; }
     }
     if (isArch) out = archFind(q);
     return out;

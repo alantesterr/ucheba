@@ -125,7 +125,7 @@
     asking = m; var a = $('#ask'); clearTimeout(resT);
     a.innerHTML = '<div class="k">' + KIND[m.kind] + '<span class="sp"></span><button class="x" id="ax">✕</button></div><div class="q">' + fmt(m.q) + '</div>' + (m.tr ? '<div class="tr">' + fmt(m.tr) + '</div>' : '') +
       '<div class="ops">' + m.opts.map(function (o, i) { return '<button data-i="' + i + '">' + (i + 1) + '. ' + fmt(o) + '</button>'; }).join('') + '</div><div class="res"></div>';
-    a.classList.remove('hide'); SND.fx('open');
+    a.classList.remove('hide'); document.body.classList.add('asking'); SND.fx('open');
     a.querySelector('.ops').onclick = function (e) { var b = e.target.closest('[data-i]'); if (!b || !asking || asking.done) return; asking.done = 1; send({ t: 'answer', kind: m.kind, i: +b.getAttribute('data-i') }); };
     $('#ax').onclick = function () { send({ t: 'cancel' }); closeAsk(); };
   }
@@ -135,7 +135,7 @@
     $('#ask .res').innerHTML = r.ok ? '<span style="color:#7fe39a">✓ Верно!' + (r.knife ? ' 🔪 Нож у тебя!' : r.kind === 'knife' ? ' Нож у тебя.' : r.kind === 'fix' ? ' Свет горит.' : ' +1 задание') + '</span>' : '<span style="color:#ff7a6a">✗ Неверно. Жди ' + r.wait + ' с — потом этот же вопрос ещё раз.</span>';
     SND.fx(r.ok ? (r.kind === 'task' ? 'task' : 'ok') : 'bad'); if (!r.ok) vib(200); resT = setTimeout(closeAsk, r.ok ? 1100 : 2600);
   }
-  function closeAsk() { asking = null; $('#ask').classList.add('hide'); }
+  function closeAsk() { asking = null; $('#ask').classList.add('hide'); document.body.classList.remove('asking'); }
 
   /* ---------- звуки по событиям ---------- */
   function vib(ms) { if (SET.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }

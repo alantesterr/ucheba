@@ -75,6 +75,9 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 #ward .wc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:1}#ward .wc button{aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.25);position:relative;cursor:pointer}
 #ward .wc button.on{border-color:#fff;box-shadow:0 0 0 3px #ffcf7a}#ward .wc button.taken{opacity:.45;cursor:not-allowed;background-image:linear-gradient(45deg,transparent 45%,#000 45%,#000 55%,transparent 55%)!important}
 #ward .wc i{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-style:normal;font-size:10px;white-space:nowrap;color:#fff}#ward .hk{font-size:12px;opacity:.75;margin-top:14px}
+/* пока открыт вопрос — всё остальное убираем, чтобы не мешало */
+body.asking #mm,body.asking #topr,body.asking #chat,body.asking #goal,body.asking #log,body.asking #toast,body.asking #ctl,body.asking #hud,body.asking #kn,body.asking #setp,body.asking #ward{display:none!important}
+#ask{z-index:30;box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 10px 40px rgba(0,0,0,.6)}
 #topr{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));display:flex;gap:6px;z-index:6}
 .tb{pointer-events:auto;background:rgba(0,0,0,.55);border:1px solid #8a5a2b;border-radius:9px;padding:3px 9px;font-size:18px;line-height:1.2;color:#fff}.tb.on{background:#8a5a2b}
 #chat{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 38px);width:min(300px,38vw);z-index:6;pointer-events:none}
@@ -157,5 +160,5 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 <div id="big" class="hide"></div>
 <div id="rot"><b>📱</b>Поверни телефон горизонтально — так шире видно карту</div>
 
-<script src="sound.js?v=9"></script><script src="world.js?v=9"></script><script src="game.js?v=12"></script>
+<script src="sound.js?v=9"></script><script src="world.js?v=9"></script><script src="game.js?v=13"></script>
 </body></html>

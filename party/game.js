@@ -29,7 +29,7 @@
 
   function onMsg(m) {
     if (m.t === 'hi') { MAP = m.map; WORLD.build(MAP); COLORS = m.colors; ME = m.id; $('#join').classList.add('hide'); $('#ctl').classList.remove('hide'); fsBtn(); if (!TOPICS) fetch('/topics').then(function (r) { return r.json(); }).then(function (t) { TOPICS = t; lobbyUI(true); }); return; }
-    if (m.t === 'toast') return toast(m.m);
+    if (m.t === 'toast') return toast(m.m, m.long);
     if (m.t === 'ask') return askUI(m);
     if (m.t === 'res') return resUI(m);
     if (m.t === 'st') return state(m);
@@ -54,6 +54,7 @@
     if (m.phase === 'lobby') lobbyUI(false);
     if (m.phase === 'play') hud();
     if (m.phase === 'end') endUI();
+    if (m.msg) m.msg.forEach(function (x) { toast(x, 1); });
     $('#log').innerHTML = (m.log || []).map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('');
   }
 
@@ -96,8 +97,8 @@
   /* ---------- роль, верх, конец ---------- */
   function showRole() {
     var tr = S.me.role === 'traitor', mates = S.ps.filter(function (p) { return p.tr && p.id !== ME; }).map(function (p) { return esc(p.n); });
-    var b = $('#big'); b.innerHTML = '<h1 style="color:' + (tr ? '#ff5a4a' : '#7fe39a') + '">' + (tr ? 'Ты — ПРЕДАТЕЛЬ' : 'Ты — читатель') + '</h1><p>' + (tr ? 'Нажми «Нож», ответь на вопрос — получишь нож. Подкрадись и убери читателя. Кнопка 💡 выключает свет.' + (mates.length ? '<br>Твои напарники: ' + mates.join(', ') : '') : 'Бегай по библиотеке к жёлтым местам, отвечай на вопросы. Вместе наберите ' + S.tasks + ' заданий.') + '</p>';
-    b.classList.remove('hide'); setTimeout(function () { if (S.phase === 'play') b.classList.add('hide'); }, 3500);
+    var b = $('#big'); b.innerHTML = '<h1 style="color:' + (tr ? '#ff5a4a' : '#7fe39a') + '">' + (tr ? 'Ты — ПРЕДАТЕЛЬ' : 'Ты — читатель') + '</h1><p>' + (tr ? '🔪 Нож: нажми «Нож» и ответь на вопрос — нож загорится в руке. Если читатель в это время отвечает на вопрос, нож подождёт и ударит, как только он ответит.<br>💡 Свет пока закрыт: сначала сходи по стрелкам к щитку в Щитовой.' + (mates.length ? '<br>Твои напарники: ' + mates.join(', ') : '') : 'Бегай по станции к жёлтым местам и отвечай на вопросы. Вместе наберите ' + S.tasks + ' заданий.<br>Если свет погаснет — задания гаснут, беги по красным стрелкам к щитку.') + '</p>';
+    b.classList.remove('hide'); GD.t0 = GD.act = performance.now(); setTimeout(function () { if (S.phase === 'play') b.classList.add('hide'); }, tr ? 7000 : 5000);
   }
   function hud() {
     var p = Math.min(100, S.progress / S.tasks * 100); $('#pb').style.width = p + '%'; $('#pt').textContent = 'Задания: ' + S.progress + ' из ' + S.tasks;
@@ -138,7 +139,7 @@
   var AC = null;
   function beep(ok) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = ok ? 660 : 180; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.15, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + (ok ? .35 : .5)); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .5); if (ok) { var o2 = AC.createOscillator(), g2 = AC.createGain(); o2.frequency.value = 990; o2.type = 'triangle'; g2.gain.setValueAtTime(.12, AC.currentTime + .12); g2.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .5); o2.connect(g2); g2.connect(AC.destination); o2.start(AC.currentTime + .12); o2.stop(AC.currentTime + .6); } } catch (e) {} }
 
-  var tT = 0; function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tT); tT = setTimeout(function () { t.classList.add('hide'); }, 2400); }
+  var tT = 0; function toast(m, long) { var t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tT); tT = setTimeout(function () { t.classList.add('hide'); }, long ? 4500 : 2400); }
 
   /* ---------- управление: клавиатура, джойстик, кнопки ---------- */
   addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT') return; keys[e.code] = 1; if (asking && /^Digit[1-9]$/.test(e.code)) { var b = $('#ask').querySelectorAll('[data-i]')[+e.code.slice(5) - 1]; if (b) b.click(); return; } if (e.code === 'Escape' && asking) { send({ t: 'cancel' }); closeAsk(); } if (asking) return; if (e.code === 'KeyE' || e.code === 'Space') doUse(); if (e.code === 'KeyQ') doKill(); if (e.code === 'KeyR') doSab(); });
@@ -170,14 +171,14 @@
 
   function buttons() {
     if (!S) return; var play = S.phase === 'play', tr = S.me.role === 'traitor' && play && !S.me.dead, cd = S.me.cd;
-    var st = nearStation(), canUse = play && st && (st.fix ? !S.lights && !tr && !S.me.dead : !tr);
-    var bu = $('#bUse'); bu.classList.toggle('off', !canUse); bu.innerHTML = '<span>' + (st && st.fix ? '🔧' : '✋') + '</span>' + (st && st.fix ? 'Починить' : 'Использовать') + (play && !tr && cd.task > 0 ? '<em>' + Math.ceil(cd.task) + '</em>' : '');
+    var st = nearStation(), learn = st && st.fix && tr && !S.me.sabOk && S.lights, canUse = play && st && (st.fix ? (!S.lights && !tr && !S.me.dead) || learn : !tr && S.lights);
+    var bu = $('#bUse'); bu.classList.toggle('off', !canUse); bu.classList.toggle('hot', !!canUse); bu.innerHTML = '<span>' + (learn ? '🔌' : st && st.fix ? '🔧' : '✋') + '</span>' + (learn ? 'Научиться' : st && st.fix ? 'Починить' : 'Использовать') + (play && !tr && cd.task > 0 ? '<em>' + Math.ceil(cd.task) + '</em>' : '');
     var bk = $('#bKill'); bk.classList.toggle('hide', !tr); bk.classList.toggle('kill', !!S.me.knife); bk.classList.toggle('knife', !S.me.knife);
     var wait = Math.max(cd.kill, S.me.knife ? 0 : cd.knife), vic = S.me.knife && nearVictim();
-    bk.classList.toggle('off', S.me.knife ? !vic : wait > 0);
-    bk.innerHTML = '<span>🔪</span>' + (S.me.knife ? 'Убить' : 'Нож') + (wait > 0 && !S.me.knife ? '<em>' + Math.ceil(wait) + '</em>' : '');
+    bk.classList.toggle('off', S.me.knife ? !vic && !S.me.wk : wait > 0); bk.classList.toggle('hot', !!(S.me.knife && (vic || S.me.wk)));
+    bk.innerHTML = '<span>🔪</span>' + (S.me.wk ? 'Ждёт…' : S.me.knife ? 'Убить' : 'Нож') + (wait > 0 && !S.me.knife ? '<em>' + Math.ceil(wait) + '</em>' : '');
     var sp = $('#bSpec'), spp = spec && others[spec]; sp.classList.toggle('hide', !(play && S.me.dead)); sp.innerHTML = '<span>👁</span>' + (spp ? esc(spp.p.n) : 'Смотреть');
-    var bs = $('#bSab'); bs.classList.toggle('hide', !tr); bs.classList.toggle('off', cd.sab > 0 || !S.lights); bs.innerHTML = '<span>💡</span>Свет' + (cd.sab > 0 ? '<em>' + Math.ceil(cd.sab) + '</em>' : '');
+    var bs = $('#bSab'); bs.classList.toggle('hide', !tr); bs.classList.toggle('off', !S.me.sabOk || cd.sab > 0 || !S.lights); bs.innerHTML = '<span>💡</span>Свет' + (!S.me.sabOk ? '<em>🔒</em>' : cd.sab > 0 ? '<em>' + Math.ceil(cd.sab) + '</em>' : '');
   }
 
   /* ---------- движение и столкновения ---------- */
@@ -203,16 +204,76 @@
     var tr = S.me.role === 'traitor', play = S.phase === 'play';
     MAP.stations.forEach(function (s) {
       var rest = S.me.stcd && S.me.stcd[s.id], on;
-      if (s.fix) on = play && !S.lights; else on = play && !tr && !rest;
+      var learn = s.fix && play && tr && !S.me.dead && !S.me.sabOk && S.lights;
+      if (s.fix) on = play && (!S.lights || learn); else on = play && !tr && !rest && S.lights;
       var p = .6 + .4 * Math.sin(t / 300);
       if (s.fix) { c.fillStyle = '#555'; c.fillRect(s.x - 16, s.y - 22, 32, 44); c.fillStyle = on ? 'rgba(255,60,40,' + p + ')' : '#2a8a3a'; c.fillRect(s.x - 8, s.y - 14, 16, 10); c.fillStyle = '#ddd'; c.fillRect(s.x - 10, s.y + 2, 20, 4); c.fillRect(s.x - 10, s.y + 10, 20, 4); }
       else { c.fillStyle = '#6b4526'; c.fillRect(s.x - 14, s.y - 14, 28, 28); c.fillStyle = '#e8d6a8'; c.fillRect(s.x - 9, s.y - 9, 18, 18); c.fillStyle = '#8c2f2f'; c.fillRect(s.x - 9, s.y - 9, 4, 18); }
-      if (on) { c.strokeStyle = s.fix ? 'rgba(255,80,60,' + p + ')' : 'rgba(255,215,90,' + p + ')'; c.lineWidth = 4; c.beginPath(); c.arc(s.x, s.y, 26 + 3 * Math.sin(t / 250), 0, 7); c.stroke(); }
+      if (play && !s.fix && !tr && !S.lights) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(s.x - 14, s.y - 14, 28, 28); }
+      if (on) { c.strokeStyle = learn ? 'rgba(190,120,255,' + p + ')' : s.fix ? 'rgba(255,80,60,' + p + ')' : 'rgba(255,215,90,' + p + ')'; c.lineWidth = 4; c.beginPath(); c.arc(s.x, s.y, 26 + 3 * Math.sin(t / 250), 0, 7); c.stroke(); }
       if (play && !s.fix && !tr && rest) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(s.x - 14, s.y - 14, 28, 28); c.fillStyle = '#fff'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(rest, s.x, s.y + 4); }
     });
   }
   function hero(x, y, col, d, mv, t, ghost, name, red, id) { WORLD.hero(c, x, y, col, d, mv, t, ghost, name, red, id); }
   function body(b) { WORLD.body(c, b); }
+
+  /* ---------- помощник: подсказка сверху и стрелки по коридорам к цели ---------- */
+  var GD = { t0: 0, act: 0, g: null, path: null, pt: 0, key: '', keyT: 0, done: -1, near: [], nearT: 0 };
+  var YEL = '#ffd24a', RED = '#ff4a3a', VIO = '#c08aff';
+  function fuse() { return MAP.stations.filter(function (s) { return s.fix; })[0]; }
+  function nearTask() {   // ближайшее доступное задание по длине пути
+    var now = performance.now(); if (now - GD.nearT < 1500 && GD.near.length) return GD.near[0];
+    GD.nearT = now; var best = null, bl = 1e9;
+    MAP.stations.forEach(function (s) { if (s.fix || (S.me.stcd && S.me.stcd[s.id])) return; if (Math.hypot(s.x - me.x, s.y - me.y) > bl * 20) return; var p = WORLD.path(me.x, me.y, s.x, s.y); if (p && p.length < bl) { bl = p.length; best = s; } });
+    GD.near = best ? [best] : []; return best;
+  }
+  function goal() {
+    if (!S || S.phase !== 'play' || !MAP) return null;
+    var tr = S.me.role === 'traitor', dead = S.me.dead, cd = S.me.cd, now = performance.now(), f = fuse();
+    if (asking) GD.act = now;
+    if (S.me.done !== GD.done) { GD.done = S.me.done; GD.act = now; }
+    if (tr) {
+      if (dead) return null;
+      if (S.me.wk) return { txt: '🔪 Нож ждёт: ' + S.me.wk + ' отвечает на вопрос. Стой рядом — ударит, как только ответит', col: RED };
+      if (!S.me.sabOk && S.lights) return { x: f.x, y: f.y, col: VIO, arrow: 1, txt: '💡 Свет пока закрыт. Иди по фиолетовым стрелкам в Щитовую к щитку и нажми «Научиться»' };
+      if (S.me.knife) return { txt: '🔪 Нож в руке! Подойди к читателю — кнопка «Убить» загорится', col: RED };
+      if (cd.kill > 0) return { txt: '🔪 Нож остывает после убийства: ' + Math.ceil(cd.kill) + ' с', col: RED };
+      if (cd.knife > 0) return { txt: '✗ Ошибся с ножом — жди ' + Math.ceil(cd.knife) + ' с, потом тот же вопрос', col: RED };
+      return { txt: '🔪 Нож не в руке: нажми «Нож» и ответь на вопрос — тогда сможешь убить. 💡 «Свет» выключает свет', col: RED };
+    }
+    if (!S.lights) {
+      if (dead) return { txt: '🌑 Темно: задания стоят, пока живые чинят свет', col: RED };
+      return { x: f.x, y: f.y, col: RED, arrow: 1, txt: cd.fix > 0 ? '✗ Ошибка у щитка: жди ' + Math.ceil(cd.fix) + ' с и попробуй снова' : '⚠ Свет погас! Задания не работают. Беги по красным стрелкам к щитку в Щитовой и почини' };
+    }
+    if (cd.task > 0) return { txt: '✗ Ошибка: жди ' + Math.ceil(cd.task) + ' с, потом этот же вопрос', col: YEL };
+    if (S.me.done === 0 || now - GD.act > 20000) {
+      var s = nearTask(); if (!s) return null;
+      var close = Math.hypot(s.x - me.x, s.y - me.y) < 80;
+      return { x: s.x, y: s.y, col: YEL, arrow: !close, txt: close ? '✋ Ты у задания — нажми «Использовать» и ответь на вопрос' : (S.me.done === 0 ? '📚 Беги по жёлтым стрелкам к ближайшему заданию' : '📚 Давно без заданий — беги по жёлтым стрелкам к ближайшему') };
+    }
+    return null;
+  }
+  function guideUI() {
+    var g = goal(), el = $('#goal'), now = performance.now(); GD.g = g && g.arrow ? g : null;
+    if (GD.g && (now - GD.pt > 400 || !GD.path)) { GD.pt = now; GD.path = WORLD.path(me.x, me.y, g.x, g.y); } else if (!GD.g) GD.path = null;
+    var key = g ? g.txt.replace(/\d+/g, '') : ''; if (key !== GD.key) { GD.key = key; GD.keyT = now; }
+    var show = g && (g.arrow || g.col === RED && S.lights === false || S.me.wk || now - GD.t0 < 60000 || now - GD.keyT < 8000 || /^✗|^🔪 Нож в/.test(g.txt));
+    el.classList.toggle('hide', !show); if (show) { if (el.textContent !== g.txt) el.textContent = g.txt; el.style.borderColor = g.col; }
+  }
+  function drawGuide(t) {
+    if (!GD.g || !GD.path || GD.path.length < 2) return;
+    var P = GD.path, L = [0]; for (var i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    var tot = L[L.length - 1], at = function (d) { d = Math.max(0, Math.min(tot, d)); var k = 1; while (k < L.length - 1 && L[k] < d) k++; var a = P[k - 1], b = P[k], u = (d - L[k - 1]) / ((L[k] - L[k - 1]) || 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    var off = (t / 18) % 55; c.lineJoin = 'round';
+    for (var d = 45 + off; d < Math.min(tot - 30, 900); d += 55) {
+      var p = at(d), a = at(d - 22), b = at(d + 22), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), al = Math.max(0, 1 - d / 900);
+      c.save(); c.translate(p[0], p[1]); c.rotate(ang); c.globalAlpha = .35 + .65 * al;
+      c.beginPath(); c.moveTo(-9, -12); c.lineTo(5, 0); c.lineTo(-9, 12); c.lineWidth = 10; c.strokeStyle = 'rgba(0,0,0,.55)'; c.stroke(); c.lineWidth = 6; c.strokeStyle = GD.g.col; c.stroke(); c.restore();
+    }
+    var g = GD.g, pu = 1 + .15 * Math.sin(t / 200); c.globalAlpha = 1; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.arc(g.x, g.y, 38 * pu, 0, 7); c.stroke(); c.lineWidth = 3; c.strokeStyle = g.col; c.stroke();
+    // стрелка у самого героя — куда идти
+    var n = at(Math.min(tot, 130)), ang2 = Math.atan2(n[1] - me.y, n[0] - me.x); c.save(); c.translate(me.x + Math.cos(ang2) * 46, me.y - 18 + Math.sin(ang2) * 46); c.rotate(ang2); c.beginPath(); c.moveTo(14, 0); c.lineTo(-8, -11); c.lineTo(-3, 0); c.lineTo(-8, 11); c.closePath(); c.fillStyle = g.col; c.strokeStyle = '#000'; c.lineWidth = 2; c.fill(); c.stroke(); c.restore();
+  }
 
   var fog = document.createElement('canvas'), fc = fog.getContext('2d');
   function vision() { if (!S || S.phase !== 'play' || S.me.dead) return 9999; if (!S.lights && S.me.role !== 'traitor') return 130; return 360; }
@@ -241,8 +302,9 @@
         g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); fc.globalCompositeOperation = 'destination-out'; fc.fillStyle = g; fc.beginPath(); fc.arc(px, py, rr, 0, 7); fc.fill();
         c.drawImage(fog, 0, 0);
       }
+      c.setTransform(DPR * Z, 0, 0, DPR * Z, -cx * Z * DPR, -cy * Z * DPR); drawGuide(t);
     }
-    mini(t); requestAnimationFrame(frame);
+    guideUI(); mini(t); requestAnimationFrame(frame);
   }
   var mm = $('#mm'), mc = mm.getContext('2d');
   mm.addEventListener('click', function () { mmBig = !mmBig; mm.classList.toggle('big', mmBig); });
@@ -254,8 +316,9 @@
     mc.imageSmoothingEnabled = true; mc.drawImage(WORLD.cv, ox, oy, MAP.w * k, MAP.h * k);
     if (mmBig) { mc.textAlign = 'center'; mc.font = 'bold ' + Math.round(9 * DPR) + 'px system-ui'; MAP.rooms.forEach(function (r) { var p = P(r.x + r.w / 2, r.y + r.h / 2); mc.fillStyle = 'rgba(0,0,0,.6)'; mc.fillText(r.n, p[0] + 1, p[1] + 1); mc.fillStyle = '#fff3d6'; mc.fillText(r.n, p[0], p[1]); }); }
     var play = S.phase === 'play', tr = S.me.role === 'traitor', bl = .5 + .5 * Math.sin(t / 250);
-    MAP.stations.forEach(function (s) { var p = P(s.x, s.y), on = s.fix ? play && !S.lights : play && !tr && !(S.me.stcd && S.me.stcd[s.id]); if (!on && !(s.fix && play)) { if (!play || tr) return; mc.fillStyle = 'rgba(160,160,160,.6)'; } else mc.fillStyle = s.fix ? (S.lights ? 'rgba(120,120,120,.7)' : 'rgba(255,60,40,' + (.5 + bl / 2) + ')') : '#ffd24a'; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 6 : 3.2) * DPR, 0, 7); mc.fill(); });
+    MAP.stations.forEach(function (s) { var p = P(s.x, s.y), on = s.fix ? play && !S.lights : play && !tr && S.lights && !(S.me.stcd && S.me.stcd[s.id]); if (!on && !(s.fix && play)) { if (!play || tr) return; mc.fillStyle = 'rgba(160,160,160,.6)'; } else mc.fillStyle = s.fix ? (S.lights ? 'rgba(120,120,120,.7)' : 'rgba(255,60,40,' + (.5 + bl / 2) + ')') : '#ffd24a'; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 6 : 3.2) * DPR, 0, 7); mc.fill(); });
     if (S.me.dead || S.phase === 'lobby') Object.keys(others).forEach(function (id) { var o = others[id]; if (!o.p || (o.p.dead && !S.me.dead)) return; var p = P(o.x, o.y); mc.fillStyle = o.p.c; mc.globalAlpha = o.p.dead ? .45 : 1; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 5 : 2.6) * DPR, 0, 7); mc.fill(); mc.globalAlpha = 1; });
+    if (GD.path && GD.g) { mc.strokeStyle = GD.g.col; mc.lineWidth = (mmBig ? 3 : 2) * DPR; mc.setLineDash([4 * DPR, 3 * DPR]); mc.beginPath(); GD.path.forEach(function (a, i) { var p = P(a[0], a[1]); if (i) mc.lineTo(p[0], p[1]); else mc.moveTo(p[0], p[1]); }); mc.stroke(); mc.setLineDash([]); var tp = P(GD.g.x, GD.g.y); mc.beginPath(); mc.arc(tp[0], tp[1], (mmBig ? 10 : 6) * DPR * (1 + .3 * bl), 0, 7); mc.stroke(); }
     var m0 = S.ps.filter(function (p) { return p.id === ME; })[0], q = P(me.x, me.y); mc.fillStyle = m0 ? m0.c : '#fff'; mc.strokeStyle = '#fff'; mc.lineWidth = 1.5 * DPR; mc.beginPath(); mc.arc(q[0], q[1], (mmBig ? 7 : 4) * DPR, 0, 7); mc.fill(); mc.stroke();
   }
   requestAnimationFrame(frame);

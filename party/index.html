@@ -46,7 +46,9 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#5fd17a,#2f9a4a);transition:width .3s}
 .bar b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px;text-shadow:0 1px 2px #000}
 .role{padding:3px 10px;border-radius:99px;font-weight:800;font-size:13px;background:#2f6a3f}.role.tr{background:#a3261c}
-#log{position:fixed;left:50%;top:44px;transform:translateX(-50%);text-align:center;pointer-events:none}
+#goal{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 36px);transform:translateX(-50%);max-width:min(620px,62vw);background:rgba(0,0,0,.78);border:2px solid #ffd24a;border-radius:12px;padding:6px 14px;font-size:14px;font-weight:600;text-align:center;pointer-events:none;z-index:3}
+.ab.hot{box-shadow:0 0 16px 5px rgba(255,90,60,.75);animation:hot 1s infinite alternate}.ab.use.hot{box-shadow:0 0 16px 5px rgba(255,210,90,.7)}@keyframes hot{to{transform:scale(1.06)}}
+#log{position:fixed;left:50%;top:92px;transform:translateX(-50%);text-align:center;pointer-events:none}
 #log div{background:rgba(0,0,0,.6);padding:4px 12px;border-radius:99px;margin-top:4px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 16px;border-radius:10px;pointer-events:none;font-weight:600;text-align:center;max-width:80vw}
 /* управление */
@@ -111,7 +113,7 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 
 <div id="hud" class="hide"><div class="bar"><i id="pb"></i><b id="pt"></b></div><span id="role" class="role"></span></div>
 <canvas id="mm" class="hide"></canvas>
-<div id="log"></div>
+<div id="goal" class="hide"></div><div id="log"></div>
 <div id="toast" class="hide"></div>
 
 <div id="ctl" class="hide">
@@ -129,5 +131,5 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 <div id="big" class="hide"></div>
 <div id="rot"><b>📱</b>Поверни телефон горизонтально — так шире видно карту</div>
 
-<script src="world.js?v=3"></script><script src="game.js?v=3"></script>
+<script src="world.js?v=5"></script><script src="game.js?v=5"></script>
 </body></html>

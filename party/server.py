@@ -48,6 +48,9 @@ class P:
         self.cd = {}        # вид -> время, до которого ждать
         self.stcd = {}      # станция -> время (после верного ответа станция отдыхает)
         self.knife = False; self.ask = None
+        self.sabOk = False  # предатель сходил к щитку и умеет выключать свет
+        self.wk = None      # нож ждёт: id читателя, который сейчас отвечает на вопрос
+        self.msgs = []      # личные сообщения (покажутся всплывашкой)
         self.x, self.y = MAP['spawn'][0] + random.randint(-60, 60), MAP['spawn'][1] + random.randint(-40, 40)
 
 G = {
@@ -131,12 +134,17 @@ def act(p, m):
         st = STATIONS.get(m.get('st'))
         if not st or not near(p, st['x'], st['y'], 90): return {'t': 'toast', 'm': 'Подойди ближе'}
         if st.get('fix'):
-            if G['lights']: return {'t': 'toast', 'm': 'Свет и так горит'}
-            if p.role == 'traitor': return {'t': 'toast', 'm': 'Предатель свет не чинит'}
+            if p.role == 'traitor' and not p.dead:
+                if not G['lights']: return {'t': 'toast', 'm': 'Предатель свет не чинит — пусть читатели бегают в темноте'}
+                if p.sabOk: return {'t': 'toast', 'm': 'Ты уже умеешь выключать свет — жми 💡 «Свет» где угодно'}
+                p.sabOk = True
+                return {'t': 'toast', 'm': '✓ Готово! Теперь кнопка 💡 «Свет» работает откуда угодно (раз в %d с)' % S['sabCd'], 'long': 1}
+            if G['lights']: return {'t': 'toast', 'm': 'Свет горит. Щиток нужен, только когда свет погаснет'}
             if p.dead: return {'t': 'toast', 'm': 'Призрак не может чинить'}
             if p.cd.get('fix', 0) > T: return {'t': 'toast', 'm': 'Подожди %d с' % math.ceil(p.cd['fix'] - T)}
             return {'t': 'ask', **give_question(p, 'fix')}
         if p.role == 'traitor': return {'t': 'toast', 'm': 'Это задание читателей. Тебе нужен нож.'}
+        if not G['lights']: return {'t': 'toast', 'm': 'Темно — задания не работают. Сначала почините свет у красного щитка!'}
         if p.cd.get('task', 0) > T: return {'t': 'toast', 'm': 'Ошибка: подожди %d с' % math.ceil(p.cd['task'] - T)}
         if p.stcd.get(st['id'], 0) > T: return {'t': 'toast', 'm': 'Тут ты уже сделал. Беги к другому месту (%d с)' % math.ceil(p.stcd[st['id']] - T)}
         q = give_question(p, 'task'); p.st = st['id']
@@ -172,17 +180,36 @@ def act(p, m):
         if p.role != 'traitor' or p.dead or not p.knife: return None
         v = G['players'].get(m.get('id'))
         if not v or v.dead or v.role == 'traitor' or not near(p, v.x, v.y, 80): return {'t': 'toast', 'm': 'Слишком далеко'}
-        v.dead = True; v.ask = None; p.knife = False; p.cd['kill'] = T + S['killCd']
-        G['bodies'].append({'x': v.x, 'y': v.y, 'c': v.color, 'n': v.name})
-        check_win(True)
+        if v.ask:
+            p.wk = v.id
+            return {'t': 'toast', 'm': '🔪 Нож ждёт ответа'}
+        do_kill(p, v)
         return None
     if t == 'sab':
         if p.role != 'traitor' or p.dead: return None
+        if not p.sabOk: return {'t': 'toast', 'm': 'Сначала сходи к щитку в Щитовой и нажми «Использовать» — иди по стрелкам', 'long': 1}
         if not G['lights']: return {'t': 'toast', 'm': 'Свет уже выключен'}
         if G.get('sab', 0) > T: return {'t': 'toast', 'm': 'Саботаж будет через %d с' % math.ceil(G['sab'] - T)}
         G['lights'] = False; G['sab'] = T + S['sabCd']; note('Свет погас! Починить — у щитка.')
         return None
     return None
+
+def do_kill(p, v):
+    v.dead = True; v.ask = None; p.knife = False; p.wk = None; p.cd['kill'] = now() + G['set']['killCd']
+    G['bodies'].append({'x': v.x, 'y': v.y, 'c': v.color, 'n': v.name})
+    check_win(True)
+
+def waits():
+    """Нож ждёт, пока жертва ответит на вопрос, потом срабатывает (если предатель ещё рядом)."""
+    if G['phase'] != 'play': return
+    for p in list(G['players'].values()):
+        if not p.wk: continue
+        v = G['players'].get(p.wk)
+        if p.dead or not p.knife or not v or v.dead: p.wk = None; continue
+        if v.ask: continue
+        p.wk = None
+        if near(p, v.x, v.y, 110): do_kill(p, v)
+        else: p.msgs.append('Не успел: %s ответил и убежал далеко' % v.name)
 
 # ---------- рассылка ----------
 def view_for(p):
@@ -197,15 +224,20 @@ def view_for(p):
     cd = lambda k: max(0, round(p.cd.get(k, 0) - T, 1))
     me = {'id': p.id, 'role': p.role if G['phase'] != 'lobby' else None, 'dead': p.dead, 'knife': p.knife, 'host': p.id == G['host'],
           'cd': {'task': cd('task'), 'knife': cd('knife'), 'kill': cd('kill'), 'fix': cd('fix'), 'sab': max(0, round(G.get('sab', 0) - T, 1))},
-          'stcd': {k: round(v - T) for k, v in p.stcd.items() if v > T}, 'done': p.done}
+          'stcd': {k: round(v - T) for k, v in p.stcd.items() if v > T}, 'done': p.done, 'sabOk': p.sabOk,
+          'wk': (G['players'][p.wk].name if p.wk in G['players'] else None)}
     st = {'t': 'st', 'phase': G['phase'], 'ps': ps, 'me': me, 'progress': G['progress'], 'tasks': G['set']['tasks'], 'lights': G['lights'],
           'bodies': G['bodies'], 'win': G['win'], 'log': [l['m'] for l in G['log'] if T - l['t'] < 8]}
     if G['phase'] == 'lobby': st['set'] = G['set']; st['pool'] = len(pool())
+    if p.msgs: st['msg'] = p.msgs[:]; p.msgs.clear()
     return st
 
 async def loop():
     while True:
         await asyncio.sleep(TICK)
+        try: waits()
+        except Exception:
+            import traceback; traceback.print_exc()
         for p in list(G['players'].values()):
             if p.ws:
                 try: await p.ws.send(view_for(p))

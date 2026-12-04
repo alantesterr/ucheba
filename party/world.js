@@ -18,6 +18,27 @@
     return false;
   };
 
+  /* ---------- путь по коридорам (для стрелок-подсказок) ---------- */
+  var free = null;
+  WORLD.path = function (x0, y0, x1, y1) {
+    if (!grid) return null;
+    if (!free) { free = new Uint8Array(GW * GH); for (var j = 0; j < GH; j++) for (var i = 0; i < GW; i++) free[j * GW + i] = WORLD.hit(i * T + T / 2, j * T + T / 2, 12) ? 0 : 1; }
+    var s = Math.floor(y0 / T) * GW + Math.floor(x0 / T), prev = new Int32Array(GW * GH).fill(-1), q = [s], h = 0, end = -1;
+    prev[s] = s;
+    while (h < q.length) {
+      var k = q[h++], ci = k % GW, cj = (k - ci) / GW;
+      if (Math.hypot(ci * T + T / 2 - x1, cj * T + T / 2 - y1) < 60) { end = k; break; }
+      for (var d = 0; d < 4; d++) {
+        var ni = ci + (d === 0 ? 1 : d === 1 ? -1 : 0), nj = cj + (d === 2 ? 1 : d === 3 ? -1 : 0);
+        if (ni < 0 || nj < 0 || ni >= GW || nj >= GH) continue;
+        var n = nj * GW + ni; if (prev[n] !== -1 || !free[n]) continue; prev[n] = k; q.push(n);
+      }
+    }
+    if (end < 0) return null;
+    var pts = [[x1, y1]]; for (k = end; k !== s; k = prev[k]) pts.push([(k % GW) * T + T / 2, Math.floor(k / GW) * T + T / 2]);
+    pts.push([x0, y0]); return pts.reverse();
+  };
+
   /* ---------- рисование карты один раз ---------- */
   var FLOOR = {
     cafe: ['#cfc3a6', '#bfb291', 'check'], green: ['#4e7d3a', '#5a8c44', 'grass'], bridge: ['#2a3a55', '#33476a', 'plate'], lab: ['#d9e4ea', '#c4d3db', 'tile'],
@@ -52,7 +73,7 @@
     else if (o.k === 'engine') { px(c, x, y, w, h, '#6a6f78'); px(c, x + 10, y + 10, w - 20, h - 20, '#3a3f48'); for (k = 20; k < h - 20; k += 40) px(c, x + 20, y + k, w - 40, 20, '#4fc8ff'); }
   }
   function build(M) {
-    MAP = M; buildGrid(M);
+    MAP = M; buildGrid(M); free = null;
     var cv = document.createElement('canvas'); cv.width = M.w; cv.height = M.h; var c = cv.getContext('2d'), i, j;
     // космос со звёздами
     px(c, 0, 0, M.w, M.h, '#070a14'); var s = 7; for (i = 0; i < 900; i++) { s = (s * 9301 + 49297) % 233280; var sx = s % M.w; s = (s * 9301 + 49297) % 233280; var sy = s % M.h; px(c, sx, sy, i % 9 ? 2 : 3, i % 9 ? 2 : 3, i % 5 ? 'rgba(255,255,255,.55)' : 'rgba(160,200,255,.9)'); }

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#120c08">
+<title>Предатель в библиотеке</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#120c08;color:#f6ead2;font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+.panel{position:fixed;background:rgba(28,18,10,.94);border:2px solid #8a5a2b;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:#6b4526;border:2px solid #c08a4a;border-radius:10px;padding:9px 16px;font-weight:700}
+.btn:hover{background:#85592e}.btn.p{background:#c0392b;border-color:#ff8a70}.btn:disabled{opacity:.45}
+input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a5a2b;border-radius:10px;padding:9px 12px;width:100%}
+/* вход */
+#join{left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);padding:20px;text-align:center}
+#join h1{margin:0 0 4px;font-size:24px;color:#ffcf7a}#join p{margin:0 0 14px;opacity:.8}
+.cols{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.cols button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.cols button.on{border-color:#fff}
+/* лобби */
+#lobby{left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,96vw);max-height:92vh;display:flex;flex-direction:column;padding:14px 16px}
+#lobby h2{margin:0 0 8px;font-size:19px;color:#ffcf7a;display:flex;align-items:center;gap:10px}
+#lobby h2 .sp{flex:1}
+.lb{display:flex;gap:14px;min-height:0;flex:1}
+.lp{width:200px;flex:none}.lp li{list-style:none;padding:4px 0;display:flex;align-items:center;gap:8px}.lp ul{margin:0;padding:0}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.4)}
+.ls{flex:1;overflow:auto;min-height:0;padding-right:4px}
+.subj{border:1px solid #6b4526;border-radius:10px;margin-bottom:8px}
+.subj>summary{padding:8px 10px;cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center}
+.subj>summary em{font-style:normal;font-weight:400;opacity:.75;margin-left:auto;font-size:13px}
+.tl{padding:0 10px 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}
+.tl label{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:3px;border-radius:6px}.tl label:hover{background:#3a2412}
+.tl label i{font-style:normal;opacity:.6;margin-left:auto;padding-left:6px}
+.tsel{display:flex;gap:6px;padding:0 10px 6px}.tsel button{font-size:12px;padding:3px 8px;border-radius:99px;background:#3a2412;border:1px solid #8a5a2b}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px;margin:6px 0 10px}
+.nums label{display:flex;align-items:center;gap:8px;font-size:13px}.nums input{width:64px;font:inherit;background:#1d130b;color:#fff;border:1px solid #8a5a2b;border-radius:6px;padding:3px 6px}
+.foot{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.foot .sp{flex:1}
+.mini{position:fixed;left:50%;top:10px;transform:translateX(-50%);padding:6px 12px;font-weight:700}
+/* игра: верх */
+#hud{position:fixed;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;gap:10px;align-items:center;pointer-events:none}
+.bar{flex:1;max-width:420px;height:22px;background:rgba(0,0,0,.55);border:2px solid #8a5a2b;border-radius:99px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#5fd17a,#2f9a4a);transition:width .3s}
+.bar b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px;text-shadow:0 1px 2px #000}
+.role{padding:3px 10px;border-radius:99px;font-weight:800;font-size:13px;background:#2f6a3f}.role.tr{background:#a3261c}
+#log{position:fixed;left:50%;top:44px;transform:translateX(-50%);text-align:center;pointer-events:none}
+#log div{background:rgba(0,0,0,.6);padding:4px 12px;border-radius:99px;margin-top:4px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 16px;border-radius:10px;pointer-events:none;font-weight:600;text-align:center;max-width:80vw}
+/* управление */
+#ctl{position:fixed;inset:0;pointer-events:none}
+#joy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:22px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.22);pointer-events:auto}
+#joy i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,235,200,.35);border:3px solid rgba(255,255,255,.5)}
+#acts{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:18px;display:grid;grid-template-columns:auto auto;gap:12px;pointer-events:auto;align-items:end}
+.ab{width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,.6);background:rgba(40,28,16,.75);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;line-height:1.1}
+.ab span{font-size:30px;line-height:1}.ab.off{opacity:.35;filter:grayscale(1)}
+.ab.use{background:rgba(196,150,50,.8)}.ab.kill{background:rgba(170,30,30,.85)}.ab.knife{background:rgba(110,40,40,.85)}.ab.sab{background:rgba(70,40,110,.85);width:74px;height:74px}
+.ab em{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+#fs{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid #8a5a2b;border-radius:8px;padding:4px 10px;font-size:13px}
+/* вопрос */
+#ask{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:94vh;overflow:auto;padding:14px 16px}
+#ask .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#ffcf7a;display:flex}#ask .k .sp{flex:1}
+#ask .q{font-size:17px;font-weight:700;margin:6px 0 4px;white-space:pre-wrap}#ask .tr{opacity:.75;margin-bottom:8px;font-size:14px}
+#ask pre{background:#0e0905;border-radius:8px;padding:8px;font-size:13px;overflow:auto;margin:4px 0;white-space:pre}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ops button{text-align:left;background:#f3e6c8;color:#2a1a0c;border:3px solid #c9a86a;border-radius:10px;padding:9px 11px;font-weight:600;white-space:pre-wrap}
+.ops button.ok{background:#3fbf6a;color:#fff;border-color:#1d7a3e}.ops button.bad{background:#d8443a;color:#fff;border-color:#8a1d16}
+#ask .res{margin-top:10px;font-weight:800;font-size:17px;text-align:center}
+#ask .x{background:none;border:0;font-size:20px;padding:0 4px}
+/* роль и конец */
+#big{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);text-align:center;padding:20px}
+#big h1{font-size:44px;margin:0}#big p{font-size:18px;max-width:640px}
+#big .tbl{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:10px 0 16px}#big .tbl div{display:flex;gap:6px;align-items:center}
+/* поверни телефон */
+#rot{position:fixed;inset:0;background:#120c08;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:99;padding:30px;gap:14px;font-size:18px}
+#rot b{font-size:60px;display:block;animation:r 1.6s infinite}
+@keyframes r{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot.need{display:flex}}
+@media (pointer:fine){#joy{display:none}}
+@media (max-height:430px){.ab{width:76px;height:76px}.ab span{font-size:24px}.ab.sab{width:62px;height:62px}#joy{width:130px;height:130px}.ops{gap:5px}.ops button{padding:6px 9px;font-size:14px}#ask .q{font-size:15px}}
+</style>
+</head><body>
+<canvas id="c"></canvas>
+
+<div id="join" class="panel">
+  <h1>Предатель в библиотеке</h1>
+  <p>Читатели отвечают на вопросы и выполняют задания. Предатель среди них.</p>
+  <input id="nm" type="text" maxlength="14" placeholder="Твоё имя">
+  <div class="cols" id="cols"></div>
+  <button class="btn p" id="go">Войти</button>
+  <p style="margin-top:12px;font-size:13px">На телефоне: поверни его горизонтально.</p>
+</div>
+
+<div id="lobby" class="panel hide">
+  <h2>Лобби <span class="sp"></span><button class="btn" id="hideL">Погулять ↓</button></h2>
+  <div class="lb">
+    <div class="lp"><b>Игроки</b><ul id="pl"></ul><p id="who" style="font-size:13px;opacity:.8"></p></div>
+    <div class="ls" id="ls"></div>
+  </div>
+  <div class="foot"><span id="sum"></span><span class="sp"></span><button class="btn p" id="start">Начать игру</button></div>
+</div>
+<button id="showL" class="btn mini hide">Лобби ↑</button>
+
+<div id="hud" class="hide"><div class="bar"><i id="pb"></i><b id="pt"></b></div><span id="role" class="role"></span></div>
+<div id="log"></div>
+<div id="toast" class="hide"></div>
+
+<div id="ctl" class="hide">
+  <div id="joy"><i></i></div>
+  <div id="acts">
+    <button class="ab sab hide" id="bSab"><span>💡</span>Саботаж</button>
+    <span></span>
+    <button class="ab knife hide" id="bKill"><span>🔪</span><b>Нож</b></button>
+    <button class="ab use" id="bUse"><span>✋</span>Использовать</button>
+  </div>
+</div>
+<button id="fs" class="hide">⛶ Во весь экран</button>
+
+<div id="ask" class="panel hide"></div>
+<div id="big" class="hide"></div>
+<div id="rot"><b>📱</b>Поверни телефон горизонтально — так шире видно карту</div>
+
+<script src="game.js?v=1"></script>
+</body></html>

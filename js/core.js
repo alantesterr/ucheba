@@ -16,6 +16,9 @@
     C.order.forEach(function (s) {
       var d = C.S[s]; Object.keys(d.dup || {}).forEach(function (a) { var c = C.st.c, b = d.dup[a]; if (c[a] && (!c[b] || c[b].n < c[a].n)) c[b] = c[a]; delete c[a]; }); d._q = d._q || d.q; var own = C.st.own.q.filter(function (x) { return x.s === s; });
       d.q = d._q.concat(own).filter(function (q) { return !C.st.hide[q.id]; }).map(function (q) { return C.st.edits[q.id] ? Object.assign({}, q, C.st.edits[q.id], { edited: 1 }) : q; });
+      /* C++: «⚠ не точно» и «✎ изменён» идут вместе с доп — после базы; философия: «⚠ не точно» — в самом конце, когда база пройдена.
+         ИКТ и архитектуру не трогаем. q.late — вопрос из базы, просто отложен (пометка «★ база» остаётся). */
+      if (s === 'cpp' || s === 'phil') d.q.forEach(function (q) { if (!q.dop && (q.nt || (s === 'cpp' && q.orig))) { q.dop = 1; q.late = 1; } });
       d.by = {}; d.q.forEach(function (q) { d.by[q.id] = q; }); d.open.forEach(function (o) { d.by[o.id] = o; });
       d._l = d._l || d.labs; d.labs = d._l.slice(); var my = C.st.own.lab.filter(function (x) { return x.s === s; });
       if (my.length) d.labs.push({ t: 0, title: 'Мои задания', tasks: my.map(function (m) { return { id: m.id, n: m.n, own: m }; }) });

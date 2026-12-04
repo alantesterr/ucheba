@@ -72,7 +72,7 @@
     var key = JSON.stringify(S.set) + host; if (!force && key === lobbyKey) return; lobbyKey = key;
     var ls = $('#ls'), open = {}; Array.prototype.forEach.call(ls.querySelectorAll('details[open]'), function (d) { open[d.getAttribute('data-s')] = 1; });
     var st = S.set, dis = host ? '' : ' disabled';
-    var h = '<div class="nums">' + [['tasks', 'Заданий для победы'], ['traitors', 'Предателей'], ['wrongCd', 'Ждать после ошибки, с'], ['killCd', 'Нож остывает, с'], ['sabCd', 'Саботаж раз в, с'], ['myTasks', 'Заданий сразу у игрока']].map(function (z) { return '<label><input type="number" data-n="' + z[0] + '" value="' + st[z[0]] + '"' + dis + '>' + z[1] + '</label>'; }).join('') + '</div>';
+    var h = '<div class="nums">' + [['tasks', 'Заданий для победы'], ['traitors', 'Предателей'], ['wrongCd', 'Ждать после ошибки, с'], ['sabCd', 'Саботаж раз в, с'], ['myTasks', 'Заданий сразу у игрока']].map(function (z) { return '<label><input type="number" data-n="' + z[0] + '" value="' + st[z[0]] + '"' + dis + '>' + z[1] + '</label>'; }).join('') + '</div>';
     h += Object.keys(TOPICS).map(function (s) {
       var T = TOPICS[s], sel = st.subj[s] || [], tot = T.topics.reduce(function (a, t) { return a + (T.n[t.n] || 0); }, 0);
       return '<details class="subj" data-s="' + s + '"' + (open[s] || sel.length ? ' open' : '') + '><summary>' + esc(T.title) + '<em>' + (sel.length ? 'тем ' + sel.length + ' из ' + T.topics.length : 'не выбран') + ' · тестов ' + tot + '</em></summary>' +
@@ -97,7 +97,7 @@
   /* ---------- роль, верх, конец ---------- */
   function showRole() {
     var tr = S.me.role === 'traitor', mates = S.ps.filter(function (p) { return p.tr && p.id !== ME; }).map(function (p) { return esc(p.n); });
-    var b = $('#big'); b.innerHTML = '<h1 style="color:' + (tr ? '#ff5a4a' : '#7fe39a') + '">' + (tr ? 'Ты — ПРЕДАТЕЛЬ' : 'Ты — читатель') + '</h1><p>' + (tr ? '🔪 Нож: нажми «Нож» и ответь на вопрос — нож загорится в руке. Если читатель в это время отвечает на вопрос, нож подождёт и ударит, как только он ответит.<br>💡 Свет пока закрыт: сначала сходи по стрелкам к щитку в Щитовой.' + (mates.length ? '<br>Твои напарники: ' + mates.join(', ') : '') : 'Бегай по станции к жёлтым местам и отвечай на вопросы. Вместе наберите ' + S.tasks + ' заданий.<br>Если свет погаснет — задания гаснут, беги по красным стрелкам к щитку.') + '</p>';
+    var b = $('#big'); b.innerHTML = '<h1 style="color:' + (tr ? '#ff5a4a' : '#7fe39a') + '">' + (tr ? 'Ты — ПРЕДАТЕЛЬ' : 'Ты — читатель') + '</h1><p>' + (tr ? '🔪 Чтобы убить, нужен нож. Нож даётся за задание: беги по жёлтой стрелке и ответь верно. Одно задание = один нож.<br>Если читатель в это время отвечает на вопрос, нож подождёт и ударит сразу после ответа.<br>💡 Свет закрыт, пока не сходишь к щитку в Щитовой (фиолетовая стрелка).' + (mates.length ? '<br>Твои напарники: ' + mates.join(', ') : '') : 'Бегай по станции к жёлтым местам и отвечай на вопросы. Вместе наберите ' + S.tasks + ' заданий.<br>Жёлтые стрелки показывают твои задания. Если свет погаснет — задания гаснут, беги по красной стрелке к щитку.') + '</p>';
     b.classList.remove('hide'); GD.t0 = GD.act = performance.now(); setTimeout(function () { if (S.phase === 'play') b.classList.add('hide'); }, tr ? 7000 : 5000);
   }
   function hud() {
@@ -130,7 +130,7 @@
   function resUI(r) {
     if (!asking) return; var bs = $('#ask').querySelectorAll('[data-i]');
     if (bs[r.i]) bs[r.i].classList.add(r.ok ? 'ok' : 'bad');
-    $('#ask .res').innerHTML = r.ok ? '<span style="color:#7fe39a">✓ Верно!' + (r.kind === 'knife' ? ' Нож у тебя.' : r.kind === 'fix' ? ' Свет горит.' : ' +1 задание') + '</span>' : '<span style="color:#ff7a6a">✗ Неверно. Жди ' + r.wait + ' с — потом этот же вопрос ещё раз.</span>';
+    $('#ask .res').innerHTML = r.ok ? '<span style="color:#7fe39a">✓ Верно!' + (r.knife ? ' 🔪 Нож у тебя!' : r.kind === 'knife' ? ' Нож у тебя.' : r.kind === 'fix' ? ' Свет горит.' : ' +1 задание') + '</span>' : '<span style="color:#ff7a6a">✗ Неверно. Жди ' + r.wait + ' с — потом этот же вопрос ещё раз.</span>';
     SND.fx(r.ok ? (r.kind === 'task' ? 'task' : 'ok') : 'bad'); if (!r.ok) vib(200); resT = setTimeout(closeAsk, r.ok ? 1100 : 2600);
   }
   function closeAsk() { asking = null; $('#ask').classList.add('hide'); }
@@ -145,7 +145,7 @@
     if (a.lights && !b.lights) { SND.fx('dark'); vib(300); }
     if (!a.lights && b.lights) SND.fx('light');
     if (!a.me.dead && b.me.dead) { SND.fx('death'); vib([200, 100, 400]); }
-    if (!a.me.knife && b.me.knife) SND.fx('knife');
+    if (!a.me.knife && b.me.knife) { SND.fx('knife'); vib(120); var k = $('#kn'); k.classList.remove('hide', 'go'); void k.offsetWidth; k.classList.add('go'); clearTimeout(events.kt); events.kt = setTimeout(function () { k.classList.add('hide'); }, 2200); }
     if (!a.me.sabOk && b.me.sabOk) SND.fx('learn');
     if ((b.bodies || []).length > (a.bodies || []).length) { var bd = b.bodies[b.bodies.length - 1]; if (b.me.role === 'traitor' || Math.hypot(bd.x - me.x, bd.y - me.y) < vision() + 40) SND.fx('kill'); }
     if (b.progress > a.progress && b.me.done === a.me.done) SND.fx('prog');
@@ -176,7 +176,7 @@
   function nearVictim() { if (!S) return null; var best = null, bd = 80; S.ps.forEach(function (p) { if (p.id === ME || p.dead || p.tr) return; var o = others[p.id]; if (!o) return; var d = Math.hypot(o.x - me.x, o.y - me.y); if (d < bd) { bd = d; best = p; } }); return best; }
   document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.ab:not(.off),.btn,.tb,.qp')) SND.fx('click'); }, true);
   function doUse() { if (!S || S.phase !== 'play' || asking) return; var s = nearStation(); if (!s) return toast('Подойди к светящемуся месту'); send({ t: 'use', st: s.id }); }
-  function doKill() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead || asking) return; if (!S.me.knife) return send({ t: 'knife' }); var v = nearVictim(); if (!v) return toast('Рядом никого'); send({ t: 'kill', id: v.id }); }
+  function doKill() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead || asking) return; if (!S.me.knife) return toast('Нож даётся за задание: беги по жёлтой стрелке к своему месту и ответь верно', 1); var v = nearVictim(); if (!v) return toast('Рядом никого'); send({ t: 'kill', id: v.id }); }
   function doSab() { if (!S || S.phase !== 'play' || S.me.role !== 'traitor' || S.me.dead) return; send({ t: 'sab' }); }
 
   function fsBtn() {
@@ -188,11 +188,11 @@
 
   function buttons() {
     if (!S) return; var play = S.phase === 'play', tr = S.me.role === 'traitor' && play && !S.me.dead, cd = S.me.cd;
-    var st = nearStation(), learn = st && st.fix && tr && !S.me.sabOk && S.lights, canUse = play && st && (st.fix ? (!S.lights && !tr && !S.me.dead) || learn : !tr && S.lights && mineT(st));
+    var st = nearStation(), learn = st && st.fix && tr && !S.me.sabOk && S.lights, canUse = play && st && (st.fix ? (!S.lights && !tr && !S.me.dead) || learn : mineT(st) && (tr ? !S.me.knife : S.lights));
     var bu = $('#bUse'); bu.classList.toggle('off', !canUse); bu.classList.toggle('hot', !!canUse); bu.innerHTML = '<span>' + (learn ? '🔌' : st && st.fix ? '🔧' : '✋') + '</span>' + (learn ? 'Научиться' : st && st.fix ? 'Починить' : 'Использовать') + (play && !tr && cd.task > 0 ? '<em>' + Math.ceil(cd.task) + '</em>' : '');
     var bk = $('#bKill'); bk.classList.toggle('hide', !tr); bk.classList.toggle('kill', !!S.me.knife); bk.classList.toggle('knife', !S.me.knife);
     var wait = Math.max(cd.kill, S.me.knife ? 0 : cd.knife), vic = S.me.knife && nearVictim();
-    bk.classList.toggle('off', S.me.knife ? !vic && !S.me.wk : wait > 0); bk.classList.toggle('hot', !!(S.me.knife && (vic || S.me.wk)));
+    bk.classList.toggle('off', S.me.knife ? !vic && !S.me.wk : true); bk.classList.toggle('hot', !!(S.me.knife && (vic || S.me.wk)));
     bk.innerHTML = '<span>🔪</span>' + (S.me.wk ? 'Ждёт…' : S.me.knife ? 'Убить' : 'Нож') + (wait > 0 && !S.me.knife ? '<em>' + Math.ceil(wait) + '</em>' : '');
     var sp = $('#bSpec'), spp = spec && others[spec]; sp.classList.toggle('hide', !(play && S.me.dead)); sp.innerHTML = '<span>👁</span>' + (spp ? esc(spp.p.n) : 'Смотреть');
     var bs = $('#bSab'); bs.classList.toggle('hide', !tr); bs.classList.toggle('off', !S.me.sabOk || cd.sab > 0 || !S.lights); bs.innerHTML = '<span>💡</span>Свет' + (!S.me.sabOk ? '<em>🔒</em>' : cd.sab > 0 ? '<em>' + Math.ceil(cd.sab) + '</em>' : '');
@@ -222,7 +222,7 @@
     MAP.stations.forEach(function (s) {
       var mine = mineT(s), rest = 0, on;
       var learn = s.fix && play && tr && !S.me.dead && !S.me.sabOk && S.lights;
-      if (s.fix) on = play && (!S.lights || learn); else on = play && !tr && mine && S.lights;
+      if (s.fix) on = play && (!S.lights || learn); else on = play && mine && (tr ? !S.me.dead && !S.me.knife : S.lights);
       var p = .6 + .4 * Math.sin(t / 300);
       if (s.fix) { c.fillStyle = '#555'; c.fillRect(s.x - 16, s.y - 22, 32, 44); c.fillStyle = on ? 'rgba(255,60,40,' + p + ')' : '#2a8a3a'; c.fillRect(s.x - 8, s.y - 14, 16, 10); c.fillStyle = '#ddd'; c.fillRect(s.x - 10, s.y + 2, 20, 4); c.fillRect(s.x - 10, s.y + 10, 20, 4); }
       else { c.fillStyle = '#6b4526'; c.fillRect(s.x - 14, s.y - 14, 28, 28); c.fillStyle = '#e8d6a8'; c.fillRect(s.x - 9, s.y - 9, 18, 18); c.fillStyle = '#8c2f2f'; c.fillRect(s.x - 9, s.y - 9, 4, 18); }
@@ -238,23 +238,27 @@
   var CHT = {}, chatKey = '', chatOpen = false;
   function chatIn(m) {
     var now = performance.now(), fresh = false;
-    (m.chat || []).forEach(function (c) { if (!CHT[c.k + c.id]) { CHT[c.k + c.id] = now - c.a * 1000; if (c.a < 2 && chatKey) fresh = true; } });
-    var list = (m.chat || []).slice(-6), key = list.map(function (c) { return c.k + c.id; }).join();
-    if (fresh) SND.fx('chat');
-    if (key !== chatKey || now - (chatIn.t || 0) > 1000) {
-      chatKey = key || ' '; chatIn.t = now;
-      $('#chatL').innerHTML = list.map(function (c) { var age = (now - CHT[c.k + c.id]) / 1000; return '<div style="opacity:' + Math.max(.25, Math.min(1, (60 - age) / 12)).toFixed(2) + '"><b style="color:' + c.c + '">' + esc(c.n) + (c.dead ? ' 👻' : '') + ':</b> ' + esc(c.m) + '</div>'; }).join('');
-    }
+    (m.chat || []).forEach(function (c) { if (!CHT[c.k + c.id]) { CHT[c.k + c.id] = now - c.a * 1000; if (c.a < 2 && chatIn.ok) fresh = true; } });
+    if (fresh) SND.fx('chat'); chatIn.ok = 1;
   }
   function sendChat(txt) { txt = (txt || '').trim(); if (!txt) return; send({ t: 'chat', m: txt.slice(0, 90) }); }
-  function openChat(v) { chatOpen = v; $('#chatI').classList.toggle('hide', !v); if (v) setTimeout(function () { $('#chatIn').focus(); }, 30); else $('#chatIn').blur(); }
+  var tyT = 0; setInterval(function () { if (chatOpen) send({ t: 'typing', on: 1 }); }, 3000);
+  function openChat(v) { if (v !== chatOpen) send({ t: 'typing', on: v ? 1 : 0 }); chatOpen = v; $('#chatI').classList.toggle('hide', !v); if (v) setTimeout(function () { $('#chatIn').focus(); }, 30); else $('#chatIn').blur(); }
   $('#bChat').onclick = function () { openChat(!chatOpen); };
   $('#chatIn').onkeydown = function (e) { if (e.key === 'Enter') { sendChat(this.value); this.value = ''; openChat(false); } if (e.key === 'Escape') openChat(false); e.stopPropagation(); };
   $('#chatGo').onclick = function () { sendChat($('#chatIn').value); $('#chatIn').value = ''; openChat(false); };
   $('#chatQ').onclick = function (e) { var b = e.target.closest('.qp'); if (b) { sendChat(b.textContent); openChat(false); } };
   addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT' || asking || !S) return; if (e.code === 'Enter' || e.code === 'KeyT') { e.preventDefault(); openChat(true); } });
+  function typing(o, t, col) {   // облачко «печатает…»
+    var x = o.x, y = o.y - 92; c.fillStyle = '#fffaf0'; c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); if (c.roundRect) c.roundRect(x - 24, y, 48, 24, 12); else c.rect(x - 24, y, 48, 24); c.moveTo(x - 6, y + 24); c.lineTo(x, y + 32); c.lineTo(x + 6, y + 24); c.fill(); c.stroke();
+    for (var i = 0; i < 3; i++) { c.fillStyle = '#5a4630'; c.beginPath(); c.arc(x - 11 + i * 11, y + 12 - Math.max(0, Math.sin(t / 160 - i * .9)) * 4, 3.3, 0, 7); c.fill(); }
+  }
   function bubbles(t, see) {
-    if (!SET.bub || !S || !S.chat) return; var now = performance.now();
+    if (!SET.bub || !S || !S.chat) return; var now = performance.now(), talk = {};
+    S.chat.forEach(function (ch) { if ((now - CHT[ch.k + ch.id]) / 1000 < 8) talk[ch.id] = 1; });
+    var mine = S.ps.filter(function (p) { return p.id === ME; })[0];
+    if (chatOpen && !talk[ME]) typing(me, t, mine ? mine.c : '#fff');
+    S.ps.forEach(function (p) { var o = others[p.id]; if (p.id !== ME && p.ty && o && !talk[p.id] && see(o.x, o.y)) typing(o, t, p.c); });
     S.chat.forEach(function (ch) {
       var age = (now - CHT[ch.k + ch.id]) / 1000; if (!(age < 8)) return;
       var o = ch.id === ME ? me : others[ch.id]; if (!o || (ch.id !== ME && !see(o.x, o.y))) return;
@@ -304,52 +308,54 @@
     MAP.stations.forEach(function (s) { if (s.fix || !mineT(s)) return; if (Math.hypot(s.x - me.x, s.y - me.y) > bl * 20) return; var p = WORLD.path(me.x, me.y, s.x, s.y); if (p && p.length < bl) { bl = p.length; best = s; } });
     GD.near = best ? [best] : []; return best;
   }
-  function goal() {
+  function goal() {   // текст подсказки внизу
     if (!S || S.phase !== 'play' || !MAP) return null;
-    var tr = S.me.role === 'traitor', dead = S.me.dead, cd = S.me.cd, now = performance.now(), f = fuse();
+    var tr = S.me.role === 'traitor', dead = S.me.dead, cd = S.me.cd, now = performance.now();
     if (asking) GD.act = now;
     if (S.me.done !== GD.done) { GD.done = S.me.done; GD.act = now; }
+    if (cd.task > 0 && !dead) return { txt: '✗ Ошибка: жди ' + Math.ceil(cd.task) + ' с, потом этот же вопрос', col: tr ? RED : YEL };
     if (tr) {
       if (dead) return null;
       if (S.me.wk) return { txt: '🔪 Нож ждёт: ' + S.me.wk + ' отвечает на вопрос. Стой рядом — ударит, как только ответит', col: RED };
-      if (!S.me.sabOk && S.lights) return { x: f.x, y: f.y, col: VIO, arrow: 1, txt: '💡 Свет пока закрыт. Иди по фиолетовым стрелкам в Щитовую к щитку и нажми «Научиться»' };
-      if (S.me.knife) return { txt: '🔪 Нож в руке! Подойди к читателю — кнопка «Убить» загорится', col: RED };
-      if (cd.kill > 0) return { txt: '🔪 Нож остывает после убийства: ' + Math.ceil(cd.kill) + ' с', col: RED };
-      if (cd.knife > 0) return { txt: '✗ Ошибся с ножом — жди ' + Math.ceil(cd.knife) + ' с, потом тот же вопрос', col: RED };
-      return { txt: '🔪 Нож не в руке: нажми «Нож» и ответь на вопрос — тогда сможешь убить. 💡 «Свет» выключает свет', col: RED };
+      if (!S.me.sabOk && S.lights && now - GD.t0 > 12000) return { txt: '💡 Свет пока закрыт: иди по фиолетовой стрелке к щитку в Щитовой и нажми «Научиться»', col: VIO };
+      if (S.me.knife) return { txt: '🔪 Нож в руке! Подойди к читателю и жми «Убить». Один нож — одно убийство', col: RED };
+      return { txt: '🔪 Чтобы убить, нужен нож: выполни задание у жёлтого места (по жёлтой стрелке). Одно задание = один нож', col: RED };
     }
     if (!S.lights) {
       if (dead) return { txt: '🌑 Темно: задания стоят, пока живые чинят свет', col: RED };
-      return { x: f.x, y: f.y, col: RED, arrow: 1, txt: cd.fix > 0 ? '✗ Ошибка у щитка: жди ' + Math.ceil(cd.fix) + ' с и попробуй снова' : '⚠ Свет погас! Задания не работают. Беги по красным стрелкам к щитку в Щитовой и почини' };
+      return { txt: cd.fix > 0 ? '✗ Ошибка у щитка: жди ' + Math.ceil(cd.fix) + ' с и попробуй снова' : '⚠ Свет погас! Задания не работают. Беги по красной стрелке к щитку в Щитовой и почини', col: RED, keep: 1 };
     }
-    if (cd.task > 0) return { txt: '✗ Ошибка: жди ' + Math.ceil(cd.task) + ' с, потом этот же вопрос', col: YEL };
-    if (S.me.done === 0 || now - GD.act > 20000) {
-      var s = nearTask(); if (!s) return null;
-      var close = Math.hypot(s.x - me.x, s.y - me.y) < 80;
-      return { x: s.x, y: s.y, col: YEL, arrow: !close, txt: close ? '✋ Ты у задания — нажми «Использовать» и ответь на вопрос' : (S.me.done === 0 ? '📚 Беги по жёлтым стрелкам к ближайшему заданию' : '📚 Давно без заданий — беги по жёлтым стрелкам к ближайшему') };
-    }
+    var s = nearTask(), close = s && Math.hypot(s.x - me.x, s.y - me.y) < 80;
+    if (close) return { txt: '✋ Ты у задания — нажми «Использовать» и ответь на вопрос', col: YEL };
+    if (S.me.done === 0 || now - GD.act > 20000) return { txt: S.me.done === 0 ? '📚 Жёлтые стрелки показывают, где твои задания' : '📚 Давно без заданий — иди по жёлтой стрелке', col: YEL, keep: 1 };
     return null;
   }
+  function targets() {   // куда показывают стрелки: только цели, без дорожки
+    if (!SET.hint || !S || S.phase !== 'play' || !MAP) return [];
+    var tr = S.me.role === 'traitor', dead = S.me.dead, out = [], f = fuse();
+    var tasks = MAP.stations.filter(function (s) { return !s.fix && mineT(s); }).map(function (s) { return { x: s.x, y: s.y, col: YEL }; });
+    if (tr) { if (dead) return []; if (!S.me.sabOk && S.lights) out.push({ x: f.x, y: f.y, col: VIO }); if (!S.me.knife) out = out.concat(tasks); return out; }
+    if (!S.lights) return dead ? [] : [{ x: f.x, y: f.y, col: RED }];
+    return tasks;
+  }
   function guideUI() {
-    var g = SET.hint ? goal() : null, el = $('#goal'), now = performance.now(); GD.g = g && g.arrow ? g : null;
-    if (GD.g && (now - GD.pt > 400 || !GD.path)) { GD.pt = now; GD.path = WORLD.path(me.x, me.y, g.x, g.y); } else if (!GD.g) GD.path = null;
+    var g = SET.hint ? goal() : null, el = $('#goal'), now = performance.now();
     var key = g ? g.txt.replace(/\d+/g, '') : ''; if (key !== GD.key) { GD.key = key; GD.keyT = now; }
-    var show = g && (g.arrow || g.col === RED && S.lights === false || S.me.wk || now - GD.t0 < 60000 || now - GD.keyT < 8000 || /^✗|^🔪 Нож в/.test(g.txt));
+    var show = g && (g.keep || S.me.wk || now - GD.t0 < 60000 || now - GD.keyT < 8000 || /^✗|^✋|^🔪 Нож в/.test(g.txt));
     el.classList.toggle('hide', !show); if (show) { if (el.textContent !== g.txt) el.textContent = g.txt; el.style.borderColor = g.col; }
   }
-  function drawGuide(t) {
-    if (!GD.g || !GD.path || GD.path.length < 2) return;
-    var P = GD.path, L = [0]; for (var i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    var tot = L[L.length - 1], at = function (d) { d = Math.max(0, Math.min(tot, d)); var k = 1; while (k < L.length - 1 && L[k] < d) k++; var a = P[k - 1], b = P[k], u = (d - L[k - 1]) / ((L[k] - L[k - 1]) || 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
-    var off = (t / 18) % 55; c.lineJoin = 'round';
-    for (var d = 45 + off; d < Math.min(tot - 30, 900); d += 55) {
-      var p = at(d), a = at(d - 22), b = at(d + 22), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), al = Math.max(0, 1 - d / 900);
-      c.save(); c.translate(p[0], p[1]); c.rotate(ang); c.globalAlpha = .35 + .65 * al;
-      c.beginPath(); c.moveTo(-9, -12); c.lineTo(5, 0); c.lineTo(-9, 12); c.lineWidth = 10; c.strokeStyle = 'rgba(0,0,0,.55)'; c.stroke(); c.lineWidth = 6; c.strokeStyle = GD.g.col; c.stroke(); c.restore();
-    }
-    var g = GD.g, pu = 1 + .15 * Math.sin(t / 200); c.globalAlpha = 1; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.arc(g.x, g.y, 38 * pu, 0, 7); c.stroke(); c.lineWidth = 3; c.strokeStyle = g.col; c.stroke();
-    // стрелка у самого героя — куда идти
-    var n = at(Math.min(tot, 130)), ang2 = Math.atan2(n[1] - me.y, n[0] - me.x); c.save(); c.translate(me.x + Math.cos(ang2) * 46, me.y - 18 + Math.sin(ang2) * 46); c.rotate(ang2); c.beginPath(); c.moveTo(14, 0); c.lineTo(-8, -11); c.lineTo(-3, 0); c.lineTo(-8, 11); c.closePath(); c.fillStyle = g.col; c.strokeStyle = '#000'; c.lineWidth = 2; c.fill(); c.stroke(); c.restore();
+  function arrow(x, y, ang, col, sz) {
+    c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(sz, 0); c.lineTo(-sz * .7, -sz * .75); c.lineTo(-sz * .35, 0); c.lineTo(-sz * .7, sz * .75); c.closePath();
+    c.fillStyle = col; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 2.5; c.fill(); c.stroke(); c.restore();
+  }
+  function drawGuide(t, cx, cy, Z) {   // в экранных координатах
+    var L = targets(); if (!L.length) return; var bob = Math.sin(t / 220) * 5, mT = 74, m = 34, cxs = W / 2, cys = H / 2;
+    L.forEach(function (g) {
+      var sx = (g.x - cx) * Z, sy = (g.y - cy) * Z;
+      if (sx > m && sx < W - m && sy > mT && sy < H - m) { arrow(sx, sy - 44 * Z + bob, Math.PI / 2, g.col, 13); return; }   // видно — стрелка над местом
+      var hx = (me.x - cx) * Z, hy = (me.y - 20 - cy) * Z, an = Math.atan2(sy - hy, sx - hx), R = Math.min(105, H * .28) + Math.sin(t / 200) * 4;   // не видно — стрелка-компас вокруг героя
+      arrow(hx + Math.cos(an) * R, hy + Math.sin(an) * R, an, g.col, 15);
+    });
   }
 
   var fog = document.createElement('canvas'), fc = fog.getContext('2d');
@@ -380,7 +386,7 @@
         g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); fc.globalCompositeOperation = 'destination-out'; fc.fillStyle = g; fc.beginPath(); fc.arc(px, py, rr, 0, 7); fc.fill();
         c.drawImage(fog, 0, 0);
       }
-      c.setTransform(DPR * Z, 0, 0, DPR * Z, -cx * Z * DPR, -cy * Z * DPR); drawGuide(t);
+      c.setTransform(DPR, 0, 0, DPR, 0, 0); drawGuide(t, cx, cy, Z);
     }
     if (S && S.phase === 'play') {
       if (me.mv && t - stepT > 330) { stepT = t; SND.fx('step'); }
@@ -398,9 +404,8 @@
     mc.imageSmoothingEnabled = true; mc.drawImage(WORLD.cv, ox, oy, MAP.w * k, MAP.h * k);
     if (mmBig) { mc.textAlign = 'center'; mc.font = 'bold ' + Math.round(9 * DPR) + 'px system-ui'; MAP.rooms.forEach(function (r) { var p = P(r.x + r.w / 2, r.y + r.h / 2); mc.fillStyle = 'rgba(0,0,0,.6)'; mc.fillText(r.n, p[0] + 1, p[1] + 1); mc.fillStyle = '#fff3d6'; mc.fillText(r.n, p[0], p[1]); }); }
     var play = S.phase === 'play', tr = S.me.role === 'traitor', bl = .5 + .5 * Math.sin(t / 250);
-    MAP.stations.forEach(function (s) { var p = P(s.x, s.y), on = s.fix ? play && !S.lights : play && !tr && S.lights && mineT(s); if (!on && !(s.fix && play)) return; else mc.fillStyle = s.fix ? (S.lights ? 'rgba(120,120,120,.7)' : 'rgba(255,60,40,' + (.5 + bl / 2) + ')') : '#ffd24a'; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 6 : 3.2) * DPR, 0, 7); mc.fill(); });
+    MAP.stations.forEach(function (s) { var p = P(s.x, s.y), on = s.fix ? play && !S.lights : play && mineT(s) && (tr ? !S.me.dead && !S.me.knife : S.lights); if (!on && !(s.fix && play)) return; else mc.fillStyle = s.fix ? (S.lights ? 'rgba(120,120,120,.7)' : 'rgba(255,60,40,' + (.5 + bl / 2) + ')') : '#ffd24a'; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 6 : 3.2) * DPR, 0, 7); mc.fill(); });
     if (S.me.dead || S.phase === 'lobby') Object.keys(others).forEach(function (id) { var o = others[id]; if (!o.p || (o.p.dead && !S.me.dead)) return; var p = P(o.x, o.y); mc.fillStyle = o.p.c; mc.globalAlpha = o.p.dead ? .45 : 1; mc.beginPath(); mc.arc(p[0], p[1], (mmBig ? 5 : 2.6) * DPR, 0, 7); mc.fill(); mc.globalAlpha = 1; });
-    if (GD.path && GD.g) { mc.strokeStyle = GD.g.col; mc.lineWidth = (mmBig ? 3 : 2) * DPR; mc.setLineDash([4 * DPR, 3 * DPR]); mc.beginPath(); GD.path.forEach(function (a, i) { var p = P(a[0], a[1]); if (i) mc.lineTo(p[0], p[1]); else mc.moveTo(p[0], p[1]); }); mc.stroke(); mc.setLineDash([]); var tp = P(GD.g.x, GD.g.y); mc.beginPath(); mc.arc(tp[0], tp[1], (mmBig ? 10 : 6) * DPR * (1 + .3 * bl), 0, 7); mc.stroke(); }
     var m0 = S.ps.filter(function (p) { return p.id === ME; })[0], q = P(me.x, me.y); mc.fillStyle = m0 ? m0.c : '#fff'; mc.strokeStyle = '#fff'; mc.lineWidth = 1.5 * DPR; mc.beginPath(); mc.arc(q[0], q[1], (mmBig ? 7 : 4) * DPR, 0, 7); mc.fill(); mc.stroke();
   }
   requestAnimationFrame(frame);

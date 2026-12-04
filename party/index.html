@@ -65,6 +65,10 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
 .ab.spec{background:rgba(60,90,140,.85);width:74px;height:74px;font-size:11px}
 #showL.wait{background:rgba(0,0,0,.6);border-color:#8a5a2b;cursor:default;font-weight:600}
 .share{font-size:13px;background:#1d130b;border-radius:10px;padding:7px 10px;margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.share code{flex:1;min-width:200px;word-break:break-all;color:#ffcf7a}.share button{font-size:12px;padding:5px 10px}
+#kn{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:8;text-shadow:0 2px 6px #000}
+#kn b{display:block;font-size:84px}#kn span{display:block;font-size:30px;font-weight:900;color:#ff5a4a}#kn i{font-style:normal;font-size:15px}
+#kn.go b{animation:kb 1s ease-out}#kn.go{animation:kf 2.2s ease-in forwards}
+@keyframes kb{0%{transform:scale(.2) rotate(-300deg);opacity:0}60%{transform:scale(1.4) rotate(20deg);opacity:1}100%{transform:scale(1) rotate(0)}}@keyframes kf{0%,75%{opacity:1}100%{opacity:0}}
 #topr{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));display:flex;gap:6px;z-index:6}
 .tb{pointer-events:auto;background:rgba(0,0,0,.55);border:1px solid #8a5a2b;border-radius:9px;padding:3px 9px;font-size:18px;line-height:1.2;color:#fff}.tb.on{background:#8a5a2b}
 #chat{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 38px);width:min(300px,38vw);z-index:6;pointer-events:none}
@@ -137,13 +141,14 @@ input[type=text]{font:inherit;background:#1d130b;color:#fff;border:2px solid #8a
   </div>
 </div>
 <div id="topr"><button id="fs" class="tb hide">⛶</button><button id="bChat" class="tb" title="Чат">💬</button><button id="bSet" class="tb" title="Настройки">⚙</button></div>
-<div id="chat"><div id="chatL"></div><div id="chatI" class="hide"><div class="row"><input id="chatIn" maxlength="90" placeholder="Сообщение…" autocomplete="off"><button class="btn p" id="chatGo">➤</button></div>
+<div id="chat"><div id="chatI" class="hide"><div class="row"><input id="chatIn" maxlength="90" placeholder="Сообщение…" autocomplete="off"><button class="btn p" id="chatGo">➤</button></div>
 <div id="chatQ"><button class="qp">Где все?</button><button class="qp">Иду!</button><button class="qp">Свет погас!</button><button class="qp">Помогите!</button><button class="qp">Он подозрительный</button><button class="qp">Я тут</button></div></div></div>
 <div id="setp" class="panel hide"></div>
 
 <div id="ask" class="panel hide"></div>
+<div id="kn" class="hide"><b>🔪</b><span>Нож получен!</span><i>Можно убить одного читателя</i></div>
 <div id="big" class="hide"></div>
 <div id="rot"><b>📱</b>Поверни телефон горизонтально — так шире видно карту</div>
 
-<script src="sound.js?v=7"></script><script src="world.js?v=7"></script><script src="game.js?v=7"></script>
+<script src="sound.js?v=9"></script><script src="world.js?v=9"></script><script src="game.js?v=9"></script>
 </body></html>

@@ -53,7 +53,7 @@ class P:
         self.wk = None      # нож ждёт: id читателя, который сейчас отвечает на вопрос
         self.msgs = []      # личные сообщения (покажутся всплывашкой)
         self.tasks = []     # личные задания: id станций, которые сейчас светятся у игрока
-        self.chatT = 0
+        self.chatT = 0; self.typ = 0
         self.x, self.y = MAP['spawn'][0] + random.randint(-60, 60), MAP['spawn'][1] + random.randint(-40, 40)
 
 G = {
@@ -95,7 +95,7 @@ def start_game():
     for p in random.sample(ps, k): p.role = 'traitor'
     G.update(phase='play', bodies=[], progress=0, lights=True, win=None, log=[], t0=now(), sab=0)
     for p in ps:
-        if p.role != 'traitor': p.tasks = random.sample(TASK_IDS, min(G['set'].get('myTasks', 5), len(TASK_IDS)))
+        p.tasks = random.sample(TASK_IDS, min(G['set'].get('myTasks', 5), len(TASK_IDS)))
     note('Игра началась. Читатели — делайте задания, предатель — среди вас.')
     return None
 
@@ -115,6 +115,8 @@ def give_question(p, kind):
     p.ask = kind
     q = p.pend[kind]
     return {'kind': kind, 'id': q['id'], 'q': q['q'], 'tr': q['tr'], 'opts': q['opts']}
+
+CHAT_R = 420   # слышно в этом радиусе
 
 def near(p, x, y, r): return math.hypot(p.x - x, p.y - y) <= r
 
@@ -140,11 +142,16 @@ def act(p, m):
         G['phase'] = 'lobby'; G['win'] = None
         for q in G['players'].values(): q.reset()
         return None
+    if t == 'typing':
+        p.typ = T if m.get('on') else 0
+        return None
     if t == 'chat':
         txt = ' '.join(str(m.get('m', '')).split())[:90]
         if not txt or T - p.chatT < 1.2: return None
         p.chatT = T
-        G['chat'].append({'id': p.id, 'n': p.name, 'c': p.color, 'm': txt, 't': T, 'dead': p.dead and G['phase'] == 'play'})
+        play = G['phase'] == 'play'; p.typ = 0
+        to = [q.id for q in G['players'].values() if not play or q.id == p.id or (near(q, p.x, p.y, CHAT_R) and (q.dead or not p.dead))]
+        G['chat'].append({'id': p.id, 'n': p.name, 'c': p.color, 'm': txt, 't': T, 'dead': p.dead and play, 'to': to})
         del G['chat'][:-30]
         return None
     if G['phase'] != 'play': return None
@@ -162,8 +169,8 @@ def act(p, m):
             if p.dead: return {'t': 'toast', 'm': 'Призрак не может чинить'}
             if p.cd.get('fix', 0) > T: return {'t': 'toast', 'm': 'Подожди %d с' % math.ceil(p.cd['fix'] - T)}
             return {'t': 'ask', **give_question(p, 'fix')}
-        if p.role == 'traitor': return {'t': 'toast', 'm': 'Это задание читателей. Тебе нужен нож.'}
-        if not G['lights']: return {'t': 'toast', 'm': 'Темно — задания не работают. Сначала почините свет у красного щитка!'}
+        if p.role == 'traitor' and p.knife: return {'t': 'toast', 'm': 'Нож уже в руке — найди читателя. Одно задание = один нож'}
+        if not G['lights'] and p.role != 'traitor': return {'t': 'toast', 'm': 'Темно — задания не работают. Сначала почините свет у красного щитка!'}
         if p.cd.get('task', 0) > T: return {'t': 'toast', 'm': 'Ошибка: подожди %d с' % math.ceil(p.cd['task'] - T)}
         if st['id'] not in p.tasks: return {'t': 'toast', 'm': 'Это не твоё задание. Твои светятся жёлтым (и на мини-карте)'}
         q = give_question(p, 'task'); p.st = st['id']
@@ -171,6 +178,7 @@ def act(p, m):
     if t == 'knife':
         if p.role != 'traitor' or p.dead: return None
         if p.knife: return {'t': 'toast', 'm': 'Нож уже у тебя'}
+        return {'t': 'toast', 'm': 'Нож даётся за задание: беги к своему жёлтому месту и ответь верно', 'long': 1}
         if p.cd.get('kill', 0) > T: return {'t': 'toast', 'm': 'Нож остывает: %d с' % math.ceil(p.cd['kill'] - T)}
         if p.cd.get('knife', 0) > T: return {'t': 'toast', 'm': 'Ошибка: подожди %d с' % math.ceil(p.cd['knife'] - T)}
         return {'t': 'ask', **give_question(p, 'knife')}
@@ -184,7 +192,13 @@ def act(p, m):
             p.cd[kind] = T + S['wrongCd']; res['wait'] = S['wrongCd']; del res['right']
             return res
         del p.pend[kind]
-        if kind == 'task':
+        if kind == 'task' and p.role == 'traitor':
+            p.knife = True; res['knife'] = 1
+            d = getattr(p, 'st', None)
+            if d in p.tasks:
+                p.tasks.remove(d); n = new_task(p, d)
+                if n: p.tasks.append(n)
+        elif kind == 'task':
             G['progress'] += 1; p.done += 1
             d = getattr(p, 'st', None)
             if d in p.tasks:
@@ -217,7 +231,7 @@ def act(p, m):
     return None
 
 def do_kill(p, v):
-    v.dead = True; v.ask = None; p.knife = False; p.wk = None; p.cd['kill'] = now() + G['set']['killCd']
+    v.dead = True; v.ask = None; p.knife = False; p.wk = None
     G['bodies'].append({'x': v.x, 'y': v.y, 'c': v.color, 'n': v.name})
     check_win(True)
 
@@ -240,7 +254,7 @@ def view_for(p):
     for q in G['players'].values():
         # живые не видят призраков
         if q.dead and not p.dead and q.id != p.id and G['phase'] == 'play': continue
-        ps.append({'id': q.id, 'n': q.name, 'c': q.color, 'x': round(q.x), 'y': round(q.y), 'd': q.dir, 'mv': q.mv, 'dead': q.dead, 'on': q.ws is not None,
+        ps.append({'id': q.id, 'n': q.name, 'c': q.color, 'x': round(q.x), 'y': round(q.y), 'd': q.dir, 'mv': q.mv, 'ty': 1 if T - q.typ < 6 else 0, 'dead': q.dead, 'on': q.ws is not None,
                    'tr': (q.role == 'traitor') if (G['phase'] == 'end' or (p.role == 'traitor' and G['phase'] == 'play')) else None,
                    'done': q.done if G['phase'] == 'end' else None})
     cd = lambda k: max(0, round(p.cd.get(k, 0) - T, 1))
@@ -253,7 +267,7 @@ def view_for(p):
     if G['phase'] == 'lobby': st['set'] = G['set']; st['pool'] = len(pool())
     # чат за последние 60 с; сообщения призраков видят только призраки
     st['chat'] = [{'id': c['id'], 'n': c['n'], 'c': c['c'], 'm': c['m'], 'a': round(T - c['t'], 1), 'k': round(c['t'], 2), 'dead': c['dead']}
-                  for c in G['chat'] if T - c['t'] < 60 and (not c['dead'] or p.dead or G['phase'] != 'play')][-12:]
+                  for c in G['chat'] if T - c['t'] < 20 and p.id in c['to']][-8:]
     if p.msgs: st['msg'] = p.msgs[:]; p.msgs.clear()
     return st
 

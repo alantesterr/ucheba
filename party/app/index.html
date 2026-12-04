@@ -35,14 +35,15 @@ button{font:inherit;font-weight:800;color:#fff;cursor:pointer;border-radius:12px
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var standalone = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  $('#tip').innerHTML = standalone ? '<b>Готово:</b> игра откроется на весь экран. Держи телефон горизонтально.' :
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), inApp = /PredatelApp/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
+  var APK = 'https://github.com/alantesterr/ucheba/releases/download/apk/predatel.apk';
+  $('#tip').innerHTML = inApp ? '<b>Готово:</b> это приложение — игра откроется на весь экран.' : android ? '<b>Лучше всего — приложение:</b> <a href="' + APK + '" style="color:#ffcf7a">скачать predatel.apk</a>, открыть файл и разрешить установку. Или в Chrome: ⋮ → «Установить приложение».' : standalone ? '<b>Готово:</b> игра откроется на весь экран. Держи телефон горизонтально.' :
     ios ? '<b>Чтобы было на весь экран:</b> нажми «Поделиться» ⬆ внизу Safari → «На экран Домой». Потом открывай игру с этой иконки.' :
     '<b>Чтобы было на весь экран:</b> в Chrome нажми ⋮ → «Установить приложение» (или «Добавить на гл. экран»). Появится иконка — открывай игру с неё.';
   function norm(s) { s = (s || '').trim(); var m = s.match(/https?:\/\/[^\s]+/); if (m) s = m[0]; else if (s && !/^https?:/.test(s)) s = 'https://' + s; return s.replace(/\/+$/, ''); }
   function play(u) {
     u = norm(u); if (!/^https?:\/\/[\w.-]+(:\d+)?$/.test(u)) { alert('Это не похоже на ссылку игры. Нужна ссылка вида https://что-то.trycloudflare.com'); return; }
-    localStorage.setItem('pt-url', u); $('#home').style.display = 'none'; var f = $('#f'); f.src = u + '/'; f.style.display = 'block'; $('#back').style.display = 'block';
+    localStorage.setItem('pt-url', u); if (inApp) { location.href = u + '/'; return; } $('#home').style.display = 'none'; var f = $('#f'); f.src = u + '/'; f.style.display = 'block'; $('#back').style.display = 'block';
     var de = document.documentElement; if (!standalone && de.requestFullscreen) de.requestFullscreen().then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {});
   }
   $('#u').value = new URLSearchParams(location.search).get('u') || localStorage.getItem('pt-url') || '';

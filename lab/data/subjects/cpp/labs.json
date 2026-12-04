@@ -2577,6 +2577,125 @@
   ]
  },
  {
+  "topic": 8,
+  "id": "c8-tri",
+  "short": "Triangle (файлы 1–2)",
+  "title": "Классы шаг за шагом: Triangle — объект, private, setter/getter, конструкторы, SideLen и TrAria",
+  "description": "**Что просят файлы 1 и 2**\n**Файл 1:** описать класс Triangle (координаты вершин и длины сторон), создать объект, добавить метод info(); закрыть поля словом private и работать с ними через setter SetCoord() и getter GetCoord(); дописать ввод и вывод всех шести координат.\n**Файл 2:** добавить конструктор (срабатывает сам при создании объекта), создать три объекта; вызвать SetCoord() из конструктора; перегрузить конструктор — версия с шестью параметрами; написать SideLen (длина стороны) и TrAria (площадь по Герону через SideLen).\nВсе программы — консольные, в стиле Borland C++Builder: `#include <iostream.h>`, `<conio.h>` и `getch()` в конце.",
+  "tasks": [
+   {
+    "id": "c8-tri1",
+    "name": "Шаг 1. Класс, объект, метод",
+    "title": "",
+    "text": "Описать класс Triangle: координаты трёх вершин (x1, y1, x2, y2, x3, y3) и длины сторон (length1, length2, length3). Создать объект tr1, записать x1 = 10, y1 = 15 и вывести их. Добавить метод info(), который печатает «You are working with class Triangle», и вызвать его.",
+    "steps": "1. `class Triangle { ... };` — это **чертёж**: свой тип, который хранит сразу 9 чисел. Пока треугольника нет.\n2. `public:` — поля видно всем, их можно трогать из main().\n3. `Triangle tr1;` — **объект**: построили треугольник по чертежу (как `int a;`, только коробка с 9 ячейками).\n4. Точка читается как «у»: `tr1.x1` — «x1 у треугольника tr1».\n5. **Метод** — функция внутри класса, то, что объект умеет. `void` — ничего не возвращает. Вызов: `tr1.info();`.\n6. После `}` класса обязательно `;`. Класс пишут до main().",
+    "note": "",
+    "start": "",
+    "ref": "#include <iostream.h>\n#include <conio.h>\n\nclass Triangle\n{\npublic:\n  int x1, y1, x2, y2, x3, y3;\n  float length1, length2, length3;\n  void info()\n  {\n    cout << \"You are working with class Triangle\" << endl;\n  }\n};\n\nint main()\n{\n  Triangle tr1;\n  tr1.x1 = 10;\n  tr1.y1 = 15;\n  cout << tr1.x1 << \" \" << tr1.y1 << endl;\n  tr1.info();\n  getch();\n  return 0;\n}",
+    "cmp": "exact",
+    "vcl": null,
+    "unit": null,
+    "kind": "console",
+    "tests": [
+     {
+      "label": "Без ввода",
+      "input": "",
+      "output": "10 15\nYou are working with class Triangle",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "c8-tri2",
+    "name": "Шаг 2. private, setter и getter",
+    "title": "",
+    "text": "Сделать поля класса Triangle закрытыми (private). Обращение tr1.x1 из main() теперь даёт ошибку — так и задумано. Написать открытый метод SetCoord() (setter), который вводит с клавиатуры все 6 координат, и метод GetCoord() (getter), который выводит их на экран. В main() вызвать оба.",
+    "steps": "1. `private:` — как сейф: открыть могут **только методы этого же класса**. main() — чужой, у него ключа нет, поэтому `tr1.x1 = 10;` не скомпилируется.\n2. `public:` — кнопки на дверце сейфа, их может нажать кто угодно.\n3. **Setter** `SetCoord()` записывает числа в закрытые поля через `cin`. **Getter** `GetCoord()` показывает их через `cout`.\n4. Внутри метода пишем просто `x1`, без `tr1.` — это «мой x1», то есть x1 у того объекта, у которого вызвали метод.\n5. Это и есть **инкапсуляция**: данные спрятаны, работа с ними — только через методы.",
+    "note": "",
+    "start": "",
+    "ref": "#include <iostream.h>\n#include <conio.h>\n\nclass Triangle\n{\nprivate:\n  int x1, y1, x2, y2, x3, y3;\n  float length1, length2, length3;\npublic:\n  void info()\n  {\n    cout << \"You are working with class Triangle\" << endl;\n  }\n  void SetCoord()\n  {\n    cout << \"Coordinates of triangle vertices:\" << endl;\n    cout << \"x1 = \"; cin >> x1;\n    cout << \"y1 = \"; cin >> y1;\n    cout << \"x2 = \"; cin >> x2;\n    cout << \"y2 = \"; cin >> y2;\n    cout << \"x3 = \"; cin >> x3;\n    cout << \"y3 = \"; cin >> y3;\n  }\n  void GetCoord()\n  {\n    cout << \"Coordinates of a triangle:\" << endl;\n    cout << \"x1 = \" << x1 << \" y1 = \" << y1 << endl;\n    cout << \"x2 = \" << x2 << \" y2 = \" << y2 << endl;\n    cout << \"x3 = \" << x3 << \" y3 = \" << y3 << endl;\n  }\n};\n\nint main()\n{\n  Triangle tr1;\n  tr1.info();\n  tr1.SetCoord();\n  tr1.GetCoord();\n  getch();\n  return 0;\n}",
+    "cmp": "exact",
+    "vcl": null,
+    "unit": null,
+    "kind": "console",
+    "tests": [
+     {
+      "label": "Ввод 6 чисел",
+      "input": "10\n15\n20\n25\n30\n5",
+      "output": "You are working with class Triangle\nCoordinates of triangle vertices:\nx1 = 10\ny1 = 15\nx2 = 20\ny2 = 25\nx3 = 30\ny3 = 5\nCoordinates of a triangle:\nx1 = 10 y1 = 15\nx2 = 20 y2 = 25\nx3 = 30 y3 = 5",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "c8-tri3",
+    "name": "Шаг 3. Конструктор",
+    "title": "",
+    "text": "Добавить в класс Triangle конструктор без параметров, который печатает «object is created». Создать три объекта tr1, tr2, tr3 и убедиться, что конструктор сработал три раза сам, без вызова.",
+    "steps": "1. **Конструктор** — метод с тем же именем, что и класс: `Triangle()`.\n2. Перед именем ничего не пишут, даже `void`. Это главный признак конструктора.\n3. Его не вызывают руками: он срабатывает **сам**, когда объект рождается (`Triangle tr1;`).\n4. Три объекта — три раза «object is created».\n5. Если в конструктор добавить `SetCoord();`, каждый треугольник сразу при рождении попросит 6 чисел (на три объекта — 18).",
+    "note": "",
+    "start": "",
+    "ref": "#include <iostream.h>\n#include <conio.h>\n\nclass Triangle\n{\nprivate:\n  int x1, y1, x2, y2, x3, y3;\n  float length1, length2, length3;\npublic:\n  Triangle()\n  {\n    cout << \"object is created\" << endl;\n  }\n  void info()\n  {\n    cout << \"You are working with class Triangle\" << endl;\n  }\n};\n\nint main()\n{\n  Triangle tr1, tr2, tr3;\n  getch();\n  return 0;\n}",
+    "cmp": "exact",
+    "vcl": null,
+    "unit": null,
+    "kind": "console",
+    "tests": [
+     {
+      "label": "Без ввода",
+      "input": "",
+      "output": "object is created\nobject is created\nobject is created",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "c8-tri4",
+    "name": "Шаг 4. Перегрузка конструктора",
+    "title": "",
+    "text": "Добавить второй конструктор Triangle с шестью параметрами (координаты вершин). Он записывает их в поля и печатает сообщение о создании объекта с параметрами. Создать объект tr1 без параметров (он вводит координаты через SetCoord) и объект tr4(1, 2, 3, 4, 5, 6), затем вывести координаты tr4.",
+    "steps": "1. **Перегрузка** — два конструктора с одним именем, но разными скобками. Компилятор сам выбирает нужный по тому, что ты написал.\n2. `Triangle tr1;` → сработает `Triangle()` (без параметров).\n3. `Triangle tr4(1, 2, 3, 4, 5, 6);` → сработает конструктор с шестью `int`.\n4. Числа идут по порядку: 1→cx1, 2→cy1, 3→cx2… Потом `x1 = cx1;` перекладывает их в поля объекта.\n5. `cx1` живёт только пока работает конструктор, а `x1` хранится в объекте всегда.",
+    "note": "",
+    "start": "",
+    "ref": "#include <iostream.h>\n#include <conio.h>\n\nclass Triangle\n{\nprivate:\n  int x1, y1, x2, y2, x3, y3;\n  float length1, length2, length3;\npublic:\n  Triangle()\n  {\n    cout << \"object is created\" << endl;\n    SetCoord();\n  }\n  Triangle(int cx1, int cy1, int cx2, int cy2, int cx3, int cy3)\n  {\n    x1 = cx1; y1 = cy1;\n    x2 = cx2; y2 = cy2;\n    x3 = cx3; y3 = cy3;\n    cout << \"object with parameters x1=\" << x1 << \" y1=\" << y1 << \" of class Triangle is created\" << endl;\n  }\n  void SetCoord()\n  {\n    cout << \"Coordinates of triangle vertices:\" << endl;\n    cout << \"x1 = \"; cin >> x1;\n    cout << \"y1 = \"; cin >> y1;\n    cout << \"x2 = \"; cin >> x2;\n    cout << \"y2 = \"; cin >> y2;\n    cout << \"x3 = \"; cin >> x3;\n    cout << \"y3 = \"; cin >> y3;\n  }\n  void GetCoord()\n  {\n    cout << \"Coordinates of a triangle:\" << endl;\n    cout << \"x1 = \" << x1 << \" y1 = \" << y1 << endl;\n    cout << \"x2 = \" << x2 << \" y2 = \" << y2 << endl;\n    cout << \"x3 = \" << x3 << \" y3 = \" << y3 << endl;\n  }\n};\n\nint main()\n{\n  Triangle tr1;\n  Triangle tr4(1, 2, 3, 4, 5, 6);\n  tr4.GetCoord();\n  getch();\n  return 0;\n}",
+    "cmp": "exact",
+    "vcl": null,
+    "unit": null,
+    "kind": "console",
+    "tests": [
+     {
+      "label": "Ввод для tr1",
+      "input": "0\n0\n3\n0\n0\n4",
+      "output": "object is created\nCoordinates of triangle vertices:\nx1 = 0\ny1 = 0\nx2 = 3\ny2 = 0\nx3 = 0\ny3 = 4\nobject with parameters x1=1 y1=2 of class Triangle is created\nCoordinates of a triangle:\nx1 = 1 y1 = 2\nx2 = 3 y2 = 4\nx3 = 5 y3 = 6",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "c8-tri5",
+    "name": "Шаг 5. SideLen и TrAria",
+    "title": "",
+    "text": "Добавить в класс Triangle метод SideLen(cx1, cy1, cx2, cy2), который возвращает длину стороны по координатам двух вершин, и метод TrAria(…6 координат…), который считает площадь по формуле Герона, используя SideLen. Проверить на треугольнике (0,0), (3,0), (0,4): стороны 3, 4, 5, площадь 6.",
+    "steps": "1. Длина стороны по Пифагору: √((x2−x1)² + (y2−y1)²). `sqrt` из `<math.h>`.\n2. `float SideLen(...)` — метод **возвращает** число; `return` отдаёт ответ тому, кто спросил.\n3. Площадь по Герону: стороны a, b, c (через SideLen!), p = (a + b + c) / 2, S = √(p·(p−a)·(p−b)·(p−c)).\n4. Один метод класса может вызывать другой просто по имени: `SideLen(...)`.\n5. Проверка: (0,0)–(3,4) = 5; треугольник 3-4-5 → p = 6, S = √36 = 6.",
+    "note": "",
+    "start": "",
+    "ref": "#include <iostream.h>\n#include <conio.h>\n#include <math.h>\n\nclass Triangle\n{\nprivate:\n  int x1, y1, x2, y2, x3, y3;\n  float length1, length2, length3;\npublic:\n  Triangle(int cx1, int cy1, int cx2, int cy2, int cx3, int cy3)\n  {\n    x1 = cx1; y1 = cy1;\n    x2 = cx2; y2 = cy2;\n    x3 = cx3; y3 = cy3;\n    cout << \"object with parameters x1=\" << x1 << \" y1=\" << y1 << \" of class Triangle is created\" << endl;\n  }\n  float SideLen(int cx1, int cy1, int cx2, int cy2)\n  {\n    return sqrt((float)((cx2 - cx1) * (cx2 - cx1) + (cy2 - cy1) * (cy2 - cy1)));\n  }\n  float TrAria(int cx1, int cy1, int cx2, int cy2, int cx3, int cy3)\n  {\n    float a = SideLen(cx1, cy1, cx2, cy2);\n    float b = SideLen(cx2, cy2, cx3, cy3);\n    float c = SideLen(cx3, cy3, cx1, cy1);\n    float p = (a + b + c) / 2;\n    return sqrt(p * (p - a) * (p - b) * (p - c));\n  }\n};\n\nint main()\n{\n  Triangle tr4(0, 0, 3, 0, 0, 4);\n  cout << \"Side = \" << tr4.SideLen(0, 0, 3, 4) << endl;\n  cout << \"Area = \" << tr4.TrAria(0, 0, 3, 0, 0, 4) << endl;\n  getch();\n  return 0;\n}",
+    "cmp": "exact",
+    "vcl": null,
+    "unit": null,
+    "kind": "console",
+    "tests": [
+     {
+      "label": "Без ввода",
+      "input": "",
+      "output": "object with parameters x1=0 y1=0 of class Triangle is created\nSide = 5\nArea = 6",
+      "ok": true
+     }
+    ]
+   }
+  ]
+ },
+ {
   "topic": 9,
   "id": "c9-lab",
   "short": "ООП-лаба 1-2",

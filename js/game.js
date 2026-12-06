@@ -120,7 +120,7 @@
     var b = $('.bub'), key = html + '|' + (keys || '');
     if (b && !b.hidden && b._k === key) return; /* та же фраза уже на экране — не печатаем заново */
     var was = b && !b.hidden && b._full ? b._full.slice(0, talk ? talk.i : b._full.length) : '', pop = !b || b.hidden; stop(); $$('.bubg').forEach(function (z) { z.remove(); }); if (!b) { b = DD.createElement('div'); b.className = 'bub'; b.setAttribute('role', 'status'); ui.appendChild(b); } b._k = key;
-    b.hidden = false; b.classList.toggle('talk', !(sc && sc.klass)); b.style.setProperty('--tc', 'rgb(' + (LC[tutS()] || '58,36,18') + ')'); b.innerHTML = '<div class="bt">' + html + '</div><div class="bk">' + (keys || '') + '</div>'; b.classList.toggle('long', b.textContent.length > 330);
+    b.hidden = false; b.classList.toggle('talk', !(sc && sc.klass)); b.style.setProperty('--tc', 'rgb(' + (LC[tutS()] || '58,36,18') + ')'); b.innerHTML = '<div class="bt">' + html + lupaNote() + '</div><div class="bk">' + (keys || '') + '</div>'; b.classList.toggle('long', b.textContent.length > 330);
     /* весь текст сразу занимает своё место (невидимый), печать только «проявляет» буквы — пузырь не прыгает и не меняет размер */
     var nodes = [], tw = DD.createTreeWalker($('.bt', b), 4), n; while ((n = tw.nextNode())) if (n.nodeValue) nodes.push(n);
     nodes = nodes.map(function (x) { var v = DD.createElement('span'), h = DD.createElement('span'), s = x.nodeValue; h.className = 'tz'; h.textContent = s; x.parentNode.insertBefore(v, x); x.parentNode.insertBefore(h, x); x.parentNode.removeChild(x); return [v, h, s]; });
@@ -800,14 +800,17 @@
     hush(); if (done) review(q, x, 1); else { if (st.notes[q.id]) say('Твоя заметка: ' + esc(st.notes[q.id])); else if (!live() && prevMate()) say('Похоже на прошлый вопрос. Найди, чем отличается.'); else if (x.re) say('Мы это уже видели.'); } fit();
   }
   function fly(ok) { var t = performance.now(), n = ls.S.it.filter(function (x) { return x.g === (ok ? 2 : 0); }).length - 1, r = Math.min(3, Math.floor(Math.max(0, n) / 9)); ls.fly.push({ t: t, ok: ok, x0: W / 2, y0: 110, x1: ok ? 6 + n % 5 * 6 : W - 30 + n % 5 * 5, y1: 84 + r * 36, col: ok && ls.S.it[ls.S.i] && ls.S.it[ls.S.i].gold ? '#ffd34d' : ok ? ['#5DCAA5', '#FAC775', '#85B7EB', '#ED93B1'][n % 4 < 0 ? 0 : n % 4] : '#C84040' }); }
+  /* что подсмотрел через лупу — дописывается строкой к каждой реплике разбора этого вопроса, кнопки «дальше / почему так» остаются */
+  var lwNote = null;
+  function lupaNote() { if (!lwNote || !ls || !ls.S || ls.S !== lwNote.S || ls.S.i !== lwNote.i) return ''; return '<div class="lwn">' + lwNote.h + '</div>'; }
   function answer(k) {
     var S = ls.S, x = S.it[S.i], q = Q(); if (live()) { x.a = k; C.save(); snd.pick(); S.i++; return ask(); } if (x.a != null || ls.state !== 'q') return;
     x.a = k; x.prev = st.c[q.id] ? JSON.stringify(st.c[q.id]) : ''; if (k) { var p = st.pairs[q.id] || { n: 0 }; p.n++; p.w = q.v[k][0]; st.pairs[q.id] = p; }
-    var was = st.c[q.id] && st.c[q.id].err; LES.rate(S, x, ls.s, k); if (!k) { ls.combo++; ls.best = Math.max(ls.best, ls.combo); snd.ok(ls.combo); spark(hero.x, FOOT - 40, 6 + Math.min(ls.combo, 14), '#FAC775'); if (x.g === 2) fly(true); } else { ls.combo = 0; snd.bad(); fly(false); } FUN.answer(x, q, k, ls.combo, ls.s, was); MOOD.answer(!k, ls.combo); var lw = ls.s === 'cpp' && window.LUPA ? LUPA.after(q, !k) : null; if (!x.re) F.after(ls.s, S, x, q, k, ls.tx === x ? Date.now() - ls.t0 : 0); C.save();
-    var b = $('.bd'); b.classList.remove('g', 'r'); void b.offsetWidth; b.classList.add(k ? 'r' : 'g'); if (calm) { ask(); if (lw) say(lw); return; }
+    var was = st.c[q.id] && st.c[q.id].err; LES.rate(S, x, ls.s, k); if (!k) { ls.combo++; ls.best = Math.max(ls.best, ls.combo); snd.ok(ls.combo); spark(hero.x, FOOT - 40, 6 + Math.min(ls.combo, 14), '#FAC775'); if (x.g === 2) fly(true); } else { ls.combo = 0; snd.bad(); fly(false); } FUN.answer(x, q, k, ls.combo, ls.s, was); MOOD.answer(!k, ls.combo); var lw = ls.s === 'cpp' && window.LUPA ? LUPA.after(q, !k) : null; lwNote = lw ? { S: S, i: S.i, h: lw } : null; if (!x.re) F.after(ls.s, S, x, q, k, ls.tx === x ? Date.now() - ls.t0 : 0); C.save();
+    var b = $('.bd'); b.classList.remove('g', 'r'); void b.offsetWidth; b.classList.add(k ? 'r' : 'g'); if (calm) { ask(); return; }
     $$('.bb [data-a]').forEach(function (e) { var a = +e.getAttribute('data-a'); e.disabled = true; e.classList.add(a === 0 ? 'ok' : a === k ? 'no' : 'off'); });
     var hi = S.i, bb = $('.bb'), same = function () { return ls && ls.S === S && S.i === hi && ls.state === 'q'; };
-    setTimeout(function () { if (!same()) return; var fo = bb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in-out', fill: 'forwards' }); setTimeout(function () { fo.cancel(); if (!same()) return; ask(); if (lw) say(lw); bb.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.3,.6,.3,1)' }); }, 220); }, 420);
+    setTimeout(function () { if (!same()) return; var fo = bb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in-out', fill: 'forwards' }); setTimeout(function () { fo.cancel(); if (!same()) return; ask(); bb.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.3,.6,.3,1)' }); }, 220); }, 420);
   }
   /* разбор: верно — одна фраза, ошибка — рассказ по репликам; код и таблицы выносятся на доску */
   function strip(t) { return String(t || '').replace(/^#+ /, '').replace(/^!\s*/, '').replace(/^\s*(?:[-•—]|\d+[.)])\s+/, ''); }

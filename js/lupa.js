@@ -94,12 +94,10 @@
   function cppNow() { return /cpp/.test(location.hash); }
   setInterval(ui, 500);
 
-  /* после ответа: что подсмотрел (для репетитора). null — если сказать нечего */
-  L.after = function (q, ok) {
-    if (!hadEn) return null; var u = used.slice();
-    if (u.length) return null; /* какие слова подсмотрел — не перечисляем (они и так копятся в «Моих словах») */
-    if (st.set.ru) return null;
-    st.lwNo = (st.lwNo || 0) + 1; return ok ? '⭐ Без лупы и верно — английский идёт!' : null;
+  /* после ответа репетитор про лупу ничего не говорит (ни «подсмотрел», ни «без лупы») — слова копятся в «Моих словах» молча */
+  L.after = function () {
+    if (hadEn && !used.length && !st.set.ru) st.lwNo = (st.lwNo || 0) + 1;
+    return null;
   };
 
   /* ---- 📒 Мои слова + тренировка ---- */

@@ -11,7 +11,10 @@
   /* огоньки: каждые 10% выученной базы; гаснет, только если выученного стало заметно меньше (на 3% ниже порога) */
   F.lights = function (s) { var a = F.all(s, 'test'); if (!a.length) return 0; var p = F.okn(a) / a.length * 100, L = st.lits = st.lits || {}, n = L[s] || 0, n0 = n; while (n < 10 && p >= (n + 1) * 10 - 1e-9) n++; while (n > 0 && p < n * 10 - 3) n--; if (n !== n0) { L[s] = n; C.save(); } return n; };
   F.toLight = function (s) { var a = F.all(s, 'test'), n = F.lights(s); return Math.max(1, Math.ceil((n + 1) * a.length / 10 - 1e-9) - F.okn(a)); };
-  F.pool = function (s) { return F.baseDone(s) ? C.S[s].q : F.all(s, 'test'); };
+  /* C++: доп-полки открываются, когда выучено 20% базы; отложенные «не точно / изменён» и допы других предметов — после базы */
+  F.dopOpen = function (s) { if (s !== 'cpp') return F.baseDone(s); var a = F.all(s, 'test'); return a.length > 0 && F.okn(a) >= a.length * .2; };
+  F.dopOk = function (s, q, o, b) { if (!q.dop) return true; if (q.late || s !== 'cpp') return b != null ? b : F.baseDone(s); return o != null ? o : F.dopOpen(s); };
+  F.pool = function (s) { var o = F.dopOpen(s), b = F.baseDone(s); return C.S[s].q.filter(function (q) { return F.dopOk(s, q, o, b); }); };
   /* порции: по теме, в среднем 12 вопросов; мелкие темы склеены; база раньше дополнительных */
   F.list = function (s, m) {
     var d = C.S[s], key = s + m, mm = memo[key]; if (mm && mm.d === d.by) return mm.r;
@@ -140,7 +143,7 @@
     if (rp && rp.length) return F.blocks(s, C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 0 : 1 + Math.min(z.b, 3); }; return p(x) - p(y); }).filter(function (q) { return !(c(q) && c(q).err) || rp.length <= n; }), n, { err: rp.filter(function (q) { return c(q) && c(q).err; }), nerr: Math.max(2, Math.round(n * .25)) });
     return F.luck(s, n);
   };
-  F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q && (q.dop || !z.dop || F.baseDone(s)); }) : []; };
+  F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q && (q.dop || F.dopOk(s, z)); }) : []; };
   /* похожие идут подряд, вся группа до конца; последняя группа может выйти за число вопросов */
   function pairUp(s, R, n) {
     var out = [], used = {};

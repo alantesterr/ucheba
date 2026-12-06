@@ -5,7 +5,7 @@
      (если вверху); не помещается — в другую сторону. Сдвиг через CSS translate, сам макет не трогаем. */
 (function () {
   var FIX = '.sign, .tbar';                                  /* стоят на месте */
-  var MOV = '#gu .arw, #gu .hint0, .lupa-bar';               /* можно сдвигать, по порядку */
+  var MOV = '#gu .arw, #gu .hint0';            /* можно сдвигать, по порядку */
   var GAP = 6;
   function vis(e) { if (!e || e.hidden || e.closest('[hidden]')) return null; var r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; var s = getComputedStyle(e); return s.visibility === 'hidden' || s.display === 'none' || +s.opacity < 0.05 ? null : r; }
   function hit(a, b) { return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2; }
@@ -26,7 +26,7 @@
     tb.classList.remove('tight'); var a = vis(sg), b = vis(tb); if (a && b && hit(a, b)) tb.classList.add('tight');
   }
   function run() {
-    if (!document.getElementById('gu') && !document.querySelector('.lupa-bar:not([hidden])')) return;
+    if (!document.getElementById('gu')) return;
     tight();
     var fixed = []; document.querySelectorAll(FIX).forEach(function (e) { var r = vis(e); if (r) fixed.push(r); });
     board(fixed);

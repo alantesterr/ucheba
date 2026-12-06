@@ -1,16 +1,15 @@
-/* Лупа-переводчик (C++): держишь Ctrl или включаешь 🔍 (клавиша W) — наводишь на английское слово в вопросе или ответе,
-   всплывает перевод только этого слова (или устойчивой фразы). Без лупы — если держать курсор на слове 5 секунд.
+/* Лупа-переводчик (C++): держишь курсор на английском слове в вопросе или ответе 5 секунд —
+   всплывает перевод только этого слова (или устойчивой фразы). Выключается в настройках или в «Моих словах».
    Слова копятся в «Моих словах» (st.lw), там тренировка.
    Словарь: data/cpp-dict.json (собирается dict.py из src/cpp/dict.txt). */
 (function () {
   var L = window.LUPA = {}, st = C.st, $ = U.$, esc = U.esc, D = null, wait = null;
-  var on = false, ctrl = false, touch = false, tip = null, hl = null, btn = null, cur = '', used = [], qKey = '', hadEn = false, saveT = 0;
+  var touch = false, tip = null, hl = null, cur = '', used = [], qKey = '', hadEn = false, saveT = 0;
   var AREA = '.qt, .pl, .ans, .arqt, .aro', SKIP = '.tr, pre, code, .k, kbd, .lupa-tip';
   st.lw = st.lw || {};
   function load() { if (D || wait) return wait; wait = fetch('data/cpp-dict.json?v=2').then(function (r) { return r.json(); }).then(function (j) { D = j; return j; }).catch(function () { wait = null; }); return wait; }
   function blocked() { return document.body.classList.contains('exam') && st.set.lupaEx === false; }
-  function active() { return (on || ctrl) && !blocked(); }
-
+  
   /* ---- словарь: формы слова и составные имена ---- */
   var SUF = [['ies', 'y'], ['ied', 'y'], ['es', ''], ['s', ''], ['ed', ''], ['ed', 'e'], ['d', ''], ['ing', ''], ['ing', 'e'], ['ly', ''], ['ily', 'y'], ['er', ''], ['est', ''], ['ment', ''], ['ness', '']];
   function lem(w) {
@@ -69,64 +68,28 @@
     var o = st.lw[r.k] || (st.lw[r.k] = { n: 0, ok: 0 }); o.n++; o.t = Date.now(); o.tr = r.tr; if (r.ph) o.ph = 1;
     clearTimeout(saveT); saveT = setTimeout(C.save, 800);
   }
-  var raf = 0, mx = 0, my = 0, DWELL = 5000, dwId = '', dwT = 0, dwOn = false;
-  /* без лупы: задержал курсор на слове 5 секунд — тоже показываем перевод */
-  function dwellOk() { return btn && !btn.hidden && !blocked() && !touch; }
-  function dwStop() { clearTimeout(dwT); dwT = 0; dwId = ''; if (dwOn) { dwOn = false; if (!active()) hide(); } }
+  /* перевод только по задержке: держишь курсор на слове 5 секунд — всплывает перевод. Выключается в настройках (st.set.lupaDw === false) */
+  var raf = 0, mx = 0, my = 0, DWELL = 5000, dwId = '', dwT = 0, en = false;
+  function dwellOk() { return en && st.set.lupaDw !== false && !blocked() && !touch; }
+  function dwStop() { clearTimeout(dwT); dwT = 0; dwId = ''; hide(); }
   function dwell() {
     if (!dwellOk()) return dwStop(); if (!D) { load(); return; }
     var h = atPoint(mx, my), id = h ? h.w + '@' + h.a : '';
     if (id === dwId) return; dwStop(); if (!h) return; dwId = id;
-    dwT = setTimeout(function () { var g = atPoint(mx, my); if (!g || g.w + '@' + g.a !== dwId || active() || !dwellOk()) return; dwOn = true; show(g); }, DWELL);
+    dwT = setTimeout(function () { var g = atPoint(mx, my); if (!g || g.w + '@' + g.a !== dwId || !dwellOk()) return; show(g); }, DWELL);
   }
   document.addEventListener('mousemove', function (e) {
-    mx = e.clientX; my = e.clientY; if (touch) return; if (raf) return;
-    raf = requestAnimationFrame(function () { raf = 0; if (!active()) return dwell(); dwStop(); if (!D) { load(); return; } var h = atPoint(mx, my); if (h) show(h); else hide(); });
+    mx = e.clientX; my = e.clientY; if (touch || raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; dwell(); });
   }, true);
-  /* телефон: с включённой лупой нажатие на слово показывает перевод и не нажимает кнопку ответа */
   document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
-  document.addEventListener('click', function (e) {
-    if (!touch || !active() || !D || !e.target.closest || !e.target.closest(AREA)) return;
-    var h = atPoint(e.clientX, e.clientY); if (!h) return; e.preventDefault(); e.stopPropagation(); show(h);
-  }, true);
-  function setOn(v) { on = v; document.body.classList.toggle('lupa-on', on); if (btn) btn.setAttribute('aria-pressed', on); if (on) load(); else hide(); }
-  function typing(e) { var t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
-  addEventListener('keydown', function (e) {
-    if (e.key === 'Control') { if (!ctrl) { ctrl = true; load(); document.body.classList.add('lupa-on'); } return; }
-    if (e.code === 'KeyW' && !e.ctrlKey && !e.altKey && !e.metaKey && !typing(e) && btn && !btn.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (blocked()) return U.toast('🔍 На этом экзамене лупа запрещена'); setOn(!on); U.toast(on ? '🔍 Лупа включена: наведи на слово' : 'Лупа выключена'); }
-  }, true);
-  function ctrlUp() { if (!ctrl) return; ctrl = false; if (!on) { document.body.classList.remove('lupa-on'); hide(); } }
-  addEventListener('keyup', function (e) { if (e.key === 'Control') ctrlUp(); }, true);
-  addEventListener('blur', ctrlUp);
-  addEventListener('scroll', function () { dwStop(); hide(); }, true);
+  addEventListener('scroll', dwStop, true);
 
-  /* ---- кнопки 🔍 и 📒: видны, когда на экране вопрос C++ на английском ---- */
+  /* следим, есть ли на экране вопрос C++ на английском; новый вопрос — новый список подсмотренного */
   function ui() {
-    if (!btn) {
-      var w = document.createElement('div'); w.className = 'lupa-bar';
-      w.innerHTML = '<button type="button" class="lupa-b" aria-pressed="false" title="Лупа: наведи на слово — перевод (W или держи Ctrl). Без лупы — задержи курсор на слове 5 секунд">🔍<span>Лупа</span><kbd>W</kbd></button><button type="button" class="lupa-w" title="Мои слова">📒</button>';
-      document.body.appendChild(w); btn = w;
-      w.querySelector('.lupa-b').onclick = function () { if (blocked()) return U.toast('🔍 На этом экзамене лупа запрещена'); setOn(!on); };
-      w.querySelector('.lupa-w').onclick = function () { L.book(); };
-    }
-    var q = document.querySelector('.bb .qt, #app .qt, .arqt'), en = !!q && /[A-Za-z]{3,}\s+[A-Za-z]{2,}/.test(q.textContent) && cppNow();
-    btn.hidden = !en; if (!en && on) setOn(false); if (!en) hide();
-    if (en) lift();
-    btn.classList.toggle('off', blocked());
-    var k = q ? q.textContent.slice(0, 90) : ''; if (k !== qKey) { qKey = k; used = []; hadEn = en; hide(); }
-  }
-  /* не закрывать нижние кнопки (полоска книги «← Назад / Дальше», меню внизу): поднимаемся над ними */
-  function lift() {
-    var rs = [], b = 10, w = btn.offsetWidth || 170, H = innerHeight;
-    document.querySelectorAll('.bkn, #nav, .arw, body.mob .tools, body.mob .pad, [data-next], [data-prev], [data-nx], [data-e]').forEach(function (el) {
-      if (btn.contains(el)) return; var r = el.getBoundingClientRect();
-      if (r.width && r.height && r.height < 220 && r.left < 10 + w && r.top < H) rs.push(r);
-    });
-    for (var i = 0, moved = true; moved && i < 6; i++) {
-      moved = false; var top = H - b - 36, bot = H - b;
-      rs.forEach(function (r) { if (r.top < bot && r.bottom > top) { b = Math.max(b, H - r.top + 8); moved = true; } });
-    }
-    btn.style.bottom = b + 'px';
+    var q = document.querySelector('.bb .qt, #app .qt, .arqt'); en = !!q && /[A-Za-z]{3,}\s+[A-Za-z]{2,}/.test(q.textContent) && cppNow();
+    if (!en) dwStop();
+    var k = q ? q.textContent.slice(0, 90) : ''; if (k !== qKey) { qKey = k; used = []; hadEn = en; dwStop(); }
   }
   function cppNow() { return /cpp/.test(location.hash); }
   setInterval(ui, 500);
@@ -146,10 +109,12 @@
       var html = ks.length ? '<p class="mut sm">Сколько раз подсмотрел — справа. Слова, которые смотришь чаще, идут в тренировку первыми.</p>' +
         '<div class="lw-list">' + ks.map(function (k) { var o = st.lw[k]; return '<div class="lw-r' + (o.ok >= 3 ? ' known' : '') + '"><b>' + esc(k) + '</b><span>' + esc(o.tr || '') + '</span><em>×' + o.n + (o.ok >= 3 ? ' ✓' : '') + '</em></div>'; }).join('') + '</div>' +
         (ks.length >= 4 ? '<button class="btn p w" id="lwGo">🎯 Тренировка: 10 слов</button>' : '<p class="mut sm">Подсмотри хотя бы 4 слова — откроется тренировка.</p>')
-        : '<p>Пока пусто. В тесте C++ нажми 🔍 (или держи <kbd>Ctrl</kbd>) и наведи на английское слово — оно запишется сюда.</p>';
-      html += '<label class="lw-ex"><input type="checkbox" id="lwEx"' + (st.set.lupaEx === false ? '' : ' checked') + '> Лупа разрешена на пробном экзамене</label>';
+        : '<p>Пока пусто. В тесте C++ задержи курсор на английском слове 5 секунд — всплывёт перевод, а слово запишется сюда.</p>';
+      html += '<label class="lw-ex"><input type="checkbox" id="lwDw"' + (st.set.lupaDw === false ? '' : ' checked') + '> Перевод слова, если задержать на нём курсор 5 секунд</label>';
+      html += '<label class="lw-ex"><input type="checkbox" id="lwEx"' + (st.set.lupaEx === false ? '' : ' checked') + '> …и на пробном экзамене тоже</label>';
       var d = U.dlg('📒 Мои слова' + (ks.length ? ' · ' + ks.length : ''), html); d.classList.add('lw-dlg');
       $('#lwEx', d).onchange = function () { st.set.lupaEx = this.checked; C.save(); };
+      $('#lwDw', d).onchange = function () { st.set.lupaDw = this.checked; C.save(); };
       var g = $('#lwGo', d); if (g) g.onclick = function () { d.close(); drill(ks); };
     });
   };

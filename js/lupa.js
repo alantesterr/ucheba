@@ -111,8 +111,22 @@
     }
     var q = document.querySelector('.bb .qt, #app .qt, .arqt'), en = !!q && /[A-Za-z]{3,}\s+[A-Za-z]{2,}/.test(q.textContent) && cppNow();
     btn.hidden = !en; if (!en && on) setOn(false); if (!en) hide();
+    if (en) lift();
     btn.classList.toggle('off', blocked());
     var k = q ? q.textContent.slice(0, 90) : ''; if (k !== qKey) { qKey = k; used = []; hadEn = en; hide(); }
+  }
+  /* не закрывать нижние кнопки (полоска книги «← Назад / Дальше», меню внизу): поднимаемся над ними */
+  function lift() {
+    var rs = [], b = 10, w = btn.offsetWidth || 170, H = innerHeight;
+    document.querySelectorAll('.bkn, #nav, .arw, body.mob .tools, body.mob .pad, [data-next], [data-prev], [data-nx], [data-e]').forEach(function (el) {
+      if (btn.contains(el)) return; var r = el.getBoundingClientRect();
+      if (r.width && r.height && r.height < 220 && r.left < 10 + w && r.top < H) rs.push(r);
+    });
+    for (var i = 0, moved = true; moved && i < 6; i++) {
+      moved = false; var top = H - b - 36, bot = H - b;
+      rs.forEach(function (r) { if (r.top < bot && r.bottom > top) { b = Math.max(b, H - r.top + 8); moved = true; } });
+    }
+    btn.style.bottom = b + 'px';
   }
   function cppNow() { return /cpp/.test(location.hash); }
   setInterval(ui, 500);

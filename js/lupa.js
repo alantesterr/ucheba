@@ -1,5 +1,6 @@
 /* Лупа-переводчик (C++): держишь Ctrl или включаешь 🔍 (клавиша W) — наводишь на английское слово в вопросе или ответе,
-   всплывает перевод только этого слова (или устойчивой фразы). Слова копятся в «Моих словах» (st.lw), там тренировка.
+   всплывает перевод только этого слова (или устойчивой фразы). Без лупы — если держать курсор на слове 5 секунд.
+   Слова копятся в «Моих словах» (st.lw), там тренировка.
    Словарь: data/cpp-dict.json (собирается dict.py из src/cpp/dict.txt). */
 (function () {
   var L = window.LUPA = {}, st = C.st, $ = U.$, esc = U.esc, D = null, wait = null;
@@ -68,10 +69,19 @@
     var o = st.lw[r.k] || (st.lw[r.k] = { n: 0, ok: 0 }); o.n++; o.t = Date.now(); o.tr = r.tr; if (r.ph) o.ph = 1;
     clearTimeout(saveT); saveT = setTimeout(C.save, 800);
   }
-  var raf = 0, mx = 0, my = 0;
+  var raf = 0, mx = 0, my = 0, DWELL = 5000, dwId = '', dwT = 0, dwOn = false;
+  /* без лупы: задержал курсор на слове 5 секунд — тоже показываем перевод */
+  function dwellOk() { return btn && !btn.hidden && !blocked() && !touch; }
+  function dwStop() { clearTimeout(dwT); dwT = 0; dwId = ''; if (dwOn) { dwOn = false; if (!active()) hide(); } }
+  function dwell() {
+    if (!dwellOk()) return dwStop(); if (!D) { load(); return; }
+    var h = atPoint(mx, my), id = h ? h.w + '@' + h.a : '';
+    if (id === dwId) return; dwStop(); if (!h) return; dwId = id;
+    dwT = setTimeout(function () { var g = atPoint(mx, my); if (!g || g.w + '@' + g.a !== dwId || active() || !dwellOk()) return; dwOn = true; show(g); }, DWELL);
+  }
   document.addEventListener('mousemove', function (e) {
-    mx = e.clientX; my = e.clientY; if (!active() || touch) return; if (raf) return;
-    raf = requestAnimationFrame(function () { raf = 0; if (!D) { load(); return; } var h = atPoint(mx, my); if (h) show(h); else hide(); });
+    mx = e.clientX; my = e.clientY; if (touch) return; if (raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; if (!active()) return dwell(); dwStop(); if (!D) { load(); return; } var h = atPoint(mx, my); if (h) show(h); else hide(); });
   }, true);
   /* телефон: с включённой лупой нажатие на слово показывает перевод и не нажимает кнопку ответа */
   document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
@@ -88,13 +98,13 @@
   function ctrlUp() { if (!ctrl) return; ctrl = false; if (!on) { document.body.classList.remove('lupa-on'); hide(); } }
   addEventListener('keyup', function (e) { if (e.key === 'Control') ctrlUp(); }, true);
   addEventListener('blur', ctrlUp);
-  addEventListener('scroll', hide, true);
+  addEventListener('scroll', function () { dwStop(); hide(); }, true);
 
   /* ---- кнопки 🔍 и 📒: видны, когда на экране вопрос C++ на английском ---- */
   function ui() {
     if (!btn) {
       var w = document.createElement('div'); w.className = 'lupa-bar';
-      w.innerHTML = '<button type="button" class="lupa-b" aria-pressed="false" title="Лупа: наведи на слово — перевод (W или держи Ctrl)">🔍<span>Лупа</span><kbd>W</kbd></button><button type="button" class="lupa-w" title="Мои слова">📒</button>';
+      w.innerHTML = '<button type="button" class="lupa-b" aria-pressed="false" title="Лупа: наведи на слово — перевод (W или держи Ctrl). Без лупы — задержи курсор на слове 5 секунд">🔍<span>Лупа</span><kbd>W</kbd></button><button type="button" class="lupa-w" title="Мои слова">📒</button>';
       document.body.appendChild(w); btn = w;
       w.querySelector('.lupa-b').onclick = function () { if (blocked()) return U.toast('🔍 На этом экзамене лупа запрещена'); setOn(!on); };
       w.querySelector('.lupa-w').onclick = function () { L.book(); };

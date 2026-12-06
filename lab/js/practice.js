@@ -15,7 +15,7 @@
   var md = function (s) { return (D.md ? D.md(String(s || '')) : esc(s).replace(/\n/g, '<br>')).replace(/\*\*([^*<]+)\*\*/g, '<b>$1</b>'); };
   var SUBJ = {
     cpp: { title: 'C++Builder 6', data: 'data/subjects/cpp/labs.json', js: ['cpp-parse', 'cpp-lib', 'cpp-run', 'cpp-stdlib', 'cpp-ui', 'vcl', 'vcl-ui', 'bcb-ide', 'bcb-skin'].map(function (n) { return 'js/cpp/' + n + '.js'; }), css: 'css/bcb.css' }
-    , arch: { title: 'Electronics Workbench', site: 'https://alantesterr.github.io/contents/', data: 'data/subjects/arch/labs.json', js: [] }
+    , arch: { title: 'Electronics Workbench', site: '../contents/', data: 'data/subjects/arch/labs.json', js: [] }
   };
   var labs = {}, loading = {};
   function save() { var S = D.save; S.labs = S.labs || {}; return S.labs; }

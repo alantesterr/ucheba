@@ -39,41 +39,111 @@
   }
   function refCode(t) { return t.ref || (t.vcl && t.vcl.ref && t.vcl.ref.code) || ''; }
 
-  /* ---------- подвал ---------- */
+  /* ---------- подвал: 15 досок-тем, внутри темы — доски-задания (#/labs/cpp/<тема>) ---------- */
+  function curTopic() { var m = location.hash.match(/^#\/labs\/\w+\/(\d+)/); return m ? +m[1] : 0; }
   function show(A, s) {
-    A.draw(A.top('Подвал: лабы ' + C.name[s], '#/f/' + s) + '<div class="pv" id="pv"><p class="pv-load">Спускаемся в подвал…</p></div>');
+    var n = curTopic();
+    A.draw(A.top(n ? 'Подвал · тема ' + n : 'Подвал: лабы ' + C.name[s], n ? '#/labs/' + s : '#/f/' + s) + '<div class="pv" id="pv"><p class="pv-load">Спускаемся в подвал…</p></div>');
     document.body.classList.add('pv-on');
     load(s).then(function (L) { paint(A, s, L); }).catch(function () { $('#pv').innerHTML = '<p class="pv-load">Не получилось загрузить лабы. Обнови страницу.</p>'; });
   }
-  function paint(A, s, L) {
-    var all = L.reduce(function (a, l) { return a.concat(l.tasks); }, []), k = all.filter(done).length;
-    var h = '<div class="pv-top"><div class="pv-stairs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><b>Подвал под библиотекой</b><span>Каждая доска — лаба. Нажми на доску — откроется задание. Сделано ' + k + ' из ' + all.length + '.</span></div></div>';
-    h += '<div class="pv-wall">' + L.map(function (l, i) {
-      var n = l.tasks.filter(done).length, full = n === l.tasks.length;
-      var desc = clean(l.title) || topicName(s, l.topic);
-      return '<button class="pv-board' + (full ? ' ok' : '') + '" data-b="' + i + '" style="--r:' + ((i * 37 % 7) - 3) * .4 + 'deg">' +
-        '<span class="pv-pin"></span><span class="pv-bt">' + esc(l.short || 'Лаба') + (full ? ' ✓' : '') + '</span>' +
-        '<span class="pv-bd">' + esc(desc.length > 90 ? desc.slice(0, 88) + '…' : desc) + '</span>' +
-        '<span class="pv-bm">тема ' + l.topic + ' · ' + n + '/' + l.tasks.length + '</span>' +
-        '<span class="pv-dots">' + l.tasks.map(function (t) { return '<i' + (done(t) ? ' class="y"' : '') + '></i>'; }).join('') + '</span></button>';
-    }).join('') + '</div>';
-    h += '<div class="pv-tut"><canvas width="96" height="120" id="pvTut"></canvas><div class="pv-say"><p id="pvSay">' + esc(say(all)) + '</p><button class="btn p" id="pvRnd">🎲 Дай случайную лабу</button></div></div>';
-    $('#pv').innerHTML = h;
-    $$('[data-b]').forEach(function (b) { b.onclick = function () { doc(A, s, L, +b.getAttribute('data-b'), -1); }; });
-    $('#pvRnd').onclick = function () { pick(A, s, L); };
+  function paint(A, s, L) { var n = curTopic(); if (n) topicView(A, s, L, n); else topicsView(A, s, L); }
+  function tasksOf(L, n) { return L.filter(function (l) { return !n || l.topic === n; }).reduce(function (a, l) { return a.concat(l.tasks); }, []); }
+  function dots(T) { return '<span class="pv-dots">' + T.map(function (t) { return '<i' + (done(t) ? ' class="y"' : '') + '></i>'; }).join('') + '</span>'; }
+  function tutHtml(T) { return '<div class="pv-tut"><canvas width="96" height="120" id="pvTut"></canvas><div class="pv-say"><p id="pvSay">' + esc(say(T)) + '</p><button class="btn p" id="pvRnd">🎲 Дай случайную лабу</button></div></div>'; }
+  function rot(i) { return 'style="--r:' + ((i * 37 % 7) - 3) * .4 + 'deg"'; }
+
+  function topicsView(A, s, L) {
+    var all = tasksOf(L, 0), k = all.filter(done).length, h = '<div class="pv-top"><div class="pv-stairs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><b>Подвал под библиотекой</b><span>15 досок — 15 тем УМКД. Нажми на тему — внутри доски с заданиями. Сделано ' + k + ' из ' + all.length + '.</span></div></div>' + tutHtml(all) + '<div class="pv-wall">';
+    for (var n = 1; n <= 15; n++) {
+      var T = tasksOf(L, n), m = T.filter(done).length, labs = L.filter(function (l) { return l.topic === n; });
+      h += '<button class="pv-board pv-tp' + (T.length && m === T.length ? ' ok' : '') + (T.length ? '' : ' empty') + '" data-tp="' + n + '" ' + rot(n) + (T.length ? '' : ' disabled') + '>' +
+        '<span class="pv-pin"></span><span class="pv-bt">Тема ' + n + (T.length && m === T.length ? ' ✓' : '') + '</span>' +
+        '<span class="pv-bd">' + esc(topicName(s, n)) + '</span>' +
+        '<span class="pv-bm">' + (T.length ? esc(labs.map(function (l) { return l.short; }).join(' · ')) + ' · ' + m + '/' + T.length : 'заданий пока нет') + '</span>' + dots(T) + '</button>';
+    }
+    $('#pv').innerHTML = h + '</div>';
+    $$('[data-tp]').forEach(function (b) { b.onclick = function () { location.hash = '#/labs/' + s + '/' + b.getAttribute('data-tp'); }; });
+    $('#pvRnd').onclick = function () { pick(A, s, L, 0); };
     tutor(s);
   }
-  function say(all) {
-    var left = all.filter(function (t) { return !done(t); }).length;
-    if (!left) return 'Все лабы сделаны! Могу дать любую, чтобы повторить.';
-    return ['Выбирай доску или доверься мне: дам случайную лабу.', 'Осталось ' + left + ' заданий. Возьмём одно?', 'Лабу лучше делать в Builder рядом: открой мини-окно с шагами.'][Math.floor(Math.random() * 3)];
+
+  /* похожие задания — одной доской: (а)/(б), варианты формулы, шаги одного класса */
+  function groups(l) {
+    var G = [], by = {};
+    l.tasks.forEach(function (t, j) {
+      var nm = t.name || '', ab = nm.match(/^Задание (\d+)\s*\(([абв])\)$/);
+      var key = /^Вариант \d+/.test(nm) ? 'var' : /^Шаг \d+/.test(nm) ? 'step' : ab ? 'z' + ab[1] : 'i' + j;
+      if (by[key]) by[key].push(j); else { by[key] = [j]; G.push({ key: key, idx: by[key] }); }
+    });
+    return G;
   }
-  function pick(A, s, L) {
+  var SUM = {
+    'c9-first': 'Первая оконная программа: кладёшь на форму надпись и кнопку, по нажатию надпись меняется.',
+    'c9-clock': 'Часы-календарь на форме: Timer каждую секунду пишет текущее время и дату в надписи.',
+    'c9-stay': 'Окно «поверх всех»: свойство FormStyle = fsStayOnTop.',
+    'c9-icon': 'Своя иконка программы и сборка Release, чтобы exe работал без среды.',
+    'c10-bg': 'Фон формы сам меняет цвет по таймеру — свойство Color меняется во время работы.',
+    'c10-calc': 'Простейший калькулятор на форме: два поля Edit, кнопки + − × ÷, ответ выводится на форму.',
+    'c10-one': 'Калькулятор с одним полем и историей: запретить менять размер окна, вести историю действий.',
+    'c11-gram': 'Окно-конвертер: вводишь граммы — программа пересчитывает в фунты, унции и другие меры веса.',
+    'c11-litr': 'Такой же конвертер, только литры → баррели, галлоны и другие меры жидкости.',
+    'c15-ed': 'Свой текстовый редактор: Memo, главное меню, окна «Открыть» и «Сохранить» файл.',
+    'c15-ed2': 'Доделать редактор: «Новый файл», строка состояния StatusBar, дата и время, выход.',
+    'c13-z1': 'Класс Book: закрытые поля, два конструктора, геттеры, сеттеры с проверкой, выдать и вернуть книгу.',
+    'c15-cls': 'Идея своего компонента в консоли: класс-наследник со своим свойством и методом.'
+  };
+  function brief(t) {
+    if (SUM[t.id]) return SUM[t.id];
+    var x = String(t.text || t.title || '').replace(/\*\*|`|#+ /g, '').replace(/\s+/g, ' ').trim();
+    x = x.split(/ Экран должен выглядеть| Пример экрана| Пример:/)[0];
+    var ps = x.match(/.+?(?:[.?](?=\s|$)|$)/g) || [x], o = ''; for (var i = 0; i < ps.length && o.length < 70; i++) o += ps[i]; x = o.trim() || x;
+    return x.length > 170 ? x.slice(0, 167) + '…' : x;
+  }
+  function nameParts(nm) { var m = String(nm || '').match(/^(.*?)\s*\((.+)\)\s*$/); return m ? [m[1], m[2]] : [nm || '', '']; }
+  function gTitle(l, g) {
+    var t0 = l.tasks[g.idx[0]];
+    if (g.key === 'var') return 'Варианты 1–' + g.idx.length;
+    if (g.key === 'step') return 'Шаги 1–' + g.idx.length + ' (по порядку)';
+    if (g.idx.length > 1) return 'Задание ' + g.key.slice(1) + ' (' + g.idx.map(function (j, i) { return 'абв'[i]; }).join(', ') + ')';
+    return nameParts(t0.name || t0.title)[0];
+  }
+  function gBrief(l, g) {
+    if (g.key === 'var') return 'Посчитать сложную формулу s(x, y, z) с функциями math.h. ' + g.idx.length + ' вариантов — у каждого своя формула и ответ для проверки. Выбери свой.';
+    if (g.key === 'step') return 'Один класс шаг за шагом: класс и объект → private и get/set → конструкторы → свои методы. Каждый шаг продолжает прошлый.';
+    if (g.idx.length > 1) return g.idx.map(function (j, i) { var b = brief(l.tasks[j]).replace(/\.$/, ''); return 'абв'[i] + ') ' + (b.length > 90 ? b.slice(0, 88) + '…' : b); }).join(' ');
+    return brief(l.tasks[g.idx[0]]);
+  }
+  function topicView(A, s, L, n) {
+    var T = tasksOf(L, n), h = '<div class="pv-top"><div class="pv-stairs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><b>Тема ' + n + '. ' + esc(topicName(s, n)) + '</b><span>Каждая доска — задание. Похожие собраны на одной доске, внутри переключаются вкладками. Сделано ' + T.filter(done).length + ' из ' + T.length + '.</span></div></div>' + tutHtml(T), gi = 0;
+    L.forEach(function (l, bi) {
+      if (l.topic !== n) return;
+      h += '<div class="pv-plaque"><b>' + esc(l.short || 'Лаба') + '</b> ' + esc(clean(l.title)) + '</div><div class="pv-wall pv-tasks">';
+      groups(l).forEach(function (g) {
+        var GT = g.idx.map(function (j) { return l.tasks[j]; }), m = GT.filter(done).length, t0 = GT[0], tag = nameParts(t0.name)[1];
+        h += '<button class="pv-board pv-task' + (m === GT.length ? ' ok' : '') + '" data-g="' + bi + ':' + g.idx.join(',') + '" data-ids="' + GT.map(function (t) { return t.id; }).join(' ') + '" ' + rot(gi++) + '>' +
+          '<span class="pv-pin"></span><span class="pv-bt">' + esc(gTitle(l, g)) + (m === GT.length ? ' ✓' : '') + '</span>' +
+          '<span class="pv-bd">' + esc(gBrief(l, g)) + '</span>' +
+          '<span class="pv-bm">' + (t0.kind === 'vcl' ? '🪟 окно в Builder' : '⌨ консоль') + (tag && g.idx.length === 1 ? ' · ' + esc(tag) : '') + (refCode(t0) ? ' · есть эталон' : '') + (GT.length > 1 ? ' · ' + m + '/' + GT.length : '') + '</span>' + (GT.length > 1 ? dots(GT) : '') + '</button>';
+      });
+      h += '</div>';
+    });
+    $('#pv').innerHTML = h;
+    $$('[data-g]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-g').split(':'), idx = p[1].split(',').map(Number), l = L[+p[0]]; doc(A, s, L, +p[0], idx.filter(function (j) { return !done(l.tasks[j]); })[0] != null ? idx.filter(function (j) { return !done(l.tasks[j]); })[0] : idx[0]); }; });
+    $('#pvRnd').onclick = function () { pick(A, s, L, n); };
+    tutor(s);
+  }
+  function say(T) {
+    var left = T.filter(function (t) { return !done(t); }).length;
+    if (!left) return 'Здесь всё сделано! Могу дать любое задание, чтобы повторить.';
+    return ['Выбирай доску или доверься мне: дам случайное задание.', 'Осталось ' + left + ' заданий. Возьмём одно?', 'Задание удобно делать в Builder рядом: открой мини-окно с шагами.'][Math.floor(Math.random() * 3)];
+  }
+  function pick(A, s, L, n) {
     var bag = [];
-    L.forEach(function (l, i) { l.tasks.forEach(function (t, j) { var w = done(t) ? 1 : 4; while (w--) bag.push([i, j]); }); });
+    L.forEach(function (l, i) { if (n && l.topic !== n) return; l.tasks.forEach(function (t, j) { var w = done(t) ? 1 : 4; while (w--) bag.push([i, j]); }); });
     var r = bag[Math.floor(Math.random() * bag.length)]; if (!r) return;
-    var b = $('[data-b="' + r[0] + '"]'), t = L[r[0]].tasks[r[1]];
-    $('#pvSay').textContent = 'Вот: «' + (t.title || t.name) + '». Иду к доске!';
+    var t = L[r[0]].tasks[r[1]], b = n ? $('[data-ids~="' + t.id + '"]') : $('[data-tp="' + L[r[0]].topic + '"]');
+    $('#pvSay').textContent = 'Вот: тема ' + L[r[0]].topic + ', «' + (t.title || t.name) + '». Иду к доске!';
     if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('pv-glow'); }
     setTimeout(function () { if (b) b.classList.remove('pv-glow'); doc(A, s, L, r[0], r[1]); }, 900);
   }
@@ -112,7 +182,7 @@
         if (t.note) h += '<div class="pv-text">' + U.md(t.note) + '</div>';
         var rc = refCode(t);
         if (rc) h += '<details class="pv-ref"><summary>Показать эталон (решение)</summary><pre>' + esc(rc) + '</pre></details>';
-        h += '<p class="pv-mark"><button class="btn' + (done(t) ? '' : ' p') + '" data-done>' + (done(t) ? 'Снять отметку «сделано»' : '✓ Я сделал эту лабу') + '</button></p></section>';
+        h += '<p class="pv-mark"><button class="btn' + (done(t) ? '' : ' p') + '" data-done>' + (done(t) ? 'Снять отметку «сделано»' : '✓ Я сделал эту лабу') + '</button>' + (ti < l.tasks.length - 1 ? ' <button class="btn" data-next>Следующее: ' + esc(l.tasks[ti + 1].name || l.tasks[ti + 1].title) + ' →</button>' : '') + '</p></section>';
       } else h += '<p class="pv-hint">Выбери задание (вариант) выше — откроется условие, шаги и эталон.</p>';
       if (l.description) h += '<h2>Методичка</h2><div class="pv-text pv-desc">' + U.md(l.description) + '</div>';
       h += '</article></div></div>';
@@ -120,6 +190,7 @@
       $$('[data-x]', d).forEach(function (b) { b.onclick = close; });
       $$('[data-t]', d).forEach(function (b) { b.onclick = function () { ti = +b.getAttribute('data-t'); body(); $('.pv-task', d).scrollIntoView({ block: 'start' }); }; });
       var bt = $('[data-done]', d); if (bt) bt.onclick = function () { var t = l.tasks[ti]; if (done(t)) delete st.labs[t.id]; else st.labs[t.id] = C.day(); C.save(); body(); };
+      var bn = $('[data-next]', d); if (bn) bn.onclick = function () { ti++; body(); $('.pv-task', d).scrollIntoView({ block: 'start' }); };
       var bm = $('[data-mini]', d); if (bm) bm.onclick = function () { openMini(l, l.tasks[ti]); };
       var bs = $('[data-sim]', d); if (bs) bs.onclick = function () { U.lab(s, l.tasks[ti].id, function () { body(); }); };
     }

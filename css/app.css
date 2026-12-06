@@ -415,3 +415,12 @@ body.mob [data-mus]{max-width:120px}
 .pv-mark{margin-top:18px}
 .pv-desc{font-size:14px}
 @media (max-width:640px){.pv-page{padding:28px 18px}.pv-hdr{margin-top:-10px}.pv-tut canvas{width:64px;height:80px}.pv-say{max-width:180px;margin-bottom:30px}}
+
+.pv-board.empty{opacity:.45;cursor:default}
+.pv-tasks{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:18px}
+.pv-task .pv-bt{font-size:16px}.pv-task .pv-bd{font-size:13.5px;line-height:1.35}
+.pv-plaque{display:inline-block;margin:6px 0 14px;padding:5px 14px;background:linear-gradient(#b08a4a,#8a6a34);color:#2b1d08;border-radius:4px;box-shadow:0 3px 6px rgba(0,0,0,.5);font-size:14px}
+.pv-plaque b{color:#1d1204}
+.pv-tut{position:static;justify-content:flex-start;align-items:center;margin:-6px 0 14px;pointer-events:auto}
+.pv-tut canvas{width:64px;height:80px}
+.pv-say{margin-bottom:0;max-width:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pv-say p{margin:0;flex:1;min-width:160px}.pv-say .btn{width:auto}

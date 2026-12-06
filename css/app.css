@@ -446,3 +446,4 @@ body.lupa-on .qt, body.lupa-on .pl, body.lupa-on .ans, body.lupa-on .arqt, body.
 .lw-opts .bad { background: #b3372f; color: #fff; }
 .tbar.tight { gap: 4px; }
 .tbar.tight .snd:not(.thb) { max-width: 38px; overflow: hidden; white-space: nowrap; padding-left: 8px; padding-right: 4px; }
+.lab.thru{opacity:.18}

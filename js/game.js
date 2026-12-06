@@ -135,6 +135,13 @@
     T.h = setInterval(function () { var e = performance.now() - t0, k = T.i; while (k < T.n && at[k] <= e) k++; if (k !== T.i) { T.i = k; show(k); if (k - last >= 3 && /\S/.test(full[k - 1] || '')) { last = k; snd.type(); } } if (T.i >= T.n) T.end(); }, 30);
   }
   function stop() { if (talk) clearInterval(talk.h); talk = null; }
+  /* репетитор ещё печатает фразу */
+  function talking() { return !!talk && talk.i < talk.n; }
+  /* герой зашёл за табличку — табличка становится почти прозрачной, чтобы героя было видно */
+  setInterval(function () {
+    if (!sc || sc.klass || !ready) return; var lr = layer.getBoundingClientRect(), hx0 = lr.left + (hero.x - 14) * K, hx1 = lr.left + (hero.x + 14) * K, hy0 = lr.top + (FOOT - 64) * K, hy1 = lr.top + FOOT * K;
+    [].forEach.call(layer.querySelectorAll('.lab'), function (b) { var r = b.getBoundingClientRect(); b.classList.toggle('thru', !!r.width && r.left < hx1 && r.right > hx0 && r.top < hy1 && r.bottom > hy0); });
+  }, 120);
   function typing() { return !!talk && talk.i < talk.n; }
   function speak(x, y) {
     var b = $('.bub'); if (!b || b.hidden) return; b.classList.add('talk'); var tc = sc && sc.tc && !sc.tc.hidden ? sc.tc.getBoundingClientRect() : null, bot = tc ? innerHeight - tc.top + 6 : innerHeight - y * K - OY, p = (x - cam) * K, h = $('.sign') ? $('.sign').getBoundingClientRect().bottom + 6 : 60;
@@ -796,7 +803,7 @@
     var ru = ls.s === 'cpp' && st.set.ru, code = /```|\n/.test(q.q) && q.q.length > 60, long = q.v.some(function (v) { return v[0].length > 46 || /\n/.test(v[0]); }), done = x.a != null && !live(); ls.state = done ? 'rev' : 'q'; if (!done && ls.tx !== x) { ls.tx = x; ls.t0 = Date.now(); }
     $('.bb').innerHTML = '<div class="qa' + (code || q.img ? ' side' : '') + (done || (!live() && (x.told || ((ls.S.sofa || x.tell) && !x.self && x.a == null))) ? ' cmp' : '') + '"><div class="qt">' + U.txt(q.q) + (ru && q.tr ? '<span class="tr">' + U.txt(q.tr) + '</span>' : '') + (q.img ? '<img class="qi" alt="Рисунок к вопросу" src="' + esc(q.img) + '">' : '') + '</div><div class="as' + (long || code || q.img ? '' : ' two') + '">' + x.ord.map(function (k, i) { var v = q.v[k], cl = done ? (k === 0 ? ' ok' : k === x.a ? ' no' : ' off') : live() && x.a === k ? ' sel' : ''; return '<button class="pl' + cl + '" data-a="' + k + '"' + (done ? ' disabled' : '') + '><i>' + (i + 1) + '</i><span>' + U.txt(v[0]) + (ru && v[1] ? '<span class="tr">' + esc(v[1]) + '</span>' : '') + '</span></button>'; }).join('') + '</div></div>';
     var im = $('.bb img'); if (im) im.onload = fit; $$('.bb [data-a]').forEach(function (b) { b.onclick = function () { answer(+b.getAttribute('data-a')); }; });
-    $('.arw.l').disabled = !S.i; $$('.bb [data-a]').forEach(function (b) { if (!done) return; var k = +b.getAttribute('data-a'), h = 0; b.disabled = false; b.onclick = function () { askOpt(k); }; b.onmouseenter = function () { h = setTimeout(function () { if (ls.opt !== k && ls.state === 'rev') askOpt(k); }, 450); }; b.onmouseleave = function () { clearTimeout(h); }; });
+    $('.arw.l').disabled = !S.i; $$('.bb [data-a]').forEach(function (b) { if (!done) return; var k = +b.getAttribute('data-a'), h = 0; b.disabled = false; b.onclick = function () { askOpt(k); }; b.onmouseenter = function () { clearInterval(h); var t0 = Date.now(), quiet = 0, waited = false; h = setInterval(function () { /* пока репетитор договаривает — ждём; договорил — даём 1,5 с дочитать */ if (!ls || ls.state !== 'rev' || ls.opt === k) return clearInterval(h); if (talking()) { waited = true; quiet = 0; return; } if (!quiet) quiet = Date.now(); if (waited ? Date.now() - quiet >= 1500 : Date.now() - t0 >= 450) { clearInterval(h); askOpt(k); } }, 100); }; b.onmouseleave = function () { clearInterval(h); }; });
     if (!done && !live() && (x.told || ((ls.S.sofa || x.tell) && !x.self && x.a == null))) { hush(); return tell(q, x, atEnd); }
     hush(); if (done) review(q, x, 1); else { if (st.notes[q.id]) say('Твоя заметка: ' + esc(st.notes[q.id])); else if (!live() && prevMate()) say('Похоже на прошлый вопрос. Найди, чем отличается.'); else if (x.re) say('Мы это уже видели.'); } fit();
   }

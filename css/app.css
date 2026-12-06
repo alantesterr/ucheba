@@ -360,3 +360,58 @@ body.eve::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:45
 .musd .musc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.musd .musn{font-size:.8em;opacity:.8;margin:8px 0 0}
 [data-mus]{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.mob [data-mus]{max-width:120px}
+
+/* ===== Подвал с лабами (js/podval.js) ===== */
+.pv{position:relative;margin:0 -12px;padding:14px 12px 10px;border-radius:14px;min-height:70vh;color:#e9e2d4;
+  background:radial-gradient(ellipse at 50% -10%,rgba(255,190,90,.18),transparent 60%),
+  repeating-linear-gradient(0deg,transparent 0 46px,rgba(0,0,0,.45) 46px 49px),
+  repeating-linear-gradient(90deg,transparent 0 92px,rgba(0,0,0,.35) 92px 95px),
+  linear-gradient(#3b3530,#2a2622 60%,#201d1a)}
+.pv-load{padding:40px;text-align:center;opacity:.8}
+.pv-top{display:flex;gap:14px;align-items:center;margin-bottom:16px;background:rgba(0,0,0,.35);padding:10px 14px;border-radius:10px}
+.pv-top b{display:block;font-size:17px;color:#ffd99a}.pv-top span{font-size:13px;opacity:.85}
+.pv-stairs{width:52px;height:40px;position:relative;flex:none}.pv-stairs i{position:absolute;bottom:0;width:13px;background:#7a6a58;border-top:3px solid #9b8770}
+.pv-stairs i:nth-child(1){left:0;height:10px}.pv-stairs i:nth-child(2){left:13px;height:20px}.pv-stairs i:nth-child(3){left:26px;height:30px}.pv-stairs i:nth-child(4){left:39px;height:40px}
+.pv-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 18px}
+.pv-board{position:relative;transform:rotate(var(--r));text-align:left;cursor:pointer;color:#eef3ea;font:inherit;
+  background:linear-gradient(160deg,#2f4a3c,#1f3329);border:9px solid #7b5232;border-radius:4px;padding:16px 12px 12px;min-height:128px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.pv-board:hover,.pv-board:focus-visible{transform:rotate(0) scale(1.04);z-index:2}
+.pv-board.ok{background:linear-gradient(160deg,#2d5a3a,#1d3d27);border-color:#8a6a3a}
+.pv-board.pv-glow{animation:pvglow .9s ease-in-out}
+@keyframes pvglow{0%,100%{box-shadow:0 0 0 rgba(255,210,120,0)}50%{box-shadow:0 0 30px 8px rgba(255,210,120,.85)}}
+.pv-pin{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#d24b3c;box-shadow:0 2px 2px rgba(0,0,0,.5)}
+.pv-bt{font:700 18px/1.1 "Comic Sans MS","Segoe Print",cursive;color:#fff}
+.pv-bd{font-size:13px;line-height:1.3;opacity:.9}
+.pv-bm{font-size:11px;opacity:.7;margin-top:auto}
+.pv-dots{display:flex;flex-wrap:wrap;gap:3px}.pv-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}.pv-dots i.y{background:#7fe08a}
+.pv-tut{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:flex-end;gap:6px;z-index:5;pointer-events:none;margin-top:8px}
+.pv-tut canvas{image-rendering:pixelated;width:96px;height:120px}
+.pv-say{pointer-events:auto;background:#fff8e8;color:#3a2f22;border-radius:12px;padding:10px 12px;max-width:240px;box-shadow:0 4px 14px rgba(0,0,0,.4);margin-bottom:40px}
+.pv-say p{margin:0 0 8px;font-size:13px}.pv-say .btn{width:100%}
+/* лист как в Word */
+.pv-doc{position:fixed;inset:0;z-index:60;background:rgba(20,20,24,.55);display:flex;justify-content:center}
+.pv-word{display:flex;flex-direction:column;width:100%;max-width:1000px;height:100%;background:#e8eaed;box-shadow:0 0 40px rgba(0,0,0,.5)}
+.pv-wbar{display:flex;align-items:center;gap:10px;background:#185abd;color:#fff;padding:6px 10px;font:13px "Segoe UI",system-ui,sans-serif}
+.pv-wico{background:#fff;color:#185abd;font-weight:800;width:20px;height:20px;border-radius:3px;display:grid;place-items:center;font-size:13px}
+.pv-wname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-wx{background:none;border:0;color:#fff;font-size:16px;cursor:pointer;padding:2px 8px}.pv-wx:hover{background:#c42b1c}
+.pv-wtools{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;background:#f3f3f3;border-bottom:1px solid #d6d6d6}.pv-wsp{flex:1}
+.pv-wtools .btn{color:#1f2328;background:#fff;border:1px solid #c9ced6}
+.pv-wscroll{flex:1;overflow:auto;padding:24px 12px 60px}
+.pv-page{background:#fff;color:#111;max-width:794px;margin:0 auto;padding:56px 64px;box-shadow:0 1px 4px rgba(0,0,0,.25);font:15px/1.55 Calibri,"Segoe UI",Carlito,sans-serif}
+.pv-page h1{font:700 22px/1.3 Cambria,Georgia,serif;color:#1f3864;margin:0 0 14px}
+.pv-page h2{font:700 18px/1.3 Cambria,Georgia,serif;color:#2f5496;margin:22px 0 8px;border-bottom:1px solid #d9e2f3;padding-bottom:3px}
+.pv-page h3{font:700 15px Calibri,"Segoe UI",sans-serif;color:#1f3864;margin:16px 0 6px}
+.pv-page pre{background:#f6f8fa;border:1px solid #e1e4e8;padding:10px;overflow:auto;font:13px/1.4 Consolas,monospace;color:#111}
+.pv-page code{font-family:Consolas,monospace;background:#f1f3f5;padding:0 3px}
+.pv-page table{border-collapse:collapse}.pv-page td{border:1px solid #bfbfbf;padding:3px 6px;color:#111}
+.pv-hdr{color:#777;font-size:12px;text-align:right;margin:-30px 0 18px;border-bottom:1px solid #eee}
+.pv-vars{display:flex;flex-wrap:wrap;gap:6px}
+.pv-var{font:13px Calibri,"Segoe UI",sans-serif;border:1px solid #b4c6e7;background:#f4f7fc;color:#1f3864;border-radius:4px;padding:4px 9px;cursor:pointer}
+.pv-var.on{background:#185abd;color:#fff;border-color:#185abd}.pv-var.y:not(.on){background:#e2f3e5;border-color:#9fd3a8}
+.pv-steps li{margin:4px 0}.pv-hint{color:#666;font-style:italic}
+.pv-ref summary{cursor:pointer;color:#185abd;font-weight:700;margin:12px 0 6px}
+.pv-mark{margin-top:18px}
+.pv-desc{font-size:14px}
+@media (max-width:640px){.pv-page{padding:28px 18px}.pv-hdr{margin-top:-10px}.pv-tut canvas{width:64px;height:80px}.pv-say{max-width:180px;margin-bottom:30px}}

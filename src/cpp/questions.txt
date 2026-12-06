@@ -7117,3 +7117,1444 @@ These tests focus on the syntax, structure, and best practices for defining a Fo
 Ловушки: Append с двумя аргументами и AddStrings так не работают; Text = … сотрёт всё; Insert(0,…) — в начало, а не просто добавить.
 По лекции: тема 15, раздел «Доп.: Memo и его строки Lines».
 Источник: база преподавателя (question_c++_OOP_2025) ⭐</explain>
+
+<question> Which property of an algorithm means that it must finish after a finite number of steps? <tr>Какое свойство алгоритма означает, что он заканчивается за конечное число шагов?</tr>
+<id>c522</id>
+<topic>1</topic>
+<variantright> Finiteness <tr>конечность</tr>
+<variant> Discreteness <tr>дискретность</tr>
+<variant> Determinism <tr>определённость</tr>
+<variant> Mass character <tr>массовость</tr>
+<variant> Understandability <tr>понятность</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Конечность (результативность): алгоритм обязательно останавливается за конечное число шагов.
+Источник: доп. по УМКД (тема 1)</explain>
+
+<question> Which property of an algorithm means that it works for a whole class of input data, not just for one case? <tr>Какое свойство алгоритма означает, что он работает для целого класса исходных данных, а не для одного случая?</tr>
+<id>c523</id>
+<topic>1</topic>
+<variantright> Mass character <tr>массовость</tr>
+<variant> Finiteness <tr>конечность</tr>
+<variant> Discreteness <tr>дискретность</tr>
+<variant> Determinism <tr>определённость</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Массовость: один алгоритм решает задачу для любых подходящих данных (например, корни любого квадратного уравнения).
+Источник: доп. по УМКД (тема 1)</explain>
+
+<question> In a flowchart, which shape is used for a condition (decision)? <tr>Какая фигура в блок-схеме обозначает условие (ветвление)?</tr>
+<id>c524</id>
+<topic>1</topic>
+<variantright> Rhombus (diamond) <tr>ромб</tr>
+<variant> Rectangle <tr>прямоугольник</tr>
+<variant> Parallelogram <tr>параллелограмм</tr>
+<variant> Oval <tr>овал</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Условие рисуют ромбом: из него выходят две стрелки — «да» и «нет».
+Источник: доп. по УМКД (тема 1)</explain>
+
+<question> In a flowchart, which shape is used for input or output of data? <tr>Какая фигура в блок-схеме обозначает ввод или вывод данных?</tr>
+<id>c525</id>
+<topic>1</topic>
+<variantright> Parallelogram <tr>параллелограмм</tr>
+<variant> Rhombus <tr>ромб</tr>
+<variant> Rectangle <tr>прямоугольник</tr>
+<variant> Oval <tr>овал</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Ввод и вывод (cin, cout) в блок-схеме — параллелограмм.
+Источник: доп. по УМКД (тема 1)</explain>
+
+<question> What is the value of b? `enum Color {RED, GREEN, BLUE}; int b = BLUE;` <tr>Чему равно b? `enum Color {RED, GREEN, BLUE}; int b = BLUE;`</tr>
+<id>c526</id>
+<topic>1</topic>
+<variantright> 2
+<variant> 3
+<variant> 1
+<variant> "BLUE"
+<dop/>
+<umkd/>
+<explain>Почему верно: В перечислении константы получают номера с нуля: RED = 0, GREEN = 1, BLUE = 2.
+Источник: доп. по УМКД (тема 1)</explain>
+
+<question> Which escape sequence moves the output to the next tab position? <tr>Какая escape-последовательность переводит вывод к следующей позиции табуляции?</tr>
+<id>c527</id>
+<topic>1</topic>
+<variantright> \t
+<variant> \n
+<variant> \a
+<variant> \\
+<dop/>
+<umkd/>
+<explain>Почему верно: \t — табуляция (tab): курсор прыгает к следующей колонке.
+Источник: доп. по УМКД (тема 1)</explain>
+
+<question> What will be printed? `int a = 6, b = 3; cout << (a & b);` <tr>Что будет выведено? `int a = 6, b = 3; cout << (a & b);`</tr>
+<id>c528</id>
+<topic>2</topic>
+<variantright> 2
+<variant> 1
+<variant> 7
+<variant> 5
+<dop/>
+<umkd/>
+<explain>Почему верно: Побитовое И: 6 = 110, 3 = 011, общие единицы только во втором разряде: 010 = 2.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What will be printed? `int a = 6, b = 3; cout << (a | b);` <tr>Что будет выведено? `int a = 6, b = 3; cout << (a | b);`</tr>
+<id>c529</id>
+<topic>2</topic>
+<variantright> 7
+<variant> 2
+<variant> 1
+<variant> 9
+<dop/>
+<umkd/>
+<explain>Почему верно: Побитовое ИЛИ: 110 | 011 = 111 = 7 — единица там, где она есть хотя бы в одном числе.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What will be printed? `int a = 6, b = 3; cout << (a ^ b);` <tr>Что будет выведено? `int a = 6, b = 3; cout << (a ^ b);`</tr>
+<id>c530</id>
+<topic>2</topic>
+<variantright> 5
+<variant> 216
+<variant> 7
+<variant> 2
+<dop/>
+<umkd/>
+<explain>Почему верно: ^ — исключающее ИЛИ: единица там, где биты разные. 110 ^ 011 = 101 = 5.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What is the value of x? `int x = 5; x = x << 1;` <tr>Чему равно x? `int x = 5; x = x << 1;`</tr>
+<id>c531</id>
+<topic>2</topic>
+<variantright> 10
+<variant> 2
+<variant> 6
+<variant> 25
+<dop/>
+<umkd/>
+<explain>Почему верно: Сдвиг влево на 1 бит умножает число на 2: 101 → 1010 = 10.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What is the value of x? `int x = 20 >> 2;` <tr>Чему равно x? `int x = 20 >> 2;`</tr>
+<id>c532</id>
+<topic>2</topic>
+<variantright> 5
+<variant> 80
+<variant> 18
+<variant> 10
+<dop/>
+<umkd/>
+<explain>Почему верно: Сдвиг вправо на 2 бита делит на 4: 20 / 4 = 5.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What is the value of x? `int x = (3, 7);` <tr>Чему равно x? `int x = (3, 7);`</tr>
+<id>c533</id>
+<topic>2</topic>
+<variantright> 7
+<variant> 3
+<variant> 10
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Оператор «запятая» вычисляет выражения слева направо и возвращает последнее — 7.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What is the value of m? `int a = 4, b = 9; int m = (a > b) ? a : b;` <tr>Чему равно m? `int a = 4, b = 9; int m = (a > b) ? a : b;`</tr>
+<id>c534</id>
+<topic>2</topic>
+<variantright> 9
+<variant> 4
+<variant> 0
+<variant> 1
+<dop/>
+<umkd/>
+<explain>Почему верно: ?: — условная операция: если условие истинно — значение до двоеточия, иначе — после. 4 > 9 ложно, m = b = 9.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What does `sizeof(char)` always return in C++? <tr>Что всегда возвращает `sizeof(char)` в C++?</tr>
+<id>c535</id>
+<topic>2</topic>
+<variantright> 1
+<variant> 2
+<variant> 4
+<variant> It depends on the compiler <tr>зависит от компилятора</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: sizeof даёт размер в байтах; char по стандарту занимает ровно 1 байт.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> A function has a local variable x and there is also a global variable x. What does `::x` mean inside the function? <tr>В функции есть локальная x и есть глобальная x. Что значит `::x` внутри функции?</tr>
+<id>c536</id>
+<topic>2</topic>
+<variantright> The global variable x <tr>глобальная переменная x</tr>
+<variant> The local variable x <tr>локальная переменная x</tr>
+<variant> A member of a class <tr>член класса</tr>
+<variant> A compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: :: — операция разрешения области видимости. ::x без имени слева — глобальная x.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> Which operator accesses a member of an object through a pointer? <tr>Какой оператор даёт доступ к члену объекта через указатель?</tr>
+<id>c537</id>
+<topic>2</topic>
+<variantright> ->
+<variant> .
+<variant> ::
+<variant> &
+<dop/>
+<umkd/>
+<explain>Почему верно: p->x — то же, что (*p).x: стрелка работает с указателем на объект.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What will be printed? `int a = 10; int *p = &a; *p = 20; cout << a;` <tr>Что будет выведено? `int a = 10; int *p = &a; *p = 20; cout << a;`</tr>
+<id>c538</id>
+<topic>2</topic>
+<variantright> 20
+<variant> 10
+<variant> The address of a <tr>адрес a</tr>
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: p указывает на a, *p — это сама a. Записали 20 через указатель — a стала 20.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What does the expression `&x` give (x is a variable)? <tr>Что даёт выражение `&x` (x — переменная)?</tr>
+<id>c539</id>
+<topic>2</topic>
+<variantright> The address of x in memory <tr>адрес x в памяти</tr>
+<variant> The value of x <tr>значение x</tr>
+<variant> The value pointed to by x <tr>значение по адресу x</tr>
+<variant> Logical AND <tr>логическое И</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Унарный & — взятие адреса: &x — где x лежит в памяти. Его можно положить в указатель.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What is the value of r? `int r = 2 + 3 * 4 % 5;` <tr>Чему равно r? `int r = 2 + 3 * 4 % 5;`</tr>
+<id>c540</id>
+<topic>2</topic>
+<variantright> 4
+<variant> 0
+<variant> 14
+<variant> 5
+<dop/>
+<umkd/>
+<explain>Почему верно: * и % старше +, выполняются слева направо: 3*4 = 12, 12 % 5 = 2, 2 + 2 = 4.
+Источник: доп. по УМКД (тема 2)</explain>
+
+<question> What does the goto statement do? <tr>Что делает оператор goto?</tr>
+<id>c541</id>
+<topic>3</topic>
+<variantright> Unconditionally transfers control to a statement marked with a label <tr>безусловно передаёт управление на оператор с меткой</tr>
+<variant> Repeats a block while the condition is true <tr>повторяет блок, пока условие истинно</tr>
+<variant> Calls a function <tr>вызывает функцию</tr>
+<variant> Ends the program <tr>завершает программу</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: goto metka; — прыжок на строку metka: без всякого условия.
+Источник: доп. по УМКД (тема 3)</explain>
+
+<question> How is a label for goto written? <tr>Как записывается метка для goto?</tr>
+<id>c542</id>
+<topic>3</topic>
+<variantright> metka:
+<variant> label metka;
+<variant> #metka
+<variant> metka;
+<dop/>
+<umkd/>
+<explain>Почему верно: Метка — имя и двоеточие перед оператором: metka: x++; Переход: goto metka;
+Источник: доп. по УМКД (тема 3)</explain>
+
+<question> What type of expression can be used in switch(...)? <tr>Выражение какого типа можно ставить в switch(...)?</tr>
+<id>c543</id>
+<topic>3</topic>
+<variantright> An integer or character type (int, char) <tr>целого или символьного типа (int, char)</tr>
+<variant> double
+<variant> string
+<variant> Any type <tr>любого типа</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: switch сравнивает значение с константами case, поэтому оно должно быть целым: int, char, enum.
+Источник: доп. по УМКД (тема 3)</explain>
+
+<question> Which of these loops is infinite? <tr>Какой из этих циклов бесконечный?</tr>
+<id>c544</id>
+<topic>3</topic>
+<variantright> for(;;)
+<variant> for(i=0; i<10; i++)
+<variant> for(i=10; i>0; i--)
+<variant> for(i=0; i<0; i++)
+<dop/>
+<umkd/>
+<explain>Почему верно: В for(;;) нет условия — оно считается истинным всегда. Выйти можно только через break.
+Источник: доп. по УМКД (тема 3)</explain>
+
+<question> What will be printed? `for (int i = 10; i > 0; i -= 3) cout << i << " ";` <tr>Что будет выведено? `for (int i = 10; i > 0; i -= 3) cout << i << " ";`</tr>
+<id>c545</id>
+<topic>3</topic>
+<variantright> 10 7 4 1
+<variant> 10 7 4 1 -2
+<variant> 10 7 4
+<variant> 7 4 1
+<dop/>
+<umkd/>
+<explain>Почему верно: i: 10, 7, 4, 1 — все больше нуля. Потом i = -2, условие ложно, цикл кончился.
+Источник: доп. по УМКД (тема 3)</explain>
+
+<question> What happens in switch if no case matches and there is no default? <tr>Что будет в switch, если ни один case не подошёл и default нет?</tr>
+<id>c546</id>
+<topic>3</topic>
+<variantright> Nothing inside switch is executed; the program continues after it <tr>внутри switch ничего не выполнится, программа пойдёт дальше</tr>
+<variant> A compile error <tr>ошибка компиляции</tr>
+<variant> The first case is executed <tr>выполнится первый case</tr>
+<variant> The last case is executed <tr>выполнится последний case</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: default — не обязательная ветка. Нет совпадения и нет default — switch просто пропускается.
+Источник: доп. по УМКД (тема 3)</explain>
+
+<question> What is the main difference between while and do...while? <tr>Чем главным отличаются while и do...while?</tr>
+<id>c547</id>
+<topic>4</topic>
+<variantright> do...while checks the condition after the body, so the body runs at least once <tr>do...while проверяет условие после тела, поэтому тело выполнится хотя бы раз</tr>
+<variant> while checks the condition after the body <tr>while проверяет условие после тела</tr>
+<variant> do...while cannot use break <tr>в do...while нельзя break</tr>
+<variant> There is no difference <tr>разницы нет</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: while — цикл с предусловием (может не выполниться ни разу), do...while — с постусловием (хотя бы один раз).
+Источник: доп. по УМКД (тема 4)</explain>
+
+<question> What will be printed? `int i = 5; do { cout << i; i++; } while (i < 5);` <tr>Что будет выведено? `int i = 5; do { cout << i; i++; } while (i < 5);`</tr>
+<id>c548</id>
+<topic>4</topic>
+<variantright> 5
+<variant> Nothing <tr>ничего</tr>
+<variant> 56789
+<variant> An infinite loop <tr>бесконечный цикл</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: do...while сначала выполняет тело: печатает 5, потом проверяет 6 < 5 — ложь, выход.
+Источник: доп. по УМКД (тема 4)</explain>
+
+<question> What is a[3]? `int a[5] = {1, 2};` <tr>Чему равно a[3]? `int a[5] = {1, 2};`</tr>
+<id>c549</id>
+<topic>4</topic>
+<variantright> 0
+<variant> Garbage (random value) <tr>мусор (случайное число)</tr>
+<variant> 2
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Если в {} меньше значений, чем элементов, остальные заполняются нулями: {1, 2, 0, 0, 0}.
+Источник: доп. по УМКД (тема 4)</explain>
+
+<question> What is the index of the last element of `int a[10];`? <tr>Какой индекс у последнего элемента `int a[10];`?</tr>
+<id>c550</id>
+<topic>4</topic>
+<variantright> 9
+<variant> 10
+<variant> 1
+<variant> 11
+<dop/>
+<umkd/>
+<explain>Почему верно: Индексы массива начинаются с 0, поэтому у массива из 10 элементов последний — a[9].
+Источник: доп. по УМКД (тема 4)</explain>
+
+<question> How many elements are in `int m[3][4];`? <tr>Сколько элементов в массиве `int m[3][4];`?</tr>
+<id>c551</id>
+<topic>4</topic>
+<variantright> 12
+<variant> 7
+<variant> 3
+<variant> 4
+<dop/>
+<umkd/>
+<explain>Почему верно: Двумерный массив 3 × 4 — 3 строки по 4 элемента, всего 12.
+Источник: доп. по УМКД (тема 4)</explain>
+
+<question> What will be printed? `int m[2][3] = {{1,2,3},{4,5,6}}; cout << m[1][2];` <tr>Что будет выведено? `int m[2][3] = {{1,2,3},{4,5,6}}; cout << m[1][2];`</tr>
+<id>c552</id>
+<topic>4</topic>
+<variantright> 6
+<variant> 3
+<variant> 5
+<variant> 2
+<dop/>
+<umkd/>
+<explain>Почему верно: Первый индекс — строка, второй — столбец, оба с нуля. m[1] — строка {4,5,6}, её элемент [2] = 6.
+Источник: доп. по УМКД (тема 4)</explain>
+
+<question> What does continue do inside a loop? <tr>Что делает continue внутри цикла?</tr>
+<id>c553</id>
+<topic>4</topic>
+<variantright> Skips the rest of the current iteration and goes to the next one <tr>пропускает остаток текущего шага и переходит к следующему</tr>
+<variant> Exits the loop completely <tr>полностью выходит из цикла</tr>
+<variant> Ends the program <tr>завершает программу</tr>
+<variant> Starts the loop again from the first iteration <tr>начинает цикл заново с первого шага</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: continue — «дальше»: остаток тела пропускается, цикл идёт на следующий шаг (в for — сначала i++).
+Источник: доп. по УМКД (тема 4)</explain>
+
+<question> What is a after the call? `void f(int x) { x = 10; }  int a = 5; f(a);` <tr>Чему равно a после вызова? `void f(int x) { x = 10; }  int a = 5; f(a);`</tr>
+<id>c554</id>
+<topic>5</topic>
+<variantright> 5
+<variant> 10
+<variant> 0
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: По значению функция получает копию: меняется копия x, а сама a остаётся 5.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What is a after the call? `void f(int &x) { x = 10; }  int a = 5; f(a);` <tr>Чему равно a после вызова? `void f(int &x) { x = 10; }  int a = 5; f(a);`</tr>
+<id>c555</id>
+<topic>5</topic>
+<variantright> 10
+<variant> 5
+<variant> 0
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: int &x — ссылка: x — это другое имя самой a. Записали 10 в x — изменилась a.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> Why is a parameter often written as `const string &s`? <tr>Зачем параметр часто пишут как `const string &s`?</tr>
+<id>c556</id>
+<topic>5</topic>
+<variantright> To avoid copying the string and to forbid changing it inside the function <tr>чтобы не копировать строку и запретить её менять внутри функции</tr>
+<variant> To change the original string <tr>чтобы менять исходную строку</tr>
+<variant> To make a copy of the string <tr>чтобы сделать копию строки</tr>
+<variant> To make the string global <tr>чтобы сделать строку глобальной</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: & — не копируем (быстро), const — функция не сможет испортить переданное значение.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What will be printed? `int sum(int a, int b = 2) { return a + b; }  cout << sum(5);` <tr>Что будет выведено? `int sum(int a, int b = 2) { return a + b; }  cout << sum(5);`</tr>
+<id>c557</id>
+<topic>5</topic>
+<variantright> 7
+<variant> 5
+<variant> Compile error <tr>ошибка компиляции</tr>
+<variant> 2
+<dop/>
+<umkd/>
+<explain>Почему верно: b = 2 — значение по умолчанию. sum(5) — то же, что sum(5, 2) = 7.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> Which declaration with default parameter values is correct? <tr>Какое объявление со значениями по умолчанию правильное?</tr>
+<id>c558</id>
+<topic>5</topic>
+<variantright> void f(int a, int b = 1, int c = 2);
+<variant> void f(int a = 1, int b, int c);
+<variant> void f(int a = 1, int b, int c = 2);
+<variant> void f(int a, int b = , int c);
+<dop/>
+<umkd/>
+<explain>Почему верно: Параметры по умолчанию идут справа налево: если у b есть значение, у всех после b тоже должно быть.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What does the inline specifier suggest to the compiler? <tr>Что подсказывает компилятору спецификатор inline?</tr>
+<id>c559</id>
+<topic>5</topic>
+<variantright> To insert the function body at the place of the call instead of making a call <tr>вставить тело функции на место вызова, а не делать вызов</tr>
+<variant> To run the function in parallel <tr>запустить функцию параллельно</tr>
+<variant> That the function cannot return a value <tr>что функция не возвращает значение</tr>
+<variant> That the function is global <tr>что функция глобальная</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: inline — встраиваемая функция: для маленьких функций экономит время на вызове.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What is function overloading? <tr>Что такое перегрузка функций?</tr>
+<id>c560</id>
+<topic>5</topic>
+<variantright> Several functions with the same name but different parameter lists <tr>несколько функций с одним именем, но разными параметрами</tr>
+<variant> Functions that differ only by return type <tr>функции, которые отличаются только типом результата</tr>
+<variant> A function that calls itself <tr>функция, которая вызывает сама себя</tr>
+<variant> Passing too many arguments <tr>передача слишком многих аргументов</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Перегрузка: int max(int,int) и double max(double,double) — компилятор выбирает нужную по аргументам.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What will be printed? `int f(int n) { return n <= 1 ? 1 : n * f(n - 1); }  cout << f(4);` <tr>Что будет выведено? `int f(int n) { return n <= 1 ? 1 : n * f(n - 1); }  cout << f(4);`</tr>
+<id>c561</id>
+<topic>5</topic>
+<variantright> 24
+<variant> 10
+<variant> 4
+<variant> 1
+<dop/>
+<umkd/>
+<explain>Почему верно: Рекурсия: f(4) = 4·f(3) = 4·3·f(2) = 4·3·2·f(1) = 24 — это факториал.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What is passed to the function `void show(int a[], int n)` when you call `show(arr, 5)`? <tr>Что передаётся в функцию `void show(int a[], int n)` при вызове `show(arr, 5)`?</tr>
+<id>c562</id>
+<topic>5</topic>
+<variantright> The address of the first element, so the function can change the array <tr>адрес первого элемента, поэтому функция может менять массив</tr>
+<variant> A full copy of the array <tr>полная копия массива</tr>
+<variant> Only the first element <tr>только первый элемент</tr>
+<variant> Arrays cannot be passed to functions <tr>массивы нельзя передавать в функции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Массив передаётся через адрес начала. Поэтому размер передают отдельно (n), а изменения видны снаружи.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What is `int max(int, int);` (a line before main without a body)? <tr>Что такое `int max(int, int);` (строка перед main без тела)?</tr>
+<id>c563</id>
+<topic>5</topic>
+<variantright> A function prototype (declaration) <tr>прототип (объявление) функции</tr>
+<variant> A function definition <tr>определение функции</tr>
+<variant> A function call <tr>вызов функции</tr>
+<variant> A variable declaration <tr>объявление переменной</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Прототип сообщает компилятору имя, тип результата и типы параметров, чтобы функцию можно было вызвать раньше её тела.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> What will be printed? `int x = 1; void f() { int x = 2; cout << x; }  f();` <tr>Что будет выведено? `int x = 1; void f() { int x = 2; cout << x; }  f();`</tr>
+<id>c564</id>
+<topic>5</topic>
+<variantright> 2
+<variant> 1
+<variant> 3
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Внутри функции работает её локальная x = 2. Глобальную видно только через ::x.
+Источник: доп. по УМКД (тема 5)</explain>
+
+<question> Which character ends every C-style string (char array)? <tr>Каким символом заканчивается каждая строка в стиле C (массив char)?</tr>
+<id>c565</id>
+<topic>6</topic>
+<variantright> '\0'
+<variant> '\n'
+<variant> ' '
+<variant> '0'
+<dop/>
+<umkd/>
+<explain>Почему верно: Строка char заканчивается нулевым символом '\0' (код 0): по нему функции понимают, где конец.
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> How many bytes does `char s[] = "Hi";` occupy? <tr>Сколько байт занимает `char s[] = "Hi";`?</tr>
+<id>c566</id>
+<topic>6</topic>
+<variantright> 3
+<variant> 2
+<variant> 4
+<variant> 1
+<dop/>
+<umkd/>
+<explain>Почему верно: 'H', 'i' и завершающий '\0' — всего 3 байта.
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> What will be printed? `string s = "Hello"; cout << s.length();` <tr>Что будет выведено? `string s = "Hello"; cout << s.length();`</tr>
+<id>c567</id>
+<topic>6</topic>
+<variantright> 5
+<variant> 6
+<variant> 4
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: length() (и size()) — число символов строки: H-e-l-l-o = 5.
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> What will be printed? `string a = "ab", b = "cd"; cout << a + b;` <tr>Что будет выведено? `string a = "ab", b = "cd"; cout << a + b;`</tr>
+<id>c568</id>
+<topic>6</topic>
+<variantright> abcd
+<variant> ab cd
+<variant> cdab
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: + у string — склейка (конкатенация): "ab" + "cd" = "abcd".
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> What will be printed? `string s = "program"; cout << s.substr(0, 3);` <tr>Что будет выведено? `string s = "program"; cout << s.substr(0, 3);`</tr>
+<id>c569</id>
+<topic>6</topic>
+<variantright> pro
+<variant> prog
+<variant> gra
+<variant> ram
+<dop/>
+<umkd/>
+<explain>Почему верно: substr(начало, длина): с позиции 0 взять 3 символа — "pro".
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> What will be printed? `string s = "banana"; cout << s.find('n');` <tr>Что будет выведено? `string s = "banana"; cout << s.find('n');`</tr>
+<id>c570</id>
+<topic>6</topic>
+<variantright> 2
+<variant> 3
+<variant> 1
+<variant> -1
+<dop/>
+<umkd/>
+<explain>Почему верно: find возвращает позицию первого совпадения с нуля: b(0) a(1) n(2).
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> What will be printed? `char c = 'A'; cout << (int)c;` <tr>Что будет выведено? `char c = 'A'; cout << (int)c;`</tr>
+<id>c571</id>
+<topic>6</topic>
+<variantright> 65
+<variant> A
+<variant> 97
+<variant> 64
+<dop/>
+<umkd/>
+<explain>Почему верно: char хранит код символа. Код 'A' в ASCII — 65.
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> Which header file is needed for the string class? <tr>Какой заголовочный файл нужен для класса string?</tr>
+<id>c572</id>
+<topic>6</topic>
+<variantright> <string>
+<variant> <string.h>
+<variant> <stdio.h>
+<variant> <math.h>
+<dop/>
+<umkd/>
+<explain>Почему верно: Класс string подключают через #include <string>; string.h — это старые C-функции.
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> How do you compare two string objects s1 and s2 for equality? <tr>Как сравнить на равенство два объекта string s1 и s2?</tr>
+<id>c573</id>
+<topic>6</topic>
+<variantright> s1 == s2
+<variant> strcmp(s1, s2)
+<variant> s1 = s2
+<variant> s1.equals(s2)
+<dop/>
+<umkd/>
+<explain>Почему верно: У класса string работают обычные ==, !=, <, >.
+Источник: доп. по УМКД (тема 6)</explain>
+
+<question> How does the object-oriented approach differ from the procedural one? <tr>Чем объектно-ориентированный подход отличается от процедурного?</tr>
+<id>c574</id>
+<topic>7</topic>
+<variantright> In OOP a program is a set of interacting objects that combine data and methods; in procedural programming it is a set of functions working with data <tr>в ООП программа — набор взаимодействующих объектов (данные + методы), в процедурном — набор функций, которые обрабатывают данные</tr>
+<variant> OOP programs have no functions <tr>в ООП нет функций</tr>
+<variant> Procedural programs have no variables <tr>в процедурных программах нет переменных</tr>
+<variant> There is no difference <tr>разницы нет</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Процедурно: данные отдельно, функции отдельно. ООП: данные и действия над ними собраны в объекты.
+Источник: доп. по УМКД (тема 7)</explain>
+
+<question> Which statement describes abstraction? <tr>Какое утверждение описывает абстракцию?</tr>
+<id>c575</id>
+<topic>7</topic>
+<variantright> Picking out the essential features of an object and ignoring unimportant details <tr>выделение главных признаков объекта и отказ от неважных деталей</tr>
+<variant> Hiding data in the private section <tr>скрытие данных в private</tr>
+<variant> Creating a new class from an existing one <tr>создание нового класса из существующего</tr>
+<variant> The same method behaving differently in different classes <tr>один метод по-разному работает в разных классах</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Абстракция — модель: у студента в программе важны имя и оценки, а цвет глаз — нет.
+Источник: доп. по УМКД (тема 7)</explain>
+
+<question> What defines the state of an object? <tr>Что определяет состояние объекта?</tr>
+<id>c576</id>
+<topic>7</topic>
+<variantright> The current values of its fields (attributes) <tr>текущие значения его полей (атрибутов)</tr>
+<variant> Its methods <tr>его методы</tr>
+<variant> The name of its class <tr>имя его класса</tr>
+<variant> The number of objects of the class <tr>число объектов класса</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Состояние — значения полей сейчас: у двух машин один класс, но разный цвет и скорость.
+Источник: доп. по УМКД (тема 7)</explain>
+
+<question> What defines the behavior of an object? <tr>Что определяет поведение объекта?</tr>
+<id>c577</id>
+<topic>7</topic>
+<variantright> Its methods <tr>его методы</tr>
+<variant> Its fields <tr>его поля</tr>
+<variant> Only its constructor <tr>только конструктор</tr>
+<variant> The file it is written in <tr>файл, в котором он описан</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Поведение — то, что объект умеет делать: его методы (drive(), stop()).
+Источник: доп. по УМКД (тема 7)</explain>
+
+<question> What is the default access of members declared in a class (without public/private)? <tr>Какой доступ у членов класса по умолчанию (без public/private)?</tr>
+<id>c578</id>
+<topic>8</topic>
+<variantright> private
+<variant> public
+<variant> protected
+<variant> __published
+<dop/>
+<umkd/>
+<explain>Почему верно: В class всё по умолчанию private, в struct — public.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> What is the difference between class and struct in C++? <tr>Чем class отличается от struct в C++?</tr>
+<id>c579</id>
+<topic>8</topic>
+<variantright> Only the default access: members of struct are public, members of class are private <tr>только доступом по умолчанию: в struct — public, в class — private</tr>
+<variant> A struct cannot have methods <tr>в struct не может быть методов</tr>
+<variant> A class cannot have fields <tr>в class не может быть полей</tr>
+<variant> A struct cannot be inherited <tr>struct нельзя наследовать</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: В C++ struct — тот же класс, просто открытый по умолчанию.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> What is the this pointer? <tr>Что такое указатель this?</tr>
+<id>c580</id>
+<topic>8</topic>
+<variantright> A pointer to the object for which the method was called <tr>указатель на объект, для которого вызван метод</tr>
+<variant> A pointer to the class itself <tr>указатель на сам класс</tr>
+<variant> A copy of the object <tr>копия объекта</tr>
+<variant> A pointer to the parent class <tr>указатель на родительский класс</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Внутри метода this — адрес текущего объекта: this->x — поле x именно этого объекта.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> What is a static data member of a class? <tr>Что такое статическое поле класса?</tr>
+<id>c581</id>
+<topic>8</topic>
+<variantright> One variable shared by all objects of the class <tr>одна переменная, общая для всех объектов класса</tr>
+<variant> Each object has its own copy <tr>у каждого объекта своя копия</tr>
+<variant> A field that cannot be changed <tr>поле, которое нельзя менять</tr>
+<variant> A field visible only in main <tr>поле, видное только в main</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: static-поле существует в одном экземпляре на весь класс, например, счётчик созданных объектов.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> What will be printed? `class A { public: static int n; A() { n++; } };  int A::n = 0;  A a, b, c;  cout << A::n;` <tr>Что будет выведено? `class A { public: static int n; A() { n++; } };  int A::n = 0;  A a, b, c;  cout << A::n;`</tr>
+<id>c582</id>
+<topic>8</topic>
+<variantright> 3
+<variant> 1
+<variant> 0
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Создали 3 объекта — конструктор 3 раза увеличил общую n: 3.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> What happens? `class P { int x; };  P p;  p.x = 5;` <tr>Что произойдёт? `class P { int x; };  P p;  p.x = 5;`</tr>
+<id>c583</id>
+<topic>8</topic>
+<variantright> A compile error: x is private <tr>ошибка компиляции: x закрыто (private)</tr>
+<variant> x becomes 5 <tr>x станет 5</tr>
+<variant> x becomes 0 <tr>x станет 0</tr>
+<variant> A runtime error <tr>ошибка во время работы</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: В class поля по умолчанию private — снаружи их ни читать, ни менять нельзя.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> Point *p = new Point; How do you access the field x? <tr>Point *p = new Point; Как обратиться к полю x?</tr>
+<id>c584</id>
+<topic>8</topic>
+<variantright> p->x
+<variant> p.x
+<variant> p::x
+<variant> *p.x
+<dop/>
+<umkd/>
+<explain>Почему верно: Через указатель — стрелка: p->x (то же, что (*p).x).
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> How is the method show of class Point defined outside the class? <tr>Как определить метод show класса Point вне класса?</tr>
+<id>c585</id>
+<topic>8</topic>
+<variantright> void Point::show() { ... }
+<variant> void show::Point() { ... }
+<variant> void Point.show() { ... }
+<variant> void Point->show() { ... }
+<dop/>
+<umkd/>
+<explain>Почему верно: Класс::метод — так пишут тело метода, объявленного внутри класса.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> Who can access protected members of a class? <tr>Кто имеет доступ к protected-членам класса?</tr>
+<id>c586</id>
+<topic>8</topic>
+<variantright> The class itself and its derived classes <tr>сам класс и его наследники</tr>
+<variant> Any code in the program <tr>любой код программы</tr>
+<variant> Only the class itself <tr>только сам класс</tr>
+<variant> Only the main function <tr>только функция main</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: protected закрыт снаружи, но открыт для наследников.
+Источник: доп. по УМКД (тема 8)</explain>
+
+<question> Which key compiles and runs the program in C++Builder? <tr>Какая клавиша компилирует и запускает программу в C++Builder?</tr>
+<id>c587</id>
+<topic>9</topic>
+<variantright> F9
+<variant> F7
+<variant> F8
+<variant> F12
+<dop/>
+<umkd/>
+<explain>Почему верно: F9 — Run: собрать и запустить.
+Источник: доп. по УМКД (тема 9)</explain>
+
+<question> Which key executes the program line by line without entering called functions (Step Over)? <tr>Какая клавиша выполняет программу по строкам, не заходя в функции (Step Over)?</tr>
+<id>c588</id>
+<topic>9</topic>
+<variantright> F8
+<variant> F7
+<variant> F9
+<variant> F5
+<dop/>
+<umkd/>
+<explain>Почему верно: F8 — шаг через вызов, F7 — шаг с заходом внутрь.
+Источник: доп. по УМКД (тема 9)</explain>
+
+<question> What is a breakpoint? <tr>Что такое точка останова (breakpoint)?</tr>
+<id>c589</id>
+<topic>9</topic>
+<variantright> A mark on a line where the program pauses during debugging <tr>отметка на строке, где программа остановится при отладке</tr>
+<variant> A line with an error <tr>строка с ошибкой</tr>
+<variant> The end of the program <tr>конец программы</tr>
+<variant> A comment <tr>комментарий</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Breakpoint (F5) останавливает программу на строке: можно посмотреть значения переменных и идти по шагам.
+Источник: доп. по УМКД (тема 9)</explain>
+
+<question> Which window shows all files and forms of the project? <tr>Какое окно показывает все файлы и формы проекта?</tr>
+<id>c590</id>
+<topic>9</topic>
+<variantright> Project Manager
+<variant> Object Inspector
+<variant> Component Palette
+<variant> Code Editor
+<dop/>
+<umkd/>
+<explain>Почему верно: Project Manager (View → Project Manager) — дерево проекта: модули, формы, файлы.
+Источник: доп. по УМКД (тема 9)</explain>
+
+<question> A program compiles and runs, but `if (x = 5)` was written instead of `if (x == 5)`, so the result is wrong. What kind of error is this? <tr>Программа компилируется и работает, но вместо `if (x == 5)` написано `if (x = 5)`, и результат неверный. Что это за ошибка?</tr>
+<id>c591</id>
+<topic>9</topic>
+<variantright> A logical error <tr>логическая ошибка</tr>
+<variant> A syntax error <tr>синтаксическая ошибка</tr>
+<variant> A linker error <tr>ошибка компоновщика</tr>
+<variant> A hardware error <tr>аппаратная ошибка</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Логическая ошибка: программа работает, но делает не то, что задумано. Компилятор её не видит.
+Источник: доп. по УМКД (тема 9)</explain>
+
+<question> A semicolon is missing at the end of a statement. What kind of error is this? <tr>В конце оператора нет точки с запятой. Что это за ошибка?</tr>
+<id>c592</id>
+<topic>9</topic>
+<variantright> A syntax error <tr>синтаксическая ошибка</tr>
+<variant> A logical error <tr>логическая ошибка</tr>
+<variant> A runtime error <tr>ошибка во время выполнения</tr>
+<variant> A linker error <tr>ошибка компоновщика</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Нарушено правило записи языка — синтаксическая ошибка, её покажет компилятор.
+Источник: доп. по УМКД (тема 9)</explain>
+
+<question> What does F12 do in C++Builder? <tr>Что делает F12 в C++Builder?</tr>
+<id>c593</id>
+<topic>9</topic>
+<variantright> Switches between the form and its code unit <tr>переключает между формой и её кодом (модулем)</tr>
+<variant> Runs the program <tr>запускает программу</tr>
+<variant> Saves the project <tr>сохраняет проект</tr>
+<variant> Closes the project <tr>закрывает проект</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: F12 (Toggle Form/Unit) — быстро прыгнуть с формы в её .cpp и обратно.
+Источник: доп. по УМКД (тема 9)</explain>
+
+<question> Which command creates a new windows (GUI) project in C++Builder 6? <tr>Какая команда создаёт новый оконный проект в C++Builder 6?</tr>
+<id>c594</id>
+<topic>10</topic>
+<variantright> File -> New -> Application
+<variant> File -> New -> Form
+<variant> File -> Open
+<variant> Project -> Options
+<dop/>
+<umkd/>
+<explain>Почему верно: File → New → Application создаёт проект Project1 с главной формой Form1.
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> Which file contains the WinMain function and the USEFORM directives? <tr>В каком файле находятся функция WinMain и директивы USEFORM?</tr>
+<id>c595</id>
+<topic>10</topic>
+<variantright> Project1.cpp (the project file) <tr>Project1.cpp (файл проекта)</tr>
+<variant> Unit1.h
+<variant> Unit1.dfm
+<variant> Project1.res
+<dop/>
+<umkd/>
+<explain>Почему верно: Файл проекта Project1.cpp: USEFORM("Unit1.cpp", Form1) подключает формы, WinMain запускает приложение.
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> What is stored in the .dfm file? <tr>Что хранится в файле .dfm?</tr>
+<id>c596</id>
+<topic>10</topic>
+<variantright> The form description: its components and the properties set at design time <tr>описание формы: её компоненты и свойства, заданные при разработке</tr>
+<variant> The code of event handlers <tr>код обработчиков событий</tr>
+<variant> The declaration of the form class <tr>объявление класса формы</tr>
+<variant> The application icon <tr>значок приложения</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: .dfm — «картинка» формы: какие компоненты лежат и с какими свойствами (то, что меняли в Object Inspector).
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> What does the file Unit1.h contain? <tr>Что содержит файл Unit1.h?</tr>
+<id>c597</id>
+<topic>10</topic>
+<variantright> The declaration of the form class: its components and prototypes of event handlers <tr>объявление класса формы: компоненты и прототипы обработчиков</tr>
+<variant> The bodies of event handlers <tr>тела обработчиков событий</tr>
+<variant> The picture of the form <tr>изображение формы</tr>
+<variant> The main function of the program <tr>главную функцию программы</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Unit1.h — заголовок: class TForm1 : public TForm { __published: TButton *Button1; void __fastcall Button1Click(...); }.
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> How many main forms can a C++Builder project have? <tr>Сколько главных форм может быть в проекте C++Builder?</tr>
+<id>c598</id>
+<topic>10</topic>
+<variantright> Only one <tr>только одна</tr>
+<variant> As many as there are forms <tr>столько, сколько форм</tr>
+<variant> Two <tr>две</tr>
+<variant> None <tr>ни одной</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Главная форма одна: с неё стартует программа, её закрытие завершает приложение.
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> Which form is the main form by default? <tr>Какая форма по умолчанию главная?</tr>
+<id>c599</id>
+<topic>10</topic>
+<variantright> The form that was created first <tr>форма, созданная первой</tr>
+<variant> The last created form <tr>последняя созданная форма</tr>
+<variant> The form with the alphabetically first name <tr>форма с первым по алфавиту именем</tr>
+<variant> The largest form <tr>самая большая форма</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: По умолчанию главная — первая форма (обычно Form1). Сменить: Project → Options → Forms.
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> How do you choose another main form for the project? <tr>Как назначить другую главную форму проекта?</tr>
+<id>c600</id>
+<topic>10</topic>
+<variantright> Project -> Options -> Forms
+<variant> File -> New -> Form
+<variant> Change the Name property in the Object Inspector <tr>поменять свойство Name в Object Inspector</tr>
+<variant> View -> Forms
+<dop/>
+<umkd/>
+<explain>Почему верно: Project → Options → вкладка Forms → список Main form.
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> Which call opens Form2 so that the user cannot return to Form1 until Form2 is closed? <tr>Какой вызов открывает Form2 так, что вернуться к Form1 нельзя, пока Form2 не закрыта?</tr>
+<id>c601</id>
+<topic>10</topic>
+<variantright> Form2->ShowModal();
+<variant> Form2->Show();
+<variant> Form2->Visible = true;
+<variant> Form2->Open();
+<dop/>
+<umkd/>
+<explain>Почему верно: ShowModal — модальное окно: пока его не закроешь, другие окна программы не работают.
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> What must be written in Unit1.cpp to use Form2 from it? <tr>Что нужно написать в Unit1.cpp, чтобы из него работать с Form2?</tr>
+<id>c602</id>
+<topic>10</topic>
+<variantright> #include "Unit2.h"
+<variant> #include "Unit2.cpp"
+<variant> Nothing, all forms are visible automatically <tr>ничего, все формы видны сами</tr>
+<variant> USEFORM("Unit2.cpp", Form2); in Unit1.cpp
+<dop/>
+<umkd/>
+<explain>Почему верно: Form2 объявлена в Unit2.h — его и подключают (File → Use Unit делает это сам).
+Источник: доп. по УМКД (тема 10)</explain>
+
+<question> What is the difference between the Name and Caption properties? <tr>Чем отличаются свойства Name и Caption?</tr>
+<id>c603</id>
+<topic>11</topic>
+<variantright> Name is the identifier used in code; Caption is the text the user sees <tr>Name — имя в коде, Caption — текст, который видит пользователь</tr>
+<variant> Name is the text in the title bar; Caption is the name in code <tr>Name — текст в заголовке, Caption — имя в коде</tr>
+<variant> They are the same <tr>это одно и то же</tr>
+<variant> Caption sets the font <tr>Caption задаёт шрифт</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Form1->Caption = "Привет" меняет заголовок окна, а Name (Form1) — имя, по которому к форме обращаются в коде.
+Источник: доп. по УМКД (тема 11)</explain>
+
+<question> What does Position = poScreenCenter do for a form? <tr>Что делает для формы Position = poScreenCenter?</tr>
+<id>c604</id>
+<topic>11</topic>
+<variantright> The form appears in the center of the screen <tr>форма появляется в центре экрана</tr>
+<variant> The form fills the whole screen <tr>форма на весь экран</tr>
+<variant> The form stays on top of other windows <tr>форма поверх других окон</tr>
+<variant> The form cannot be moved <tr>форму нельзя двигать</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Position — где появится форма; poScreenCenter — по центру экрана.
+Источник: доп. по УМКД (тема 11)</explain>
+
+<question> What happens when a button's Enabled property is set to false? <tr>Что будет, если у кнопки Enabled = false?</tr>
+<id>c605</id>
+<topic>11</topic>
+<variantright> The button is visible but does not respond (it is grey) <tr>кнопка видна, но не нажимается (серая)</tr>
+<variant> The button disappears <tr>кнопка исчезает</tr>
+<variant> The button is deleted from the form <tr>кнопка удаляется с формы</tr>
+<variant> The button turns red <tr>кнопка становится красной</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Enabled — доступность: false делает элемент неактивным. Скрывает его Visible.
+Источник: доп. по УМКД (тема 11)</explain>
+
+<question> How do you declare class B that publicly inherits from class A? <tr>Как объявить класс B, открыто наследующий класс A?</tr>
+<id>c606</id>
+<topic>12</topic>
+<variantright> class B : public A { };
+<variant> class B extends A { };
+<variant> class B inherits A { };
+<variant> class A : public B { };
+<dop/>
+<umkd/>
+<explain>Почему верно: Наследник : уровень доступа Базовый — class B : public A.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> Which declaration is an example of multiple inheritance? <tr>Какое объявление — пример множественного наследования?</tr>
+<id>c607</id>
+<topic>12</topic>
+<variantright> class C : public A, public B { };
+<variant> class B : public A { };  class C : public B { };
+<variant> class C { A a; B b; };
+<variant> class C : public A { };
+<dop/>
+<umkd/>
+<explain>Почему верно: Множественное наследование — у класса несколько прямых родителей через запятую.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> With public inheritance, what do the public members of the base class become in the derived class? <tr>При открытом (public) наследовании чем становятся public-члены базового класса в наследнике?</tr>
+<id>c608</id>
+<topic>12</topic>
+<variantright> public
+<variant> private
+<variant> protected
+<variant> Inaccessible <tr>недоступными</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: public-наследование сохраняет доступ: public остаётся public, protected — protected.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> With public inheritance, can a method of the derived class directly use a private field of the base class? <tr>При открытом наследовании может ли метод наследника напрямую обратиться к private-полю базового класса?</tr>
+<id>c609</id>
+<topic>12</topic>
+<variantright> No, private members of the base class are not accessible in the derived class <tr>нет, private-члены базы в наследнике недоступны</tr>
+<variant> Yes, everything is inherited as public <tr>да, всё наследуется как public</tr>
+<variant> Yes, but only in the constructor <tr>да, но только в конструкторе</tr>
+<variant> Yes, they become protected <tr>да, они становятся protected</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Поле есть внутри объекта, но наследнику оно закрыто. Чтобы наследник видел поле, его делают protected.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> With private inheritance (`class B : private A`), what do the public members of A become in B? <tr>При закрытом наследовании (`class B : private A`) чем становятся public-члены A в B?</tr>
+<id>c610</id>
+<topic>12</topic>
+<variantright> private
+<variant> public
+<variant> protected
+<variant> They are deleted <tr>удаляются</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: private-наследование закрывает всё унаследованное: внутри B им пользоваться можно, снаружи — нет.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> What will be printed? `class A { public: A() { cout << "A"; } };  class B : public A { public: B() { cout << "B"; } };  B b;` <tr>Что будет выведено? `class A { public: A() { cout << "A"; } };  class B : public A { public: B() { cout << "B"; } };  B b;`</tr>
+<id>c611</id>
+<topic>12</topic>
+<variantright> AB
+<variant> BA
+<variant> B
+<variant> A
+<dop/>
+<umkd/>
+<explain>Почему верно: Конструкторы вызываются от базы к наследнику: сначала A(), потом B().
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> Classes A and B : public A have destructors that print ~A and ~B. In what order are they called when an object of B is destroyed? <tr>У классов A и B : public A деструкторы печатают ~A и ~B. В каком порядке они вызовутся при уничтожении объекта B?</tr>
+<id>c612</id>
+<topic>12</topic>
+<variantright> ~B, then ~A <tr>сначала ~B, потом ~A</tr>
+<variant> ~A, then ~B <tr>сначала ~A, потом ~B</tr>
+<variant> Only ~B <tr>только ~B</tr>
+<variant> Only ~A <tr>только ~A</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Деструкторы идут в обратном порядке: сначала наследник, потом база.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> What will be printed? `class A { public: virtual void f() { cout << "A"; } };  class B : public A { public: void f() { cout << "B"; } };  A *p = new B;  p->f();` <tr>Что будет выведено? `class A { public: virtual void f() { cout << "A"; } };  class B : public A { public: void f() { cout << "B"; } };  A *p = new B;  p->f();`</tr>
+<id>c613</id>
+<topic>12</topic>
+<variantright> B
+<variant> A
+<variant> AB
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: virtual: метод выбирается по настоящему типу объекта (B), а не по типу указателя (A*). Это полиморфизм.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> What will be printed? `class A { public: void f() { cout << "A"; } };  class B : public A { public: void f() { cout << "B"; } };  A *p = new B;  p->f();` <tr>Что будет выведено? `class A { public: void f() { cout << "A"; } };  class B : public A { public: void f() { cout << "B"; } };  A *p = new B;  p->f();`</tr>
+<id>c614</id>
+<topic>12</topic>
+<variantright> A
+<variant> B
+<variant> AB
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Без virtual метод выбирается по типу указателя: p — A*, значит вызывается A::f.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> What is method overriding? <tr>Что такое переопределение (overriding) метода?</tr>
+<id>c615</id>
+<topic>12</topic>
+<variantright> The derived class defines a method with the same name and parameters as in the base class <tr>наследник описывает метод с тем же именем и параметрами, что в базе</tr>
+<variant> Two methods with the same name but different parameters in one class <tr>два метода с одним именем и разными параметрами в одном классе</tr>
+<variant> Deleting a method of the base class <tr>удаление метода базы</tr>
+<variant> Calling a method twice <tr>вызов метода дважды</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Переопределение: у наследника своя версия того же метода. С virtual она вызывается и через указатель на базу.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> What is an abstract class in C++? <tr>Что такое абстрактный класс в C++?</tr>
+<id>c616</id>
+<topic>12</topic>
+<variantright> A class with at least one pure virtual function (= 0); objects of it cannot be created <tr>класс хотя бы с одной чисто виртуальной функцией (= 0); его объекты создать нельзя</tr>
+<variant> A class without fields <tr>класс без полей</tr>
+<variant> A class with only static members <tr>класс только со static-членами</tr>
+<variant> Any base class <tr>любой базовый класс</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: virtual void draw() = 0; — чисто виртуальная функция. Такой класс — только основа для наследников.
+Источник: доп. по УМКД (тема 12)</explain>
+
+<question> Which statement about a constructor is correct? <tr>Какое утверждение о конструкторе верно?</tr>
+<id>c617</id>
+<topic>13</topic>
+<variantright> It has the same name as the class and no return type <tr>у него то же имя, что у класса, и нет типа результата</tr>
+<variant> It can have any name and returns void <tr>у него любое имя и он возвращает void</tr>
+<variant> Its name starts with ~ <tr>его имя начинается с ~</tr>
+<variant> It must be called manually after creating an object <tr>его надо вызывать вручную после создания объекта</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Конструктор Box() вызывается автоматически при создании объекта и задаёт начальные значения.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> Which is a correct destructor of class Box? <tr>Какой деструктор класса Box записан правильно?</tr>
+<id>c618</id>
+<topic>13</topic>
+<variantright> ~Box();
+<variant> void ~Box();
+<variant> ~Box(int n);
+<variant> Box::delete();
+<dop/>
+<umkd/>
+<explain>Почему верно: Деструктор: ~ИмяКласса(), без параметров и без типа. Он у класса один.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> What is a default constructor? <tr>Что такое конструктор по умолчанию?</tr>
+<id>c619</id>
+<topic>13</topic>
+<variantright> A constructor that can be called without arguments <tr>конструктор, который можно вызвать без аргументов</tr>
+<variant> A constructor that copies another object <tr>конструктор, копирующий другой объект</tr>
+<variant> Any constructor with parameters <tr>любой конструктор с параметрами</tr>
+<variant> A destructor <tr>деструктор</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Конструктор по умолчанию — Box() (или все параметры со значениями по умолчанию). Он работает при Box b;
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> What is the correct signature of the copy constructor of class Box? <tr>Как правильно выглядит конструктор копирования класса Box?</tr>
+<id>c620</id>
+<topic>13</topic>
+<variantright> Box(const Box &b);
+<variant> Box(Box b);
+<variant> Box copy(Box b);
+<variant> void Box(Box &b);
+<dop/>
+<umkd/>
+<explain>Почему верно: Конструктор копирования принимает ссылку на объект того же класса, обычно константную.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> Which line calls the copy constructor? <tr>Какая строка вызывает конструктор копирования?</tr>
+<id>c621</id>
+<topic>13</topic>
+<variantright> Box b2 = b1;
+<variant> Box b2; b2 = b1;
+<variant> Box b2;
+<variant> Box *p;
+<dop/>
+<umkd/>
+<explain>Почему верно: Новый объект создаётся из другого — Box b2 = b1; или Box b2(b1); — работает конструктор копирования.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> What will be printed? `class T { public: T() { cout << 1; } T(int x) { cout << 2; } };  T a;  T b(5);` <tr>Что будет выведено? `class T { public: T() { cout << 1; } T(int x) { cout << 2; } };  T a;  T b(5);`</tr>
+<id>c622</id>
+<topic>13</topic>
+<variantright> 12
+<variant> 11
+<variant> 22
+<variant> 21
+<dop/>
+<umkd/>
+<explain>Почему верно: Перегрузка конструкторов: a — T() печатает 1, b(5) — T(int) печатает 2.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> When is the destructor of a local object called? <tr>Когда вызывается деструктор локального объекта?</tr>
+<id>c623</id>
+<topic>13</topic>
+<variantright> When the object goes out of its scope (the block ends) <tr>когда объект выходит из области видимости (кончается блок)</tr>
+<variant> When the program starts <tr>при запуске программы</tr>
+<variant> Never <tr>никогда</tr>
+<variant> Right after the constructor <tr>сразу после конструктора</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Локальный объект живёт до закрывающей } своего блока, там и вызывается деструктор.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> When is the destructor called for an object created with new? <tr>Когда вызывается деструктор объекта, созданного через new?</tr>
+<id>c624</id>
+<topic>13</topic>
+<variantright> When delete is executed for it <tr>когда для него выполняется delete</tr>
+<variant> Automatically at the end of the function <tr>сам в конце функции</tr>
+<variant> When the pointer is set to NULL <tr>когда указатель обнуляют</tr>
+<variant> Never <tr>никогда</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Box *p = new Box; ... delete p; — деструктор вызовется на delete. Забыл delete — утечка памяти.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> Destructor `~T() { cout << n; }` prints the field n. What will be printed when the block ends? `{ T a(1); T b(2); }` <tr>Деструктор `~T() { cout << n; }` печатает поле n. Что будет выведено, когда закончится блок `{ T a(1); T b(2); }`?</tr>
+<id>c625</id>
+<topic>13</topic>
+<variantright> 21
+<variant> 12
+<variant> 2
+<variant> 1
+<dop/>
+<umkd/>
+<explain>Почему верно: Объекты уничтожаются в порядке, обратном созданию: сначала b, потом a.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> What is `: x(a), y(b)` in `Point(int a, int b) : x(a), y(b) { }`? <tr>Что такое `: x(a), y(b)` в `Point(int a, int b) : x(a), y(b) { }`?</tr>
+<id>c626</id>
+<topic>13</topic>
+<variantright> An initializer list <tr>список инициализации</tr>
+<variant> Inheritance from x and y <tr>наследование от x и y</tr>
+<variant> Labels for goto <tr>метки для goto</tr>
+<variant> Calls of functions x and y <tr>вызов функций x и y</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Список инициализации задаёт полям начальные значения до входа в тело конструктора.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> How many destructors can a class have? <tr>Сколько деструкторов может быть у класса?</tr>
+<id>c627</id>
+<topic>13</topic>
+<variantright> Exactly one <tr>ровно один</tr>
+<variant> Any number (they can be overloaded) <tr>сколько угодно (их можно перегружать)</tr>
+<variant> Two <tr>два</tr>
+<variant> None <tr>ни одного</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Конструкторов может быть много, деструктор — один: ~Box() без параметров.
+Источник: доп. по УМКД (тема 13)</explain>
+
+<question> Why are class fields usually made private with get and set methods? <tr>Зачем поля класса обычно делают private и добавляют методы get и set?</tr>
+<id>c628</id>
+<topic>14</topic>
+<variantright> To control access to the data and check values before saving them <tr>чтобы управлять доступом к данным и проверять значения перед записью</tr>
+<variant> To make the program run faster <tr>чтобы программа работала быстрее</tr>
+<variant> Because public fields are not allowed in C++ <tr>потому что public-поля в C++ запрещены</tr>
+<variant> To share one field between all objects <tr>чтобы одно поле было общим для всех объектов</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Инкапсуляция: снаружи нельзя записать в поле что попало, всё идёт через set с проверкой.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> What does a getter do? <tr>Что делает геттер (getter)?</tr>
+<id>c629</id>
+<topic>14</topic>
+<variantright> Returns the value of a private field <tr>возвращает значение закрытого поля</tr>
+<variant> Changes the value of a field <tr>меняет значение поля</tr>
+<variant> Creates the object <tr>создаёт объект</tr>
+<variant> Deletes the object <tr>удаляет объект</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: int getAge() const { return age; } — читает поле снаружи, не давая его менять.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> What is age after the call? `class P { int age; public: P() { age = 20; } void setAge(int a) { if (a >= 0 && a <= 120) age = a; } };  P p;  p.setAge(-5);` <tr>Чему равно age после вызова? `class P { int age; public: P() { age = 20; } void setAge(int a) { if (a >= 0 && a <= 120) age = a; } };  P p;  p.setAge(-5);`</tr>
+<id>c630</id>
+<topic>14</topic>
+<variantright> 20
+<variant> -5
+<variant> 0
+<variant> Compile error <tr>ошибка компиляции</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Сеттер с проверкой: -5 не проходит условие, поле остаётся прежним — 20.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> What does const mean in `int getAge() const;`? <tr>Что означает const в `int getAge() const;`?</tr>
+<id>c631</id>
+<topic>14</topic>
+<variantright> The method does not change the object <tr>метод не меняет объект</tr>
+<variant> The method returns a constant <tr>метод возвращает константу</tr>
+<variant> The method cannot be called <tr>метод нельзя вызывать</tr>
+<variant> The method is static <tr>метод статический</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: const после скобок обещает, что метод только читает поля. Геттеры обычно так и пишут.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> In C++Builder: `__property int Age = {read = FAge, write = SetAge};`  What happens when you write `obj->Age = 30;`? <tr>В C++Builder: `__property int Age = {read = FAge, write = SetAge};`  Что произойдёт при `obj->Age = 30;`?</tr>
+<id>c632</id>
+<topic>14</topic>
+<variantright> The method SetAge(30) is called <tr>вызовется метод SetAge(30)</tr>
+<variant> FAge is set to 30 directly <tr>в FAge сразу запишется 30</tr>
+<variant> A compile error <tr>ошибка компиляции</tr>
+<variant> Nothing happens <tr>ничего не произойдёт</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Свойство: чтение берёт FAge (read), запись вызывает SetAge (write) — там можно проверить значение.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> A property is declared as `__property int Count = {read = FCount};` (no write). What is it? <tr>Свойство объявлено как `__property int Count = {read = FCount};` (без write). Какое оно?</tr>
+<id>c633</id>
+<topic>14</topic>
+<variantright> Read-only: it can be read but not assigned <tr>только для чтения: читать можно, присваивать нельзя</tr>
+<variant> Write-only <tr>только для записи</tr>
+<variant> Read and write <tr>чтение и запись</tr>
+<variant> Invalid declaration <tr>неверное объявление</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Нет write — свойство только читается. Попытка присвоить даст ошибку компиляции.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> In VCL, how is the private field that stores the value of the property Age usually named? <tr>Как в VCL обычно называют закрытое поле, которое хранит значение свойства Age?</tr>
+<id>c634</id>
+<topic>14</topic>
+<variantright> FAge
+<variant> PAge
+<variant> _age_
+<variant> AgeProperty
+<dop/>
+<umkd/>
+<explain>Почему верно: Соглашение VCL: поле FAge, сеттер SetAge, геттер GetAge, свойство Age.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> What is the advantage of a property over a public field? <tr>Чем свойство лучше открытого (public) поля?</tr>
+<id>c635</id>
+<topic>14</topic>
+<variantright> A property can run code (for example, validation) when it is read or written <tr>свойство может выполнять код (например, проверку) при чтении и записи</tr>
+<variant> A property takes less memory <tr>свойство занимает меньше памяти</tr>
+<variant> A property cannot be changed <tr>свойство нельзя менять</tr>
+<variant> There is no difference <tr>разницы нет</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Снаружи свойство выглядит как поле (obj->Age = 5), но за ним — методы с проверкой.
+Источник: доп. по УМКД (тема 14)</explain>
+
+<question> Which function puts a custom component onto the Component Palette? <tr>Какая функция помещает свой компонент на палитру компонентов?</tr>
+<id>c636</id>
+<topic>15</topic>
+<variantright> RegisterComponents
+<variant> InstallComponent
+<variant> AddToPalette
+<variant> CreateComponent
+<dop/>
+<umkd/>
+<explain>Почему верно: В функции Register модуля компонента: RegisterComponents("Samples", classes, 0) — компонент появится на вкладке Samples.
+Источник: доп. по УМКД (тема 15)</explain>
+
+<question> Which menu command starts the wizard for creating a new component in C++Builder 6? <tr>Какая команда меню запускает мастер создания нового компонента в C++Builder 6?</tr>
+<id>c637</id>
+<topic>15</topic>
+<variantright> Component -> New Component
+<variant> File -> New -> Form
+<variant> Project -> Options
+<variant> Tools -> Debugger Options
+<dop/>
+<umkd/>
+<explain>Почему верно: Component → New Component: выбираешь базовый класс (Ancestor type), имя класса и вкладку палитры.
+Источник: доп. по УМКД (тема 15)</explain>
+
+<question> Which menu command installs a custom component into the IDE? <tr>Какая команда меню устанавливает свой компонент в среду?</tr>
+<id>c638</id>
+<topic>15</topic>
+<variantright> Component -> Install Component
+<variant> File -> Save All
+<variant> Run -> Run
+<variant> View -> Object Inspector
+<dop/>
+<umkd/>
+<explain>Почему верно: Component → Install Component добавляет модуль в пакет (.bpk), пакет компилируется — компонент появляется на палитре.
+Источник: доп. по УМКД (тема 15)</explain>
+
+<question> You need a button with an extra property. Which base class is best to inherit from? <tr>Нужна кнопка с дополнительным свойством. От какого класса лучше наследовать?</tr>
+<id>c639</id>
+<topic>15</topic>
+<variantright> TButton
+<variant> TObject
+<variant> TForm
+<variant> TTimer
+<dop/>
+<umkd/>
+<explain>Почему верно: Выбирают ближайший готовый компонент: наследник TButton уже умеет всё, что кнопка, остаётся добавить своё.
+Источник: доп. по УМКД (тема 15)</explain>
+
+<question> What is a component in C++Builder? <tr>Что такое компонент в C++Builder?</tr>
+<id>c640</id>
+<topic>15</topic>
+<variantright> A class derived from TComponent that can be placed on a form and set up in the Object Inspector <tr>класс-наследник TComponent, который кладут на форму и настраивают в Object Inspector</tr>
+<variant> Any variable of the program <tr>любая переменная программы</tr>
+<variant> A file of the project <tr>файл проекта</tr>
+<variant> A function of the VCL library <tr>функция библиотеки VCL</tr>
+<dop/>
+<umkd/>
+<explain>Почему верно: Класс — описание, объект — экземпляр, компонент — класс от TComponent, с которым можно работать мышью на форме.
+Источник: доп. по УМКД (тема 15)</explain>
+
+<question> Which type is usually used for a simple event of a custom component (like OnClick)? <tr>Какой тип обычно используют для простого события своего компонента (как OnClick)?</tr>
+<id>c641</id>
+<topic>15</topic>
+<variantright> TNotifyEvent
+<variant> void
+<variant> TEvent
+<variant> int
+<dop/>
+<umkd/>
+<explain>Почему верно: __property TNotifyEvent OnOverflow = {read = FOnOverflow, write = FOnOverflow}; — обработчик получает TObject *Sender.
+Источник: доп. по УМКД (тема 15)</explain>

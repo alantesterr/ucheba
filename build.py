@@ -11,7 +11,7 @@ def questions(p):
     for b in rd(p).split('<question>')[1:]:
         q={}
         for k in('id','topic','img','nt','orig','explain'): q[k],b=tag(b,k)
-        q['dop']='<dop/>' in b; b=b.replace('<dop/>','')
+        q['dop']='<dop/>' in b; b=b.replace('<dop/>',''); q['umkd']='<umkd/>' in b; b=b.replace('<umkd/>','')
         ps=re.split(r'(<variantright>|<variant>)',b); q['q'],q['tr']=st(ps[0]); v=[]
         for i in range(1,len(ps)-1,2):
             a,t=st(ps[i+1]); v.append((ps[i]!='<variantright>',a,t))

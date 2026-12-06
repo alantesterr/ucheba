@@ -662,7 +662,7 @@
     U.on('[data-tu]', function (b) { st.tutor = st.tutor || {}; st.tutor[s] = b.getAttribute('data-tu'); C.save(); snd.pick(); tdraw(); }, d); tdraw(); setTimeout(tdraw, 500); setTimeout(tdraw, 1500);
     pick(d, function (o) { if (o === 'go') G.tut(s); }); upd();
   };
-  function tpool(s) { var m = tcfg(s), inT = function (q) { return m.t.indexOf(q.t) >= 0; }; var dO = F.dopOpen(s), bD = F.baseDone(s); return { T: C.S[s].q.filter(function (q) { return inT(q) && F.dopOk(s, q, dO, bD); }), O: tOpen(s).filter(inT) }; }
+  function tpool(s) { var m = tcfg(s), inT = function (q) { return m.t.indexOf(q.t) >= 0; }; var dO = F.dopAuto(s), bD = F.baseDone(s); return { T: C.S[s].q.filter(function (q) { return inT(q) && F.dopOk(s, q, dO, bD); }), O: tOpen(s).filter(inT) }; }
   /* «Начать» у репетитора: сначала ошибки, потом новые, потом пора повторить, потом остальное */
   G.tut = function (s) {
     var m = tcfg(s), p = tpool(s), now = Date.now(), n = m.n || 20, rank = function (q) { var k = st.c[q.id]; return !k ? 1 : k.err ? 0 : k.due <= now ? 2 : 3; }, ord = function (a) { return C.shuf(a).sort(function (x, y) { return rank(x) - rank(y); }); }, qs;
@@ -915,7 +915,7 @@
     if (m && m.left) o.push([(m.d ? 'Пройдёмся ещё по полкам? На сегодня осталось ' + U.qn(m.left) + '.' : 'Пройдёмся по полкам? Я побегу за книгами, а ты отвечай. На сегодня ' + U.qn(m.n) + '.'), function () { G.walk(s); }, 7]); else if (all.length && !m) o.push(['Пройдёмся по полкам? Я побегу за книгами, а ты отвечай.', function () { G.walk(s); }, 7]);
     if (er.length >= 3) o.push(['В красном шкафу ' + U.qn(er.length) + '. Вернём хотя бы пять?', run(C.shuf(er).slice(0, 5), 'Полка ошибок'), 3]);
     if (due.length >= 4) o.push(['Пора повторить ' + U.qn(due.length) + ', пока не забылись. Давай восемь?', run(C.shuf(due).slice(0, 8), 'Повторение'), 3]);
-    if (sh) o.push(['Слабее всего тема «' + sh.t.t + '», ' + sh.pct + '%. Восемь вопросов по ней?', run(F.blocks(s, C.shuf(sh.q.filter(function (q) { return F.dopOk(s, q); })), 8), 'Слабая тема ' + sh.n), 2]);
+    if (sh) o.push(['Слабее всего тема «' + sh.t.t + '», ' + sh.pct + '%. Восемь вопросов по ней?', run(F.blocks(s, C.shuf(sh.q.filter(function (q) { return F.dopOk(s, q, F.dopAuto(s)); })), 8), 'Слабая тема ' + sh.n), 2]);
     if (all.length) o.push(['Не хочется думать? Садись на диван, я сам всё покажу.', function () { G.sofa(s); }, 1]);
     var last = all.reduce(function (m, q) { var c = st.c[q.id]; return Math.max(m, c ? c.seen : 0); }, 0); if (last && Date.now() - last > 3 * 864e5) o.push(['Давно мы сюда не заходили. Освежим десять вопросов?', run(F.smart(s, 10), 'Освежить'), 5]);
     var lab = C.S[s].labs.reduce(function (a, z) { return a.concat(z.tasks.filter(function (t) { return !st.labs[t.id]; }).map(function (t) { return [z.t, t]; })); }, []).filter(function (z) { return sh ? z[0] === sh.n : 1; })[0]; if (lab) o.push(['Есть задание руками: «' + lab[1].n + '». Попробуем?', function () { U.lab(s, lab[1].id, function () { G.lib(s); }); }, 2]);

@@ -14,7 +14,9 @@
   /* C++: доп-полки открываются, когда выучено 20% базы; отложенные «не точно / изменён» и допы других предметов — после базы */
   F.dopOpen = function (s) { if (s !== 'cpp') return F.baseDone(s); var a = F.all(s, 'test'); return a.length > 0 && F.okn(a) >= a.length * .2; };
   F.dopOk = function (s, q, o, b) { if (!q.dop) return true; if (q.late || s !== 'cpp') return b != null ? b : F.baseDone(s); return o != null ? o : F.dopOpen(s); };
-  F.pool = function (s) { var o = F.dopOpen(s), b = F.baseDone(s); return C.S[s].q.filter(function (q) { return F.dopOk(s, q, o, b); }); };
+  /* сама игра (случайные порции, тема, слабая тема) подсовывает доп C++ только когда вся база уже пройдена (каждый вопрос видел) и выучено 20%; вручную с полки — с 20% */
+  F.dopAuto = function (s) { if (s !== 'cpp') return F.baseDone(s); var a = F.all(s, 'test'); return F.seen(a) === a.length && F.dopOpen(s); };
+  F.pool = function (s) { var o = F.dopAuto(s), b = F.baseDone(s); return C.S[s].q.filter(function (q) { return F.dopOk(s, q, o, b); }); };
   /* порции: по теме, в среднем 12 вопросов; мелкие темы склеены; база раньше дополнительных */
   F.list = function (s, m) {
     var d = C.S[s], key = s + m, mm = memo[key]; if (mm && mm.d === d.by) return mm.r;
@@ -36,14 +38,16 @@
   F.done = function (f) { return F.seen(f.qs) === f.qs.length; };
   /* следующий этаж: первый непройденный ниже, потом вообще первый непройденный, потом самый слабый */
   F.next = function (s, m, after) {
-    var L = F.list(s, m).filter(function (f) { return f.qs.length; }), n = L.filter(function (f) { return !F.done(f); }), b = after == null ? null : n.filter(function (f) { return f.k > after; })[0];
+    var dA = m === 'open' || F.dopAuto(s), L = F.list(s, m).filter(function (f) { return f.qs.some(function (q) { return dA || !q.dop; }); }), n = L.filter(function (f) { return !F.done(f); }), b = after == null ? null : n.filter(function (f) { return f.k > after; })[0];
     if (b || n[0]) return b || n[0]; return L.slice().sort(function (x, y) { return F.pct(x.qs) - F.pct(y.qs); }).filter(function (f) { return f.k !== after; })[0] || L[0];
   };
   F.live = function (S) { return !!S && S.it.length > 0 && S.i < S.it.length && S.it.some(function (x) { return x.g == null; }); };
   F.go = function (s, m, k) {
     var f = F.list(s, m)[k]; if (!f) return; var c = R.conf(s), S = c.sets[m];
     if (S && S.fl === k && F.live(S)) { c.mode = m; C.save(); return R.go('#/s/' + s); }
-    var left = f.qs.filter(function (q) { return !ok(q); }), sn = F.seen(f.qs), part = sn && left.length ? left : f.qs;
+    var dA = m === 'open' || F.dopAuto(s), Q = f.qs.filter(function (q) { return dA || F.dopOk(s, q, false); });
+    if (!Q.length) { U.toast('🔒 Тут только доп. Игра даст его, когда пройдёшь всю базу. Сейчас доп можно взять вручную с нижних полок (с 20%).'); return; }
+    var left = Q.filter(function (q) { return !ok(q); }), sn = F.seen(Q), part = sn && left.length ? left : Q;
     R.start({ s: s, qs: m === 'open' ? C.shuf(part) : LES.order(s, part, sn), open: m === 'open', fl: k, label: F.name(f), prep: m === 'open' ? null : LES.prep(s) });
   };
   F.name = function (f) { return 'Урок ' + (f.k + 1); };
@@ -143,7 +147,7 @@
     if (rp && rp.length) return F.blocks(s, C.shuf(rp).sort(function (x, y) { var p = function (q) { var z = c(q); return !z ? 0 : 1 + Math.min(z.b, 3); }; return p(x) - p(y); }).filter(function (q) { return !(c(q) && c(q).err) || rp.length <= n; }), n, { err: rp.filter(function (q) { return c(q) && c(q).err; }), nerr: Math.max(2, Math.round(n * .25)) });
     return F.luck(s, n);
   };
-  F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q && (q.dop || F.dopOk(s, z)); }) : []; };
+  F.mates = function (s, q) { var P = C.S[s].pairs, g = P && q.pg != null && P[q.pg]; return g ? g[0].map(function (x) { return C.S[s].by[x[0]]; }).filter(function (z) { return z && z !== q && (q.dop || F.dopOk(s, z, F.dopAuto(s))); }) : []; };
   /* похожие идут подряд, вся группа до конца; последняя группа может выйти за число вопросов */
   function pairUp(s, R, n) {
     var out = [], used = {};

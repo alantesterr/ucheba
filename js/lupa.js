@@ -97,7 +97,7 @@
   /* после ответа: что подсмотрел (для репетитора). null — если сказать нечего */
   L.after = function (q, ok) {
     if (!hadEn) return null; var u = used.slice();
-    if (u.length) return '🔍 Подсмотрел ' + U.plural(u.length, 'слово', 'слова', 'слов') + ': <b>' + u.map(esc).join(', ') + '</b>. ' + (u.length > 3 ? 'Загляни потом в 📒 «Мои слова».' : 'Запоминай — скоро будешь читать без лупы.');
+    if (u.length) return null; /* какие слова подсмотрел — не перечисляем (они и так копятся в «Моих словах») */
     if (st.set.ru) return null;
     st.lwNo = (st.lwNo || 0) + 1; return ok ? '⭐ Без лупы и верно — английский идёт!' : null;
   };

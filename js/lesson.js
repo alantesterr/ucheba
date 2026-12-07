@@ -34,7 +34,7 @@
   L.order = function (s, qs, seen) { qs = C.shuf(qs); return seen ? qs : qs.map(function (q) { return [pos(s, q), q]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }); };
   L.prep = function (s) { return function (S) { var u = {}; S.les = 1; S.it.forEach(function (x) { var q = C.S[s].by[x.id], k = q && pos(s, q); if (q && !st.c[x.id] && !u[k]) { u[k] = 1; x.first = 1; } }); }; };
   L.reading = function (S, x, s, q) { return !!(S.les && x && x.first && x.a == null && !x.rdd && (s === 'io' || st.set.rf) && L.frag(s, q)); };
-  L.again = function (S, x) { var at = S.i + 8 + (Math.random() * 5 | 0); if (!x.re && at < S.it.length && !(S.it[at - 1] || {}).re && !(S.it[at] || {}).re && Math.random() < .6) S.it.splice(at, 0, { id: x.id, ord: null, re: 1 }); };
+  L.again = function (S, x) { if (S.nr) return; var at = S.i + 8 + (Math.random() * 5 | 0); if (!x.re && at < S.it.length && !(S.it[at - 1] || {}).re && !(S.it[at] || {}).re && Math.random() < .6) S.it.splice(at, 0, { id: x.id, ord: null, re: 1 }); };
   /* ответ в уроке; вернуть оценку */
   L.rate = function (S, x, s, k) {
     var c = st.c[x.id];

@@ -156,7 +156,7 @@
   }
   F.pairUp = pairUp;
   F.after = function (s, S, x, q, k, ms) {
-    var c = st.c[q.id], put = function (z, o) { if (z && !S.exam && !S.it.slice(S.i).some(function (y) { return y.id === z.id; })) S.it.splice(Math.min(S.it.length, S.i + o), 0, { id: z.id, ord: null }); };
+    var c = st.c[q.id], put = function (z, o) { if (z && !S.exam && !S.nr && !S.it.slice(S.i).some(function (y) { return y.id === z.id; })) S.it.splice(Math.min(S.it.length, S.i + o), 0, { id: z.id, ord: null }); };
     if (ms > 1500 && ms < 12e4) st.sec = Math.round(((st.sec || 24) * 29 + ms / 1000 + 6) / 30 * 10) / 10;
     if (!k && c && ms > 25000 + q.q.length * 60 && ms < 24e4) { c.b = Math.min(c.b, 2); c.due = C.midnight(1); }
     S.bad = k ? (S.bad || 0) + 1 : 0; var pool = C.S[s].q;

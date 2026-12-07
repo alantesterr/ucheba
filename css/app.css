@@ -447,3 +447,14 @@ body.lupa-on .qt, body.lupa-on .pl, body.lupa-on .ans, body.lupa-on .arqt, body.
 .tbar.tight { gap: 4px; }
 .tbar.tight .snd:not(.thb) { max-width: 38px; overflow: hidden; white-space: nowrap; padding-left: 8px; padding-right: 4px; }
 .lab.thru{opacity:.18}
+/* v70: «Итоги для ИИ» и «без повторов» у репетитора */
+.aix .aik{display:grid;gap:6px;margin:10px 0}
+.aix .aik label{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);cursor:pointer}
+.aix .aik label span{font-weight:700;opacity:.8}
+.aix .aik label span::before{content:'· '}
+.aix .aik small{flex-basis:100%;opacity:.7;margin-left:24px}
+.aix .aisum{margin:6px 0;font-weight:600}
+.aix .aib{display:flex;flex-wrap:wrap;gap:8px}
+.aix .aipv{max-height:46vh;overflow:auto;white-space:pre-wrap;font-size:12px;background:rgba(0,0,0,.25);padding:8px;border-radius:8px;margin-top:8px;user-select:text}
+.rs .nrw{display:block;font-size:.9em;line-height:1.35;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);cursor:pointer}
+.rs .nrw input{vertical-align:middle;margin-right:2px}

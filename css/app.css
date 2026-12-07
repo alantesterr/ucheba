@@ -458,3 +458,11 @@ body.lupa-on .qt, body.lupa-on .pl, body.lupa-on .ans, body.lupa-on .arqt, body.
 .aix .aipv{max-height:46vh;overflow:auto;white-space:pre-wrap;font-size:12px;background:rgba(0,0,0,.25);padding:8px;border-radius:8px;margin-top:8px;user-select:text}
 .rs .nrw{display:block;font-size:.9em;line-height:1.35;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);cursor:pointer}
 .rs .nrw input{vertical-align:middle;margin-right:2px}
+/* v71: шкала «видел книг» под табличкой сверху */
+.sign{flex-wrap:wrap;row-gap:4px}
+.sign .seenb{position:relative;flex-basis:100%;height:16px;margin:0 0 0 2px;background:#2a1a0e;border:1px solid #3a2412;border-radius:5px;overflow:hidden;min-width:200px;cursor:help}
+.sign .seenb i{position:absolute;left:0;top:0;bottom:0;transition:width .6s ease}
+.sign .seenb .sk{background:linear-gradient(#e6c27a,#c99a45)}
+.sign .seenb .sg{background:linear-gradient(#48b98a,#1D9E75)}
+.sign .seenb em{position:relative;display:block;text-align:center;font-style:normal;font-size:11px;line-height:16px;color:#fff3d6;text-shadow:0 1px 1px #000,0 0 3px #000;white-space:nowrap}
+body.mob .sign .seenb{height:13px;min-width:0}body.mob .sign .seenb em{font-size:10px;line-height:13px}

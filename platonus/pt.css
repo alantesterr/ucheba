@@ -219,7 +219,7 @@ tr.table-success>td{background:#d0eee8!important}
 
 .m-show{display:none}
 .toast{overflow-wrap:anywhere}
-@media (max-width:700px){.m-hide{display:none}.m-show{display:block}.tbl-c th,.tbl-c td{padding:8px 10px}.card-header{padding:16px}.row .btn{width:100%}.dd{width:100%}.toasts{left:12px}.toast{width:auto}.seb .t{display:none}.qnav-l .qsel{min-width:130px}.page-link{min-width:32px;height:32px}.mdl-b{padding:18px}}
+@media (max-width:700px){.tbl-c{min-width:720px}.table-responsive{-webkit-overflow-scrolling:touch}.tbl-c th,.tbl-c td{padding:8px 10px}.card-header{padding:16px}.row .btn{width:100%}.dd{width:100%}.toasts{left:12px}.toast{width:auto}.seb .t{display:none}.qnav-l .qsel{min-width:130px}.page-link{min-width:32px;height:32px}.mdl-b{padding:18px}}
 
 .boot{min-height:100vh;display:grid;place-items:center;background:#f5f5f9;color:#697a8d}
 .term{position:fixed;z-index:85;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 20px));height:min(440px,70vh);display:flex;flex-direction:column;background:#0c0f14;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;animation:tpop .25s;font:13px/1.55 Consolas,"Courier New",monospace}

@@ -149,8 +149,8 @@
   }
 
   /* ---------- шкаф ---------- */
-  function caseFrame(c, P, x, w, err) {
-    var top = CASE_TOP, bot = A.FLOOR_Y + 2, wood = err ? '#3a1a1c' : P.wood, woodD = err ? '#22100f' : P.woodD, woodL = err ? '#6b2a2e' : P.woodL;
+  function caseFrame(c, P, x, w, err, top0) {
+    var top = top0 == null ? CASE_TOP : top0, bot = A.FLOOR_Y + 2, wood = err ? '#3a1a1c' : P.wood, woodD = err ? '#22100f' : P.woodD, woodL = err ? '#6b2a2e' : P.woodL;
     px(c, x + 2, top + 4, w, bot - top, 'rgba(0,0,0,.35)');
     px(c, x, top, w, bot - top, woodD);
     px(c, x - 2, top - 4, w + 4, 8, wood); px(c, x - 2, top - 4, w + 4, 1, woodL); px(c, x - 3, top + 3, w + 6, 2, woodD);

@@ -19,6 +19,7 @@
       /* C++: «⚠ не точно» и «✎ изменён» идут вместе с доп — после базы; философия: «⚠ не точно» — в самом конце, когда база пройдена.
          ИКТ и архитектуру не трогаем. q.late — вопрос из базы, просто отложен (пометка «★ база» остаётся). */
       if (s === 'cpp' || s === 'phil') d.q.forEach(function (q) { if (!q.dop && (q.nt || (s === 'cpp' && q.orig))) { q.dop = 1; q.late = 1; } });
+      d._o = d._o || d.open; d.open = s === 'arch' ? [] : d._o; /* архитектура: открытые вопросы УМКД только в лекциях, в игре — одни тесты (v73) */
       d.by = {}; d.q.forEach(function (q) { d.by[q.id] = q; }); d.open.forEach(function (o) { d.by[o.id] = o; });
       d._l = d._l || d.labs; d.labs = d._l.slice(); var my = C.st.own.lab.filter(function (x) { return x.s === s; });
       if (my.length) d.labs.push({ t: 0, title: 'Мои задания', tasks: my.map(function (m) { return { id: m.id, n: m.n, own: m }; }) });
@@ -63,12 +64,12 @@
   C.streak = function () { var n = 0, miss = 0, d = new Date(); for (var i = 0; i < 400; i++) { var k = C.day(d), x = C.st.days[k]; if (x && x.n) { n++; miss = 0; } else if (i) { if (++miss > 1) break; } d.setDate(d.getDate() - 1); } return n; };
   /* план дня: до 4 коротких блоков, предметы чередуются */
   C.plan = function () {
-    var k = C.day(); if (C.st.plan && C.st.plan.d === k) return C.st.plan;
+    var k = C.day(); if (C.st.plan && C.st.plan.d === k && !C.st.plan.b.some(function (x) { return x.s === 'arch' && x.t === 'open'; })) return C.st.plan;
     var dn = Math.floor(new Date(k + 'T12:00').getTime() / DAY), b = [], past = function (s) { var l = C.left(s); return l != null && l < 0; }, soon = function (s) { var l = C.left(s); return l != null && l >= 0 && l <= 7; };
     var add = function (s, t) { if (!past(s)) b.push({ s: s, t: t, n: t === 'test' ? C.quota(s) : t === 'open' ? (s === 'phil' ? 1 : s === 'io' ? 8 : 4) : 1 }); };
     add('phil', 'test'); add('cpp', 'test');
     if (dn % 2 === 0 || soon('arch')) add('arch', 'test'); if (dn % 2 === 1 || soon('ict')) add('ict', 'test');
-    add(['cpp', 'phil', 'arch', 'io'][dn % 4], ['lab', 'open', 'open', 'open'][dn % 4]);
+    if (dn % 4 !== 2) add(['cpp', 'phil', 'arch', 'io'][dn % 4], ['lab', 'open', 'test', 'open'][dn % 4]);
     if (soon('io') && dn % 4 !== 3) add('io', 'open');
     b.sort(function (x, y) { var a = C.left(x.s), c = C.left(y.s); return (a != null && a <= 3 && a >= 0 ? 0 : 1) - (c != null && c <= 3 && c >= 0 ? 0 : 1); });
     C.st.plan = { d: k, b: b }; C.save(); return C.st.plan;

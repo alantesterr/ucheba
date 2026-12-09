@@ -154,7 +154,7 @@
       '<a class="ico psy" title="Обратиться за эмоциональной поддержкой">' + I.psy + '</a><a class="ico">' + I.mail + '</a><a class="ico" id="bell">' + I.bell + '<span class="badge" id="badge">' + (opt.badge || 0) + '</span></a>' +
       '<div class="ava-w"><div class="ava">' + I.user + '</div></div></nav><div class="cont">' + content + '</div>' +
       '<footer class="foot">©Тренажёр экзамена, 2026<a href="./">Учёба</a></footer></div></div><div class="toasts" id="toasts"></div>';
-    var b = document.getElementById('burger'); if (b) b.onclick = function () { document.getElementById('side').classList.toggle('open'); };
+    var b = document.getElementById('burger'); if (b) b.onclick = code;
   }
   function toast(cls, title, text) { var t = document.createElement('div'); t.className = 'toast ' + cls; t.innerHTML = '<b>' + esc(title) + '</b>' + esc(text || ''); document.getElementById('toasts').appendChild(t); setTimeout(function () { t.style.transition = 'opacity .5s'; t.style.opacity = 0; setTimeout(function () { t.remove(); }, 600); }, 4200); }
   function blk(on, text) { var e = document.getElementById('blk'); if (on && !e) { e = document.createElement('div'); e.id = 'blk'; e.className = 'blk'; e.innerHTML = '<div><div class="spin"></div><p>' + esc(text || '') + '</p></div>'; document.body.appendChild(e); } if (!on && e) e.remove(); }
@@ -167,6 +167,16 @@
     m.querySelector('.mdl-f').style.justifyContent = 'center';
     m.querySelector('[data-y]').onclick = function () { m.remove(); yes(); };
     m.querySelector('[data-n]').onclick = function () { m.remove(); };
+  }
+  /* три полоски → поле для кода; верный код снимает одноразовую блокировку */
+  function code() {
+    var m = modal('', '<input class="code-in" id="cin" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false">', '<button class="btn btn-primary" id="cok">OK</button>');
+    var inp = m.querySelector('#cin'); setTimeout(function () { inp.focus(); }, 50);
+    function go() {
+      var v = inp.value.trim().toUpperCase(); m.remove();
+      if (v === 'ALAN') { try { localStorage.removeItem('pt-used'); } catch (e) { } if (S.T) { S.T.done = 1; S.T = null; } stopAll(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } pick(); }
+    }
+    m.querySelector('#cok').onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
   }
   function rules() {
     modal('', '<div class="pdfv"><div class="pg"><p><b>Правила прохождения тестирования и верификации</b></p><p>Система будет осуществлять съемку тестируемого и запись аудио на протяжении всего времени тестирования и верифицировать фото с фото из личной карточки обучающегося. Обучающийся должен находится перед компьютером один, наличие сторонних лиц будет считаться нарушением.</p><p>Также система осуществляет контроль открытия дополнительных вкладок в браузере и запуск сторонних программ на компьютере. Тест должен сдаваться в полноэкранном режиме, запуск сторонних программ или открытие дополнительных вкладок являются нарушением.</p><p style="color:#777;margin-top:30px">— В тренажёре камера и микрофон не включаются. Выход из полного экрана и переход на другую вкладку засчитываются как нарушение.</p></div></div>', '', 1);

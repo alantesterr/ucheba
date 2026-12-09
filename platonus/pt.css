@@ -60,7 +60,7 @@ button{font:inherit}
 .side a svg{width:22px;height:22px}
 .wrap{flex:1;margin-left:80px;display:flex;flex-direction:column;min-height:100vh;min-width:0}
 .nav{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:flex-end;gap:14px;height:62px;padding:4px 24px 3px;background:#fff;color:#697a8d}
-.nav .burger{display:none;margin-right:auto;border:0;background:none;color:#697a8d;padding:6px}
+.nav .burger{display:block;cursor:pointer;margin-right:auto;border:0;background:none;color:#697a8d;padding:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:6px;padding:7px 20px;font-size:15px;line-height:1.53;cursor:pointer;color:#fff;transition:all .2s ease-in-out}
 .btn:disabled{opacity:.65;cursor:default;box-shadow:none!important}
 .btn-primary{background:#d60435;border-color:#d60435;box-shadow:0 2px 4px rgba(214,4,53,.4)}
@@ -231,3 +231,6 @@ tr.table-success>td{background:#d0eee8!important}
 .term-b{flex:1;overflow:auto;padding:10px 14px;color:#c9d1dc;white-space:pre-wrap;word-break:break-all}
 .term-b .cmd{color:#fff}.term-b .m{color:#7d8899}.term-b .g{color:#5fd38d}.term-b .r{color:#ff6b6b}.term-b .w{color:#ffd166}
 @media (max-width:700px){.term{font-size:11px}}
+
+.code-in{width:100%;height:44px;padding:0 14px;border:1px solid #d9dee3;border-radius:6px;font:inherit;font-size:16px;letter-spacing:3px}
+.code-in:focus{outline:0;border-color:#d60435}

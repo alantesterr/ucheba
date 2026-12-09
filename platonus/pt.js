@@ -33,8 +33,7 @@
   function dts(t) { var d = new Date(t); return pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function sub() { return SUBJ.filter(function (x) { return x.id === S.s; })[0]; }
-  function diff(id) { return 1; }
-  function diff0(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return h % 10 < 5 ? 1 : h % 10 < 8 ? 2 : 3; }
+  function diff(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return h % 10 < 5 ? 1 : h % 10 < 8 ? 2 : 3; }
   function fio() { return 'Студент'; }
   function load(s) {
     if (S.data[s]) return Promise.resolve(S.data[s]);
@@ -238,7 +237,7 @@
     if (!T.warn && left <= 5 * 6e4) { T.warn = 1; modal('', '<h4 style="font-size:1.3rem;font-weight:500;margin:0">До окончания времени прохождения тестирования осталось <span class="text-color timer timer-v">' + hms(left) + '</span></h4>'); }
     if (left <= 0) finish(1);
   }
-  function stars() { return '<div class="stars"><i title="один правильный ответ">' + I.star + '</i></div>'; }
+  function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i><i title="средней сложности">' + (d >= 2 ? I.star : I.staro) + '</i><i title="сложный">' + (d === 3 ? I.star : I.staro) + '</i></div>'; }
   function qhtml(x, res) {
     var q = x.q, h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + '</caption><tbody>';
     x.ord.forEach(function (j) {
@@ -251,10 +250,10 @@
     var T = S.T, x = sub(), K = KIND[S.k], left = hms(T.end - Date.now());
     return '<div class="card acc' + (T.open ? '' : ' collapsed sticky') + '"><button class="acc-btn" id="acc">' + (T.open ? '<span class="ttl"><span>' + esc(fio()) + '</span></span>' : '<span class="ttl"><span>' + esc(fio()) + '</span><span>До завершения осталось: <span class="timer-v">' + left + '</span></span></span>') + '</button>' +
       (T.open ? '<div class="acc-body"><div class="info"><div class="info-l"><div class="round-large">' + I.user + '</div><div style="width:80%"><ul class="fa-ul"><li title="' + esc(x.name) + '"><i>' + I.book + '</i>Дисциплина: <span class="bold">' + esc(x.name) + '</span></li><li><i>' + I.clock + '</i><span>Время тестирования: </span><span class="bold">' + K.m + ' мин.</span></li><li><i>' + I.list + '</i>Вид контроля: <span class="bold">' + K.t + '</span></li></ul></div></div>' +
-        '<div class="info-r"><div class="l1">До завершения осталось</div><div><span class="text-color timer timer-v">' + left + '</span></div><div class="stat"><span>Вы ответили на</span> <span class="text-color">' + answered() + '</span> <span>из</span> <span class="text-color">' + T.it.length + '</span></div><button class="btn btn-info" type="button">Показать все вопросы</button></div></div></div>' : '') + '</div><br>';
+        '<div class="info-r"><div class="l1">До завершения осталось</div><div><span class="text-color timer timer-v">' + left + '</span></div><div class="stat"><span>Вы ответили на</span> <span class="text-color">' + answered() + '</span> <span>из</span> <span class="text-color">' + T.it.length + '</span></div><button class="btn btn-info" id="mode">' + (T.all ? 'По одному вопросу' : 'Показать все вопросы') + '</button></div></div></div>' : '') + '</div><br>';
   }
   function draw() {
-    var T = S.T, N = T.it.length, all = answered() === N || T.i === N - 1, h = '<div class="seb"><span class="lk">🔒 Безопасный режим экзамена</span><span class="t">Тестирование · ' + esc(sub().name) + '</span><span id="sebclock"></span></div>' + head();
+    var T = S.T, N = T.it.length, all = answered() === N, h = '<div class="seb"><span class="lk">🔒 Безопасный режим экзамена</span><span class="t">Тестирование · ' + esc(sub().name) + '</span><span id="sebclock"></span></div>' + head();
     if (!T.all) {
       var x = T.it[T.i];
       h += '<div class="card mb-4"><div class="card-header"><div class="qnav"><div class="qnav-l"><button class="btn" id="prev" title="Предыдущий вопрос"' + (T.i ? '' : ' disabled') + '>' + I.left + '</button><select class="qsel" id="qsel">' + T.it.map(function (y, i) { return '<option value="' + i + '"' + (i === T.i ? ' selected' : '') + '>Вопрос ' + y.n + '</option>'; }).join('') + '</select><button class="btn" id="next" title="Следующий вопрос"' + (T.i < N - 1 ? '' : ' disabled') + '>' + I.right + '</button></div>' + stars(x.d) + '</div>' +
@@ -286,7 +285,8 @@
   function result(auto) {
     var T = S.T, x = sub(), K = KIND[S.k], c = [0, 0, 0, 0], r = [0, 0, 0, 0], ok = 0, N = T.it.length;
     T.it.forEach(function (y) { c[y.d]++; if (y.a === 0) { r[y.d]++; ok++; } });
-    var p = Math.round(ok / N * 100), g = grade(p);
+    var wAll = 0, wOk = 0; T.it.forEach(function (y) { wAll += y.d; if (y.a === 0) wOk += y.d; });
+    var p = Math.round(wOk / wAll * 100), g = grade(p);
     document.body.className = ''; history.replaceState(null, '', '#/testing/result');
     var h = '<div class="card acc"><div class="acc-btn" style="cursor:default"><span class="ttl"><span>Тестирование завершено</span></span></div><div class="acc-body"><div class="info"><div class="info-l"><div class="round-large">' + I.user + '</div><div style="width:80%;margin-left:5px"><h4 style="margin:15px 0 0;font-size:1.2rem;font-weight:500">' + esc(fio()) + '</h4><ul class="fa-ul"><li><i>' + I.book + '</i>Дисциплина: <span class="bold">' + esc(x.name) + '</span></li><li><i>' + I.list + '</i>Вид контроля: <span class="bold">' + K.t + '</span></li></ul></div></div>' +
       '<div style="flex:0 0 300px"><ul class="fa-ul"><li><i>' + I.hist + '</i>Попыток: <span class="bold">1</span></li><li><i>' + I.clock + '</i>Начало тестирования: <span class="bold">' + dts(T.t0) + '</span></li><li><i>' + I.clock + '</i>Завершение тестирования: <span class="bold">' + dts(T.t1) + '</span></li></ul></div></div></div></div><br>' +
@@ -294,11 +294,11 @@
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Итоговые оценки</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th>Балл</th><th>Буквенная оценка</th><th>Цифровой эквивалент</th></tr></thead><tbody><tr><td>' + p + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr></tbody></table></div></div></div>' +
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Результаты тестирования</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th colspan="3">Всего вопросов</th><th colspan="3">Из них правильно</th><th rowspan="2">Оценка за тестирование</th></tr><tr><th>простых</th><th>средних</th><th>сложных</th><th>простых</th><th>средних</th><th>сложных</th></tr></thead><tbody><tr><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + c[3] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + p + '</td></tr></tbody></table></div>' +
       ((T.away || T.fs) ? '<p class="hint-o">Нарушения во время тестирования: переходов на другие вкладки — ' + T.away + ', выходов из полноэкранного режима — ' + T.fs + '.</p>' : '') +
-      '<div class="row" style="margin-top:16px"><button class="btn btn-info" id="allb">Показать все вопросы</button></div></div></div>' +
-      '<div class="card" id="allq" hidden><div class="card-header"><h4 class="h4">Все вопросы</h4>' +
+      '</div></div>' +
+      '<div class="card acc" id="allc"><button class="acc-btn" id="allb"><span class="ttl"><span style="font-weight:500">Все вопросы</span></span></button><div class="acc-body" id="allq">' +
       T.it.map(function (y) { var good = y.a === 0; return '<div class="qblock"><div class="qnav" style="margin:0"><div class="res-h"><span class="' + (good ? 'green' : 'red') + '">' + (good ? I.ok : I.no) + '</span>Вопрос № ' + y.n + '</div>' + stars(y.d) + '</div>' + qhtml(y, 1) + '</div>'; }).join('') + '</div></div>';
     shell(h, { badge: 0 }); window.scrollTo(0, 0);
-    document.getElementById('allb').onclick = function () { var a = document.getElementById('allq'); a.hidden = !a.hidden; this.textContent = a.hidden ? 'Показать все вопросы' : 'Скрыть вопросы'; if (!a.hidden) a.scrollIntoView({ behavior: 'smooth' }); };
+    document.getElementById('allb').onclick = function () { var a = document.getElementById('allq'); a.hidden = !a.hidden; document.getElementById('allc').classList.toggle('collapsed', a.hidden); };
   }
 
   /* клавиши: ← → по вопросам, 1–5 — варианты по порядку на экране */

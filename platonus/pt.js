@@ -17,6 +17,7 @@
   var KIND = { ex: { t: 'Экзамен', n: 40, m: 60 } };
   var S = { s: null, k: 'ex', data: {}, T: null, away: 0, tick: 0 };
   try { var sv = JSON.parse(localStorage.getItem('pt-last') || '{}'); if (sv.s) S.s = sv.s; } catch (e) { }
+  var LIB = /[?&]from=lib(&|$)/.test(location.search);   /* пришли из библиотеки (дверь «Экзамен») — сразу кабинет, без блокировки */
   var qs0 = /[?&]s=(\w+)/.exec(location.search); if (qs0 && SUBJ.some(function (x) { return x.id === qs0[1]; })) S.s = qs0[1];
 
   /* ---------- утилиты ---------- */
@@ -237,7 +238,7 @@
     if (!T.warn && left <= 5 * 6e4) { T.warn = 1; modal('', '<h4 style="font-size:1.3rem;font-weight:500;margin:0">До окончания времени прохождения тестирования осталось <span class="text-color timer timer-v">' + hms(left) + '</span></h4>'); }
     if (left <= 0) finish(1);
   }
-  function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i><i title="средней сложности">' + (d >= 2 ? I.star : I.staro) + '</i><i title="сложный">' + (d === 3 ? I.star : I.staro) + '</i></div>'; }
+  function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i>' + (d >= 2 ? '<i title="средней сложности">' + I.star + '</i>' : '') + (d === 3 ? '<i title="сложный">' + I.star + '</i>' : '') + '</div>'; }
   function qhtml(x, res) {
     var q = x.q, h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + '</caption><tbody>';
     x.ord.forEach(function (j) {
@@ -294,10 +295,11 @@
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Итоговые оценки</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th>Балл</th><th>Буквенная оценка</th><th>Цифровой эквивалент</th></tr></thead><tbody><tr><td>' + p + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr></tbody></table></div></div></div>' +
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Результаты тестирования</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th colspan="3">Всего вопросов</th><th colspan="3">Из них правильно</th><th rowspan="2">Оценка за тестирование</th></tr><tr><th>простых</th><th>средних</th><th>сложных</th><th>простых</th><th>средних</th><th>сложных</th></tr></thead><tbody><tr><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + c[3] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + p + '</td></tr></tbody></table></div>' +
       ((T.away || T.fs) ? '<p class="hint-o">Нарушения во время тестирования: переходов на другие вкладки — ' + T.away + ', выходов из полноэкранного режима — ' + T.fs + '.</p>' : '') +
-      '</div></div>' +
+      (LIB ? '<div class="row" style="margin-top:16px"><a class="btn btn-success" href="./#/f/' + S.s + '">← В библиотеку</a></div>' : '') + '</div></div>' +
       '<div class="card acc" id="allc"><button class="acc-btn" id="allb"><span class="ttl"><span style="font-weight:500">Все вопросы</span></span></button><div class="acc-body" id="allq">' +
       T.it.map(function (y) { var good = y.a === 0; return '<div class="qblock"><div class="qnav" style="margin:0"><div class="res-h"><span class="' + (good ? 'green' : 'red') + '">' + (good ? I.ok : I.no) + '</span>Вопрос № ' + y.n + '</div>' + stars(y.d) + '</div>' + qhtml(y, 1) + '</div>'; }).join('') + '</div></div>';
     shell(h, { badge: 0 }); window.scrollTo(0, 0);
+    if (LIB) try { var sv = JSON.parse(localStorage.getItem('study-v1') || '{}'); sv.exres = sv.exres || {}; sv.exres[S.s] = Math.max(sv.exres[S.s] || 0, p); localStorage.setItem('study-v1', JSON.stringify(sv)); } catch (e) { }
     document.getElementById('allb').onclick = function () { var a = document.getElementById('allq'); a.hidden = !a.hidden; document.getElementById('allc').classList.toggle('collapsed', a.hidden); };
   }
 
@@ -316,5 +318,5 @@
     shell(topCard('На сегодня нет назначенных тестирований'), { badge: 0 }); bindTop();
   }
   var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }
-  if (used) dead(); else pick();
+  if (LIB && S.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; load(S.s).then(cabinet, pick); } else if (used) dead(); else pick();
 })();

@@ -16,7 +16,7 @@
   function grade(p) { var L = [[95, 'A', '4,0'], [90, 'A-', '3,67'], [85, 'B+', '3,33'], [80, 'B', '3,0'], [75, 'B-', '2,67'], [70, 'C+', '2,33'], [65, 'C', '2,0'], [60, 'C-', '1,67'], [55, 'D+', '1,33'], [50, 'D', '1,0'], [0, 'F', '0']]; for (var i = 0; i < L.length; i++) if (p >= L[i][0]) return L[i]; }
   function pool(s) { return C.S[s].q.filter(function (q) { return q.v && q.v.length > 1 && (CF.dop || !q.dop); }); }
   function star(on, t) { return '<i class="pt-st' + (on ? ' on' : '') + '" title="' + t + '">' + (on ? '★' : '☆') + '</i>'; }
-  function stars(d) { return '<span class="pt-stars">' + star(1, 'легкий') + star(d >= 2, 'средней сложности') + star(d === 3, 'сложный') + '</span>'; }
+  function stars(d) { return '<span class="pt-stars">' + star(1, 'легкий') + (d >= 2 ? star(1, 'средней сложности') : '') + (d === 3 ? star(1, 'сложный') : '') + '</span>'; }
 
   function shell(body) {
     if (!box) { box = document.createElement('div'); box.id = 'pt'; document.body.appendChild(box); }

@@ -12,8 +12,10 @@ def std(v):
 def apply(sid,Q,rd):
     by={q['id']:q for q in Q}; left=[]
     if sid in('cpp','arch'):
-        for f in (['src/cpp/razbor-%d.txt'%n for n in(1,2,3)] if sid=='cpp' else ['src/arch/razbor.txt']):
-            for l in rd(f).split('\n'):
+        for f in (['src/cpp/razbor-%d.txt'%n for n in(1,2,3)] if sid=='cpp' else ['src/arch/razbor.txt','src/arch/razbor-dop.txt']):
+            try: T=rd(f)
+            except FileNotFoundError: continue
+            for l in T.split('\n'):
                 p=[x.strip() for x in l.split(' ~ ')]
                 q=by.get(p[0])
                 if not q: continue

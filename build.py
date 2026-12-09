@@ -30,7 +30,7 @@ def lecture(p):
 TITLE={}
 for s in('cpp','phil','arch'): TITLE[s]={t['n']:t['title'] for t in json.loads(rd('src/%s/topics.json'%s))['topics']}
 def build(sid,title,ntop):
-    d={'id':sid,'title':title,'topics':[],'q':questions('src/%s/questions.txt'%sid),'open':[],'labs':[]}
+    d={'id':sid,'title':title,'topics':[],'q':questions('src/%s/questions.txt'%sid)+(questions('src/%s/dop.txt'%sid) if os.path.exists(R+'src/%s/dop.txt'%sid) else []),'open':[],'labs':[]}
     for n in range(1,ntop+1):
         secs=lecture('src/%s/l%02d.txt'%(sid,n)); k=0
         for s in secs:
@@ -52,6 +52,7 @@ def build(sid,title,ntop):
         x=OA.pop(o['id'],None)
         if x: o['a']=x['суть']; o['more']=x.get('подробно',''); o['easy']=x.get('проще','')
     assert not OA,('лишние ответы',list(OA))
+    if sid=='arch': d['open']=[o for o in d['open'] if o['id'] not in('arch-o10-8','arch-o10-11','arch-o10-12')]  # свои, не из УМКД (v120)
     if os.path.exists(R+'src/%s/umkd.txt'%sid):
         import syl; d['syl']=(syl.syllabus_en if sid=='cpp' else syl.syllabus)(rd('src/%s/umkd.txt'%sid))
     if sid=='arch':
@@ -87,7 +88,7 @@ DUP=dict(l.split() for l in rd('src/dubli.txt').splitlines() if l.strip())
 def save(sid,d):
     d['dup']={a:b for a,b in DUP.items() if any(q['id']==a for q in d['q'])}; d['q']=[q for q in d['q'] if q['id'] not in DUP]
     if sid in('phil','arch','ict'):
-        for q in d['q']: q['base']=True
+        for q in d['q']: q['base']=not q.get('dop')
     lost=razbor.apply(sid,d['q'],rd); assert not lost,lost[:5]
     by={q['id']:q for q in d['q']}; d['pairs']=[]
     for a,t in PARY:

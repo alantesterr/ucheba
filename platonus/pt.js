@@ -149,7 +149,7 @@
     opt = opt || {};
     app.innerHTML = '<div class="lay noselect"><aside class="side" id="side"><div class="side-logo"><i>' + I.book + '</i></div>' +
       ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].map(function (k, i) { var t = ['Учебный процесс', 'Учебные материалы', 'Заявления', 'Анкетирование', 'Личные данные', 'Социальная деятельность обучающихся'][i]; return '<a title="' + t + '"' + (i === 0 ? ' class="on"' : '') + '>' + I[k] + '</a>'; }).join('') +
-      '</aside><div class="wrap"><nav class="nav"><button class="burger" id="burger">' + I.burger + '</button>' +
+      '</aside><div class="wrap"><nav class="nav"><button class="burger" id="burger">' + I.burger + '</button>' + (LIB ? '<button class="libback" type="button">← Библиотека</button>' : '') +
       '<a class="btn btn-primary map">' + I.sitemap + '<span>Карта сайта</span></a><div class="lang"><a>KZ</a><span>|</span><a class="on">RU</a><span>|</span><a>EN</a></div>' +
       '<a class="ico psy" title="Обратиться за эмоциональной поддержкой">' + I.psy + '</a><a class="ico">' + I.mail + '</a><a class="ico" id="bell">' + I.bell + '<span class="badge" id="badge">' + (opt.badge || 0) + '</span></a>' +
       '<div class="ava-w"><div class="ava">' + I.user + '</div></div></nav><div class="cont">' + content + '</div>' +
@@ -322,12 +322,12 @@
   }
   /* кнопка «← Библиотека» (как «Назад» в StudyPlay): всегда видна, если пришли из игры */
   function libBack() {
-    var b = document.createElement('button'); b.className = 'libback'; b.type = 'button'; b.innerHTML = '← Библиотека';
-    b.onclick = function () {
+    /* кнопка стоит в верхней панели сразу справа от «трёх полосок» (см. shell) */
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('.libback')) return;
       var go = function () { if (S.T) S.T.done = 1; stopAll(); location.href = './#/f/' + S.s; };
       if (S.T && !S.T.done) ynbox('Выйти в библиотеку? Ответы этого теста не сохранятся.', go); else go();
-    };
-    document.body.appendChild(b);
+    });
   }
   if (LIB) libBack();
   var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }

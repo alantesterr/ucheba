@@ -236,5 +236,7 @@ tr.table-success>td{background:#d0eee8!important}
 .code-in:focus{outline:0;border-color:#d60435}
 
 /* «← Библиотека» — вернуться в игру */
-.libback{position:fixed;left:14px;bottom:14px;z-index:9000;padding:9px 16px;border:0;border-radius:999px;background:#1b84e7;color:#fff;font:600 14px/1 'Public Sans',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.libback{flex:0 0 auto;margin-left:10px;margin-right:auto;padding:8px 14px;border:0;border-radius:6px;background:#1b84e7;color:#fff;font:600 14px/1 'Public Sans',sans-serif;cursor:pointer;white-space:nowrap}
 .libback:hover{background:#156cc0}
+@media (max-width:520px){.libback{padding:7px 9px;font-size:12px;margin-left:2px}.nav:has(.libback){gap:9px}}
+.nav:has(.libback) .burger{margin-right:0}

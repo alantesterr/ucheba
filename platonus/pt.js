@@ -85,7 +85,7 @@
     m.innerHTML = '<div class="perm"><div class="perm-ic">' + I.book + '</div><h3>Разрешить вход в ваш Платонус?</h3><p>Сайт получит доступ к разделу «Тестирование» и загрузит назначенные тесты по дисциплине <b>' + esc(sub().name) + '</b>.</p><div class="perm-b"><button id="no">Отмена</button><button id="yes" class="y">Разрешить</button></div></div>';
     document.body.appendChild(m);
     m.querySelector('#no').onclick = function () { m.remove(); };
-    m.querySelector('#yes').onclick = function () { m.remove(); hack(); };
+    m.querySelector('#yes').onclick = function () { m.remove(); try { localStorage.setItem('pt-used', JSON.stringify({ s: S.s, t: Date.now() })); } catch (e) { } hack(); };
   }
 
   /* ========== 2. вход в кабинет → скрипт «достаёт» тесты у преподавателя (анимация) ========== */
@@ -284,12 +284,10 @@
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Итоговые оценки</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th>Балл</th><th>Буквенная оценка</th><th>Цифровой эквивалент</th></tr></thead><tbody><tr><td>' + p + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr></tbody></table></div></div></div>' +
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Результаты тестирования</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th colspan="3">Всего вопросов</th><th colspan="3">Из них правильно</th><th rowspan="2">Оценка за тестирование</th></tr><tr><th>простых</th><th>средних</th><th>сложных</th><th>простых</th><th>средних</th><th>сложных</th></tr></thead><tbody><tr><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + c[3] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + p + '</td></tr></tbody></table></div>' +
       ((T.away || T.fs) ? '<p class="hint-o">Нарушения во время тестирования: переходов на другие вкладки — ' + T.away + ', выходов из полноэкранного режима — ' + T.fs + '.</p>' : '') +
-      '<div class="row" style="margin-top:16px"><button class="btn btn-info" id="allb">Показать все вопросы</button><button class="btn btn-success" id="again">Пройти ещё раз</button><button class="btn btn-outline" id="other">Другой предмет</button></div></div></div>' +
+      '<div class="row" style="margin-top:16px"><button class="btn btn-info" id="allb">Показать все вопросы</button></div></div></div>' +
       '<div class="card" id="allq" hidden><div class="card-header"><h4 class="h4">Все вопросы</h4>' +
       T.it.map(function (y) { var good = y.a === 0; return '<div class="qblock"><div class="qnav" style="margin:0"><div class="res-h"><span class="' + (good ? 'green' : 'red') + '">' + (good ? I.ok : I.no) + '</span>Вопрос № ' + y.n + '</div>' + stars(y.d) + '</div>' + qhtml(y, 1) + '</div>'; }).join('') + '</div></div>';
     shell(h, { badge: 0 }); window.scrollTo(0, 0);
-    document.getElementById('again').onclick = function () { S.T = null; hack(); };
-    document.getElementById('other').onclick = function () { S.T = null; pick(); };
     document.getElementById('allb').onclick = function () { var a = document.getElementById('allq'); a.hidden = !a.hidden; this.textContent = a.hidden ? 'Показать все вопросы' : 'Скрыть вопросы'; if (!a.hidden) a.scrollIntoView({ behavior: 'smooth' }); };
   }
 
@@ -302,5 +300,11 @@
   });
   window.addEventListener('beforeunload', function (e) { if (S.T && !S.T.done) { e.preventDefault(); e.returnValue = ''; } });
 
-  pick();
+  /* одноразово: после «Разрешить» страница больше не работает — только пустой раздел «Тестирование» */
+  function dead() {
+    stopAll(); document.body.className = ''; history.replaceState(null, '', location.pathname + '#/testing/assigned/testings');
+    shell(topCard('На сегодня нет назначенных тестирований'), { badge: 0 }); bindTop();
+  }
+  var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }
+  if (used) dead(); else pick();
 })();

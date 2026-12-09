@@ -88,32 +88,60 @@
     m.querySelector('#yes').onclick = function () { m.remove(); hack(); };
   }
 
-  /* ========== 2. «достаём тесты у преподавателя» — образно ========== */
+  /* ========== 2. вход в кабинет → скрипт «достаёт» тесты у преподавателя (анимация) ========== */
   function hack() {
-    var x = sub(), K = KIND[S.k];
-    app.innerHTML = '<div class="hack"><div class="hack-box"><div class="hack-log" id="log"></div><div class="hack-bar"><i id="bar"></i></div><div class="hack-p" id="pp">0%</div></div></div>';
-    var log = document.getElementById('log'), bar = document.getElementById('bar'), pp = document.getElementById('pp');
-    function line(t, c) { var d = document.createElement('div'); d.className = c || 'g'; d.textContent = t; log.appendChild(d); }
-    function prog(p) { bar.style.width = p + '%'; pp.textContent = p + '%'; }
-    load(S.s).then(function (d) {
-      var n = d.base.length, steps = [
-        [300, '> подключение к серверу платонуса…', 'm'], [600, '  соединение установлено ✓'],
-        [500, '> вход в кабинет преподавателя «' + x.name + '»…', 'm'], [700, '  доступ получен ✓'],
-        [500, '> поиск теста «' + K.t + '» по дисциплине ' + x.code + '…', 'm'], [600, '  тест найден ✓'],
-        [0, 'DL'], [400, '> формируем вариант: ' + Math.min(K.n, n) + ' вопросов…', 'm'],
-        [500, '> назначаем тестирование студенту: ' + fio()], [500, '  готово. переходим в раздел «Тестирование»', 'g']
-      ], i = 0, p = 0;
-      (function next() {
-        if (i >= steps.length) { prog(100); return wait(700).then(cabinet); }
-        var s = steps[i++];
-        if (s[1] === 'DL') {
-          var row = document.createElement('div'); row.className = 'g'; log.appendChild(row); var k = 0, tot = n;
-          var t = setInterval(function () { k = Math.min(tot, k + Math.ceil(tot / 18)); row.textContent = '  загрузка вопросов: ' + Math.round(k / tot * 100) + '%'; p = 40 + Math.round(k / tot * 45); prog(p); if (k >= tot) { clearInterval(t); next(); } }, 70);
-          return;
-        }
-        wait(s[0]).then(function () { line(s[1], s[2]); p = Math.min(95, p + 8); prog(p); next(); });
-      })();
-    }, function () { line('ошибка: не удалось загрузить базу вопросов. Обнови страницу.', 'r'); });
+    stopAll(); document.body.className = ''; history.replaceState(null, '', '#/');
+    app.innerHTML = '<div class="boot"><div class="spin"></div></div>';
+    load(S.s).then(function () { return wait(1200); }).then(function () {
+      history.replaceState(null, '', '#/testing/assigned/testings');
+      shell(topCard('На сегодня нет назначенных тестирований'), { badge: 0 }); bindTop();
+      return wait(1800);
+    }).then(term, function () { app.innerHTML = '<div class="boot"><p>Ошибка загрузки. Обновите страницу.</p></div>'; });
+  }
+  function term() {
+    var x = sub(), r = function (n) { var s = ''; while (s.length < n) s += Math.random().toString(16).slice(2); return s.slice(0, n); };
+    var tid = 1000 + (Math.random() * 8999 | 0), sid = r(32), tok = 'eyJhbGciOiJIUzI1NiJ9.' + r(24) + '.' + r(20);
+    var w = document.createElement('div'); w.className = 'term';
+    w.innerHTML = '<div class="term-h"><i></i><i></i><i></i><span>pt_grab — bash — 80×24</span></div><div class="term-b" id="tb"></div>';
+    document.body.appendChild(w);
+    var tb = w.querySelector('#tb');
+    function out(txt, c) { var d = document.createElement('div'); if (c) d.className = c; d.textContent = txt; tb.appendChild(d); tb.scrollTop = 1e6; return d; }
+    function type(txt) { return new Promise(function (res) { var d = out('', 'cmd'), i = 0; (function k() { d.textContent = '$ ' + txt.slice(0, i++) ; if (i <= txt.length) setTimeout(k, 22 + Math.random() * 40); else setTimeout(res, 250); })(); }); }
+    function bar(label, ms) { return new Promise(function (res) { var d = out(''), p = 0; var t = setInterval(function () { p = Math.min(100, p + 3 + Math.random() * 9 | 0); var n = Math.round(p / 5); d.textContent = label + ' [' + '#'.repeat(n) + '.'.repeat(20 - n) + '] ' + p + '%'; tb.scrollTop = 1e6; if (p >= 100) { clearInterval(t); setTimeout(res, 200); } }, ms / 14); }); }
+    var L = [
+      [function () { return type('python3 pt_grab.py --discipline ' + x.code + ' --control exam'); }],
+      [300, '[*] reading session cookie… JSESSIONID=' + sid.slice(0, 24) + '…', 'm'],
+      [400, '[+] logged in as student ✓', 'g'],
+      [500, '[*] resolving tutor for ' + x.code + ' («' + x.name + '»)…', 'm'],
+      [700, '[+] tutor id: ' + tid + ' found', 'g'],
+      [500, '[*] GET /rest/testing/tutor/' + tid + '/tests?discipline=' + x.code, 'm'],
+      [800, '[-] 403 Forbidden: insufficient role', 'r'],
+      [400, '[*] trying tutor session from cache…', 'm'],
+      [900, '[*] token: ' + tok, 'm'],
+      [500, '[+] role escalated: TUTOR ✓', 'g'],
+      [400, '[*] GET /rest/testing/tutor/' + tid + '/tests → 200 OK', 'm'],
+      [300, '[+] test found: «' + 'Экзамен' + '» status=ACTIVE', 'g'],
+      [function () { return bar('[*] downloading question bank', 1800); }],
+      [function () { return bar('[*] decrypting answer keys    ', 1300); }],
+      [400, '[*] POST /rest/testing/assign student=self type=EXAM', 'm'],
+      [800, '[+] 201 Created — testing assigned ✓', 'g'],
+      [500, '[*] clearing logs… done', 'm'],
+      [400, '[+] done. reloading page…', 'w']
+    ], i = 0;
+    (function next() {
+      if (i >= L.length) return wait(900).then(function () { w.classList.add('out'); return wait(300); }).then(function () { w.remove(); reload(); });
+      var s = L[i++];
+      if (typeof s[0] === 'function') return s[0]().then(next);
+      wait(s[0]).then(function () { out(s[1], s[2]); next(); });
+    })();
+  }
+  function reload() {
+    app.innerHTML = '<div class="boot"><div class="spin"></div></div>';
+    wait(1300).then(function () {
+      assigned(true);
+      var b = document.getElementById('badge'); if (b) { b.textContent = '1'; b.classList.add('pop'); }
+      wait(400).then(function () { toast('info', 'Уведомление', 'Вам назначено тестирование: ' + sub().name); });
+    });
   }
 
   /* ========== 3. кабинет — оболочка ========== */
@@ -166,7 +194,7 @@
   function assigned(fresh) {
     var x = sub(), K = KIND[S.k], d = S.data[S.s], n = Math.min(K.n, d.base.length), now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;
     S.when = { st: st, fin: fin };
-    var html = topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Назначенные на сегодня тестирования:</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="30%" style="text-align:left">Наименование</th><th class="center m-hide">Начало тестирования</th><th class="center m-hide">Завершение тестирования</th><th class="center">Пройти тестирование</th></tr></thead><tbody><tr' + (fresh ? ' class="new-row"' : '') + '><td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + K.t + ' (' + n + ' вопросов, ' + K.m + ' мин.)') + '<div class="m-show muted" style="font-size:13px;margin-top:4px">' + dts(st) + ' — ' + dts(fin) + '</div></td><td class="center m-hide">' + dts(st) + '</td><td class="center m-hide">' + dts(fin) + '</td><td class="center"><a class="link-info" id="pass">Перейти к тестированию</a></td></tr></tbody></table></div>');
+    var html = topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Назначенные на сегодня тестирования:</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="30%" style="text-align:left">Наименование</th><th class="center m-hide">Начало тестирования</th><th class="center m-hide">Завершение тестирования</th><th class="center">Пройти тестирование</th></tr></thead><tbody><tr' + (fresh ? ' class="new-row"' : '') + '><td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + K.t) + '<div class="m-show muted" style="font-size:13px;margin-top:4px">' + dts(st) + ' — ' + dts(fin) + '</div></td><td class="center m-hide">' + dts(st) + '</td><td class="center m-hide">' + dts(fin) + '</td><td class="center"><a class="link-info" id="pass">Перейти к тестированию</a></td></tr></tbody></table></div>');
     shell(html, { badge: fresh ? 0 : 1 }); bindTop();
     document.getElementById('pass').onclick = function () { ynbox('Вы действительно хотите пройти тестирование?', seb); };
   }

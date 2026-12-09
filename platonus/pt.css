@@ -234,3 +234,7 @@ tr.table-success>td{background:#d0eee8!important}
 
 .code-in{width:100%;height:44px;padding:0 14px;border:1px solid #d9dee3;border-radius:6px;font:inherit;font-size:16px;letter-spacing:3px}
 .code-in:focus{outline:0;border-color:#d60435}
+
+/* «← Библиотека» — вернуться в игру */
+.libback{position:fixed;left:14px;bottom:14px;z-index:9000;padding:9px 16px;border:0;border-radius:999px;background:#1b84e7;color:#fff;font:600 14px/1 'Public Sans',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.libback:hover{background:#156cc0}

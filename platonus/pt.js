@@ -211,6 +211,7 @@
 
   /* ========== 4. «безопасный режим экзамена» ========== */
   function seb() {
+    if (LIB) return start();   /* из библиотеки — без «безопасного режима» и полного экрана */
     var boot = document.createElement('div'); boot.className = 'seb-boot'; boot.innerHTML = '<div><div class="spin"></div><b>Запуск безопасного режима экзамена</b><small>Закройте другие программы. Выход из полноэкранного режима будет зафиксирован.</small></div>';
     document.body.appendChild(boot);
     try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () { }); } catch (e) { }
@@ -222,8 +223,10 @@
     var d = S.data[S.s], K = KIND[S.k], qs = shuf(d.base).slice(0, K.n);
     S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: 1, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
     document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));
-    document.addEventListener('visibilitychange', onAway); document.addEventListener('fullscreenchange', onFs);
-    document.addEventListener('contextmenu', noCtx); document.addEventListener('copy', noCtx);
+    if (!LIB) {   /* из библиотеки — без слежки за вкладками и полным экраном */
+      document.addEventListener('visibilitychange', onAway); document.addEventListener('fullscreenchange', onFs);
+      document.addEventListener('contextmenu', noCtx); document.addEventListener('copy', noCtx);
+    }
     S.tick = setInterval(clock, 1000); draw();
   }
   function noCtx(e) { if (S.T && !S.T.done) e.preventDefault(); }
@@ -254,7 +257,7 @@
         '<div class="info-r"><div class="l1">До завершения осталось</div><div><span class="text-color timer timer-v">' + left + '</span></div><div class="stat"><span>Вы ответили на</span> <span class="text-color">' + answered() + '</span> <span>из</span> <span class="text-color">' + T.it.length + '</span></div><button class="btn btn-info" id="mode">' + (T.all ? 'По одному вопросу' : 'Показать все вопросы') + '</button></div></div></div>' : '') + '</div><br>';
   }
   function draw() {
-    var T = S.T, N = T.it.length, all = answered() === N, h = '<div class="seb"><span class="lk">🔒 Безопасный режим экзамена</span><span class="t">Тестирование · ' + esc(sub().name) + '</span><span id="sebclock"></span></div>' + head();
+    var T = S.T, N = T.it.length, all = answered() === N, h = '<div class="seb">' + (LIB ? '' : '<span class="lk">🔒 Безопасный режим экзамена</span>') + '<span class="t">Тестирование · ' + esc(sub().name) + '</span><span id="sebclock"></span></div>' + head();
     if (!T.all) {
       var x = T.it[T.i];
       h += '<div class="card mb-4"><div class="card-header"><div class="qnav"><div class="qnav-l"><button class="btn" id="prev" title="Предыдущий вопрос"' + (T.i ? '' : ' disabled') + '>' + I.left + '</button><select class="qsel" id="qsel">' + T.it.map(function (y, i) { return '<option value="' + i + '"' + (i === T.i ? ' selected' : '') + '>Вопрос ' + y.n + '</option>'; }).join('') + '</select><button class="btn" id="next" title="Следующий вопрос"' + (T.i < N - 1 ? '' : ' disabled') + '>' + I.right + '</button></div>' + stars(x.d) + '</div>' +
@@ -317,6 +320,16 @@
     stopAll(); document.body.className = ''; history.replaceState(null, '', location.pathname + '#/testing/assigned/testings');
     shell(topCard('На сегодня нет назначенных тестирований'), { badge: 0 }); bindTop();
   }
+  /* кнопка «← Библиотека» (как «Назад» в StudyPlay): всегда видна, если пришли из игры */
+  function libBack() {
+    var b = document.createElement('button'); b.className = 'libback'; b.type = 'button'; b.innerHTML = '← Библиотека';
+    b.onclick = function () {
+      var go = function () { if (S.T) S.T.done = 1; stopAll(); location.href = './#/f/' + S.s; };
+      if (S.T && !S.T.done) ynbox('Выйти в библиотеку? Ответы этого теста не сохранятся.', go); else go();
+    };
+    document.body.appendChild(b);
+  }
+  if (LIB) libBack();
   var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }
   if (LIB && S.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; load(S.s).then(cabinet, pick); } else if (used) dead(); else pick();
 })();

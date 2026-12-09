@@ -35,7 +35,7 @@
   function sub() { return SUBJ.filter(function (x) { return x.id === S.s; })[0]; }
   function diff(id) { return 1; }
   function diff0(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return h % 10 < 5 ? 1 : h % 10 < 8 ? 2 : 3; }
-  function fio() { try { var st = JSON.parse(localStorage.getItem('study-v1') || '{}'); if (st.me && st.me.name) return st.me.name; } catch (e) { } return localStorage.getItem('pt-fio') || 'Студент'; }
+  function fio() { return 'Студент'; }
   function load(s) {
     if (S.data[s]) return Promise.resolve(S.data[s]);
     return fetch('data/' + s + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(s); return r.json(); }).then(function (d) {

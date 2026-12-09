@@ -12,7 +12,7 @@
   function shuf(a) { return C.shuf ? C.shuf(a.slice()) : a.slice().sort(function () { return Math.random() - .5; }); }
   /* сложность у наших вопросов не размечена — даём условную 1–3 по id, чтобы были звёзды и таблица итога, как в Платонусе */
   function diff(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return h % 10 < 5 ? 1 : h % 10 < 8 ? 2 : 3; }
-  function fio() { var n = C.st && C.st.me && C.st.me.name; return n ? n : 'Студент'; }
+  function fio() { return 'Студент'; }
   function grade(p) { var L = [[95, 'A', '4,0'], [90, 'A-', '3,67'], [85, 'B+', '3,33'], [80, 'B', '3,0'], [75, 'B-', '2,67'], [70, 'C+', '2,33'], [65, 'C', '2,0'], [60, 'C-', '1,67'], [55, 'D+', '1,33'], [50, 'D', '1,0'], [0, 'F', '0']]; for (var i = 0; i < L.length; i++) if (p >= L[i][0]) return L[i]; }
   function pool(s) { return C.S[s].q.filter(function (q) { return q.v && q.v.length > 1 && (CF.dop || !q.dop); }); }
   function star(on, t) { return '<i class="pt-st' + (on ? ' on' : '') + '" title="' + t + '">' + (on ? '★' : '☆') + '</i>'; }

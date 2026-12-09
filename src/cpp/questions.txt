@@ -8558,3 +8558,184 @@ These tests focus on the syntax, structure, and best practices for defining a Fo
 <umkd/>
 <explain>Почему верно: __property TNotifyEvent OnOverflow = {read = FOnOverflow, write = FOnOverflow}; — обработчик получает TObject *Sender.
 Источник: доп. по УМКД (тема 15)</explain>
+
+
+<question> Non-visual components are: <tr>Невизуальные компоненты — это:</tr>
+<id>c642</id>
+<topic>15</topic>
+<variantright> components that are invisible during the application execution <tr>компоненты, невидимые во время работы программы</tr>
+<variant> components that cannot be placed on a form <tr>компоненты, которые нельзя положить на форму</tr>
+<variant> only buttons and labels <tr>только кнопки и надписи</tr>
+<variant> components without properties <tr>компоненты без свойств</tr>
+<dop/>
+<explain>Почему верно: На форме видны только при разработке маленькой иконкой (OpenDialog, Timer, ImageList).
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which method opens the OpenDialog window? <tr>Какой метод открывает окно OpenDialog?</tr>
+<id>c643</id>
+<topic>15</topic>
+<variantright> Execute
+<variant> Show
+<variant> Open
+<variant> Create
+<dop/>
+<explain>Почему верно: Execute() показывает диалог и возвращает true, если пользователь нажал «Открыть».
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which OpenDialog property contains the full path of the selected file? <tr>Какое свойство OpenDialog содержит полный путь выбранного файла?</tr>
+<id>c644</id>
+<topic>15</topic>
+<variantright> FileName
+<variant> Filter
+<variant> Caption
+<variant> Text
+<dop/>
+<explain>Почему верно: Filter — какие файлы показывать; Files — список всех выбранных.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which OpenDialog option allows the user to select several files? <tr>Какая опция OpenDialog позволяет выбрать несколько файлов?</tr>
+<id>c645</id>
+<topic>15</topic>
+<variantright> ofAllowMultiSelect
+<variant> ofFileMustExist
+<variant> ssBoth
+<variant> poDesktopCenter
+<dop/>
+<explain>Почему верно: Флаг ставится в свойстве Options; имена потом в Files (индексы с 0).
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which OpenDialog property sets which file types are shown (e.g. *.bmp; *.jpg)? <tr>Какое свойство OpenDialog задаёт, файлы каких типов показывать (например *.bmp; *.jpg)?</tr>
+<id>c646</id>
+<topic>15</topic>
+<variantright> Filter
+<variant> FileName
+<variant> Options
+<variant> Images
+<dop/>
+<explain>Почему верно: В Filter пишут описание и расширения через точку с запятой.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which code loads a text file chosen in OpenDialog1 into Memo1? <tr>Какой код загружает в Memo1 текстовый файл, выбранный в OpenDialog1?</tr>
+<id>c647</id>
+<topic>15</topic>
+<variantright> if (OpenDialog1->Execute()) Memo1->Lines->LoadFromFile(OpenDialog1->FileName);
+<variant> Memo1->Lines->SaveToFile(OpenDialog1->FileName);
+<variant> OpenDialog1->Execute(Memo1);
+<variant> Memo1->Text = OpenDialog1->Filter;
+<dop/>
+<explain>Почему верно: Диалог только спрашивает имя; читает файл LoadFromFile. SaveToFile — запись.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which component lets the user choose a font for the Memo? <tr>Какой компонент позволяет выбрать шрифт для Memo?</tr>
+<id>c648</id>
+<topic>15</topic>
+<variantright> FontDialog
+<variant> OpenDialog
+<variant> ImageList
+<variant> StatusBar
+<dop/>
+<explain>Почему верно: Код: if (FontDialog1->Execute()) Memo1->Font = FontDialog1->Font;
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which component stores a set of icons for ToolBar buttons? <tr>Какой компонент хранит набор иконок для кнопок ToolBar?</tr>
+<id>c649</id>
+<topic>15</topic>
+<variantright> ImageList
+<variant> Image
+<variant> ListBox
+<variant> PopupMenu
+<dop/>
+<explain>Почему верно: ToolBar->Images = ImageList1, а у каждой кнопки номер картинки — ImageIndex.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which ToolButton property selects its picture from the ImageList? <tr>Какое свойство кнопки ToolButton выбирает её картинку из ImageList?</tr>
+<id>c650</id>
+<topic>15</topic>
+<variantright> ImageIndex
+<variant> Picture
+<variant> Images
+<variant> Glyph
+<dop/>
+<explain>Почему верно: Images задают у самого ToolBar, а у кнопки — номер ImageIndex.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> How do you show a file name in the first panel of StatusBar1? <tr>Как вывести имя файла в первую панель StatusBar1?</tr>
+<id>c651</id>
+<topic>15</topic>
+<variantright> StatusBar1->Panels->Items[0]->Text = OpenDialog1->FileName;
+<variant> StatusBar1->Caption = OpenDialog1->FileName;
+<variant> StatusBar1->Panels->Items[1]->Text = OpenDialog1->FileName;
+<variant> StatusBar1->Lines->Add(OpenDialog1->FileName);
+<dop/>
+<explain>Почему верно: Панели нумеруются с 0; панели добавляют в Panels Editor.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which Image property keeps the picture proportions when it is scaled? <tr>Какое свойство Image сохраняет пропорции картинки при масштабировании?</tr>
+<id>c652</id>
+<topic>15</topic>
+<variantright> Proportional
+<variant> Stretch
+<variant> AutoSize
+<variant> Center
+<dop/>
+<explain>Почему верно: Proportional = true — картинка вписывается без искажения.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which MessageBox flag shows the buttons Yes, No and Cancel? <tr>Какой флаг MessageBox показывает кнопки «Да», «Нет» и «Отмена»?</tr>
+<id>c653</id>
+<topic>15</topic>
+<variantright> MB_YESNOCANCEL
+<variant> MB_OK
+<variant> IDYES
+<variant> MB_YESNO
+<dop/>
+<explain>Почему верно: Ответ сравнивают с IDYES, IDNO, IDCANCEL; MB_YESNO — без «Отмены».
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which Memo property value shows both scroll bars? <tr>Какое значение свойства Memo показывает обе полосы прокрутки?</tr>
+<id>c654</id>
+<topic>15</topic>
+<variantright> ScrollBars = ssBoth
+<variant> ScrollBars = ssNone
+<variant> Align = alClient
+<variant> WordWrap = true
+<dop/>
+<explain>Почему верно: ssVertical, ssHorizontal — по одной полосе.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which Form property value places the form in the centre of the screen? <tr>Какое значение свойства формы ставит её в центр экрана?</tr>
+<id>c655</id>
+<topic>15</topic>
+<variantright> Position = poDesktopCenter
+<variant> Align = alClient
+<variant> WindowState = wsMaximized
+<variant> BorderStyle = bsDialog
+<dop/>
+<explain>Почему верно: wsMaximized разворачивает на весь экран, а не центрирует.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>
+
+<question> Which component is used to add the current date and time in the Text Editor lab? <tr>Какой компонент используют, чтобы добавить текущую дату и время в лабе «Текстовый редактор»?</tr>
+<id>c656</id>
+<topic>15</topic>
+<variantright> DateTimePicker (property DateTime) <tr>DateTimePicker (свойство DateTime)</tr>
+<variant> Timer (property Interval) <tr>Timer (свойство Interval)</tr>
+<variant> Calendar (property Day) <tr>Calendar (свойство Day)</tr>
+<variant> StatusBar (property Panels) <tr>StatusBar (свойство Panels)</tr>
+<dop/>
+<explain>Почему верно: DateTimePicker на вкладке Win32.
+По лекции: тема 15, раздел «Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar».
+Источник: лабораторные 4–5 в Платонусе (non-visual components, text editor)</explain>

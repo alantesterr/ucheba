@@ -197,6 +197,26 @@ TEdit однострочный: многострочный текст в нём 
 `SelStart` — откуда начинается выделение, `SelLength` — его длина (если > 0 — что-то выделено), `SelectAll()` — выделить всё.
 Буфер обмена: `CopyToClipboard()` (Ctrl+C), `CutToClipboard()` (Ctrl+X), `PasteFromClipboard()` (Ctrl+V). Скопировать весь Memo: `SelectAll()`, потом `CopyToClipboard()`.
 
+## Доп.: невизуальные компоненты — диалоги, ToolBar, StatusBar
+Это лабораторные 4–5 из Платонуса («C++ Builder IDE: non-visual components», «Text Editor»). **Невизуальный компонент** на форме виден только при разработке — маленькой иконкой; во время работы программы его не видно, но он делает работу.
+| Компонент | Что делает | Главное |
+| **OpenDialog** | окно «Открыть файл» | `Execute()` показывает окно и возвращает true, если нажали «Открыть»; `FileName` — полный путь; `Files` — список выбранных (индексы с 0); `Filter` — какие файлы показывать; несколько файлов — флаг `ofAllowMultiSelect` в `Options` |
+| **SaveDialog** | окно «Сохранить» | так же: `Execute()`, `FileName`, `Filter` |
+| **FontDialog** | выбор шрифта | `Memo1->Font = FontDialog1->Font;` |
+| **ImageList** (вкладка Win32) | набор картинок-иконок | `ToolBar->Images = ImageList1`, у кнопки — `ImageIndex` (номер картинки) |
+| **MainMenu / PopupMenu** | главное и контекстное меню | контекстное подключают свойством формы или компонента `PopupMenu` |
+Визуальные помощники из лаб: **ToolBar** (панель кнопок: правый клик → New Button), **StatusBar** (строка состояния; панели — через Panels Editor), **Image** (картинка, `Proportional = true` — без искажения пропорций).
+Код из лабы «Текстовый редактор»:
+- открыть: `if (OpenDialog1->Execute()) Memo1->Lines->LoadFromFile(OpenDialog1->FileName);`
+- сохранить: `if (SaveDialog1->Execute()) Memo1->Lines->SaveToFile(SaveDialog1->FileName);`
+- шрифт: `if (FontDialog1->Execute()) Memo1->Font = FontDialog1->Font;`
+- очистить: `Memo1->Clear();`
+- имя файла в строку состояния: `StatusBar1->Panels->Items[0]->Text = OpenDialog1->FileName;`
+- картинка: `Image1->Picture->LoadFromFile(OpenDialog1->FileName);`
+- вопрос «Сохранить?»: `MessageBox(NULL, L"Do you want to save a file?", L"Save", MB_YESNOCANCEL)` → ответ `IDYES`, `IDNO` или `IDCANCEL`.
+Ещё из лаб: форма по центру экрана — `Position = poDesktopCenter`; полосы прокрутки у Memo — `ScrollBars = ssBoth`; курсор-рука на кнопке — `Cursor = crHandPoint`; подсказка — `Hint` и `ShowHint = true`; дата и время — `DateTimePicker` (свойство `DateTime`).
+! Запомни: диалог сам ничего не открывает — он только спрашивает имя файла. Открывает `LoadFromFile`, и только если `Execute()` вернул true.
+
 ## Вопросы УМКД с ответами
 
 ! Вопрос УМКД: **Что такое компонент в C++Builder?** — Самостоятельный строительный блок приложения — класс-наследник TComponent, который размещается на форме и настраивается в Object Inspector.

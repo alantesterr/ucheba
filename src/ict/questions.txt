@@ -232,8 +232,9 @@
 <variant> Гигабайт
 <variant> Террабайт
 
-<question> 27  - это … символов.
+<question> 2⁷ — это … символов.
 <id>i27</id>
+<orig>27  - это … символов. (в файле потерялась степень: 2 в 7-й)</orig>
 <topic>1</topic>
 <variantright> 128
 <variant> 256

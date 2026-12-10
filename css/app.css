@@ -605,3 +605,14 @@ body.plm #gu .bh .qm{background:#e8f5e9!important;color:#2e7d32!important;border
 body.plm #gu .bh .qm.dop,body.plm #gu .bh .qm.d{background:#fff3e0!important;color:#c25e00!important}
 body.plm #gu .bh .qm.nt{background:#fdecea!important;color:#b3261e!important}
 body.plm #gu .bh .qm.edit{background:#eeedfe!important;color:#3c3489!important}
+/* «Платонус» v2: красная рамка, «Вопрос N», крупная метка база/доп, высота по содержимому */
+body.plm #gu .bd{border:calc(3px*var(--k)) solid #d71920!important;border-top-width:calc(6px*var(--k))!important;border-radius:8px!important}
+body.plm #gu .bh{align-items:center;gap:12px;padding:8px 16px!important}
+body.plm #gu .bh .pln{flex:0 0 auto;color:#212529;font-weight:700;font-size:1.15em}
+body.plm #gu .bh .pln small{font-weight:400;color:#6c757d;font-size:.8em}
+body.plm #gu .bh .tpl{font-size:.85em}
+body.plm #gu .bh .qms{flex:0 0 auto;display:flex;gap:6px}
+body.plm #gu .bh .qm{font-size:1.05em!important;padding:4px 12px!important;border-radius:6px!important}
+body.plm #gu .bb{flex:0 1 auto!important;padding-bottom:10px!important}
+body.mob.plm #gu .bd{height:auto!important}
+body.mob.plm #gu .bh .tpl{display:none}

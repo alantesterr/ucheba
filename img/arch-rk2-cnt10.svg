@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" font-family="Arial" font-size="14">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="60" y="80" width="70" height="90" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="66" y="105">T</text><text x="66" y="145">C</text><text x="102" y="105">Q0</text><text x="91" y="163" font-size="12">R</text>
+<polyline points="44,100 60,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="44" y="96" font-size="12">1</text>
+<polyline points="130,100 160,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="160,100 160,140 200,140" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="95,170 95,250" fill="none" stroke="#c00" stroke-width="1.5"/>
+<circle cx="95" cy="250" r="3" fill="#c00"/>
+<rect x="200" y="80" width="70" height="90" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="206" y="105">T</text><text x="206" y="145">C</text><text x="242" y="105">Q1</text><text x="231" y="163" font-size="12">R</text>
+<polyline points="184,100 200,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="184" y="96" font-size="12">1</text>
+<polyline points="270,100 300,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="300,100 300,140 340,140" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="235,170 235,250" fill="none" stroke="#c00" stroke-width="1.5"/>
+<circle cx="235" cy="250" r="3" fill="#c00"/>
+<rect x="340" y="80" width="70" height="90" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="346" y="105">T</text><text x="346" y="145">C</text><text x="382" y="105">Q2</text><text x="371" y="163" font-size="12">R</text>
+<polyline points="324,100 340,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="324" y="96" font-size="12">1</text>
+<polyline points="410,100 440,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="440,100 440,140 480,140" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="375,170 375,250" fill="none" stroke="#c00" stroke-width="1.5"/>
+<circle cx="375" cy="250" r="3" fill="#c00"/>
+<rect x="480" y="80" width="70" height="90" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="486" y="105">T</text><text x="486" y="145">C</text><text x="522" y="105">Q3</text><text x="511" y="163" font-size="12">R</text>
+<polyline points="464,100 480,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="464" y="96" font-size="12">1</text>
+<polyline points="550,100 580,100" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="515,170 515,250" fill="none" stroke="#c00" stroke-width="1.5"/>
+<circle cx="515" cy="250" r="3" fill="#c00"/>
+<polyline points="20,140 60,140" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="10" y="132" font-size="12">CLK</text>
+<path d="M650,30 h24 a24,24 0 0 1 0,48 h-24 z" fill="#fff" stroke="#000" stroke-width="2"/><text x="660" y="59">&amp;</text>
+<polyline points="290,100 290,40 650,40" fill="none" stroke="#c00" stroke-width="1.5"/>
+<circle cx="290" cy="100" r="3.5" fill="#c00"/>
+<polyline points="570,100 570,68 650,68" fill="none" stroke="#c00" stroke-width="1.5"/>
+<circle cx="570" cy="100" r="3.5" fill="#c00"/>
+<polyline points="698,54 720,54 720,250 95,250" fill="none" stroke="#c00" stroke-width="2"/>
+<text x="60" y="275" font-size="13">выход И сбрасывает (R) все триггеры</text></svg>

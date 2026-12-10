@@ -39,7 +39,7 @@
   function load(s) {
     if (S.data[s]) return Promise.resolve(S.data[s]);
     return fetch('data/' + s + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(s); return r.json(); }).then(function (d) {
-      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.dop; }); S.data[s] = d; return d;
+      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && (!q.dop || s === 'arch'); });   /* архитектура: в экзамен идут и доп-вопросы */ S.data[s] = d; return d;
     });
   }
 
@@ -243,7 +243,7 @@
   }
   function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i>' + (d >= 2 ? '<i title="средней сложности">' + I.star + '</i>' : '') + (d === 3 ? '<i title="сложный">' + I.star + '</i>' : '') + '</div>'; }
   function qhtml(x, res) {
-    var q = x.q, h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + '</caption><tbody>';
+    var q = x.q, h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '</caption><tbody>';
     x.ord.forEach(function (j) {
       var id = 'variant_' + x.n + '_' + j;
       h += '<tr' + (res && j === 0 ? ' class="table-success"' : '') + '><td><input class="form-check-input" type="radio" name="question' + x.n + '" id="' + id + '" data-n="' + x.n + '" data-v="' + j + '"' + (x.a === j ? ' checked' : '') + (res ? ' disabled' : '') + '></td><td><label for="' + id + '">' + fmt(q.v[j][0]) + '</label></td></tr>';

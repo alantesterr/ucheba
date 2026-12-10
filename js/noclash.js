@@ -11,7 +11,7 @@
   function hit(a, b) { return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2; }
   function sh(r, dy) { return { left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy }; }
   function board(fixed) {
-    var bd = document.querySelector('#gu .bd'); if (!bd) return;
+    var bd = document.querySelector('#gu .bd'); if (!bd || document.body.classList.contains('mob')) return;   /* телефон: доску ставит game.js (mobH/mobShrink) */
     bd.style.removeProperty('top'); if (bd._nh) { bd.style.removeProperty('height'); bd._nh = 0; } var r = vis(bd); if (!r) return;
     var low = 0; fixed.forEach(function (f) { if (hit(r, f)) low = Math.max(low, f.bottom + GAP); });
     var pr = bd.offsetParent ? bd.offsetParent.getBoundingClientRect() : { top: 0 };

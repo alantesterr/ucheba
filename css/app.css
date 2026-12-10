@@ -572,3 +572,34 @@ body.pt-on{overflow:hidden}
 #pt .pt-qv tr.pt-ok td{background:#d4f0eb}
 #pt .pt-qv tr.pt-bad td{background:#fbe0e0}
 #pt .pt-qcap caption{color:#777}
+/* шестерёнка репетитора → «Платонус»: доска как окно теста Platonus (белая карточка, вопрос жирным, полосатая таблица с кружками) */
+body.plm #gu .bd{background:#fff!important;color:#212529!important;border:1px solid #dfe3ea!important;border-radius:8px!important;box-shadow:0 2px 10px #0003}
+body.plm #gu .bd:before{display:none}
+body.plm #gu .bd,body.plm #gu .bd *:not(pre):not(code):not(pre *){font-family:Roboto,"Segoe UI",Arial,sans-serif}
+body.plm #gu .bh{color:#6c757d!important;border-bottom:1px solid #e4e6ea;padding:8px 18px 8px;font-size:max(13px,calc(var(--k)*4.4px))}
+body.plm #gu .bh .clock{display:none}
+body.plm #gu .bh .tpl{color:#6c757d}
+body.plm #gu .bb>.qt{background:#fff!important;box-shadow:none}
+body.plm #gu .qt{color:#212529!important;font-weight:700!important;margin:0 0 .6em}
+body.plm #gu .qt .tr,body.plm #gu .tr{color:#6c757d!important}
+body.plm #gu .qt pre,body.plm #gu .as pre{background:#f8f9fa!important;color:#212529!important;border:1px solid #e4e6ea}
+body.plm #gu .as{display:grid!important;grid-template-columns:1fr!important;gap:0!important;border-bottom:1px solid #e9ecef}
+body.plm #gu .bd .pl{background:#fff!important;color:#212529!important;border:0!important;border-top:1px solid #e9ecef!important;border-radius:0!important;min-height:0;justify-content:flex-start;padding:.55em .8em!important;font-size:.88em!important;font-weight:400;box-shadow:none;opacity:1;filter:none}
+body.plm #gu .bd .as .pl:nth-child(odd){background:#f2f2f2!important}
+body.plm #gu .bd .pl:hover:not(:disabled){background:#e9f2fb!important}
+body.plm #gu .bd .pl>i{flex:0 0 auto;width:1em;height:1em;border:1px solid #adb5bd;border-radius:50%;background:#fff;font-size:inherit;color:transparent;overflow:hidden;margin-right:.3em;font-style:normal;line-height:1}
+body.plm #gu .bd .pl.cur>i{border:.32em solid #0d6efd}
+body.plm #gu .bd .pl.ok{background:#d4edda!important;color:#155724!important}
+body.plm #gu .bd .pl.ok>i{border:.32em solid #28a745}
+body.plm #gu .bd .pl.no{background:#f8d7da!important;color:#721c24!important}
+body.plm #gu .bd .pl.no>i{border:.32em solid #dc3545}
+body.plm #gu .bd .pl.dim{opacity:.45}
+body.plm #gu .bd .pl.go{justify-content:center;background:#0d6efd!important;color:#fff!important;border-radius:4px!important;margin-top:.5em}
+body.plm #gu .bb .mor>summary{color:#0d6efd}
+body.plm #gu .bb .ez{border-left-color:#28a745}
+body.plm #gu .qi{background:#fff;border:1px solid #e4e6ea}
+body.plm #gu .qa{margin:0!important;align-self:flex-start!important}
+body.plm #gu .bb{justify-content:flex-start!important}
+body.plm #gu .bd .pl{font-size:.95em!important}
+body.plm #gu .bh .qm{background:#e8f5e9!important;color:#2e7d32!important;border:0!important;border-radius:5px;font-weight:600}
+body.plm #gu .bh .qm.dop,body.plm #gu .bh .qm.d{background:#fff3e0!important;color:#c25e00!important}

@@ -663,3 +663,13 @@ body.mob.plm #gu .bb{padding-left:12px!important;padding-right:12px!important}
 #gu .plnt{display:none}
 body.plm #gu .plnt{display:inline-block;margin-right:.45em;padding:.05em .45em;border-radius:5px;background:#fdecea;color:#b3261e;font-size:.8em;font-weight:600;vertical-align:.08em;cursor:help}
 body.plm[data-plt=night] #gu .plnt{background:#4a2328;color:#ffb3b8}
+/* «Платонус»: после ответа весь блок мягко зелёный / красный; при разборе варианта — жёлтый, как на доске */
+body.plm{--pokb:#28a745;--pnob:#dc3545;--pcur:#fff3cd;--pcurb:#f0b429}
+body.plm[data-plt=night]{--pcur:#4a3f1c;--pcurb:#e0a82e}
+body.plm #gu .bd .as .pl.ok,body.plm #gu .bd .as .pl.ok:nth-child(odd){background:var(--pok)!important;color:var(--pokt)!important;box-shadow:inset 4px 0 0 var(--pokb)!important;font-weight:600}
+body.plm #gu .bd .as .pl.no,body.plm #gu .bd .as .pl.no:nth-child(odd){background:var(--pno)!important;color:var(--pnot)!important;box-shadow:inset 4px 0 0 var(--pnob)!important}
+body.plm #gu .bd .as .pl.cur,body.plm #gu .bd .as .pl.cur:nth-child(odd){background:var(--pcur)!important;outline:2px solid var(--pcurb)!important;outline-offset:-2px;opacity:1}
+body.plm #gu .bd .as .pl.ok.cur{background:var(--pok)!important;outline-color:var(--pokb)!important}
+body.plm #gu .bd .as .pl.no.cur{background:var(--pno)!important;outline-color:var(--pnob)!important}
+body.plm #gu .bd .pl.cur>i{border:.32em solid var(--pcurb)}
+body.plm #gu .bd .pl.ok.cur>i{border-color:var(--pokb)}body.plm #gu .bd .pl.no.cur>i{border-color:var(--pnob)}

@@ -690,7 +690,7 @@
   function ranges(a) { a = a.slice().sort(function (x, y) { return x - y; }); var o = [], i = 0; while (i < a.length) { var j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; o.push(j > i + 1 ? a[i] + '–' + a[j] : j > i ? a[i] + ', ' + a[j] : '' + a[i]); i = j + 1; } return o.join(', '); }
   var TM = { test: 'тесты', open: 'открытые', mix: 'тесты и открытые' };
   /* база и доп: «сначала база» — доп подмешивается, когда база пройдена; «база + доп» — сразу всё, замок доп-полок снят; «только доп» — одни доп-вопросы */
-  var TD = { base: 'сначала база', mix: 'база + доп', dop: 'только доп' }, TDH = { base: 'Сначала только база. Игра сама начнёт подмешивать доп, когда всю базу увидишь. Доп-полки в библиотеке открыты всегда — бери вручную.', mix: 'База и доп вперемешку с первого вопроса. Доп-полки в библиотеке открыты сразу.', dop: 'Только доп-вопросы — когда база уже выучена и хочется нового.' };
+  var TD = { base: 'сначала база', mix: 'база + доп', dop: 'только доп' }, TDH = { base: 'Только база, пока не выучишь 90% базы. Потом репетитор сам переключится на «база + доп». Доп-полки в библиотеке открыты всегда — бери вручную.', mix: 'База и доп вперемешку, но база чаще: примерно 7 вопросов из 10 — база, 3 — доп.', dop: 'Только доп-вопросы — когда база уже выучена и хочется нового.' };
   function hasD(s) { return C.S[s].q.some(function (q) { return q.dop; }); }
   function tdesc(s) { var m = tcfg(s), n = C.S[s].topics.length; return (m.t.length === n ? 'все темы' : m.t.length ? (m.t.length > 1 ? 'темы ' : 'тема ') + ranges(m.t) : 'темы не выбраны') + ' · ' + TM[m.m] + (hasD(s) && m.m !== 'open' ? ' · ' + TD[m.d || 'base'] : '') + (m.nr ? ' · без повторов' : ''); }
   /* шестерёнка у облака: какие темы и какие вопросы даёт репетитор */
@@ -707,15 +707,22 @@
     U.on('[data-tu]', function (b) { st.tutor = st.tutor || {}; st.tutor[s] = b.getAttribute('data-tu'); C.save(); snd.pick(); tdraw(); }, d); tdraw(); setTimeout(tdraw, 500); setTimeout(tdraw, 1500);
     pick(d, function (o) { if (o === 'go') G.tut(s); }); upd();
   };
-  function tpool(s) { var m = tcfg(s), inT = function (q) { return m.t.indexOf(q.t) >= 0; }; var dO = F.dopAuto(s), bD = F.baseDone(s); return { T: C.S[s].q.filter(function (q) { return inT(q) && (m.d === 'dop' ? !!q.dop : m.d === 'mix' || F.dopOk(s, q, dO, bD)); }), O: tOpen(s).filter(inT) }; }
+  function tpool(s) { var m = tcfg(s), inT = function (q) { return m.t.indexOf(q.t) >= 0; }; var dO = F.dopAuto(s), bD = F.baseDone(s); return { T: C.S[s].q.filter(function (q) { return inT(q) && (m.d === 'dop' ? !!q.dop : m.d === 'mix' || !q.dop); }), O: tOpen(s).filter(inT) }; }
   /* «Начать» у репетитора: сначала ошибки, потом новые, потом пора повторить, потом остальное */
   G.tut = function (s) {
     var m = tcfg(s), p = tpool(s), now = Date.now(), n = m.n || 20, rank = function (q) { var k = st.c[q.id]; return !k ? 1 : k.err ? 0 : k.due <= now ? 2 : 3; }, ord = function (a) { return C.shuf(a).sort(function (x, y) { return rank(x) - rank(y); }); }, qs;
     if (!m.t.length) return G.tutSet(s);
+    /* v110: «сначала база» — пока не выучено 90% базы, только база; дальше репетитор сам переключается на «база + доп» */
+    var B0 = F.all(s, 'test'); if ((m.d || 'base') === 'base' && hasD(s) && B0.length && F.okn(B0) >= B0.length * .9) { m.d = 'mix'; C.save(); p = tpool(s); setTimeout(function () { snd.up(1); U.toast('🎉 Выучено 90% базы — репетитор теперь даёт «база + доп»'); }, 600); }
     /* v106: тесты у репетитора — тем же «броском удачи», что и обход: новые чаще всего, красные/жёлтые редко, зелёные почти никогда, похожие — изредка */
     var inT = {}, luck = function (k) { return F.luck(s, k, function (q) { return inT[q.id]; }); }; p.T.forEach(function (q) { inT[q.id] = 1; });
     /* «без повторов»: сначала ни разу не виденные, потом те, что видел давнее всех — так по кругу проходятся все вопросы */
     if (m.nr) { var fr = function (a) { var u = C.shuf(a.filter(function (q) { return !st.c[q.id]; })), o = C.shuf(a.filter(function (q) { return st.c[q.id]; })).sort(function (x, y) { return (st.c[x.id].seen || 0) - (st.c[y.id].seen || 0); }); return u.concat(o); }; luck = function (k) { return fr(p.T).slice(0, k); }; ord = fr; }
+    /* «база + доп»: база попадается чаще — примерно 7 из 10 тестов база, 3 доп */
+    if (m.d === 'mix') { var TB = p.T.filter(function (q) { return !q.dop; }), TD2 = p.T.filter(function (q) { return q.dop; }); if (TB.length && TD2.length) luck = function (k) {
+      var sub = function (a, x) { if (x <= 0) return []; if (m.nr) return ord(a).slice(0, x); var h = {}; a.forEach(function (q) { h[q.id] = 1; }); return F.luck(s, x, function (q) { return h[q.id]; }); };
+      var kb = Math.round(k * .7), a = sub(TB, kb), b = sub(TD2, k - a.length); if (a.length + b.length < k) { var u = {}; a.forEach(function (q) { u[q.id] = 1; }); a = a.concat(sub(TB.filter(function (q) { return !u[q.id]; }), k - a.length - b.length)); }
+      return C.shuf(a.concat(b)); }; }
     if (m.m === 'open' || !p.T.length) qs = ord(p.O).slice(0, n);
     else if (m.m === 'test' || !p.O.length) qs = luck(n);
     else { var k = Math.max(1, Math.round(n / 4)), O = ord(p.O).slice(0, k), T = luck(n - O.length); qs = []; T.forEach(function (q, i) { qs.push(q); if (i % 3 === 2 && O.length) qs.push(O.shift()); }); qs = qs.concat(O); }

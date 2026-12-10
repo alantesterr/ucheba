@@ -242,3 +242,6 @@ tr.table-success>td{background:#d0eee8!important}
 .nav:has(.libback) .burger{margin-right:0}
 
 .qimg{display:block;max-width:100%;height:auto;margin:10px 0 4px;background:#fff;border:1px solid #e4e6ea;border-radius:6px}
+.kind{display:inline-block;padding:2px 9px;border-radius:5px;font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap}
+.kind-b{background:#e8f5e9;color:#2e7d32}
+.kind-d{background:#fff3e0;color:#c25e00}

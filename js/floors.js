@@ -11,11 +11,11 @@
   /* огоньки: каждые 10% выученной базы; гаснет, только если выученного стало заметно меньше (на 3% ниже порога) */
   F.lights = function (s) { var a = F.all(s, 'test'); if (!a.length) return 0; var p = F.okn(a) / a.length * 100, L = st.lits = st.lits || {}, n = L[s] || 0, n0 = n; while (n < 10 && p >= (n + 1) * 10 - 1e-9) n++; while (n > 0 && p < n * 10 - 3) n--; if (n !== n0) { L[s] = n; C.save(); } return n; };
   F.toLight = function (s) { var a = F.all(s, 'test'), n = F.lights(s); return Math.max(1, Math.ceil((n + 1) * a.length / 10 - 1e-9) - F.okn(a)); };
-  /* C++: доп-полки открываются, когда выучено 20% базы; отложенные «не точно / изменён» и допы других предметов — после базы */
+  /* доп-полки открыты сразу (v109); отложенные «не точно / изменён» и допы других предметов — после базы */
   /* в шестерёнке репетитора выбрано «база + доп» или «только доп» — доп открыт сразу, без замка */
   F.free = function (s) { var m = ((C.st || {}).tut || {})[s]; return !!m && (m.d === 'mix' || m.d === 'dop'); };
-  F.dopOpen = function (s) { if (F.free(s)) return true; if (s !== 'cpp' && s !== 'arch') return F.baseDone(s); var a = F.all(s, 'test'); return a.length > 0 && F.okn(a) >= a.length * .2; };
-  F.dopOk = function (s, q, o, b) { if (!q.dop || F.free(s)) return true; if (q.late || (s !== 'cpp' && s !== 'arch')) return b != null ? b : F.baseDone(s); return o != null ? o : F.dopOpen(s); };
+  F.dopOpen = function () { return true; };   /* v109: доп открыт всем сразу, без 20% базы */
+  F.dopOk = function (s, q, o) { if (!q.dop || F.free(s)) return true; return o != null ? o : true; };   /* полки — открыты; авто-порции игры по-прежнему сначала база (o = F.dopAuto) */
   /* сама игра (случайные порции, тема, слабая тема) подсовывает доп C++ только когда вся база уже пройдена (каждый вопрос видел) и выучено 20%; вручную с полки — с 20% */
   F.dopAuto = function (s) { if (F.free(s)) return true; if (s !== 'cpp' && s !== 'arch') return F.baseDone(s); var a = F.all(s, 'test'); return F.seen(a) === a.length && F.dopOpen(s); };
   F.pool = function (s) { var o = F.dopAuto(s), b = F.baseDone(s); return C.S[s].q.filter(function (q) { return F.dopOk(s, q, o, b); }); };
@@ -48,7 +48,7 @@
     var f = F.list(s, m)[k]; if (!f) return; var c = R.conf(s), S = c.sets[m];
     if (S && S.fl === k && F.live(S)) { c.mode = m; C.save(); return R.go('#/s/' + s); }
     var dA = m === 'open' || F.dopAuto(s), Q = f.qs.filter(function (q) { return dA || F.dopOk(s, q, false); });
-    if (!Q.length) { U.toast('🔒 Тут только доп. Игра даст его, когда пройдёшь всю базу. Сейчас доп можно взять вручную с нижних полок (с 20%).'); return; }
+    if (!Q.length) { U.toast('🔒 Тут только доп. Игра даст его, когда пройдёшь всю базу. Сейчас доп можно взять вручную с нижних полок — они открыты.'); return; }
     var left = Q.filter(function (q) { return !ok(q); }), sn = F.seen(Q), part = sn && left.length ? left : Q;
     R.start({ s: s, qs: m === 'open' ? C.shuf(part) : LES.order(s, part, sn), open: m === 'open', fl: k, label: F.name(f), prep: m === 'open' ? null : LES.prep(s) });
   };

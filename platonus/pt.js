@@ -219,8 +219,20 @@
   }
 
   /* ========== 5. тест ========== */
+  /* вопросы поровну из каждой темы: 40 / 15 тем = по 2–3 из темы; если в теме мало — добор из других */
+  function pickByTopic(all, n) {
+    var by = {}, keys, out = [], left;
+    shuf(all).forEach(function (q) { var k = q.t == null ? '-' : q.t; (by[k] = by[k] || []).push(q); });
+    keys = shuf(Object.keys(by));
+    while (out.length < n) {
+      left = 0;
+      keys.forEach(function (k) { if (out.length < n && by[k].length) { out.push(by[k].shift()); left++; } });
+      if (!left) break;
+    }
+    return shuf(out);
+  }
   function start() {
-    var d = S.data[S.s], K = KIND[S.k], qs = shuf(d.base).slice(0, K.n);
+    var d = S.data[S.s], K = KIND[S.k], qs = pickByTopic(d.base, K.n);
     S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: 1, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
     document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));
     if (!LIB) {   /* из библиотеки — без слежки за вкладками и полным экраном */

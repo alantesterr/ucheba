@@ -16,7 +16,7 @@ def questions(p):
         for i in range(1,len(ps)-1,2):
             a,t=st(ps[i+1]); v.append((ps[i]!='<variantright>',a,t))
         v.sort(key=lambda x:x[0]); q['v']=[[a,t] if t else [a] for _,a,t in v]
-        ex=q.pop('explain'); m=re.search(r'По лекции: тема (\d+), раздел «(.+?)»\.?',ex)
+        ex=q.pop('explain'); m=re.search(r'По лекции: тема (\d+), раздел «(.+)»\.?[ \t]*$',ex,re.M)
         if m: q['src']=[int(m.group(1)),m.group(2)]
         q['base']='⭐' in ex; ex=re.sub(r'^⭐.*\n?','',ex,flags=re.M); ex=re.sub(r'^По лекции:.*\n?','',ex,flags=re.M); ex=re.sub(r'^Источник:.*\n?','',ex,flags=re.M)
         ex=re.sub(r'^Ответ: .*\n?','',ex).strip()
@@ -98,7 +98,7 @@ def save(sid,d):
         d['pairs'].append([[list(x) for x in m],t])
     json.dump(d,open(R+'data/%s.json'%sid,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     print(sid,'вопросов',len(d['q']),'открытых',len(d['open']),'лаб',sum(len(l['tasks']) for l in d['labs']),'без пояснения',sum(1 for q in d['q'] if not q.get('ex')),'источник потерян',sum(1 for q in d['q'] if q.get('src') and not any(s['t']==q['src'][1] for t in d['topics'] if t['n']==q['src'][0] for s in t.get('secs',[]))))
-build('cpp','C++',15); build('phil','Философия',16); build('arch','Архитектура',15)
+build('cpp','C++',15); build('phil','Философия',15); build('arch','Архитектура',15)
 def multi(p):
     r={}
     for part in re.split(r'^@',rd(p),flags=re.M)[1:]:

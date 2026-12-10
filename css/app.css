@@ -673,3 +673,26 @@ body.plm #gu .bd .as .pl.ok.cur{background:var(--pok)!important;outline-color:va
 body.plm #gu .bd .as .pl.no.cur{background:var(--pno)!important;outline-color:var(--pnob)!important}
 body.plm #gu .bd .pl.cur>i{border:.32em solid var(--pcurb)}
 body.plm #gu .bd .pl.ok.cur>i{border-color:var(--pokb)}body.plm #gu .bd .pl.no.cur>i{border-color:var(--pnob)}
+/* ===== телефон v2: доска почти на весь экран, облачко с аватаркой, одна нижняя полоса (стрелки + инструменты), варианты внизу ===== */
+.tav{display:none}
+body.mob.game #gu .tav{display:block;position:fixed;left:4px;bottom:66px;width:48px;height:60px;image-rendering:pixelated;z-index:6;pointer-events:none}
+body.mob.game #gu:has(.bub[hidden]) .tav,body.mob.game #gu:not(:has(.bub)) .tav{display:none}
+body.mob #gu .bd{top:44px!important;height:calc(100dvh - 112px)}
+body.mob.game #gu:has(.bd) .bub{top:auto!important;bottom:64px!important;left:56px!important;right:6px!important;max-height:30vh!important;overflow-y:auto}
+body.mob.game #gu:has(.bd) .bub:before{display:none}
+body.mob #gu .bb .qa{margin:0!important;min-height:100%;display:flex!important;flex-direction:column;align-self:stretch!important}
+body.mob #gu .bb .qa .as{margin-top:auto;padding-top:10px}
+body.mob #gu .bb .qa.side{display:flex!important}
+body.mob #gu .bb .pl{min-height:52px}
+body.mob .tools{height:60px;padding:6px 64px calc(6px + env(safe-area-inset-bottom))!important;gap:4px!important;align-items:stretch}
+body.mob .tools button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0!important;min-height:0!important;font-size:10px!important;line-height:1.1;border-radius:9px!important}
+body.mob .tools button kbd{display:none}
+body.mob .tools button:before{font-size:18px;line-height:1}
+body.mob .tools [data-tool=e]:before{content:"💡"}
+body.mob .tools [data-tool=g]:before{content:"🔎"}
+body.mob .tools [data-tool=l]:before{content:"📖"}
+body.mob .tools [data-tool=n]:before{content:"✏️"}
+body.mob .tools [data-tool=p]:before{content:"🔤"}
+body.mob .tools [data-tool=r]:before{content:"▶️"}
+body.mob .arw{bottom:calc(7px + env(safe-area-inset-bottom))!important;width:54px!important;height:46px!important;z-index:7}
+body.mob.game #gu:has(.bd) .bub{max-height:30vh!important}

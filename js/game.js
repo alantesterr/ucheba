@@ -901,7 +901,7 @@
   /* разбор: верно — одна фраза, ошибка — рассказ по репликам; код и таблицы выносятся на доску */
   function strip(t) { return String(t || '').replace(/^#+ /, '').replace(/^!\s*/, '').replace(/^\s*(?:[-•—]|\d+[.)])\s+/, ''); }
   function steps(md) { var r = [], buf = ''; md.split('\n').forEach(function () {}); LES.blocks(md).forEach(function (b) { if (/^\s*```|^\s*\||^!\[/.test(b)) { if (buf) { r.push({ t: buf }); buf = ''; } r.push({ t: 'Смотри на доску.', b: b }); return; } if (/^#/.test(b)) return; b = strip(b); if (buf && buf.length + b.length > 260) { r.push({ t: buf }); buf = ''; } if (b.length > 420) { (b.match(/[^.!?]+[.!?]*\s*/g) || [b]).forEach(function (z) { if (buf.length + z.length > 300 && buf) { r.push({ t: buf }); buf = ''; } buf += z; }); } else buf += (buf ? ' ' : '') + b; }); if (buf) r.push({ t: buf }); return r; }
-  function first(ex) { var l = String(ex || '').split('\n').filter(function (z) { return z.trim() && !/^\s*(```|\||[—-]\s|Почему не)/.test(z); })[0] || ''; l = strip(l); if (l.length > 210) l = (l.match(/[^.!?]+[.!?]+/) || [l.slice(0, 200) + '…'])[0]; return l.trim(); }
+  function first(ex) { var l = String(ex || '').split('\n').filter(function (z) { return z.trim() && !/^\s*(```|\||[—-]\s|Почему не)/.test(z); })[0] || ''; l = strip(l); if (l.length > 420) l = (l.match(/^(?:[^.!?]+[.!?]+\s*){1,3}/) || [l.slice(0, 400) + '…'])[0]; return l.trim(); }   /* до 3 фраз пояснения, а не одна */
   function review(q, x, again) {
     var ok = x.a === 0, fr = LES.frag(ls.s, q), a = [];
     if (ok) a.push({ t: ['Верно.', 'Точно.', 'Есть!', 'Так и есть.'][ls.S.i % 4] + (ls.combo && ls.combo % 5 === 0 ? ' ' + FUN.praise[ls.combo / 5 % FUN.praise.length] : '') + (x.g === 1 ? ' С подсказкой, поэтому спрошу ещё раз.' : '') });

@@ -33,7 +33,7 @@ cout << y;
 <variant> 5
 <variant> 105
 <variant> Compilation error <tr>Ошибка компиляции</tr>
-<explain>Почему верно: y = 10 + 5 = 15.
+<explain>Почему верно: сначала x = 10, затем y = x + 5 = 15, и cout выводит значение y. Выводится именно число 15: cout печатает результат, а не склеивает цифры («105» было бы, если бы печатали x, а потом 5).
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the default value of an uninitialized integer variable in C++? <tr>Какое значение у неинициализированной целой переменной в C++ по умолчанию?</tr>
@@ -369,7 +369,7 @@ float f = d;
 <variant> 4
 <variant> 8
 <variant> 10
-<explain>Почему верно: bool занимает 1 байт.
+<explain>Почему верно: bool занимает 1 байт. Хотя для true/false хватило бы одного бита, байт — самая маленькая ячейка памяти, у которой есть свой адрес. Проверить можно так: sizeof(bool) == 1.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> How many bytes of memory the char type occupies? <tr>Сколько байт памяти занимает тип char?</tr>
@@ -380,7 +380,7 @@ float f = d;
 <variant> 4
 <variant> 8
 <variant> 10
-<explain>Почему верно: char занимает 1 байт.
+<explain>Почему верно: char занимает ровно 1 байт — так задано стандартом C++ (sizeof(char) == 1). В этот байт помещается один символ ASCII, например 'A' = 65.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> How many bytes of memory the float type occupies? <tr>Сколько байт памяти занимает тип float?</tr>
@@ -481,7 +481,7 @@ float f = d;
 <variant> short
 <variant> bool
 <variant> float
-<explain>Почему верно: char хранит один символ.
+<explain>Почему верно: char хранит один символ — букву, цифру или знак, в одинарных кавычках: 'A', '7'. Внутри это маленькое число — код символа. int и short — для целых чисел, bool — для true/false, float — для дробных.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> In C++, which data type is generally used for higher precision floating-point numbers? <tr>Какой тип данных C++ обычно используют для вещественных чисел повышенной точности?</tr>
@@ -503,7 +503,7 @@ float f = d;
 <variant> 8 bytes <tr>8 байт</tr>
 <variant> 16 bytes <tr>16 байт</tr>
 <variant> 1 byte <tr>1 байт</tr>
-<explain>Почему верно: float — 4 байта.
+<explain>Почему верно: float обычно занимает 4 байта (32 бита) — это одинарная точность, около 7 значащих цифр. double вдвое больше — 8 байт.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the typical size of a C++ double data type in bytes? <tr>Какой обычно размер типа double в C++ в байтах?</tr>
@@ -514,7 +514,7 @@ float f = d;
 <variant> 16 bytes <tr>16 байт</tr>
 <variant> 2 bytes <tr>2 байта</tr>
 <variant> 1 byte <tr>1 байт</tr>
-<explain>Почему верно: double — 8 байт.
+<explain>Почему верно: double занимает 8 байт (64 бита) — двойная точность, около 15–16 значащих цифр. Это вдвое больше, чем float (4 байта).
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the primary reason for avoiding direct comparison of two floating-point numbers for exact equality (e.g., if (a == b) in C++)? <tr>Главная причина не сравнивать два вещественных числа на точное равенство (например, if (a == b))?</tr>
@@ -569,7 +569,7 @@ float f = d;
 <variant> -1
 <variant> A compile-time error <tr>Ошибка компиляции</tr>
 <variant> 255
-<explain>Почему верно: true → 1.
+<explain>Почему верно: при переводе bool в int true всегда даёт ровно 1, а false — 0. Например, int n = true; даёт n = 1. Наоборот (число → bool) любое ненулевое значение становится true.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> When a bool variable is converted to an integer (int), what is the resulting value for false? <tr>Какое значение получится для false при переводе bool в целое (int)?</tr>
@@ -580,7 +580,7 @@ float f = d;
 <variant> 1
 <variant> A run-time error <tr>Ошибка во время выполнения</tr>
 <variant> The minimum int value <tr>Минимальное значение int</tr>
-<explain>Почему верно: false → 0.
+<explain>Почему верно: при переводе bool в int false всегда даёт 0, а true — 1. Например, int n = false; даёт n = 0.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the minimum memory size required to store a logical value, though it is often stored in a larger space for efficiency? <tr>Какой минимальный размер памяти нужен, чтобы хранить логическое значение (хотя его часто хранят в большем объёме ради скорости)?</tr>
@@ -1088,7 +1088,7 @@ y+=x;
 <variant> 25
 <variant> 26
 <variant> there is an error in a program block <tr>в программе ошибка</tr>
-<explain>Почему верно: y = 25 + 15 = 40.
+<explain>Почему верно: y += x — то же, что y = y + x. y было 25, прибавляем x = 15: y = 40. x при этом не меняется.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the value of variable y?
@@ -1238,7 +1238,7 @@ what is the value of the variable z?
 <variant> true
 <variant> 1
 <variant> Undefined <tr>Не определено</tr>
-<explain>Почему верно: !true = false.
+<explain>Почему верно: оператор ! (НЕ) меняет логическое значение на противоположное: !true = false, !false = true. Результат имеет тип bool, поэтому ответ — false, а не число.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the result of the integer division 10 / 3 in C++? <tr>Каков результат целочисленного деления 10 / 3 в C++?</tr>
@@ -1359,7 +1359,7 @@ what is the value of the variable z?
 <variant> 1
 <variant> The condition is invalid <tr>Условие недопустимо</tr>
 <variant> Undefined <tr>Не определено</tr>
-<explain>Почему верно: 0 в условии — ложь.
+<explain>Почему верно: в условии C++ число 0 считается ложью (false), а любое ненулевое — истиной. a = 0, поэтому if (a) — ложь, и тело if не выполнится.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the fundamental difference between the assignment operator (=) and the equality operator (==) in C++? <tr>В чём главное различие между присваиванием (=) и сравнением (==) в C++?</tr>
@@ -1381,7 +1381,7 @@ what is the value of the variable z?
 <variant> 10
 <variant> 50
 <variant> 2
-<explain>Почему верно: x = 10 + 5 = 15.
+<explain>Почему верно: x += 5 — короткая запись x = x + 5. x было 10, станет 10 + 5 = 15.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> If int x = 10; what is the value of x after the compound assignment expression x *= 2;? <tr>Если int x = 10; чему равно x после составного присваивания x *= 2;?</tr>
@@ -1392,7 +1392,7 @@ what is the value of the variable z?
 <variant> 5
 <variant> 2
 <variant> 100
-<explain>Почему верно: x = 10 × 2 = 20.
+<explain>Почему верно: x *= 2 — короткая запись x = x * 2. x было 10, станет 10 × 2 = 20.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the effect of the assignment operator (=) in a chained assignment like a = b = 5;? <tr>Как работает присваивание (=) в цепочке a = b = 5;?</tr>
@@ -1425,7 +1425,7 @@ what is the value of the variable z?
 <variant> 10
 <variant> 0
 <variant> 30
-<explain>Почему верно: 10 % 3 = 1 (остаток).
+<explain>Почему верно: % — остаток от деления. 10 % 3: 10 = 3 · 3 + 1, остаток 1. x %= 3 — то же, что x = x % 3, поэтому x = 1.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is the primary side effect of using the assignment operator (=)? <tr>Какой главный побочный эффект у оператора присваивания (=)?</tr>
@@ -2954,7 +2954,7 @@ std::cout<<i<<’@’;
 <variant> do-while loop <tr>цикл do-while</tr>
 <variant> infinite loop <tr>бесконечный цикл</tr>
 <variant> range-based for loop <tr>цикл for по диапазону</tr>
-<explain>Почему верно: for — цикл со счётчиком.
+<explain>Почему верно: for — цикл со счётчиком: в одной строке начало, условие и шаг, например for (int i = 0; i < 10; i++). Поэтому его берут, когда число повторений известно заранее. while удобнее, когда повторять нужно, пока выполняется условие.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> Which statement is used to exit from switch? <tr>Какой оператор используется для выхода из switch?</tr>
@@ -3103,7 +3103,7 @@ break; }
 <variant> To declare variables. <tr>Чтобы объявить переменные.</tr>
 <variant> To check a condition once. <tr>Чтобы проверить условие один раз.</tr>
 <variant> To include header files. <tr>Чтобы подключить заголовочные файлы.</tr>
-<explain>Почему верно: Цикл повторяет действия.
+<explain>Почему верно: цикл нужен, чтобы выполнять один и тот же блок кода много раз, не переписывая его. Функции объявляют отдельно, переменные — объявлением, а условие один раз проверяет if.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> What is an infinite loop in C++? <tr>Что такое бесконечный цикл в C++?</tr>
@@ -3136,7 +3136,7 @@ break; }
 <variant> loop (condition) { // body }
 <variant> for (condition) { // body }
 <variant> do (condition) { // body }
-<explain>Почему верно: while (условие) { тело }.
+<explain>Почему верно: синтаксис while — слово while, условие в круглых скобках и тело в фигурных: while (условие) { тело }. Тело повторяется, пока условие истинно; условие проверяется перед каждым кругом.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> If the condition of a while loop is false initially, how many times will its body execute? <tr>Если условие цикла while сразу ложно, сколько раз выполнится тело?</tr>
@@ -3191,7 +3191,7 @@ break; }
 <variant> exit;
 <variant> stop;
 <variant> return;
-<explain>Почему верно: break прерывает цикл.
+<explain>Почему верно: break сразу выходит из ближайшего (внутреннего) цикла, и программа идёт дальше после него. continue только пропускает остаток текущего круга, а return выходит из всей функции.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> Which statement is used to skip the rest of the current iteration of a loop and proceed to the next iteration? <tr>Какой оператор пропускает остаток текущего повтора и переходит к следующему?</tr>
@@ -3293,7 +3293,7 @@ do {
 <variant> Recursive loop <tr>Рекурсивный цикл</tr>
 <variant> Compound loop <tr>Составной цикл</tr>
 <variant> Inner loop <tr>Внутренний цикл</tr>
-<explain>Почему верно: Цикл в цикле — вложенный.
+<explain>Почему верно: цикл внутри тела другого цикла называется вложенным (nested loop). Внутренний цикл проходит полностью на каждом круге внешнего — так обходят, например, строки и столбцы таблицы.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> How do you access the third element in an array named 'arr' in C++? <tr>Как обратиться к третьему элементу массива arr в C++?</tr>
@@ -3354,7 +3354,7 @@ std::cout << nums[i];
 <variant> Do…While
 <variant> While
 <variant> There is no correct answer <tr>Нет правильного ответа</tr>
-<explain>Почему верно: if — условие, а не цикл.
+<explain>Почему верно: if — оператор условия: он проверяет условие один раз и ничего не повторяет. for, while и do…while — циклы, они повторяют тело много раз.
 Источник: база преподавателя (с++2026 РК1) ⭐</explain>
 
 <question> Choose the type of loop in C++ which is guaranteed to execute at least once: <tr>Выбери цикл в C++, который гарантированно выполнится хотя бы один раз:</tr>

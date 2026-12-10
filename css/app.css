@@ -655,3 +655,11 @@ dialog:has(.plths){max-width:94vw;overflow-x:hidden}
 body.mob.plm[data-pls=l] #gu .bb{font-size:19px!important}body.mob.plm[data-pls=l] #gu .bb .pl{font-size:18px!important}
 body.mob.plm[data-pls=m] #gu .bb{font-size:17px!important}body.mob.plm[data-pls=m] #gu .bb .pl{font-size:16px!important}
 body.mob.plm[data-pls=s] #gu .bb{font-size:15px!important}body.mob.plm[data-pls=s] #gu .bb .pl{font-size:14px!important}
+/* «Платонус» + репетитор: вопрос чуть крупнее вариантов, больше воздуха; «не точно» прямо у вопроса */
+body.plm #gu .qt{font-size:1.07em!important;margin:.15em 0 .95em!important}
+body.plm #gu .bd .pl{font-size:.93em!important}
+body.plm #gu .bb{padding-left:calc(18px*var(--k))!important;padding-right:calc(18px*var(--k))!important}
+body.mob.plm #gu .bb{padding-left:12px!important;padding-right:12px!important}
+#gu .plnt{display:none}
+body.plm #gu .plnt{display:inline-block;margin-right:.45em;padding:.05em .45em;border-radius:5px;background:#fdecea;color:#b3261e;font-size:.8em;font-weight:600;vertical-align:.08em;cursor:help}
+body.plm[data-plt=night] #gu .plnt{background:#4a2328;color:#ffb3b8}

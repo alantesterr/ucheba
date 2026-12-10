@@ -254,7 +254,7 @@
     if (left <= 0) finish(1);
   }
   /* вместо звёзд: откуда вопрос — база экзамена или доп */
-  function kind(q) { return q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>'; }
+  function kind(q) { return (q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : ''); }
   function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i>' + (d >= 2 ? '<i title="средней сложности">' + I.star + '</i>' : '') + (d === 3 ? '<i title="сложный">' + I.star + '</i>' : '') + '</div>'; }
   function qhtml(x, res) {
     var q = x.q, h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '</caption><tbody>';

@@ -245,3 +245,5 @@ tr.table-success>td{background:#d0eee8!important}
 .kind{display:inline-block;padding:2px 9px;border-radius:5px;font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap}
 .kind-b{background:#e8f5e9;color:#2e7d32}
 .kind-d{background:#fff3e0;color:#c25e00}
+.kind-nt{background:#fdecea;color:#b3261e;cursor:help}
+.kind-ed{background:#eeedfe;color:#3c3489;cursor:help}

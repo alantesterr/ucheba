@@ -162,6 +162,17 @@
     var all = plain(q.q) + ' ' + plain(rightOf(q));
     if (/вентил|триггер|мультиплекс|кэш|sram|dram|pentium|80486|уровн\w* памят|схем|таблиц\w* истинност|сегмент|режим/i.test(all) && !/\b(mov|add|adc|cbw|push|pop)\b/i.test(all)) return null;
     if (!/ассемблер|\b(mov|add|adc|sub|sbb|cbw|cwd|movsx|movzx|inc|dec|mul|imul|div|idiv|neg|cmp|jmp|je|jne|jg|jl|loop|push|pop|shl|shr|sar|load|store|eax|ax|al|ah|bx|cx|dx|sp|ip|eip|irvine|masm|writeint|writedec)\b|флаг\w* (cf|zf|of|sf|переноса|переполн)/i.test(all)) return null;
+    /* учебная модель: в вопросе своя память и программа LOAD/ADD/SUB/STORE — запускаем именно её */
+    if (/\b(LOAD|STORE)\b/.test(q.q)) {
+      var mem = [], mm, rx = /\[(\d+)\]\s*=\s*(-?\d+)/g; while ((mm = rx.exec(q.q))) mem.push('[' + mm[1] + ']=' + mm[2]);
+      var cl = (String(q.q).match(/\b(LOAD|STORE|ADD|SUB|MUL|MOV)\s+[^;.?:]+/gi) || []).map(function (c) {
+        var p = c.trim().split(/\s+/), op = p.shift().toUpperCase(), a = p.join('').split(',').map(function (x) { return x.trim().toUpperCase(); });
+        if (op === 'STORE' && /^R\d$/.test(a[0]) && /^\[/.test(a[1])) a = [a[1], a[0]];
+        if ((op === 'ADD' || op === 'SUB' || op === 'MUL') && a.length === 2) a = [a[0], a[0], a[1]];
+        return op + ' ' + a.join(', ');
+      });
+      if (mem.length && cl.length >= 2) { try { var es = '; Старт: ' + mem.join(' ') + '\n' + cl.join('\n'); if (window.ASM) ASM.assemble(es); return { tool: 'asm', label: '⚙ Учебная модель: программа из вопроса', init: { code: es } }; } catch (e) {} }
+    }
     /* в вопросе сама программа («mov al,-25 / cbw», «MOV EAX,5; ADD EAX,EBX») — её и запускаем */
     var cmds = (String(q.q || '').match(/\b(mov|movzx|movsx|add|adc|sub|sbb|inc|dec|neg|cbw|cwd|xor|and|or|shl|shr|mul|div|push|pop)\b\s*[a-z0-9,\s\-−]*/gi) || []).map(function (c) { return c.replace(/−/g, '-').replace(/\s*,\s*/g, ', ').trim(); }).filter(function (c) { return /^(cbw|cwd)$/i.test(c) || /,|\s/.test(c); });
     if (cmds.length >= 2) {
@@ -178,17 +189,26 @@
       m = t.match(/\b([01]{4,})\b/); var enc = /постро|закодир|кодирован|сколько\s+бит[а-яё]*\s+ч[её]тн|контрольн[а-яё]+\s+бит/i.test(t);
       out.push({ tool: 'ham', label: 'Код Хэмминга', init: { bits: m ? m[1] : (enc ? '1001' : '111001000'), enc: enc && !/ошибк/i.test(t) } });
     }
-    if ((m = t.match(/\b([0-9A-F]{8}|[0-9A-F]{4})h\b/i)) || /single|half|плаваю|мантисс|порядок|порядк|ieee|float|вещественн|точност/i.test(both)) out.push({ tool: 'flt', label: 'Число с плавающей точкой', init: { hex: m ? m[1].toUpperCase() : (/половин|half/i.test(t) ? 'C620' : 'C2440000') } });
+    /* v111: «порядок» в смысле «последовательность» (порядок уровней, столбцов, этапов) — не про плавающую точку */
+    var fltQ = /single|half|double|binary(32|64|16)|плаваю|мантисс|ieee|float|вещественн|\bNaN\b|bias|(одинарн|двойн|половин)[а-яё]* точност|смещ[её]нн?[а-яё]* порядк|смещени[а-яё]* порядк|бит[а-яё]* (под )?(хранение )?порядк|порядк[а-яё]* (из всех|=|числа)|порядок\s*=|порядок e\b/i.test(both);
+    var hm = t.match(/\b([0-9A-F]{8}|[0-9A-F]{4})h\b/i);
+    if (hm && !fltQ && !/single|half|float|вещественн/i.test(both)) hm = null;
+    if (hm || fltQ) {
+      var hx = hm ? hm[1].toUpperCase() : null, dm = !hx && t.match(/([−-]?\d+(?:,\d+)?)\s+(?:в\s+)?(single|half|float)/i);
+      if (dm) { var dv = +dm[1].replace('−', '-').replace(',', '.'), half = /half/i.test(dm[2]); if (half) { /* half: только для показа — single-код с тем же смыслом */ } var dvw = new DataView(new ArrayBuffer(4)); dvw.setFloat32(0, dv); hx = ('00000000' + dvw.getUint32(0).toString(16).toUpperCase()).slice(-8); }
+      out.push({ tool: 'flt', label: 'Число с плавающей точкой', init: { hex: hx || (/половин|half/i.test(t) ? 'C620' : 'C2440000') } });
+    }
     var neg = t.match(/\(?\s*(-|−)\s*(\d+)\s*\)?/);
-    if ((/знаков|беззнаков|дополнительн[а-яё]* код|обратн[а-яё]* код|прям[а-яё]* код|байт|переполнен|8-бит/i.test(both) || (neg && baseWords(t).length)) && !has('flt')) {
+    if ((/знаков|беззнаков|дополнительн[а-яё]* код|обратн[а-яё]* код|прям[а-яё]* код|переполнен|8-бит/i.test(both) || (/байт/i.test(both) && !/кэш|лини|страниц|IBM|килобайт|адрес|памят|DDR|шин|int|массив/i.test(t)) || (neg && baseWords(t).length)) && !has('flt')) {
       var n = neg ? -(+neg[2]) : (m = t.replace(/\d+\s*-?\s*бит[а-яё]*/g, ' ').match(/\d+/)) ? +m[0] : null;
       if (n == null) n = /максимальн[а-яё]* беззнаков/i.test(t) ? 255 : /минимальн[а-яё]* знаков/i.test(t) ? -128 : /максимальн[а-яё]* знаков/i.test(t) ? 127 : /беззнаков|без знака/i.test(t) ? 200 : -115;
       if (n > 255 || n < -128) n = -115;
       out.push({ tool: 'sgn', label: 'Знаковые числа в байте', init: { n: n } });
     }
     var bw = baseWords(t);
-    if (!has('sum') && !(has('sgn') && neg) && (bw.length || /систем[а-яё]* счислен|перевед|перевод/i.test(t))) {
-      var num = (t.match(/\b[0-9A-F]+\b(?=[^0-9A-F]*(в|to)(?=\s))/i) || t.match(/\b(?=\w*\d)[0-9A-F]+\b/i) || [''])[0];
+    if (!has('sum') && !(has('sgn') && neg) && !/сумматор|мультиплекс|шифратор|счётчик|счетчик|унитарн|позиционн|single|double|float|машинн[а-яё]* цикл|ячейк/i.test(t) && (bw.length || /систем[а-яё]* счислен|перевед|перевод/i.test(t))) {
+      var hh = t.match(/\b([0-9A-F]+)h\b/i), num = hh ? hh[1] : (t.match(/\b[0-9A-F]+\b(?=[^0-9A-F]*(в|to)(?=\s))/i) || t.match(/\b(?=\w*\d)[0-9A-F]+\b/i) || [''])[0];
+      if (hh && bw.indexOf(16) < 0) bw.unshift(16);
       var from = bw.length > 1 ? bw[0] : (/^[01]+$/.test(num) && num.length > 3 ? 2 : /[A-F]/i.test(num) ? 16 : 10), to = bw.length > 1 ? bw[1] : (bw[0] && bw[0] !== from ? bw[0] : 2);
       if (/^\s*(Шестнадцатеричн|Двоичн|Восьмеричн)/i.test(t) && bw.length === 1) { from = bw[0]; to = 10; }
       if (to === from) to = from === 10 ? 2 : 10;
@@ -202,6 +222,7 @@
     if (!g && /вентил|логическ[а-яё]* элемент|таблиц[а-яё]* истинност|кружок на выходе/i.test(t)) g = /кружок|инверс/i.test(both) ? 'NAND' : 'AND';
     if (/триггер|защёлк|latch|flip-flop/i.test(both) && /\b(RS|SR)\b|RS-|SR-/i.test(both)) out.unshift({ tool: 'rs', label: 'RS-триггер: схема как в EWB', init: { k: /NAND|И-НЕ|инверсн/i.test(both) ? 'nand' : 'nor' } });
     if (g && !has('gate')) out.push({ tool: 'gate', label: 'Логические вентили', init: { g: g } });
+    if (window.TRY_EXTRA) { try { TRY_EXTRA.find(q, t, r, both, has).forEach(function (o) { out.push(o); }); } catch (e) { if (window.console) console.warn('TRY_EXTRA', e); } }
     var am = asmFind(q); if (am) out.push(am);
     return out;
   }
@@ -809,7 +830,7 @@
       '<div class="tr-box"></div><footer><button class="btn primary" data-x>Понятно — назад</button></footer></div>';
     document.body.appendChild(ov);
     var box = ov.querySelector('.tr-box');
-    var show = function (i) { var it = list[i]; ov.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-tab') === i); }); if (it.kind === 'cpp') cppPane(box, it); else if (it.kind === 'vcl') vclPane(box, it); else TOOLS[it.tool](box, it.init); };
+    var show = function (i) { var it = list[i]; ov.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-tab') === i); }); if (it.kind === 'cpp') cppPane(box, it); else if (it.kind === 'vcl') vclPane(box, it); else (TOOLS[it.tool] || (window.TRY_EXTRA && TRY_EXTRA.tools[it.tool]))(box, it.init); };
     ov.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { show(+b.getAttribute('data-tab')); }; });
     ov.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = T.close; });
     ov.addEventListener('mousedown', function (e) { if (e.target === ov) T.close(); });

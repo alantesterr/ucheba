@@ -609,10 +609,11 @@ body.plm #gu .bh .qm.edit{background:#eeedfe!important;color:#3c3489!important}
 body.plm #gu .bd{border:calc(3px*var(--k)) solid #d71920!important;border-top-width:calc(6px*var(--k))!important;border-radius:8px!important}
 body.plm #gu .bh{align-items:center;gap:12px;padding:8px 16px!important}
 body.plm #gu .bh .pln{flex:0 0 auto;color:#212529;font-weight:700;font-size:1.15em}
-body.plm #gu .bh .pln small{font-weight:400;color:#6c757d;font-size:.8em}
 body.plm #gu .bh .tpl{font-size:.85em}
 body.plm #gu .bh .qms{flex:0 0 auto;display:flex;gap:6px}
 body.plm #gu .bh .qm{font-size:1.05em!important;padding:4px 12px!important;border-radius:6px!important}
-body.plm #gu .bb{flex:0 1 auto!important;padding-bottom:10px!important}
-body.mob.plm #gu .bd{height:auto!important}
 body.mob.plm #gu .bh .tpl{display:none}
+body.plm #gu .bh .pln{display:flex;align-items:center;gap:8px;font-weight:400}
+body.plm #gu .bh .plb{display:inline-flex;align-items:center;gap:14px;background:#fff;border:1px solid #ced4da;border-radius:6px;padding:5px 10px 5px 14px;color:#212529;font-size:.95em}
+body.plm #gu .bh .plb i{font-style:normal;color:#495057;font-size:.8em}
+body.plm #gu .bh .pln small{color:#6c757d;font-size:.85em}

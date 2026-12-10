@@ -162,11 +162,12 @@
 
 <question> n бит может представлять… состояния.
 <id>i19</id>
+<orig>варианты «2n» и «2n» (в файле потерялась степень: правильный — 2 в степени n, второй — 2·n)</orig>
 <topic>1</topic>
-<variantright> 2n
+<variantright> 2ⁿ
 <variant> 128
 <variant> Семь
-<variant> 2n
+<variant> 2·n
 <variant> 37
 
 <question> Три бита могут представлять… состояний

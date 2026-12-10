@@ -178,12 +178,65 @@
   function pipe(u8, T) { return new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
   function pack() { var o = bundle(); var u = new TextEncoder().encode(JSON.stringify(o)); return window.CompressionStream ? pipe(u, new CompressionStream('gzip')).then(function (z) { return 'УЧ1' + b64(z); }) : Promise.resolve('УЧ0' + b64(u)); }
   function unpack(code) { code = String(code || '').replace(/\s+/g, ''); var m = code.match(/УЧ([01])([A-Za-z0-9_-]+)/); if (!m) return Promise.reject(new Error('Это не код прогресса.')); var u = unb64(m[2]); return (m[1] === '1' ? pipe(u, new DecompressionStream('gzip')) : Promise.resolve(u)).then(function (x) { return JSON.parse(new TextDecoder().decode(x)); }); }
+  /* ---------- автоперенос через GitHub: секретный gist в аккаунте владельца. Ключ хранится ТОЛЬКО в этом браузере
+     (localStorage, не в прогрессе и не в файлах сайта) и уходит только на api.github.com ---------- */
+  var GK = 'ucheba-gh-token', GI = 'ucheba-gh-gist', GT = 'ucheba-gh-at', GD = 'Учёба: прогресс (автоперенос, не удалять)', GF = 'ucheba-progress.txt';
+  function lsg(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function gh(path, o) { o = o || {}; var h = { Authorization: 'Bearer ' + lsg(GK), Accept: 'application/vnd.github+json' }; if (o.body) h['Content-Type'] = 'application/json';
+    return fetch('https://api.github.com' + path, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) throw new Error('Ключ не подходит или отозван. Создай новый.'); if (r.status === 404) { var e = new Error('404'); e.nf = 1; throw e; } if (!r.ok) throw new Error('GitHub ответил ' + r.status + '. Попробуй позже.'); return r.json(); }); }
+  function gfind() { var id = lsg(GI);
+    if (id) return gh('/gists/' + id).catch(function (e) { if (e.nf) { lss(GI, null); return gfind(); } throw e; });
+    return gh('/gists?per_page=100').then(function (L) { var g = (L || []).filter(function (x) { return x.description === GD; })[0]; if (!g) return null; lss(GI, g.id); return gh('/gists/' + g.id); }); }
+  function gread(g) { var f = g && g.files && g.files[GF]; if (!f) return Promise.resolve(''); return f.truncated ? fetch(f.raw_url, { cache: 'no-store' }).then(function (r) { return r.text(); }) : Promise.resolve(f.content || ''); }
+  var gBusy = 0, gTimer = 0;
+  /* синхронизация = забрать с GitHub → объединить (по каждому вопросу самый свежий) → отправить общий результат */
+  G.cloudSync = function () {
+    if (!lsg(GK)) return Promise.reject(new Error('Автоперенос не подключён.')); if (gBusy) return gBusy;
+    var changed = false;
+    gBusy = gfind().then(gread).then(function (code) { return code ? unpack(code) : null; }).then(function (inc) {
+      if (inc) { var before = JSON.stringify(st); G.merge(st, inc); changed = JSON.stringify(st) !== before; if (changed) { gQuiet = 1; C.save(); gQuiet = 0; } }
+      return pack();
+    }).then(function (code) { var body = { description: GD, files: {} }, id = lsg(GI); body.files[GF] = { content: code };
+      return id ? gh('/gists/' + id, { method: 'PATCH', body: body }) : gh('/gists', { method: 'POST', body: Object.assign(body, { public: false }) }).then(function (g) { lss(GI, g.id); return g; });
+    }).then(function () { lss(GT, String(Date.now())); gBusy = 0; return changed; }, function (e) { gBusy = 0; throw e; });
+    return gBusy;
+  };
+  /* сам: при открытии сайта, через 40 с после изменений и когда уходишь со вкладки */
+  var gQuiet = 0, gDirty = 0, saveOrig = C.save;
+  C.save = function () { var r = saveOrig.apply(this, arguments); if (!gQuiet && lsg(GK)) { gDirty = 1; clearTimeout(gTimer); gTimer = setTimeout(gAuto, 40000); } return r; };
+  function gAuto() { if (!lsg(GK) || !navigator.onLine) return; gDirty = 0; G.cloudSync().catch(function () { gDirty = 1; }); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && gDirty) { clearTimeout(gTimer); gAuto(); } });
+  setTimeout(function () { if (!lsg(GK) || !navigator.onLine) return; G.cloudSync().then(function (ch) {
+    if (!ch) return; var last = +lsg('ucheba-gh-rl') || 0; if (Date.now() - last < 60000) return; lss('ucheba-gh-rl', String(Date.now()));
+    U.toast('Прогресс подтянут с другого устройства. Обновляю…'); setTimeout(function () { location.reload(); }, 1400);
+  }).catch(function () {}); }, 1500);
+  /* «Установить как приложение» (значок на главный экран) — кнопка появляется, если браузер это умеет */
+  var instEv = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instEv = e; });
+  function appUi(d) { var w = d.querySelector('.apw'); if (!w) return; var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    w.innerHTML = '<h3>📲 Как приложение</h3>' + (standalone ? '<p class="ok">✓ Уже открыто как приложение.</p>' : instEv ? '<p>Значок «Учёба» на главном экране: открывается на весь экран, без адресной строки, и работает без интернета (то, что уже открывал).</p><div class="mbt"><button class="btn p" data-inst>Установить</button></div>' : '<p class="mut sm">Android (Chrome): меню ⋮ → «Добавить на главный экран» / «Установить приложение». iPhone (Safari): «Поделиться» → «На экран «Домой»». Открывается на весь экран и работает без интернета (то, что уже открывал).</p>');
+    var b = w.querySelector('[data-inst]'); if (b) b.onclick = function () { instEv.prompt(); instEv.userChoice.then(function () { instEv = null; appUi(d); }); }; }
+  function ghUi(d) {
+    var w = d.querySelector('.ghw'); if (!w) return;
+    var draw = function (msg) { var on = !!lsg(GK), at = +lsg(GT);
+      w.innerHTML = '<h3>☁️ Автоперенос (ПК ⇄ телефон)</h3>' + (on
+        ? '<p class="ok">✓ Подключено. Прогресс сам сохраняется и подтягивается: при открытии сайта, через минуту после ответов и когда закрываешь вкладку.' + (at ? ' Последний раз: <b>' + new Date(at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</b>.' : '') + '</p><div class="mbt"><button class="btn" data-ghoff>Отключить на этом устройстве</button><button class="btn p" data-ghnow>Синхронизировать сейчас</button></div>'
+        : '<p>Один раз на каждом устройстве (ПК и телефон) — и дальше прогресс одинаковый везде сам.</p><ol><li>Открой <a href="https://github.com/settings/tokens/new?scopes=gist&description=%D0%A3%D1%87%D1%91%D0%B1%D0%B0" target="_blank" rel="noopener">эту ссылку</a> (войди в GitHub).</li><li><b>Expiration</b> — «No expiration» (или до лета). Галочка уже стоит только на <b>gist</b>. Внизу <b>Generate token</b> → скопируй ключ <code>ghp_…</code>.</li><li>Вставь сюда и нажми «Подключить». На телефоне — то же самое (можно тем же ключом).</li></ol><input class="syc" type="password" placeholder="ghp_…" autocomplete="off" data-ghk><div class="mbt"><button class="btn p" data-ghon>Подключить</button></div><p class="mut sm">Ключ хранится только в этом браузере и отправляется только в GitHub. Прогресс лежит в твоём секретном gist «' + U.esc(GD) + '» — его видишь только ты (и тот, кому дашь ссылку).</p>') + (msg ? '<p class="' + (msg[0] === '✓' ? 'ok' : 'err') + '">' + U.esc(msg) + '</p>' : '');
+      var b;
+      if ((b = w.querySelector('[data-ghon]'))) b.onclick = function () { var k = (w.querySelector('[data-ghk]').value || '').trim(); if (!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(k)) return draw('Это не похоже на ключ GitHub: он начинается с ghp_ или github_pat_.'); lss(GK, k); w.querySelector('[data-ghon]').disabled = true; w.querySelector('[data-ghon]').textContent = 'Подключаю…';
+        G.cloudSync().then(function (ch) { draw('✓ Готово! ' + (ch ? 'Прогресс с другого устройства объединён — перезагружаю…' : 'Прогресс сохранён в GitHub.')); if (ch) setTimeout(function () { location.reload(); }, 1600); }, function (e) { lss(GK, null); draw(e.message); }); };
+      if ((b = w.querySelector('[data-ghnow]'))) b.onclick = function () { this.disabled = true; this.textContent = 'Синхронизирую…'; G.cloudSync().then(function (ch) { draw('✓ Синхронизировано. ' + (ch ? 'Пришли изменения — перезагружаю…' : 'Всё и так одинаковое.')); if (ch) setTimeout(function () { location.reload(); }, 1600); }, function (e) { draw(e.message); }); };
+      if ((b = w.querySelector('[data-ghoff]'))) b.onclick = function () { lss(GK, null); lss(GT, null); draw('✓ Отключено на этом устройстве. Прогресс в GitHub остался.'); };
+    };
+    draw();
+  }
   G.sync = function () {
-    var d = U.dlg('Перенос прогресса', '<div class="syn"><p>Переносится всё: ответы, выбранные репетиторы и их полки, твой герой, дни, экзамены, книги-лекции, монеты, лаборатории и настройки. Ответы не теряются: по каждому вопросу остаётся самый свежий.</p>'
+    var d = U.dlg('Перенос прогресса', '<div class="syn"><div class="ghw"></div><h3>📄 Вручную — файлом или кодом</h3><p>Переносится всё: ответы, выбранные репетиторы и их полки, твой герой, дни, экзамены, книги-лекции, монеты, лаборатории и настройки. Ответы не теряются: по каждому вопросу остаётся самый свежий.</p>'
       + '<ol><li>На одном устройстве нажми <b>«Отправить отсюда»</b> → <b>«Сохранить файл»</b> (на телефоне — «Поделиться»).</li><li>Перешли этот файл себе — например, в Telegram в «Избранное».</li><li>На другом устройстве скачай файл, открой Стол → «Перенос прогресса» → <b>«Принять сюда»</b> → «Выбрать файл».</li></ol>'
       + '<p class="mut sm">Чтобы прогресс был одинаковый везде, потом сделай то же самое в обратную сторону.</p>'
       + '<div class="mbt"><button class="btn" data-in>Принять сюда</button><button class="btn p" data-out>Отправить отсюда</button></div><div class="sya"></div></div>');
-    d.classList.add('wood', 'tourd'); var box = d.querySelector('.sya');
+    d.querySelector('.syn').insertAdjacentHTML('beforeend', '<div class="apw"></div>'); d.classList.add('wood', 'tourd'); ghUi(d); appUi(d); var box = d.querySelector('.sya');
     d.querySelector('[data-out]').onclick = function () {
       box.innerHTML = '<p>Готовлю код…</p>';
       pack().then(function (code) {

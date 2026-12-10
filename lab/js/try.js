@@ -200,6 +200,7 @@
       /дизъюнкц/i.test(t) ? 'OR' : /конъюнкц/i.test(t) ? 'AND' : /инверси|отрицани/i.test(t) && logic && !/код/i.test(t) ? 'NOT' : !logic ? '' :
       W('ИЛИ').test(r) || /\bOR\b|дизъюнкц|логическ[а-яё]* сложени/i.test(r) ? 'OR' : W('НЕ').test(r) || /\bNOT\b|инвер|отрицани/i.test(r) ? 'NOT' : W('И').test(r) || /\bAND\b|конъюнкц|логическ[а-яё]* умножени/i.test(r) ? 'AND' : '';
     if (!g && /вентил|логическ[а-яё]* элемент|таблиц[а-яё]* истинност|кружок на выходе/i.test(t)) g = /кружок|инверс/i.test(both) ? 'NAND' : 'AND';
+    if (/триггер|защёлк|latch|flip-flop/i.test(both) && /\b(RS|SR)\b|RS-|SR-/i.test(both)) out.unshift({ tool: 'rs', label: 'RS-триггер: схема как в EWB', init: { k: /NAND|И-НЕ|инверсн/i.test(both) ? 'nand' : 'nor' } });
     if (g && !has('gate')) out.push({ tool: 'gate', label: 'Логические вентили', init: { g: g } });
     var am = asmFind(q); if (am) out.push(am);
     return out;
@@ -267,6 +268,81 @@
           '<p class="tr-mini">Маленькие цифры сверху — переносы. Проверка в десятичной: ' + parseInt(a, 2) + ' + ' + parseInt(b, 2) + ' = ' + (parseInt(a, 2) + parseInt(b, 2)) + '</p><p class="tr-ans">Ответ: <b>' + R + '</b></p>';
       };
       box.querySelectorAll('input').forEach(function (e) { e.oninput = upd; }); upd();
+    },
+    /* RS-триггер: схема как в EWB (NOR или NAND), переключатели, лампочки, запрет и «гонка» */
+    rs: function (box, o) {
+      var k = o.k === 'nand' ? 'nand' : 'nor', S, R, Q, Qn, race = 0, msg = '', tm = [];
+      var nor = function (a, b) { return a | b ? 0 : 1; }, nand = function (a, b) { return a & b ? 0 : 1; };
+      var reset = function () { S = R = (k === 'nand' ? 1 : 0); Q = 0; Qn = 1; msg = ''; };
+      var settle = function () { for (var i = 0; i < 6; i++) { if (k === 'nor') { Q = nor(R, Qn); Qn = nor(S, Q); } else { Q = nand(S, Qn); Qn = nand(R, Q); } } };
+      var act = function (v) { return k === 'nor' ? v === 1 : v === 0; };   // активен ли вход
+      var mode = function () { var s = act(S), r = act(R); return s && r ? 'ban' : s ? 'set' : r ? 'reset' : 'hold'; };
+      var nS = k === 'nor' ? 'S' : "S′", nR = k === 'nor' ? 'R' : "R′";
+      var W = function (v) { return 'stroke="' + (v ? '#d0202a' : '#222') + '" stroke-width="' + (v ? 3 : 1.6) + '" fill="none"'; };
+      var gate = function (x, y) {
+        var body = k === 'nor' ? '<path d="M' + x + ',' + y + ' Q' + (x + 14) + ',' + (y + 20) + ' ' + x + ',' + (y + 40) + ' Q' + (x + 36) + ',' + (y + 40) + ' ' + (x + 52) + ',' + (y + 20) + ' Q' + (x + 36) + ',' + y + ' ' + x + ',' + y + 'Z" fill="#fff" stroke="#222" stroke-width="1.6"/>'
+          : '<path d="M' + x + ',' + y + ' H' + (x + 30) + ' A20,20 0 0 1 ' + (x + 30) + ',' + (y + 40) + ' H' + x + 'Z" fill="#fff" stroke="#222" stroke-width="1.6"/>';
+        return body + '<circle cx="' + (x + 57) + '" cy="' + (y + 20) + '" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/>';
+      };
+      var sw = function (y, v, name, key) {
+        return '<g data-sw="' + key + '" style="cursor:pointer"><rect x="2" y="' + (y - 34) + '" width="74" height="56" fill="transparent"/>' +
+          '<text x="30" y="' + (y - 22) + '" font-size="15" fill="#1d4fd6" font-family="Arial">' + name + '</text>' +
+          '<text x="8" y="' + (y - 7) + '" font-size="11" font-family="Arial">1</text><circle cx="22" cy="' + (y - 10) + '" r="3" fill="#fff" stroke="#222"/>' +
+          '<text x="8" y="' + (y + 14) + '" font-size="11" font-family="Arial">0</text><circle cx="22" cy="' + (y + 10) + '" r="3" fill="#fff" stroke="#222"/>' +
+          '<line x1="24" y1="' + (v ? y - 10 : y + 10) + '" x2="60" y2="' + y + '" stroke="#222" stroke-width="2.4"/><circle cx="60" cy="' + y + '" r="3" fill="#222"/>' +
+          '<text x="22" y="' + (y + 30) + '" font-size="10" font-family="Arial">[' + key + ']  нажми</text></g>';
+      };
+      var lamp = function (x, y, v, name) { return '<text x="' + (x - 8) + '" y="' + (y - 16) + '" font-size="15" fill="#1d4fd6" font-family="Arial">' + name + '</text><circle cx="' + x + '" cy="' + y + '" r="10" fill="' + (v ? '#ff3030' : '#fff') + '" stroke="#222" stroke-width="1.6"' + (v ? ' style="filter:drop-shadow(0 0 6px #ff3030)"' : '') + '/>'; };
+      var svg = function () {
+        var top = k === 'nor' ? [R, nR, 'R'] : [S, nS, 'S'], bot = k === 'nor' ? [S, nS, 'S'] : [R, nR, 'R'];   // как в EWB: у NOR сверху R → Q, у NAND сверху S′ → Q
+        var gx = 200, ox = gx + 62;
+        return '<svg viewBox="0 0 470 260" style="width:100%;max-width:560px;background:#fff;border:1px solid #9a9a9a;border-radius:4px;display:block;margin:0 auto">' +
+          '<text x="6" y="252" font-size="10" fill="#777" font-family="Arial">rs_' + k + '.ewb · красный провод = 1, чёрный = 0</text>' +
+          sw(48, top[0], top[1], top[2]) + sw(188, bot[0], bot[1], bot[2]) +
+          '<path d="M60,48 H' + (gx + 6) + '" ' + W(top[0]) + '/><path d="M60,188 H' + (gx + 6) + '" ' + W(bot[0]) + '/>' +
+          '<path d="M' + ox + ',58 H400" ' + W(Q) + '/><path d="M' + ox + ',178 H400" ' + W(Qn) + '/>' +
+          '<path d="M300,58 V92 L182,140 V168 H' + (gx + 6) + '" ' + W(Q) + '/><circle cx="300" cy="58" r="3" fill="#222"/>' +
+          '<path d="M316,178 V146 L166,98 V68 H' + (gx + 6) + '" ' + W(Qn) + '/><circle cx="316" cy="178" r="3" fill="#222"/>' +
+          gate(gx, 38) + gate(gx, 158) + lamp(412, 58, Q, 'Q') + lamp(412, 178, Qn, 'Q′') +
+          '<text x="' + (gx + 4) + '" y="30" font-size="11" fill="#555" font-family="Arial">' + (k === 'nor' ? 'NOR (ИЛИ-НЕ)' : 'NAND (И-НЕ)') + '</text>' +
+          (race ? '<text x="235" y="128" text-anchor="middle" font-size="16" font-weight="bold" fill="#c26a00" font-family="Arial">гонка!</text>' : '') + '</svg>';
+      };
+      var TXT = {
+        nor: { set: 'S = 1 — <b>установка</b>. У нижнего NOR есть вход 1 → Q′ = 0; верхний видит R = 0 и Q′ = 0 → Q = 1.', reset: 'R = 1 — <b>сброс</b>. У верхнего NOR есть вход 1 → Q = 0, тогда нижний видит 0 и 0 → Q′ = 1.', hold: 'S = R = 0 — <b>хранение</b>. Входы молчат, выходы держат друг друга по перекрёстным проводам: триггер помнит последний бит.',
+          ban: '<b>S = R = 1 — запрет.</b> У <b>обоих</b> NOR есть вход 1, а NOR с единицей на входе всегда даёт 0. Получается Q = 0 и Q′ = 0 — но Q′ должен быть НЕ Q, это уже нарушение. Главная беда — дальше: нажми «Снять оба сразу».' },
+        nand: { set: "S′ = 0 — <b>установка</b> (входы активны нулём). NAND с нулём на входе даёт 1 → Q = 1, нижний видит 1 и 1 → Q′ = 0.", reset: "R′ = 0 — <b>сброс</b>. Нижний NAND даёт Q′ = 1, верхний видит 1 и 1 → Q = 0.", hold: "S′ = R′ = 1 — <b>хранение</b>. Единица для NAND «нейтральна», выходы держат друг друга.",
+          ban: "<b>S′ = R′ = 0 — запрет.</b> NAND с нулём на входе всегда даёт 1, поэтому Q = 1 и Q′ = 1 — снова Q′ ≠ НЕ Q. Нажми «Снять оба сразу» — увидишь, почему так нельзя." }
+      };
+      var draw = function () {
+        var m = mode(), rows = k === 'nor' ? [['0', '0', 'Q (хранит)', 'hold'], ['1', '0', '1', 'set'], ['0', '1', '0', 'reset'], ['1', '1', 'запрет', 'ban']] : [['1', '1', 'Q (хранит)', 'hold'], ['0', '1', '1', 'set'], ['1', '0', '0', 'reset'], ['0', '0', 'запрет', 'ban']];
+        box.innerHTML = '<div class="tr-row"><button class="tr-chip' + (k === 'nor' ? ' on' : '') + '" data-k="nor">RS на NOR (ИЛИ-НЕ)</button><button class="tr-chip' + (k === 'nand' ? ' on' : '') + '" data-k="nand">RS на NAND (И-НЕ)</button></div>' + svg() +
+          '<div class="tr-row" style="margin-top:8px"><button class="tr-chip" data-p="set">Установка</button><button class="tr-chip" data-p="reset">Сброс</button><button class="tr-chip" data-p="hold">Хранение</button><button class="tr-chip" data-p="ban" style="border-color:#d0202a">⚠ Запрет</button>' +
+          (m === 'ban' ? '<button class="tr-chip on" data-race>▶ Снять оба сразу</button>' : '') + '</div>' +
+          '<p class="tr-why">' + (msg || TXT[k][m]) + '</p>' +
+          '<table class="tr-tab"><tr><th>' + nS + '</th><th>' + nR + '</th><th>Q</th></tr>' + rows.map(function (r) { return '<tr class="' + (r[3] === m && !race ? 'on' : '') + '"><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</table>' +
+          '<p class="tr-mini">' + (k === 'nor' ? 'NOR: входы активны <b>единицей</b>, запрещены две единицы.' : 'NAND: входы активны <b>нулём</b> (поэтому пишут S′ и R′ со штрихом), запрещены два нуля.') + ' Схему можно открыть и в настоящем EWB — включи там питание и пощёлкай ключи.</p>' +
+          '<div class="tr-row"><button class="tr-chip" data-ewb>⚡ Открыть эту схему в EWB</button></div><div data-ewbh></div>';
+        box.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { stop(); k = b.getAttribute('data-k'); nS = k === 'nor' ? 'S' : "S′"; nR = k === 'nor' ? 'R' : "R′"; reset(); settle(); draw(); }; });
+        box.querySelectorAll('[data-sw]').forEach(function (g) { g.onclick = function () { stop(); msg = ''; if (g.getAttribute('data-sw') === 'S') S = 1 - S; else R = 1 - R; settle(); draw(); }; });
+        box.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { stop(); msg = ''; var p = b.getAttribute('data-p'), on = k === 'nor' ? 1 : 0, off = 1 - on; S = p === 'set' || p === 'ban' ? on : off; R = p === 'reset' || p === 'ban' ? on : off; settle(); draw(); }; });
+        var rb = box.querySelector('[data-race]'); if (rb) rb.onclick = runRace;
+        box.querySelector('[data-ewb]').onclick = function () { box.querySelector('[data-ewbh]').innerHTML = '<iframe title="EWB" src="pc/arch.html?v=115#circ=' + (k === 'nor' ? 'rs_nor' : 'rs_nand_sw') + '" style="width:100%;height:440px;border:1px solid #888;border-radius:4px;margin-top:6px;background:#fff"></iframe>'; this.remove(); };
+      };
+      var stop = function () { tm.forEach(clearTimeout); tm = []; race = 0; };
+      var runRace = function () {
+        stop(); race = 1; var off = k === 'nor' ? 0 : 1; S = R = off;
+        msg = 'Оба входа сняты <b>одновременно</b>. Теперь оба элемента видят «нейтральные» входы и оба хотят переключиться в ' + (k === 'nor' ? '1' : '0') + ' — каждый мешает другому. Выходы мигают…';
+        var v = k === 'nor' ? 0 : 1, n = 0;
+        var tick = function () {
+          v = 1 - v; Q = v; Qn = v; draw(); n++;
+          if (n < 6) { tm.push(setTimeout(tick, 280)); return; }
+          var w = Math.random() < 0.5; Q = w ? 1 : 0; Qn = 1 - Q; race = 0;
+          msg = 'Кто-то из элементов оказался на долю наносекунды быстрее — и победил: <b>Q = ' + Q + '</b>. Нажми «⚠ Запрет» и «Снять оба сразу» ещё раз — результат может быть другим. <b>Состояние непредсказуемо — поэтому эта комбинация запрещена.</b>';
+          draw();
+        };
+        tm.push(setTimeout(tick, 300));
+      };
+      reset(); settle(); draw();
     },
     gate: function (box, o) {
       var g = o.g === 'morgan' ? 'NAND' : o.g, A = 1, B = 0, morgan = o.g === 'morgan';

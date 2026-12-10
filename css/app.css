@@ -747,3 +747,6 @@ body.mob #gu .bd{transition:top .32s ease}
 body.mob.game #gu:has(.bd) .bub{font-size:16px!important;line-height:1.45!important;padding:10px 14px!important;max-height:34vh!important;border-radius:14px!important}
 body.mob.game #gu:has(.bd) .bub .bt{font-size:inherit!important}
 body.mob.game #gu:has(.bd) .bub .bk{font-size:14px!important;margin-top:6px}
+/* верный/неверный вариант не светлеет под мышкой (белый текст пропадал на светлом фоне) */
+html body .pl.ok:hover,html body .pl.ok:focus-visible{background:#23995f!important;color:#fff!important}
+html body .pl.no:hover,html body .pl.no:focus-visible{background:#b53838!important;color:#fff!important}

@@ -4,7 +4,10 @@
   var el = DD.createElement('div'); el.id = 'game'; el.innerHTML = '<canvas id="gc" aria-hidden="true"></canvas><div id="gl"></div><div id="gu"></div>'; DD.body.insertBefore(el, DD.body.firstChild);
   var cv = DD.getElementById('gc'), c = cv.getContext('2d'), layer = DD.getElementById('gl'), ui = DD.getElementById('gu'), $ = function (s, r) { return (r || ui).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || ui).querySelectorAll(s)); };
   var ready = false, OY = 0, W = 480, K = 2, cam = 0, sc = null, hero = { x: 60, dir: 1, to: null, cb: null }, sage = { x: 30, dir: 1 }, pet = { x: 40 }, held = {}, parts = [];
-  A.lite = calm; A.load().then(function () { ready = true; G.meApply(); setTimeout(function () { if (DD.querySelector('dialog[open]')) return; if (!st.me) G.me(1); else if (!st.tour) G.tour(); }, 700); }, function () { U.toast('Картинки не загрузились'); });
+  A.lite = calm; A.load().then(function () { ready = true; G.meApply(); setTimeout(function first() { /* знакомство (герой, обучение) — только после экрана «Ошибка 406» и только новичку */
+      if (DD.getElementById('gate406') || DD.querySelector('dialog[open]') || DD.body.classList.contains('spOn')) return setTimeout(first, 900);
+      if (Object.keys(st.c || {}).length > 15) { if (!st.tour) { st.tour = 1; C.save(); } if (!st.me) return; return; }
+      if (!st.me) G.me(1); else if (!st.tour) G.tour(); }, 700); }, function () { U.toast('Картинки не загрузились'); });
   function size() { var mob = innerWidth < 760 && innerHeight > innerWidth * 1.1; DD.body.classList.toggle('mob', mob); DD.body.classList.toggle('touch', mob || matchMedia('(hover: none), (pointer: coarse)').matches); OY = 0; if (mob) { W = 250; K = innerWidth / W; OY = Math.max(0, Math.round((innerHeight - 96 - 270 * K) * .6)); } else { K = innerHeight / 270; W = Math.max(400, innerWidth / K); if (W === 400) K = innerWidth / 400; } cv.width = Math.round(W * 2); cv.height = Math.round(innerHeight / K * 2); el.style.setProperty('--k', K); cv.style.transform = OY ? 'translateY(' + OY + 'px)' : ''; }
   addEventListener('resize', function () { size(); if (sc && sc.resize) sc.resize(); }); size();
   function px(x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
@@ -362,12 +365,12 @@
 
   /* ---------- зал предмета ---------- */
   G.lib = function (s) {
-    G._boot = 1; MOOD.scene('lib'); st.room.cur = s; var sh = F.shelves(s), cs = [], l2 = [], labs = C.S[s].labs.length > 0, hasSide = labs || s === 'phil', xl = 100, xA = hasSide ? 176 : 104, x0 = xA + 82, er = F.errs(s), a = F.all(s, 'test'), P = F.pct(a), anim = { t0: performance.now() }, nf = 0;
+    G._boot = 1; MOOD.scene('lib'); st.room.cur = s; st.room.sc = 'f/' + s;   /* запоминаем библиотеку: новый вход на сайт — сюда же, а не к двери */ var sh = F.shelves(s), cs = [], l2 = [], labs = C.S[s].labs.length > 0, hasSide = labs || s === 'phil', xl = 100, xA = hasSide ? 176 : 104, x0 = xA + 82, er = F.errs(s), a = F.all(s, 'test'), P = F.pct(a), anim = { t0: performance.now() }, nf = 0;
     var DS = s === 'cpp' || s === 'arch', dOpen = F.dopOpen(s), bDone = F.baseDone(s) || (DS && dOpen), dOk = function (q) { return F.dopOk(s, q, dOpen, bDone); };
     if (DS && dOpen && !F.free(s)) { st.dopU = st.dopU || {}; if (!st.dopU[s]) { st.dopU[s] = 1; C.save(); setTimeout(function () { snd.up(1); U.toast('🔓 Доп-полки открыты: выучено 20% базы!'); }, 700); } }
     sh.forEach(function (f, i) { var LT = bookOrder({ qs: DS ? f.q.filter(function (q) { return !q.dop; }) : f.q }), LD = DS ? bookOrder({ qs: f.q.filter(function (q) { return q.dop; }) }) : [], LO = bookOrder({ qs: s === 'arch' ? f.o : [] }), per = 9; while (Math.ceil(LT.length / per) + Math.ceil(LD.length / per) + Math.ceil(LO.length / per) > 4) per++; var rT = Math.ceil(LT.length / per), rD = Math.ceil(LD.length / per), L = LT.concat(LD, LO), k = { x: x0, w: per * 6 + 11, f: f, i: i, gold: L.length && f.pct === 100, b: [], oRow: LO.length ? rT + rD : -1, dRow: LD.length ? rT : -1, dRows: rD, dv: DS && rT > 0 && rD > 0 }; L.forEach(function (q, j) { var op = j >= LT.length + LD.length, dp = !op && j >= LT.length, jj = op ? j - LT.length - LD.length : dp ? j - LT.length : j, ro = op ? rT + rD + Math.floor(jj / per) : dp ? rT + Math.floor(jj / per) : Math.floor(jj / per), R = rowR(k, ro), v = (parseInt(q.id.replace(/\D/g, ''), 10) || 0), z = bookSt(q), b = { q: q, op: op, dp: dp, lk: dp && !dOk(q), s: z, x: R.x + 2 + (jj % per) * 6, y: R.y + R.h - 3, r: ro, v: v, h: op ? 16 + (v * 5) % 5 : 19 + (v * 7) % 10, near: q.pg != null && ((L[j - 1] && L[j - 1].pg === q.pg) || (L[j + 1] && L[j + 1].pg === q.pg)), dust: z === 3 && st.c[q.id].due <= Date.now() }; if (was[q.id] != null && was[q.id] !== 3 && z === 3) b.fresh = nf++; was[q.id] = z; k.b.push(b); }); cs.push(k); x0 += k.w + 14; });
     var errC = { x: x0 + 6, w: 63, fill: Math.min(36, er.length) }, xa = errC.x + 63 + 74, xe = xa + 116, xr = xe + 98, w = Math.max(xr + 52, 640);
-    scene({ w: w, walk: 1, spots: [], row: 0, esc: function () { R.go('#/hall'); } }); sc.name = s; sc.cs = cs; hud('холл', C.name[s], 'выучено ' + P + '%' + (norm(s) ? ' · сегодня ' + (norm(s).left ? norm(s).d + ' из ' + norm(s).n : '✓ готово') : '') + ' · прогноз ' + FUN.fore(s) + '%' + (F.leftText(s) ? ' · экзамен ' + F.when(s) : ''), s); tipEl();
+    scene({ w: w, walk: 1, spots: [], row: 0, esc: function () { R.go('#/hall'); } }); sc.name = s; sc.libS = s; sc.cs = cs; hud('холл', C.name[s], 'выучено ' + P + '%' + (norm(s) ? ' · сегодня ' + (norm(s).left ? norm(s).d + ' из ' + norm(s).n : '✓ готово') : '') + ' · прогноз ' + FUN.fore(s) + '%' + (F.leftText(s) ? ' · экзамен ' + F.when(s) : ''), s); tipEl();
     hero.x = Math.max(20, Math.min(w - 20, (st.room.hx || {})[s] || 60)); if (G._in === s) { G._in = null; hero.x = 24; hero.dir = 1; }  var lc = cs[cs.length - 1]; sc.lo = cs.length ? cs[0].x + 12 : x0; sc.hi = cs.length ? lc.x + lc.w - 12 : x0; sc.post = sc.lo + 20; sc.fol = Math.abs(hero.x - sc.post) > 170; sage.x = Math.max(sc.lo, Math.min(sc.hi, sc.fol ? hero.x + 30 : sc.post)); var add = function (o) { sc.spots.push(o); }; calInit(s); add({ x0: 68, x1: 89, y0: 40, y1: 74, at: 78, tip: 'Календарь: дней до экзамена', f: function () { G.cal(); } }), toHall = function () { R.go('#/hall'); };
     add({ x0: 10, x1: 66, y0: 130, y1: FL, at: 40, exit: 1, tip: 'В холл', f: function () { walk(36, function () { exitLib(s); }); } }); add({ x0: errC.x, x1: errC.x + 63, y0: 56, y1: FL, at: errC.x + 27, tip: 'Шкаф ошибок: ' + er.length, f: function () { G.errs(s); } });
     cs.forEach(function (k) {
@@ -477,6 +480,13 @@
     w._cb = cb; w.hidden = false; w.className = calm ? '' : 'spin'; DD.body.classList.add('spOn'); if (window.MOOD) MOOD.scene('rest');
     w.querySelector('[data-spx]').onclick = G.spClose; setTimeout(function () { try { f.focus(); } catch (e) {} }, 400);
   };
+  /* ПК: клавиша S (Ы) в любом месте сайта — открыть StudyPlay; Esc — назад. Не срабатывает, когда печатаешь */
+  DD.addEventListener('keydown', function (e) {
+    if (e.code !== 'KeyS' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || DD.body.classList.contains('mob') || DD.body.classList.contains('spOn')) return;
+    var a = e.target; if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+    if (DD.getElementById('gate406')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); G.sp();
+  }, true);
   G.spClose = function () { var w = DD.getElementById('spw'); if (!w || w.hidden || w._cl) return; w._cl = 1; w.className = calm ? '' : 'spout'; setTimeout(function () { w.hidden = true; w._cl = 0; DD.body.classList.remove('spOn'); if (window.MOOD) MOOD.scene('hall'); var cb = w._cb; w._cb = null; if (cb) cb(); }, calm ? 0 : 360); };
   function clock(x, t) {
     var y = FL - 104, d = new Date(), T = calm ? 0 : t;
@@ -787,7 +797,10 @@
     clearInterval(ls.h); if (S.exam && !S.over) { var tick = function () { var l = Math.ceil((S.exam - Date.now()) / 1000), e = $('.clock'); if (l <= 0) return finish(); if (e) e.textContent = Math.floor(l / 60) + ':' + ('0' + l % 60).slice(-2); }; ls.h = setInterval(tick, 500); }
     ask();
   };
-  G.leave = function () { if (ls) clearInterval(ls.h); DD.body.classList.remove('plm'); };
+  /* где стоял в библиотеке — чтобы при новом входе появиться там же */
+  function keepX() { if (sc && sc.libS && hero) { st.room.hx = st.room.hx || {}; st.room.hx[sc.libS] = Math.round(hero.x); } }
+  addEventListener('pagehide', function () { keepX(); C.save(); }); DD.addEventListener('visibilitychange', function () { if (DD.visibilityState === 'hidden') { keepX(); C.save(); } });
+  G.leave = function () { keepX(); if (ls) clearInterval(ls.h); DD.body.classList.remove('plm'); };
   /* шестерёнка → «Платонус»: доска в виде окна теста Платонуса (только вид, всё остальное как обычно) */
   /* оформление для режима «Платонус»: тема карточки, размер текста, строки, шрифт — чтобы удобно читать */
   var PLT = { cls: ['Классика', 'белый, как в Платонусе', '#ffffff', '#212529', '#d71920'], soft: ['Мягкий', 'тёплый белый, глаза не устают', '#fbf8f1', '#33302a', '#c8412f'], sep: ['Сепия', 'как бумага', '#f3ead6', '#3b2f1e', '#a8432a'], mint: ['Мята', 'спокойный зелёный', '#eef7f1', '#1f3a2c', '#c0392b'], night: ['Ночной', 'тёмный, для вечера', '#1f232a', '#e8e6e3', '#e0464e'], hc: ['Контраст', 'чёрный текст, жирные линии', '#ffffff', '#000000', '#c00000'] },

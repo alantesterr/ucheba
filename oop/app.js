@@ -5,10 +5,10 @@
   var ST = JSON.parse(localStorage.getItem('oop-course') || '{}'); ST.done = ST.done || {};
   var save = function () { localStorage.setItem('oop-course', JSON.stringify(ST)); };
   var mark = function (n, k, v) { (ST.done[n] = ST.done[n] || {})[k] = v == null ? 1 : v; save(); };
-  var QB = null, TOP = null; fetch('../data/cpp.json?v=5').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) route(); }).catch(function () { var b = document.getElementById('body'); if (b && /\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) b.innerHTML = '<div class="sec">Не удалось загрузить лекции и тесты (нет интернета?). <button class="btn p" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
+  var QB = null, TOP = null, READY = fetch('../data/cpp.json?v=5').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)(\/|$)|^#\/exam/.test(location.hash)) route(); return d; }).catch(function () { var b = document.getElementById('body'); if (b && /\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) b.innerHTML = '<div class="sec">Не удалось загрузить лекции и тесты (нет интернета?). <button class="btn p" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
   var CH = window.OOP_CHAPTERS;
   var hlc = function (code) { return '<pre class="c">' + BSim.hl(code) + '</pre>'; };
-  window.OOPC = { hlc: hlc };
+  window.OOPC = { hlc: hlc, ready: READY, esc: esc };
 
   /* ---------- проверки практики ---------- */
   var K = {
@@ -27,8 +27,10 @@
     var dn = function (c) { var d = ST.done[c.n] || {}; return (d.lec ? 1 : 0) + (d.demo ? 1 : 0) + (d.task ? 1 : 0) + (d.quiz != null ? 1 : 0); };
     app.innerHTML = '<div class="wrap home"><h2>ООП в C++Builder 6 — с нуля до среза</h2><p class="lead">Темы 7–15 из УМКД. Теория рядом с практикой: смотришь, как это делается в Builder, потом делаешь сам в тренажёре и проверяешь себя тестами из базы преподавателя.</p>' +
       '<div class="how"><b>Как проходить каждую тему</b><ol><li><b>Теория</b> — коротко, по-простому, с английскими терминами (на тестах они на английском).</li><li><b>Смотри в Builder</b> — анимация: курсор сам кидает компоненты, меняет свойства, создаёт события, пишет код и запускает программу. Под каждым шагом — «почему так».</li><li><b>Сделай сам</b> — та же среда, но руками; галочки сами отмечаются, когда шаг сделан. F9 — запуск, программа реально работает.</li><li><b>Тест</b> — вопросы из нашей базы, разбор каждого варианта, работа над ошибками.</li><li>Если что-то непонятно — <b>Лекция подробно</b>: полная лекция с нуля, с мини-окошками, где всё можно потрогать, а в конце — все вопросы УМКД с ответами.</li></ol><p style="margin:6px 0 0">Тренажёр копирует C++Builder 6: те же палитра, Object Inspector (Properties / Events), Unit1.cpp и Unit1.h, F9, F12, Alt+F11. То, что научишься делать здесь, так же делается в настоящем Builder.</p></div>' +
+      '<div class="exb" data-exam><div><b>📝 Пробный экзамен — как в Платонусе</b><span>Вопросы всех тем 7–15 на английском, таймер, номера вопросов, «Завершить тестирование», итог в процентах. Потом — разбор ошибок.</span></div><button class="btn p">Начать →</button></div>' +
       '<div class="chs">' + CH.map(function (c) { var d = dn(c); return '<div class="ch" data-go="' + c.n + '"><b>Тема ' + c.n + '</b><h3>' + esc(c.title) + '</h3><p>' + esc(c.short) + '</p>' + (d ? '<span class="dn">' + '●'.repeat(d) + '○'.repeat(4 - d) + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
     app.querySelectorAll('[data-go]').forEach(function (x) { x.onclick = function () { location.hash = '#/' + x.getAttribute('data-go') + '/theory'; }; });
+    app.querySelector('[data-exam]').onclick = function () { location.hash = '#/exam'; };
   }
 
   /* ---------- глава ---------- */
@@ -184,7 +186,7 @@
   function task(c, body, ti) {
     var tasks = c.tasks, t = tasks[ti];
     body.innerHTML = (tasks.length > 1 ? '<div class="steps">' + tasks.map(function (x, i) { return '<span data-t="' + i + '" class="' + (i === ti ? 'on' : '') + ((ST.done[c.n] || {})['t' + i] ? ' ok' : '') + '">' + esc(x.title) + '</span>'; }).join('') + '</div>' : '') +
-      '<div class="player"><div class="say"><div class="task"><b>' + esc(t.title) + '</b><div class="cond">' + t.cond + (t.en ? '<div class="pair test" style="margin-top:10px"><div class="pe"><span class="tg">EN</span>' + esc(t.en) + '</div><div class="pr">так это звучит в задании УМКД</div></div>' : '') + '</div></div><ul class="chk">' + t.checks.map(function (x, i) { return '<li data-k="' + i + '">' + x[0] + '</li>'; }).join('') + '</ul><div class="ctl"><button class="btn g" data-run>▶ Запустить (F9)</button><button class="btn" data-reset>↺ Сначала</button></div>' + (t.hint ? '<details class="sol"><summary>Подсказка</summary><div>' + t.hint + '</div></details>' : '') + '<details class="sol"><summary>Показать решение</summary>' + hlc(t.sol) + (t.solNote ? '<p>' + t.solNote + '</p>' : '') + '</details></div><div class="simbox"></div></div>';
+      '<div class="player"><div class="say"><div class="task"><b>' + esc(t.title) + '</b><div class="cond">' + t.cond + (t.en ? '<div class="pair test" style="margin-top:10px"><div class="pe"><span class="tg">EN</span>' + esc(t.en) + '</div><div class="pr">так это звучит в задании УМКД</div></div>' : '') + '</div></div><ul class="chk">' + t.checks.map(function (x, i) { return '<li data-k="' + i + '">' + x[0] + '</li>'; }).join('') + '</ul><div class="ctl"><button class="btn g" data-run>▶ Запустить (F9)</button><button class="btn" data-reset>↺ Сначала</button></div>' + '<div class="stp"></div>' + (t.hint ? '<details class="sol"><summary>Общая подсказка</summary><div>' + t.hint + '</div></details>' : '') + '<details class="sol"><summary>Показать всё решение (если совсем застрял)</summary>' + hlc(t.sol) + (t.solNote ? '<p>' + t.solNote + '</p>' : '') + '</details></div><div class="simbox"></div></div>';
     body.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { task(c, body, +b.getAttribute('data-t')); }; });
     var key = 'oop-task-' + c.n + '-' + ti, saved = localStorage.getItem(key);
     var SP = null; try { SP = saved ? JSON.parse(saved) : null; } catch (e) { SP = null; }
@@ -194,7 +196,9 @@
     var ran = false;
     var check = function () {
       var P = sim.json(), all = true;
-      t.checks.forEach(function (x, i) { var ok = false; try { ok = !!x[1](P, K, ran); } catch (e) { } body.querySelector('[data-k="' + i + '"]').classList.toggle('ok', ok); if (!ok) all = false; });
+      var first = -1;
+      t.checks.forEach(function (x, i) { var ok = false; try { ok = !!x[1](P, K, ran); } catch (e) { } body.querySelector('[data-k="' + i + '"]').classList.toggle('ok', ok); if (!ok) { all = false; if (first < 0) first = i; } });
+      stepHelp(body.querySelector('.stp'), t, first);
       if (all && !(ST.done[c.n] || {})['t' + ti]) { mark(c.n, 't' + ti); mark(c.n, 'task'); sim.msg('🎉 Все пункты выполнены! Задача решена.'); }
       localStorage.setItem(key, JSON.stringify(P));
     };
@@ -204,6 +208,46 @@
     check();
   }
 
+  /* ---------- помощь по шагам ---------- */
+  var HOW = [
+    [/Запусти/, 'Нажми <b>▶ Запустить (F9)</b>. Если внизу красная ошибка — щёлкни по ней: курсор встанет на строку с ошибкой. Закрыть программу — <b>■ Закрыть программу</b> или Esc.'],
+    [/File → New → Form|Есть Form2|есть Form2/, 'Меню <b>File → New → Form</b>: появятся Form2 и файлы Unit2.cpp / Unit2.h. Переключаться между формами — вкладки над формой.'],
+    [/Unit2\.h|Alt\+F11/, 'Перейди в код Unit1.cpp (F12), затем <b>File → Include Unit Hdr (Alt+F11)</b> и выбери Unit2. Вверху Unit1.cpp появится <code>#include "Unit2.h"</code>.'],
+    [/Object Inspector|Caption|PasswordChar|MaxLength|Default = true|Cursor =|ShowHint/, 'Щёлкни по компоненту на форме → слева <b>Object Inspector</b> → вкладка <b>Properties</b> → найди свойство и впиши значение (Enter).'],
+    [/On[A-Z]\w+|событи|обработчик/, 'Выдели компонент → Object Inspector → вкладка <b>Events</b> → <b>двойной щелчок</b> в строке нужного события. Для OnClick кнопки проще: двойной щелчок по самой кнопке. Builder создаст пустой обработчик — пиши код между <code>{ }</code>.'],
+    [/на форме|Form1:|^\d+ (Edit|кнопк)|Panel1 и|Memo и|Memo,|2 Edit|компонент|TNumEdit|OpenDialog, |StatusBar и/, 'Выбери компонент на <b>палитре</b> сверху (Standard: Label, Edit, Memo, Button, CheckBox, Panel; System: Timer; Dialogs: OpenDialog, SaveDialog, FontDialog; Win32: StatusBar, DateTimePicker) и <b>щёлкни по форме</b>. Нужно несколько — повтори.'],
+    [/class |private|public|protected|virtual|онструктор|еструктор|static|__property|const|main|cin|new |delete|ClassName|ClassParent/, 'Это пишется <b>в коде</b>. Нажми F12 (форма ↔ код). Посмотри код этого шага ниже и напиши такой же у себя — лучше руками, а не копированием: так запомнится.']
+  ];
+  function stepHelp(box, t, i) {
+    if (!box) return;
+    if (i < 0) { box.innerHTML = '<div class="stp-ok">🎉 Все шаги сделаны. Молодец!</div>'; return; }
+    if (box.dataset.i === String(i)) return; box.dataset.i = i;
+    var lab = t.checks[i][0], plain = lab.replace(/<[^>]+>/g, ''), how = (HOW.filter(function (h) { return h[0].test(plain); })[0] || [0, 'Это делается в коде обработчика (F12 — перейти к коду). Посмотри код этого шага ниже.'])[1];
+    var code = stepCode(t.sol || '', plain);
+    box.innerHTML = '<div class="stp-h">🪜 Помощь по шагам · шаг ' + (i + 1) + ' из ' + t.checks.length + '</div><div class="stp-n">Сейчас сделай: <b>' + lab + '</b></div>' +
+      '<details><summary>Как это сделать?</summary><p>' + how + '</p></details>' + (code ? '<details><summary>Покажи код только этого шага</summary>' + hlc(code) + '</details>' : '');
+  }
+  function stepCode(sol, lab) {
+    var words = (lab.match(/[~A-Za-z_][\w]*(\+\+)?|cin >>|::/g) || []).filter(function (w) { return w.length > 2 && !/^(Запусти|the|and)$/.test(w); });
+    var MUL = /\w\)?\s*\*\s*\(?\w/, NOTMUL = /\*\s*(Sender|Form|Owner|p\b)|TObject|TForm|TComponent|new |^\s*\w+ \*\w+;/;
+    var EXTRA = [[/×|Формула|Фаренгейта/, function (l) { return MUL.test(l) && !NOTMUL.test(l) || /9 \/ 5|1\.8/.test(l); }],
+      [/с параметрами/, function (l) { return /^\s*[A-Z]\w*\((const |int |double |string |AnsiString |float )/.test(l); }],
+      [/< 0/, function (l) { return /< ?0/.test(l); }], [/У формы OnMouseMove/, function (l) { return /FormMouseMove/.test(l); }], [/сообщение по сумме|Категория/, function (l) { return /\bif\b|else/.test(l); }]];
+    var ex = EXTRA.filter(function (e) { return e[0].test(lab); });
+    if (!words.length && !ex.length) return '';
+    var L = sol.split('\n'), keep = {}, n = 0;
+    L.forEach(function (l, i) {
+      if (n >= 6) return;
+      if (!words.some(function (w) { return l.indexOf(w) >= 0; }) && !ex.some(function (e) { return e[1](l); })) return;
+      keep[i] = 1; n++;
+      if (/\{\s*$/.test(l) || /^\s*(class|void|int|bool|double|__fastcall|[A-Z]\w*::)/.test(l) && L[i + 1] && /^\s*\{/.test(L[i + 1])) { var d = 0; for (var j = i; j < L.length && j < i + 14; j++) { keep[j] = 1; d += (L[j].match(/\{/g) || []).length - (L[j].match(/\}/g) || []).length; if (j > i && d <= 0) break; } }
+    });
+    var out = [], last = -2; Object.keys(keep).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) { if (last >= 0 && k > last + 1) out.push('    // …'); out.push(L[k]); last = k; });
+    if (out.length > 18) out = out.slice(0, 16).concat(['    // … дальше — в «Показать всё решение»']);
+    return out.join('\n');
+  }
+
+  window.OOPC.stepCode = stepCode; window.OOPC.HOW = HOW;
   /* ---------- тест ---------- */
   function bt(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
   var GENERIC = /^(class|public|private|protected|int|void|new|delete|const|static|struct|this|bool|float|AnsiString|String|virtual)$/;
@@ -231,6 +275,7 @@
     else { b = '✘ Неверно'; cls = 'no'; body = esc(txt); }
     return '<span class="w ' + cls + '" hidden><b class="bdg">' + b + '</b> ' + body + '</span>';
   }
+  window.OOPC.optWhy = optWhy; window.OOPC.bt = bt;
   function quiz(c, body, mode) {
     if (!QB) { body.innerHTML = '<div class="sec">Загружаю вопросы…</div>'; return; }
     mode = mode || 'rnd';
@@ -250,6 +295,6 @@
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  function route() { var m = location.hash.match(/^#\/(\d+)(?:\/(\w+))?(?:\/([\w-]+))?/); if (m) chapter(+m[1], m[2] || 'theory', m[3]); else home(); }
+  function route() { if (/^#\/exam/.test(location.hash)) { DGEN++; if (sim && sim.runtime) sim.stop(); if (!window.OOP_EXAM) return setTimeout(route, 30); return OOP_EXAM.open(app, QB); } var m = location.hash.match(/^#\/(\d+)(?:\/(\w+))?(?:\/([\w-]+))?/); if (m) chapter(+m[1], m[2] || 'theory', m[3]); else home(); }
   window.addEventListener('hashchange', route); route();
 })();

@@ -5,7 +5,7 @@
   var ST = JSON.parse(localStorage.getItem('oop-course') || '{}'); ST.done = ST.done || {};
   var save = function () { localStorage.setItem('oop-course', JSON.stringify(ST)); };
   var mark = function (n, k, v) { (ST.done[n] = ST.done[n] || {})[k] = v == null ? 1 : v; save(); };
-  var QB = null, TOP = null; fetch('../data/cpp.json?v=2').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec)$/.test(location.hash)) route(); }).catch(function () { QB = []; TOP = []; });
+  var QB = null, TOP = null; fetch('../data/cpp.json?v=2').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)$/.test(location.hash)) route(); }).catch(function () { QB = []; TOP = []; });
   var CH = window.OOP_CHAPTERS;
   var hlc = function (code) { return '<pre class="c">' + BSim.hl(code) + '</pre>'; };
   window.OOPC = { hlc: hlc };
@@ -24,10 +24,10 @@
 
   /* ---------- главная ---------- */
   function home() {
-    var dn = function (c) { var d = ST.done[c.n] || {}; return (d.lec ? 1 : 0) + (d.demo ? 1 : 0) + (d.task ? 1 : 0) + (d.umkd ? 1 : 0) + (d.quiz != null ? 1 : 0); };
+    var dn = function (c) { var d = ST.done[c.n] || {}; return (d.lec ? 1 : 0) + (d.demo ? 1 : 0) + (d.task ? 1 : 0) + (d.quiz != null ? 1 : 0); };
     app.innerHTML = '<div class="wrap home"><h2>ООП в C++Builder 6 — с нуля до среза</h2><p class="lead">Темы 7–15 из УМКД. Теория рядом с практикой: смотришь, как это делается в Builder, потом делаешь сам в тренажёре и проверяешь себя тестами из базы преподавателя.</p>' +
-      '<div class="how"><b>Как проходить каждую тему</b><ol><li><b>Теория</b> — коротко, по-простому, с английскими терминами (на тестах они на английском).</li><li><b>Смотри в Builder</b> — анимация: курсор сам кидает компоненты, меняет свойства, создаёт события, пишет код и запускает программу. Под каждым шагом — «почему так».</li><li><b>Сделай сам</b> — та же среда, но руками; галочки сами отмечаются, когда шаг сделан. F9 — запуск, программа реально работает.</li><li><b>Вопросы УМКД</b> — все вопросы экзамена по теме с ответами (можно в режиме карточек).</li><li><b>Тест</b> — вопросы из нашей базы, разбор каждого варианта, работа над ошибками.</li><li>Если что-то непонятно — <b>Лекция подробно</b>: полная лекция с нуля.</li></ol><p style="margin:6px 0 0">Тренажёр копирует C++Builder 6: те же палитра, Object Inspector (Properties / Events), Unit1.cpp и Unit1.h, F9, F12, Alt+F11. То, что научишься делать здесь, так же делается в настоящем Builder.</p></div>' +
-      '<div class="chs">' + CH.map(function (c) { var d = dn(c); return '<div class="ch" data-go="' + c.n + '"><b>Тема ' + c.n + '</b><h3>' + esc(c.title) + '</h3><p>' + esc(c.short) + '</p>' + (d ? '<span class="dn">' + '●'.repeat(d) + '○'.repeat(5 - d) + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
+      '<div class="how"><b>Как проходить каждую тему</b><ol><li><b>Теория</b> — коротко, по-простому, с английскими терминами (на тестах они на английском).</li><li><b>Смотри в Builder</b> — анимация: курсор сам кидает компоненты, меняет свойства, создаёт события, пишет код и запускает программу. Под каждым шагом — «почему так».</li><li><b>Сделай сам</b> — та же среда, но руками; галочки сами отмечаются, когда шаг сделан. F9 — запуск, программа реально работает.</li><li><b>Тест</b> — вопросы из нашей базы, разбор каждого варианта, работа над ошибками.</li><li>Если что-то непонятно — <b>Лекция подробно</b>: полная лекция с нуля, с мини-окошками, где всё можно потрогать, а в конце — все вопросы УМКД с ответами.</li></ol><p style="margin:6px 0 0">Тренажёр копирует C++Builder 6: те же палитра, Object Inspector (Properties / Events), Unit1.cpp и Unit1.h, F9, F12, Alt+F11. То, что научишься делать здесь, так же делается в настоящем Builder.</p></div>' +
+      '<div class="chs">' + CH.map(function (c) { var d = dn(c); return '<div class="ch" data-go="' + c.n + '"><b>Тема ' + c.n + '</b><h3>' + esc(c.title) + '</h3><p>' + esc(c.short) + '</p>' + (d ? '<span class="dn">' + '●'.repeat(d) + '○'.repeat(4 - d) + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
     app.querySelectorAll('[data-go]').forEach(function (x) { x.onclick = function () { location.hash = '#/' + x.getAttribute('data-go') + '/theory'; }; });
   }
 
@@ -36,7 +36,7 @@
   function chapter(n, part) {
     var c = CH.filter(function (x) { return x.n === n; })[0]; if (!c) return home();
     if (sim && sim.runtime) sim.stop();
-    var parts = [['theory', '📖 Теория'], ['lec', '📚 Лекция подробно'], ['demo', '🎬 Смотри в Builder'], ['task', '🛠 Сделай сам'], ['umkd', '❓ Вопросы УМКД'], ['quiz', '✅ Тест']], d = ST.done[n] || {};
+    var parts = [['theory', '📖 Теория'], ['lec', '📚 Лекция подробно'], ['demo', '🎬 Смотри в Builder'], ['task', '🛠 Сделай сам'], ['quiz', '✅ Тест']], d = ST.done[n] || {};
     var i = CH.indexOf(c), prev = CH[i - 1], next = CH[i + 1];
     app.innerHTML = '<div class="wrap"><div class="ctop"><button class="btn" data-h>← Все темы</button><h2>Тема ' + n + '. ' + esc(c.title) + '</h2>' + (prev ? '<button class="btn" data-n="' + prev.n + '">← ' + prev.n + '</button>' : '') + (next ? '<button class="btn" data-n="' + next.n + '">' + next.n + ' →</button>' : '') + '</div>' +
       '<div class="steps">' + parts.map(function (p) { var ok = p[0] === 'demo' ? d.demo : p[0] === 'task' ? d.task : p[0] === 'quiz' ? d.quiz != null : p[0] === 'lec' ? d.lec : p[0] === 'umkd' ? d.umkd : d.th; return '<span data-p="' + p[0] + '" class="' + (p[0] === part ? 'on' : '') + (ok ? ' ok' : '') + '">' + p[1] + '</span>'; }).join('') + '</div><div id="body"></div></div>';
@@ -44,9 +44,9 @@
     app.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { location.hash = '#/' + b.getAttribute('data-n') + '/theory'; }; });
     app.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { location.hash = '#/' + n + '/' + b.getAttribute('data-p'); }; });
     var body = $('#body');
-    if (part === 'lec') lecture(c, body);
-    else if (part === 'umkd') umkd(c, body);
+    if (part === 'lec' || part === 'umkd') lecture(c, body, part === 'umkd');
     else if (part === 'theory') { body.innerHTML = c.theory() + '<div class="sec ai"><b>Непонятно?</b> Открой «📚 Лекция подробно» — там тема разобрана с нуля и с примерами. Или спроси ИИ: <button class="btn" data-ai>📋 Скопировать вопрос для ИИ</button> <span class="mut" data-aiok></span></div><div class="sec" style="text-align:center"><button class="btn p" data-nx>Дальше: смотреть, как это делается в Builder →</button></div>';
+      if (window.OOP_MINI) OOP_MINI.mount(body, n, 'th');
       body.querySelector('[data-ai]').onclick = function () { var u = (window.OOP_UMKD || {})[n] || [], txt = 'Ты терпеливый преподаватель C++ (Borland C++Builder 6, ООП). Объясни мне простыми словами, с примерами кода для C++Builder 6 и аналогиями из жизни, тему «' + c.title + '». Я студент, готовлюсь к тестам (вопросы на английском). Пройди по вопросам из программы курса и на каждый дай короткий ответ и пример:\n' + u.map(function (q, i) { return (i + 1) + '. ' + q[0]; }).join('\n') + '\nВ конце дай 5 тестовых вопросов с вариантами ответов на английском для самопроверки.'; try { navigator.clipboard.writeText(txt); body.querySelector('[data-aiok]').textContent = 'Скопировано — вставь в ChatGPT или Claude.'; } catch (e) { prompt('Скопируй:', txt); } }; mark(n, 'th'); if (c.after) c.after(body); body.querySelector('[data-nx]').onclick = function () { location.hash = '#/' + n + '/demo'; }; window.scrollTo(0, 0); }
     else if (part === 'demo') demo(c, body);
     else if (part === 'task') task(c, body, 0);
@@ -62,31 +62,55 @@
       if (/^\s*\|/.test(l)) { var rows = []; while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]); rows = rows.filter(function (r) { return !/^\s*\|[\s:|-]+\|\s*$/.test(r); }).map(function (r) { return r.trim().replace(/^\||\|$/g, '').split('|').map(function (x) { return x.trim(); }); }); out.push('<table class="t">' + rows.map(function (r, k) { return '<tr>' + r.map(function (x) { return k ? '<td>' + inl(x) + '</td>' : '<th>' + inl(x) + '</th>'; }).join('') + '</tr>'; }).join('') + '</table>'); continue; }
       if (/^\s*([-*•]|\d+[.)])\s+/.test(l)) { var ol = /^\s*\d/.test(l), it = []; while (i < L.length && /^\s*([-*•]|\d+[.)])\s+/.test(L[i])) it.push(L[i++].replace(/^\s*([-*•]|\d+[.)])\s+/, '')); out.push((ol ? '<ol>' : '<ul>') + it.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + (ol ? '</ol>' : '</ul>')); continue; }
       var h = l.match(/^(#{1,4})\s+(.*)/); if (h) { out.push('<h' + (h[1].length + 2) + '>' + inl(h[2]) + '</h' + (h[1].length + 2) + '>'); i++; continue; }
+      if (/^!\s/.test(l)) { var nt = []; while (i < L.length && /^!\s/.test(L[i])) nt.push(inl(L[i++].replace(/^!\s+/, ''))); out.push('<div class="lnote">' + nt.join('<br>') + '</div>'); continue; }
       if (/^>\s?/.test(l)) { out.push('<div class="tip">' + inl(l.replace(/^>\s?/, '')) + '</div>'); i++; continue; }
       if (l.trim()) out.push('<p>' + inl(l) + '</p>'); i++;
     }
     return out.join('');
   }
-  function lecture(c, body) {
+  function lecture(c, body, toQ) {
     if (!TOP) { body.innerHTML = '<div class="sec">Загружаю лекцию…</div>'; return; }
     var tp = TOP.filter(function (x) { return x.n === c.n; })[0];
     if (!tp || !tp.secs) { body.innerHTML = '<div class="sec">Лекции по этой теме нет.</div>'; return; }
-    body.innerHTML = '<div class="sec"><h3>Лекция ' + c.n + '. ' + esc(tp.t) + '</h3><p>Полная лекция по теме — та же, что на сайте в разделе «Лекции». Разделы открываются по щелчку. Начни с «🐣 С нуля», если тема совсем непонятна.</p><div class="toc">' + tp.secs.map(function (s, i) { return '<a href="#" data-s="' + i + '">' + esc(s.t) + '</a>'; }).join('') + '</div></div>' +
-      tp.secs.map(function (s, i) { return '<details class="sec lec" id="ls' + i + '"' + (i < 2 ? ' open' : '') + '><summary><b>' + esc(s.t) + '</b></summary>' + md(s.md) + '</details>'; }).join('');
-    body.querySelectorAll('[data-s]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var d = $('#ls' + a.getAttribute('data-s')); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
-    mark(c.n, 'lec'); window.scrollTo(0, 0);
-  }
-
-  /* ---------- вопросы УМКД с разбором ---------- */
-  function umkd(c, body) {
-    var U = (window.OOP_UMKD || {})[c.n] || [], hide = !!ST.cards;
-    var draw = function () {
-      body.innerHTML = '<div class="sec"><h3>Вопросы УМКД к экзамену — тема ' + c.n + '</h3><p>Это официальный список вопросов (midterm 2 и final). На каждый — короткий ответ, который можно сказать или выбрать на тесте, и пояснение с примером.</p><label class="sw2"><input type="checkbox" data-cards' + (hide ? ' checked' : '') + '> Режим карточек: прятать ответы (проверь себя, потом щёлкни по вопросу)</label></div>' +
-        U.map(function (q, i) { return '<div class="sec uq' + (hide ? ' hid' : '') + '" data-u="' + i + '"><div class="q"><b>' + (i + 1) + '. ' + esc(q[0]) + '</b><span class="en">' + esc(q[1]) + '</span></div><div class="a"><div class="ok-box"><b>Ответ:</b> ' + q[2] + '</div>' + (q[3] ? '<p class="more">💡 ' + q[3] + '</p>' : '') + '</div></div>'; }).join('');
-      body.querySelector('[data-cards]').onchange = function (e) { ST.cards = e.target.checked; save(); hide = ST.cards; draw(); };
-      body.querySelectorAll('.uq').forEach(function (x) { x.onclick = function (e) { if (e.target.closest('a,input')) return; x.classList.toggle('hid', false); }; });
+    var S = tp.secs, ti = S.map(function (s) { return s.t; }), K = ti.indexOf('Конспект по вопросам УМКД'), V = ti.indexOf('Вопросы УМКД с ответами');
+    var main = [], dop = [], late = [], qd = [], cheat = [];
+    S.forEach(function (s, i) {
+      if (i === K || i === V) return;
+      if (/^Доп\.|^Дополнение/.test(s.t) && !/для теста|к тестам/i.test(s.t)) dop.push(s);
+      else if (K >= 0 && i > K && (V < 0 || i < V)) qd.push(s);
+      else if (/Формулировки|Определения|для теста|к тестам/i.test(s.t)) cheat.push(s);
+      else if (V >= 0 && i > V) late.push(s);
+      else main.push(s);
+    });
+    main = main.concat(late, dop);
+    var U = (window.OOP_UMKD || {})[c.n] || [], words = S.reduce(function (a, s) { return a + s.md.split(/\s+/).length; }, 0);
+    var plain = function (x) { return esc(x.replace(/^[^\wА-Яа-яЁё]+/, '')); };
+    var toc = main.map(function (s, i) { return '<a href="#" data-to="ls' + i + '">' + (i + 1) + '. ' + plain(s.t) + '</a>'; }).join('') +
+      (U.length ? '<a href="#" data-to="lq" class="tq">❓ Вопросы УМКД (' + U.length + ')</a>' : '') + (cheat.length ? '<a href="#" data-to="lt" class="tq">📝 Шпаргалка к тесту</a>' : '');
+    body.innerHTML = '<div class="lprog"><i></i></div><div class="lec2"><nav class="ltoc"><b>Содержание</b>' + toc + '</nav><article class="lart">' +
+      '<header class="lhead"><div><span class="mut">Лекция ' + c.n + '</span><h2>' + esc(tp.t) + '</h2><span class="mut">≈ ' + Math.max(5, Math.round(words / 180)) + ' мин чтения · ' + main.length + ' разделов · окошки 🪟 можно трогать</span></div><div class="lfs"><button class="btn" data-fs="-1" title="Мельче">A−</button><button class="btn" data-fs="1" title="Крупнее">A+</button></div></header>' +
+      main.map(function (s, i) { var kind = /С нуля/.test(s.t) ? ' zero' : /Цель и план/.test(s.t) ? ' plan' : ''; return '<section class="ls' + kind + '" id="ls' + i + '"><h2><span class="num">' + (i + 1) + '</span>' + plain(s.t) + '</h2>' + md(s.md) + '</section>'; }).join('') +
+      (U.length ? '<section class="ls lq" id="lq"><h2><span class="num">?</span>Вопросы УМКД к экзамену</h2><p>Все ' + U.length + ' вопросов по теме из программы курса. Сначала попробуй ответить сам, потом нажми на вопрос — откроется короткий ответ, а под ним «Разобрать подробнее».</p><div class="lqbar"><button class="btn" data-qa="1">Раскрыть все</button><button class="btn" data-qa="0">Свернуть все</button></div>' +
+        U.map(function (q, i) { var det = qd.length === U.length ? qd[i] : null; return '<details class="lqd"><summary><span class="qn">' + (i + 1) + '</span><span><b>' + esc(q[0]) + '</b><span class="en">' + esc(q[1]) + '</span></span></summary><div class="lqa"><div class="ok-box"><b>Ответ:</b> ' + q[2] + '</div>' + (q[3] ? '<p class="more">💡 ' + q[3] + '</p>' : '') + (det ? '<details class="lqm"><summary>Разобрать подробнее</summary>' + md(det.md) + '</details>' : '') + '</div></details>'; }).join('') + '</section>' : '') +
+      (cheat.length ? '<section class="ls" id="lt"><details><summary><h2 style="display:inline"><span class="num">📝</span>Шпаргалка к тесту — английские формулировки</h2></summary>' + cheat.map(function (s) { return '<h3>' + plain(s.t) + '</h3>' + md(s.md); }).join('') + '</details></section>' : '') +
+      '<div class="lend"><button class="btn" data-go="theory">← Короткая теория</button><button class="btn p" data-go="demo">Дальше: смотреть в Builder →</button></div></article></div>';
+    var fs = +(localStorage.getItem('oop-fs') || 17), art = $('.lart', body), setFs = function () { art.style.setProperty('--lfs', fs + 'px'); };
+    setFs(); body.querySelectorAll('[data-fs]').forEach(function (b) { b.onclick = function () { fs = Math.min(22, Math.max(14, fs + +b.getAttribute('data-fs'))); localStorage.setItem('oop-fs', fs); setFs(); }; });
+    body.querySelectorAll('[data-to]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); $('#' + a.getAttribute('data-to')).scrollIntoView({ behavior: 'smooth', block: 'start' }); var d = $('#' + a.getAttribute('data-to') + ' > details'); if (d) d.open = true; }; });
+    body.querySelectorAll('[data-qa]').forEach(function (b) { b.onclick = function () { var o = b.getAttribute('data-qa') === '1'; body.querySelectorAll('.lqd').forEach(function (d) { d.open = o; }); }; });
+    body.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { location.hash = '#/' + c.n + '/' + b.getAttribute('data-go'); }; });
+    if (window.OOP_MINI) OOP_MINI.mount(body, c.n, 'lec');
+    var secs = [].slice.call(body.querySelectorAll('.ls')), links = {}, bar = $('.lprog i', body);
+    body.querySelectorAll('.ltoc a').forEach(function (a) { links[a.getAttribute('data-to')] = a; });
+    var spy = function () {
+      if (!document.body.contains(art)) { window.removeEventListener('scroll', spy); return; }
+      var cur = secs[0]; secs.forEach(function (s) { if (s.getBoundingClientRect().top < 160) cur = s; });
+      Object.keys(links).forEach(function (k) { links[k].classList.toggle('on', cur && cur.id === k); });
+      var r = art.getBoundingClientRect(); bar.style.width = Math.min(100, Math.max(0, (-r.top + 120) / (r.height - innerHeight + 200) * 100)) + '%';
     };
-    draw(); mark(c.n, 'umkd'); window.scrollTo(0, 0);
+    window.addEventListener('scroll', spy, { passive: true }); spy();
+    mark(c.n, 'lec');
+    if (toQ && $('#lq')) setTimeout(function () { $('#lq').scrollIntoView(); }, 30); else window.scrollTo(0, 0);
   }
 
   /* ---------- демонстрация ---------- */

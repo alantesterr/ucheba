@@ -5,7 +5,7 @@
   var ST = JSON.parse(localStorage.getItem('oop-course') || '{}'); ST.done = ST.done || {};
   var save = function () { localStorage.setItem('oop-course', JSON.stringify(ST)); };
   var mark = function (n, k, v) { (ST.done[n] = ST.done[n] || {})[k] = v == null ? 1 : v; save(); };
-  var QB = null, TOP = null; fetch('../data/cpp.json?v=4').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)$/.test(location.hash)) route(); }).catch(function () { QB = []; TOP = []; });
+  var QB = null, TOP = null; fetch('../data/cpp.json?v=4').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) route(); }).catch(function () { var b = document.getElementById('body'); if (b && /\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) b.innerHTML = '<div class="sec">Не удалось загрузить лекции и тесты (нет интернета?). <button class="btn p" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
   var CH = window.OOP_CHAPTERS;
   var hlc = function (code) { return '<pre class="c">' + BSim.hl(code) + '</pre>'; };
   window.OOPC = { hlc: hlc };

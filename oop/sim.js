@@ -270,7 +270,7 @@
   Sim.prototype.stop = function () { if (!this.runtime) return; this.runtime.timers.forEach(clearInterval); this.runtime = null; this.$.run.hidden = true; this.$.run.innerHTML = ''; this.locked = this.demoLock || false; this.msg('Программа завершена'); this.emit('stop'); };
   Sim.prototype.runApp = function () {
     var s = this; if (this.runtime) this.stop();
-    var bad = null; this.P.forms.forEach(function (f) { f.comps.forEach(function (c) { if (bad || !/^T(Button|CheckBox|RadioGroup)$/.test(c.type)) return; var m = s.P.units['Unit' + f.name.slice(4)].replace(/\/\/.*$/gm, '').match(new RegExp('\\b' + c.name + '\\s*->\\s*Color\\b')); if (m) bad = "E2316 'Color' is not a member of '" + c.type + "' — у кнопки в Builder нельзя менять цвет (это стандартная кнопка Windows). Меняй Color у формы, Panel, Label или Edit; у кнопки можно менять Caption, Enabled, Visible."; }); });
+    var bad = null; this.P.forms.forEach(function (f) { f.comps.forEach(function (c) { if (bad || !/^T(Button|CheckBox|RadioGroup)$/.test(c.type)) return; var m = s.P.units['Unit' + f.name.slice(4)].replace(/\/\/.*$/gm, '').match(new RegExp('\\b' + c.name + '\\s*->\\s*Color\\b')); if (m) bad = "E2247 'TControl::Color' is not accessible — у кнопки в Builder нельзя менять цвет (это стандартная кнопка Windows). Меняй Color у формы, Panel, Label или Edit; у кнопки можно менять Caption, Enabled, Visible."; }); });
     if (bad) return this.err(new CPP.CppError(bad));
     var comp; try { comp = CPP.compile(this.P.units, this.P.skip); } catch (e) { return this.err(e); }
     var rt = { forms: {}, timers: [], handlers: {}, ctors: {}, out: null }, $run = this.$.run; this.runtime = rt; $run.hidden = false; $run.innerHTML = ''; this.locked = true;
@@ -312,6 +312,7 @@
     Object.keys(rt.forms).forEach(function (n) { var X = rt.forms[n], P = X.proxy; Object.keys(rt.handlers[n] || {}).forEach(function (h) { if (!(h in P)) P[h] = function () { return rt.call(n, h, [].slice.call(arguments)); }; }); });
     rt.call = function (f, h, args) { var fn = rt.handlers[f] && rt.handlers[f][h]; if (!fn) return; try { return fn.apply(null, args); } catch (e) { fail(e); } };
     this.msg('▶ Программа запущена. Закрыть: × у главной формы, ■ или Esc');
+    var me = this, rb = document.createElement('div'); rb.className = 'rbar'; rb.innerHTML = '<button type="button">■ Закрыть программу — назад к коду (Esc)</button>'; rb.querySelector('button').onclick = function () { me.stop(); }; this.$.run.appendChild(rb);
     if (main) { try { main(); rt.out && rt.out('\n[программа завершилась — закрой окно ×]'); } catch (e) { fail(e); } this.emit('run', rt); return; }
     Object.keys(rt.forms).forEach(function (n) { var F = rt.forms[n]; try { if (rt.ctors[n]) rt.ctors[n](); } catch (e) { fail(e); } F.fire(F.m, 'OnCreate', []); });
     rt.forms.Form1.show(); Object.keys(rt.forms).forEach(function (n) { if (n !== 'Form1' && rt.forms[n].m.props.Visible === 'true') rt.forms[n].show(); }); this.emit('run', rt);

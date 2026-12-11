@@ -228,3 +228,4 @@ details.lec>summary{cursor:pointer;font-size:16px;padding:2px 0}details.lec[open
 .lart .hit{outline:3px solid #facc15;outline-offset:4px;border-radius:6px;background:#facc1514;animation:hitp 1.6s ease 2}@keyframes hitp{50%{outline-color:#facc1533}}
 .hitlab{background:#facc151f;border:1px solid #facc1588;border-radius:12px;padding:10px 14px;margin:14px 0 10px;font-size:.92em;line-height:1.5}.hitlab a{color:#93c5fd}
 .qz code,.hitlab code{white-space:nowrap}
+.sec.newb{background:#2563eb14;border-color:#2563eb55;font-size:.95em;padding:10px 16px}.sec.newb a{color:#93c5fd}

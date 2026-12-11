@@ -5,7 +5,7 @@
   var ST = JSON.parse(localStorage.getItem('oop-course') || '{}'); ST.done = ST.done || {};
   var save = function () { localStorage.setItem('oop-course', JSON.stringify(ST)); };
   var mark = function (n, k, v) { (ST.done[n] = ST.done[n] || {})[k] = v == null ? 1 : v; save(); };
-  var QB = null, TOP = null; fetch('../data/cpp.json?v=4').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) route(); }).catch(function () { var b = document.getElementById('body'); if (b && /\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) b.innerHTML = '<div class="sec">Не удалось загрузить лекции и тесты (нет интернета?). <button class="btn p" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
+  var QB = null, TOP = null; fetch('../data/cpp.json?v=5').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) route(); }).catch(function () { var b = document.getElementById('body'); if (b && /\/(quiz|lec|umkd)(\/|$)/.test(location.hash)) b.innerHTML = '<div class="sec">Не удалось загрузить лекции и тесты (нет интернета?). <button class="btn p" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
   var CH = window.OOP_CHAPTERS;
   var hlc = function (code) { return '<pre class="c">' + BSim.hl(code) + '</pre>'; };
   window.OOPC = { hlc: hlc };
@@ -45,7 +45,7 @@
     app.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { location.hash = '#/' + n + '/' + b.getAttribute('data-p'); }; });
     var body = $('#body');
     if (part === 'lec' || part === 'umkd') lecture(c, body, part === 'umkd', arg);
-    else if (part === 'theory') { body.innerHTML = c.theory() + '<div class="sec ai"><b>Непонятно?</b> Открой «📚 Лекция подробно» — там тема разобрана с нуля и с примерами. Или спроси ИИ: <button class="btn" data-ai>📋 Скопировать вопрос для ИИ</button> <span class="mut" data-aiok></span></div><div class="sec" style="text-align:center"><button class="btn p" data-nx>Дальше: смотреть, как это делается в Builder →</button></div>';
+    else if (part === 'theory') { body.innerHTML = '<div class="sec newb">🧰 <b>Совсем новичок?</b> Слова <code>*</code>, <code>-&gt;</code>, <code>new</code>, <code>::</code>, <code>cout</code> непонятны? Сначала открой <a href="#/' + n + '/lec">«🔤 Слова темы и 🧰 Минимум C++»</a> — это 5 минут, потом всё пойдёт легче.</div>' + c.theory() + '<div class="sec ai"><b>Непонятно?</b> Открой «📚 Лекция подробно» — там тема разобрана с нуля и с примерами. Или спроси ИИ: <button class="btn" data-ai>📋 Скопировать вопрос для ИИ</button> <span class="mut" data-aiok></span></div><div class="sec" style="text-align:center"><button class="btn p" data-nx>Дальше: смотреть, как это делается в Builder →</button></div>';
       if (window.OOP_MINI) OOP_MINI.mount(body, n, 'th');
       body.querySelector('[data-ai]').onclick = function () { var u = (window.OOP_UMKD || {})[n] || [], txt = 'Ты терпеливый преподаватель C++ (Borland C++Builder 6, ООП). Объясни мне простыми словами, с примерами кода для C++Builder 6 и аналогиями из жизни, тему «' + c.title + '». Я студент, готовлюсь к тестам (вопросы на английском). Пройди по вопросам из программы курса и на каждый дай короткий ответ и пример:\n' + u.map(function (q, i) { return (i + 1) + '. ' + q[0]; }).join('\n') + '\nВ конце дай 5 тестовых вопросов с вариантами ответов на английском для самопроверки.'; try { navigator.clipboard.writeText(txt); body.querySelector('[data-aiok]').textContent = 'Скопировано — вставь в ChatGPT или Claude.'; } catch (e) { prompt('Скопируй:', txt); } }; mark(n, 'th'); if (c.after) c.after(body); body.querySelector('[data-nx]').onclick = function () { location.hash = '#/' + n + '/demo'; }; window.scrollTo(0, 0); }
     else if (part === 'demo') demo(c, body);
@@ -206,13 +206,16 @@
 
   /* ---------- тест ---------- */
   function bt(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  var GENERIC = /^(class|public|private|protected|int|void|new|delete|const|static|struct|this|bool|float|AnsiString|String|virtual)$/;
   var GEN_FAKE = /^!?\s*В C\+\+ ?Builder такого нет/;
   function chips(list, lab) {
     var L = list.filter(function (m) { return m[1]; });
     return L.length ? '<span class="tms">' + (lab ? '<i>' + lab + '</i>' : '') + L.map(function (m) { return '<span class="tm ' + m[0] + '"><code>' + esc(m[2]) + '</code> ' + esc(m[1].replace(/^[^—]*—\s*/, '')) + '</span>'; }).join('') + '</span>' : '';
   }
   function optWhy(q, e, k, why) {
-    var T = window.OOP_TERMS, L = T ? T.look(e) : [], fakes = L.filter(function (m) { return m[0] === 'f'; }), other = L.filter(function (m) { return m[0] === 'x'; }), real = L.filter(function (m) { return m[0] === 'r'; });
+    var T = window.OOP_TERMS, L = T ? T.look(e) : [], single = /^[\w~#.<>\-]+(\(\))?;?$/.test(String(e).trim()) && !/(\.|->)[a-z]/.test(e) || (L.length === 1 && L[0][2].toLowerCase() === String(e).trim().replace(/;$/, '').replace(/^(a|an|the) /i, '').toLowerCase());
+    if (!single) L = L.filter(function (m) { return !GENERIC.test(m[2]); });
+    var fakes = L.filter(function (m) { return m[0] === 'f'; }), other = L.filter(function (m) { return m[0] === 'x'; }), real = L.filter(function (m) { return m[0] === 'r'; });
     var w = String(why || ''), sent = String(e).trim().split(/\s+/).length >= 4 && !/->|::|[;(){}=<>]/.test(e), isFake = !sent && (/^!/.test(w) || fakes.length > 0), txt = w.replace(/^!\s*/, '');
     var b, cls, body;
     if (k === 0) { b = '✔ Верно'; cls = 'ok'; body = esc(txt) + chips(real.concat(other), 'Что это:'); }
@@ -223,6 +226,7 @@
         ' <span class="real">Настоящее: <code>' + esc(q.v[0][0]) + '</code></span>' + chips(real.concat(other), 'Похожие настоящие слова (это другое):');
     }
     else if (other.length) { b = '⚠ Не из Builder 6'; cls = 'other'; body = esc(txt) + chips(other.concat(real), ''); }
+    else if (real.length && !single) { b = '✘ Неверно'; cls = 'no'; body = esc(txt) + chips(real, 'Слова отсюда, которые реально есть:'); }
     else if (real.length) { b = '✔ Реально есть, но здесь не подходит'; cls = 'real'; body = esc(txt) + chips(real, 'Что это делает на самом деле:'); }
     else { b = '✘ Неверно'; cls = 'no'; body = esc(txt); }
     return '<span class="w ' + cls + '" hidden><b class="bdg">' + b + '</b> ' + body + '</span>';

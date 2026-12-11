@@ -29,7 +29,7 @@
     return '<p class="mut sm" style="margin-top:10px">' + (r.length ? plural(r.length, 'место', 'места', 'мест') : 'Ничего не нашлось') + '</p><div class="list">' + r.slice(0, 40).map(function (y) { return '<button class="li ' + y.s + '" data-go="#/l/' + y.s + '/' + y.t.n + '/' + y.i + '"><span class="sq"></span><span class="g"><b>' + esc(y.x.t) + '</b><span class="sm mut">' + C.name[y.s] + ', тема ' + y.t.n + '. ' + (y.c ? '…' + esc(y.c) + '…' : '') + '</span></span></button>'; }).join('') + '</div>';
   }
   P.lectures = function (A) {
-    A.draw('<h1 class="hi">Лекции</h1><input type="search" id="find" placeholder="Что найти? Например: триггер, Платон, цикл" aria-label="Поиск по всем лекциям"><div id="fl"></div>');
+    A.draw('<h1 class="hi">Лекции</h1><a href="oop/" class="opt" style="display:block;text-decoration:none;margin:0 0 12px"><b>📘 Курс ООП в C++Builder 6 (темы 7–15)</b><span>теория + анимация «как в Builder» + задачи с проверкой + тесты</span></a><input type="search" id="find" placeholder="Что найти? Например: триггер, Платон, цикл" aria-label="Поиск по всем лекциям"><div id="fl"></div>');
     var base = C.order.map(function (s) { return '<details class="acc ' + s + '"><summary><b>' + C.name[s] + '</b><span class="mut">' + plural(C.S[s].topics.length, 'тема', 'темы', 'тем') + '</span></summary>' + topicList(A, s) + '</details>'; }).join('');
     var show = function () { var v = $('#find').value.trim(); $('#fl').innerHTML = v.length < 3 ? base : found(C.order, v); on('[data-go]', function (e) { A.go(e.getAttribute('data-go')); }, $('#fl')); };
     $('#find').oninput = show; show();

@@ -6,7 +6,7 @@
   'use strict';
   var PRIM = ['int', 'long', 'short', 'unsigned', 'double', 'float', 'char', 'bool', 'void', 'AnsiString', 'String', 'string', 'auto'];
   var INTS = { int: 1, long: 1, short: 1, unsigned: 1 };
-  var VCLT = ['TButton', 'TLabel', 'TEdit', 'TMemo', 'TListBox', 'TComboBox', 'TCheckBox', 'TRadioGroup', 'TPanel', 'TImage', 'TTimer', 'TForm', 'TObject', 'TComponent', 'TControl', 'TNumEdit', 'TStringList'];
+  var VCLT = ['TButton', 'TLabel', 'TEdit', 'TMemo', 'TListBox', 'TComboBox', 'TCheckBox', 'TRadioGroup', 'TPanel', 'TImage', 'TTimer', 'TForm', 'TObject', 'TComponent', 'TControl', 'TNumEdit', 'TStringList', 'TClass', 'TSaveDialog', 'TOpenDialog', 'TFontDialog', 'TColorDialog', 'TStatusBar', 'TGroupBox', 'TDateTimePicker', 'TFont', 'TStrings', 'TShiftState', 'TMouseButton', 'TWinControl', 'TPersistent', 'TGraphicControl', 'TDateTime', 'TColor', 'TCursor', 'TCloseAction'];
 
   function CppError(msg, unit, line) { this.msg = msg; this.unit = unit; this.line = line; }
 
@@ -43,7 +43,7 @@
   function precheck(unit, src, info) {
     var L = src.split('\n');
     for (var i = 0; i < L.length; i++) {
-      var t = L[i].replace(/\/\/.*$/, '').trim();
+      var t = L[i].replace(/\/\/.*$/, '').trim().replace(/\)\s*const$/, ')');
       if (!t || /^#|^\/\*|^\*/.test(t)) continue;
       if (/[;{},:]$/.test(t) || /\)$/.test(t) && /^(if|for|while|switch|else|.*\b(void|int|double|float|bool|char|AnsiString|String|string|__fastcall)\b.*\(.*\)$|\w+\s*\(.*\)\s*$|.*::.*\(.*\)$)/.test(t)) continue;
       if (/^(else|do|try|public:|private:|protected:|__published:)$/.test(t) || /^(case .*|default):$/.test(t)) continue;
@@ -116,8 +116,10 @@
     var cls = ctx.classes, typeRe = '(?:const\\s+|static\\s+)*(?:unsigned\\s+)?(' + PRIM.concat(Object.keys(cls), VCLT).join('|') + ')\\b';
     code = code.replace(/\bstd::/g, '').replace(/\b__fastcall\b|\bPACKAGE\b|\binline\b/g, '');
     code = code.replace(/->/g, '.');
+    code = code.replace(/([=(,?:]|\breturn)(\s*)&(?=\s*[A-Za-z_])(?!&)/g, '$1$2');   /* &obj — адрес объекта: в тренажёре объекты и так ссылки */
     code = code.replace(/\.c_str\(\)/g, '').replace(/\.(length|size|Length)\s*\(\s*\)/g, '.length');
     code = code.replace(/\(\s*(?:int|long|short)\s*\)\s*(\w+(?:\.\w+)*(?:\([^()]*\))?|\([^()]*\))/g, 'Math.trunc($1)');
+    code = code.replace(/\b(?:dynamic_cast|static_cast|reinterpret_cast)\s*<\s*(\w+)\s*\*\s*>\s*\(/g, function (_, ty) { return '__dc("' + ty + '",'; }).replace(/\b__classid\s*\(\s*(\w+)\s*\)/g, '__classid("$1")');
     code = code.replace(/\(\s*(?:float|double)\s*\)\s*/g, '');
     code = code.replace(/\(\s*T?\w+\s*\*\s*\)\s*/g, '');
     /* cout / cin */
@@ -129,7 +131,7 @@
     /* new / delete */
     code = code.replace(/\bnew\s+(\w+)\s*\[([^\]]+)\]/g, function (_, t, n) { return cls[t] ? '__arrOf(' + n + ',function(){return __new(' + t + ',[])})' : '__arr(' + n + ')'; });
     code = code.replace(/\bnew\s+(\w+)\s*(\(([^()]*(?:\([^()]*\))*[^()]*)\))?/g, function (_, t, a, args) { if (cls[t]) return '__new(' + t + ',[' + (args || '') + '])'; return '__vclNew(' + JSON.stringify(t) + ',[' + (args || '') + '])'; });
-    code = code.replace(/\bdelete\s*\[\s*\]\s*[\w.]+\s*;/g, ';').replace(/\bdelete\s+([\w.]+)\s*;/g, '__del($1);');
+    code = code.replace(/\bdelete\s*\[\s*\]\s*[\w.]+\s*;/g, ';').replace(/\bdelete\s+([\w.\[\]]+)\s*;/g, '__del($1);');
     /* объявления */
     var re = new RegExp('(^|[;{}(]|\\n)(\\s*)' + typeRe + '\\s*([*&]?)\\s*(?=[A-Za-z_])', 'g'), out = '', last = 0, m, pend = [];
     var cp = function (a, b) { var s = '', i = a; pend.sort(function (x, y) { return x.at - y.at || y.i - x.i; }).forEach(function (x) { if (x.at >= a && x.at < b) { s += code.slice(i, x.at) + x.text; i = x.at; x.at = -1; } }); return s + code.slice(i, b); };
@@ -283,10 +285,10 @@
     js += top;
     handlers.forEach(function (h) {
       var ctx = { classes: classes, intVars: {}, strVars: {}, funcs: {}, inserts: [], track: true }, c = xform(h.body, ctx); c = applyInserts(c, ctx.inserts);
-      var pn = h.ps.map(function (p) { return p.n; }), hasKey = pn.indexOf('Key') >= 0;
-      js += '__h(' + JSON.stringify(h.f) + ',' + JSON.stringify(h.n) + ',function(' + pn.join(',') + '){var __F=__rt.forms.' + h.f + '.proxy;' + (hasKey ? '(function(){' : '') + 'with(__F){' + c + '}' + (hasKey ? '})();return Key;' : '') + '});\n';
+      c = c.replace(/\bthis\b/g, '__F'); var pn = h.ps.map(function (p) { return p.n; }), hasKey = pn.indexOf('Key') >= 0, hasAct = pn.indexOf('Action') >= 0;
+      js += '__h(' + JSON.stringify(h.f) + ',' + JSON.stringify(h.n) + ',function(' + pn.join(',') + '){var __F=__rt.forms.' + h.f + '.proxy;' + (hasKey || hasAct ? '(function(){' : '') + 'with(__F){' + c + '}' + (hasKey ? '})();return Key;' : hasAct ? '})();return Action;' : '') + '});\n';
     });
-    ctors.forEach(function (h) { var ctx = { classes: classes, intVars: {}, strVars: {}, funcs: {}, inserts: [], track: false }; js += '__ctor(' + JSON.stringify(h.f) + ',function(){with(__rt.forms.' + h.f + '.proxy){' + xform(h.body, ctx) + '}});\n'; });
+    ctors.forEach(function (h) { var ctx = { classes: classes, intVars: {}, strVars: {}, funcs: {}, inserts: [], track: false }; js += '__ctor(' + JSON.stringify(h.f) + ',function(){var __F=__rt.forms.' + h.f + '.proxy;with(__F){' + xform(h.body, ctx).replace(/\bthis\b/g, '__F') + '}});\n'; });
     js = unhide(js, bag).replace(/"([^"\\]*(\\.[^"\\]*)*)"/g, function (s) { return s; });
     return { js: js, classes: classes, hasMain: /\bfunction main\s*\(/.test(js), handlers: handlers };
   }
@@ -313,6 +315,9 @@
   };
   var COLORS = { clRed: '#ff0000', clGreen: '#008000', clBlue: '#0000ff', clYellow: '#ffff00', clWhite: '#ffffff', clBlack: '#000000', clBtnFace: '#d4d0c8', clLime: '#00ff00', clAqua: '#00ffff', clSilver: '#c0c0c0', clGray: '#808080', clNavy: '#000080', clMaroon: '#800000', clPurple: '#800080', clFuchsia: '#ff00ff', clTeal: '#008080', clOlive: '#808000', clWindow: '#ffffff', clSkyBlue: '#a6caf0', clMoneyGreen: '#c0dcc0', clCream: '#fffbf0' };
   Object.keys(COLORS).forEach(function (k) { LIB[k] = k; });
+  ['ssShift', 'ssCtrl', 'ssAlt', 'ssLeft', 'ssRight', 'ssMiddle', 'ssDouble', 'mbLeft', 'mbRight', 'mbMiddle', 'crDefault', 'crArrow', 'crHandPoint', 'crIBeam', 'crCross', 'crHourGlass', 'crSizeAll', 'crNo', 'crDrag', 'crHelp', 'taLeftJustify', 'taCenter', 'taRightJustify', 'caHide', 'caFree', 'caNone', 'caMinimize', 'poScreenCenter', 'poDesktopCenter', 'poDesigned', 'bsNone', 'bsSingle', 'bsDialog', 'bsSizeable', 'ofAllowMultiSelect', 'fsBold', 'fsItalic', 'wsMaximized', 'wsNormal', 'wsMinimized', 'fsStayOnTop', 'fsNormal', 'ssBoth', 'ssVertical', 'ssNone'].forEach(function (k) { LIB[k] = k; });
+  LIB.__dc = function (t, o) { return o && o.__is && o.__is(t) ? o : null; };
+  LIB.__classid = function (t) { return { __cls: t, ClassName: function () { return t; } }; };
   function css(c) { return COLORS[c] || c; }
   function coutFmt(x) { if (typeof x === 'number') return Number.isInteger(x) ? String(x) : String(Number(x.toPrecision(6))); if (typeof x === 'boolean') return x ? '1' : '0'; return x == null ? '' : String(x); }
   if (!String.prototype.SubString) Object.defineProperty(String.prototype, 'SubString', { value: function (i, n) { return this.substr(i - 1, n); }, configurable: true });

@@ -34,7 +34,7 @@
   }
 
   /* ---------- глава ---------- */
-  var sim = null, play = null, DGEN = 0;
+  var sim = null, DGEN = 0;
   function chapter(n, part, arg) {
     var c = CH.filter(function (x) { return x.n === n; })[0]; if (!c) return home();
     DGEN++; if (sim && sim.runtime) sim.stop();
@@ -134,8 +134,20 @@
     window.addEventListener('scroll', spy, { passive: true }); spy();
     mark(c.n, 'lec');
     var hq = arg && /^q-/.test(arg) && QB ? QB.filter(function (q) { return q.id === arg.slice(2); })[0] : null;
-    if (hq && hq.lk) setTimeout(function () { jumpTo(art, hq); }, 40);
+    if (arg && /^k-/.test(arg)) setTimeout(function () { jumpKw(art, arg.slice(2)); }, 40);
+    else if (hq && hq.lk) setTimeout(function () { jumpTo(art, hq); }, 40);
     else if (toQ && $('#lq')) setTimeout(function () { $('#lq').scrollIntoView(); }, 30); else window.scrollTo(0, 0);
+  }
+  function jumpKw(art, k) {
+    var kw = ''; try { kw = decodeURIComponent(escape(atob(k.replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return; }
+    var low = kw.toLowerCase(), els = [].slice.call(art.querySelectorAll('section:not(#lq):not(#lt) p, section:not(#lq):not(#lt) li, section:not(#lq):not(#lt) .pair, section:not(#lq):not(#lt) td, section:not(#lq):not(#lt) pre'));
+    var c = els.filter(function (el) { return el.textContent.toLowerCase().indexOf(low) >= 0 && !el.querySelector('p, li'); }), hit = c.filter(function (el) { return el.tagName !== 'PRE'; })[0] || c[0];
+    if (!hit) return;
+    for (var d = hit.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    var tag = document.createElement('div'); tag.className = 'hitlab kw'; tag.innerHTML = '📍 Объяснение к разбору задачи: <code>' + esc(kw) + '</code> · <a href="#" data-close>закрыть вкладку и вернуться к разбору</a>';
+    hit.parentNode.insertBefore(tag, hit); hit.classList.add('hit');
+    tag.querySelector('[data-close]').onclick = function (e) { e.preventDefault(); window.close(); if (!window.closed) history.back(); };
+    setTimeout(function () { tag.scrollIntoView({ block: 'center' }); }, 30);
   }
   function jumpTo(art, q) {
     var norm = function (s) { return String(s).replace(/\([^)]*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
@@ -153,9 +165,11 @@
   }
 
   /* ---------- демонстрация ---------- */
-  function demo(c, body) {
-    var D = c.demo; body.innerHTML = (D.intro ? '<div class="sec">' + D.intro + '</div>' : '') + '<div class="player"><div class="say"><div class="n"></div><div class="tx"></div><div class="ctl"><button class="btn" data-b>◀</button><button class="btn p" data-f>Следующий шаг ▶</button><button class="btn" data-a>▶▶ Всё подряд</button><button class="btn" data-r>↺</button></div><div class="bar"><i></i></div><div class="why"></div></div><div class="simbox"></div></div>';
+  function demo(c, body) { play(body, c.demo, { done: function () { mark(c.n, 'demo'); }, next: function () { location.hash = '#/' + c.n + '/task'; }, nextLabel: 'Дальше: сделай сам →' }); }
+  function play(body, D, O) {
+    body.innerHTML = (D.intro ? '<div class="sec">' + D.intro + '</div>' : '') + '<div class="player"><div class="say"><div class="n"></div><div class="tx"></div><div class="ctl"><button class="btn" data-b>◀</button><button class="btn p" data-f>Следующий шаг ▶</button><button class="btn" data-a>▶▶ Всё подряд</button><button class="btn" data-r>↺</button></div><div class="bar"><i></i></div><div class="why"></div></div><div class="simbox"></div></div>';
     sim = new BSim.Sim(body.querySelector('.simbox'), { project: D.project }); sim.demoLock = true; sim.locked = true;
+    if (D.installed) { D.installed.forEach(function (x) { sim.installed[x] = 1; }); sim.rPal(); }
     var S = sim, G = ++DGEN;
     var k = 0, busy = false, auto = false, steps = D.steps;
     var show = function () {
@@ -164,14 +178,14 @@
       body.querySelector('.tx').innerHTML = k >= steps.length ? (D.end || 'Демонстрация закончена. Можешь сам пощёлкать в среде (F9 — запуск), потом переходи к «Сделай сам».') : st.t;
       body.querySelector('.why').innerHTML = k < steps.length && st.why ? '💡 ' + st.why : '';
       body.querySelector('.bar i').style.width = (k / steps.length * 100) + '%';
-      body.querySelector('[data-f]').textContent = k >= steps.length ? 'Дальше: сделай сам →' : (k === 0 ? 'Начать ▶' : 'Следующий шаг ▶');
+      body.querySelector('[data-f]').textContent = k >= steps.length ? O.nextLabel : (k === 0 ? 'Начать ▶' : 'Следующий шаг ▶');
     };
     var acts = function (st) { return st.do ? st.do : st.a ? [st] : []; };
     var go = async function () {
-      if (busy || G !== DGEN) return; if (k >= steps.length) { mark(c.n, 'demo'); location.hash = '#/' + c.n + '/task'; return; }
+      if (busy || G !== DGEN) return; if (k >= steps.length) { O.done(); O.next(); return; }
       busy = true; var st = steps[k]; show(); S.hlArea(st.hl || null);
       for (var a of acts(st)) { if (G !== DGEN) return; await S.doStep(a, false); }
-      k++; busy = false; show(); if (k >= steps.length) { mark(c.n, 'demo'); S.demoLock = false; if (!S.runtime) S.locked = false; S.hlArea(null); }
+      k++; busy = false; show(); if (k >= steps.length) { O.done(); S.demoLock = false; if (!S.runtime) S.locked = false; S.hlArea(null); }
       if (auto && k < steps.length && G === DGEN) { await BSim.wait(900); go(); } else auto = false;
     };
     var jump = async function (to) { if (busy) return; busy = true; if (S.runtime) S.stop(); S.load(D.project); S.locked = true; S.demoLock = true; for (var i = 0; i < to; i++) for (var a of acts(steps[i])) if (a.a !== 'run') await S.doStep(a, true); k = to; busy = false; S.hlArea(steps[k] && steps[k].hl || null); show(); };
@@ -186,8 +200,9 @@
   function task(c, body, ti) {
     var tasks = c.tasks, t = tasks[ti];
     body.innerHTML = (tasks.length > 1 ? '<div class="steps">' + tasks.map(function (x, i) { return '<span data-t="' + i + '" class="' + (i === ti ? 'on' : '') + ((ST.done[c.n] || {})['t' + i] ? ' ok' : '') + '">' + esc(x.title) + '</span>'; }).join('') + '</div>' : '') +
-      '<div class="player"><div class="say"><div class="task"><b>' + esc(t.title) + '</b><div class="cond">' + t.cond + (t.en ? '<div class="pair test" style="margin-top:10px"><div class="pe"><span class="tg">EN</span>' + esc(t.en) + '</div><div class="pr">так это звучит в задании УМКД</div></div>' : '') + '</div></div><ul class="chk">' + t.checks.map(function (x, i) { return '<li data-k="' + i + '">' + x[0] + '</li>'; }).join('') + '</ul><div class="ctl"><button class="btn g" data-run>▶ Запустить (F9)</button><button class="btn" data-reset>↺ Сначала</button></div>' + '<div class="stp"></div>' + (t.hint ? '<details class="sol"><summary>Общая подсказка</summary><div>' + t.hint + '</div></details>' : '') + '<details class="sol"><summary>Показать всё решение (если совсем застрял)</summary>' + hlc(t.sol) + (t.solNote ? '<p>' + t.solNote + '</p>' : '') + '</details></div><div class="simbox"></div></div>';
+      '<div class="player"><div class="say"><div class="task"><b>' + esc(t.title) + '</b><div class="cond">' + t.cond + (t.en ? '<div class="pair test" style="margin-top:10px"><div class="pe"><span class="tg">EN</span>' + esc(t.en) + '</div><div class="pr">так это звучит в задании УМКД</div></div>' : '') + '</div></div>' + (window.OOP_WALK ? '<button class="btn walk" data-walk>🎬 Разбор: смотри, как это решается — по шагам, с объяснением</button>' : '') + '<ul class="chk">' + t.checks.map(function (x, i) { return '<li data-k="' + i + '">' + x[0] + '</li>'; }).join('') + '</ul><div class="ctl"><button class="btn g" data-run>▶ Запустить (F9)</button><button class="btn" data-reset>↺ Сначала</button></div>' + '<div class="stp"></div>' + (t.hint ? '<details class="sol"><summary>Общая подсказка</summary><div>' + t.hint + '</div></details>' : '') + '<details class="sol"><summary>Показать всё решение (если совсем застрял)</summary>' + hlc(t.sol) + (t.solNote ? '<p>' + t.solNote + '</p>' : '') + '</details></div><div class="simbox"></div></div>';
     body.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { task(c, body, +b.getAttribute('data-t')); }; });
+    if (body.querySelector('[data-walk]')) body.querySelector('[data-walk]').onclick = function () { walk(c, body, ti); };
     var key = 'oop-task-' + c.n + '-' + ti, saved = localStorage.getItem(key);
     var SP = null; try { SP = saved ? JSON.parse(saved) : null; } catch (e) { SP = null; }
     if (SP && SP.forms) SP.forms.forEach(function (F) { var seen = {}; F.comps = (F.comps || []).filter(function (x) { if (seen[x.name]) return false; seen[x.name] = 1; return true; }); });
@@ -206,6 +221,15 @@
     body.querySelector('[data-run]').onclick = function () { sim.runApp(); };
     body.querySelector('[data-reset]').onclick = function () { if (!confirm('Начать задачу заново? Всё сделанное в ней сотрётся.')) return; localStorage.removeItem(key); task(c, body, ti); };
     check();
+  }
+
+  function walk(c, body, ti) {
+    DGEN++; if (sim && sim.runtime) sim.stop();
+    var t = c.tasks[ti], D = OOP_WALK.build(c.n, ti, t), back = function () { DGEN++; if (sim && sim.runtime) sim.stop(); task(c, body, ti); window.scrollTo(0, 0); };
+    body.innerHTML = '<div class="sec wkh"><button class="btn" data-back>← К задаче</button><b>🎬 Разбор задачи «' + esc(t.title) + '»</b><span class="mut">курсор решает сам; ссылки 📖 открывают нужное место лекции в новой вкладке</span></div><div class="wkb"></div>';
+    body.querySelector('[data-back]').onclick = back;
+    play(body.querySelector('.wkb'), D, { done: function () { }, next: back, nextLabel: '← К задаче: сделай сам' });
+    window.scrollTo(0, 0);
   }
 
   /* ---------- помощь по шагам ---------- */
@@ -283,13 +307,16 @@
     var bad = JSON.parse(localStorage.getItem('oop-bad') || '{}'), badIds = Object.keys(bad).filter(function (k) { return bad[k] === c.n; });
     var pick = mode === 'all' ? shuffle(pool) : mode === 'bad' ? shuffle(pool.filter(function (q) { return badIds.indexOf(q.id) >= 0; })) : shuffle(pool).slice(0, 10);
     var right = 0, answered = 0;
-    body.innerHTML = '<div class="sec"><h3>Тест по теме ' + c.n + '</h3><p>Вопросы из базы преподавателя (по теме ' + pool.length + '). После ответа — разбор <b>каждого</b> варианта: почему верно и почему остальные — ловушки.</p><div class="modes"><button class="btn' + (mode === 'rnd' ? ' p' : '') + '" data-m="rnd">10 случайных</button><button class="btn' + (mode === 'all' ? ' p' : '') + '" data-m="all">Все ' + pool.length + ' по теме</button><button class="btn' + (mode === 'bad' ? ' p' : '') + '" data-m="bad"' + (badIds.length ? '' : ' disabled') + '>Мои ошибки (' + badIds.length + ')</button></div></div>' +
+    body.innerHTML = '<div class="sec"><h3>Тест по теме ' + c.n + '</h3><p>Вопросы из базы преподавателя (по теме ' + pool.length + '). Вопросы — <b>на английском</b>, как на экзамене. Не знаешь слово — <b>задержи на нём курсор 2 секунды</b> (на телефоне — долгое нажатие): 🔍 всплывёт перевод. Весь вопрос — кнопка <b>«🌐 Перевести»</b>. После ответа — разбор <b>каждого</b> варианта.</p>' + (window.OOP_LUPA ? '<label class="lupa-on"><input type="checkbox" data-lupa' + (OOP_LUPA.get() ? ' checked' : '') + '> 🔍 перевод слова при наведении</label>' : '') + '<div class="modes"><button class="btn' + (mode === 'rnd' ? ' p' : '') + '" data-m="rnd">10 случайных</button><button class="btn' + (mode === 'all' ? ' p' : '') + '" data-m="all">Все ' + pool.length + ' по теме</button><button class="btn' + (mode === 'bad' ? ' p' : '') + '" data-m="bad"' + (badIds.length ? '' : ' disabled') + '>Мои ошибки (' + badIds.length + ')</button></div></div>' +
       (pick.length ? '' : '<div class="sec">Ошибок по этой теме нет 👍</div>') +
-      pick.map(function (q, i) { var o = shuffle(q.v.map(function (v, k) { return [v, k]; })); return '<div class="qz" data-q="' + i + '" data-id="' + q.id + '"><div class="q"><span class="qn2">' + (i + 1) + '</span>' + pair(bt(q.q), q.tr ? bt(q.tr) : '') + '</div>' + o.map(function (x) { var why = x[1] === 0 ? (q.why || '') : (q.wo && q.wo[x[1] - 1] || ''); return '<button class="o" data-k="' + x[1] + '">' + '<span class="oe">' + esc(x[0][0]) + '</span>' + (x[0][1] && x[0][1] !== x[0][0] ? '<span class="or">' + esc(x[0][1]) + '</span>' : '') + optWhy(q, x[0][0], x[1], why) + '</button>'; }).join('') + '<div class="ex" hidden><b class="exh">💡 Объяснение</b>' + (q.why ? '<p class="exw">' + esc(q.why) + '</p>' : '') + (q.ex ? '<p>' + esc(q.ex).replace(/^Почему верно(?: \(по ключу\))?:\s*/, '').replace(/\n/g, '<br>').replace(/Ловушки:/, '<b>Ловушки:</b>') + '</p>' : '') + (q.lk ? '<a class="lk" target="_blank" href="#/' + q.lk[0] + '/lec/q-' + q.id + '">📖 Не до конца понятно? Прочитай это место в лекции ' + q.lk[0] + ': «' + esc(q.lk[1].replace(/^[^\wА-Яа-яЁё]+/, '')) + '» →</a>' : '') + (q.src && q.src[1] ? '<span class="mut src">Вопрос УМКД: ' + esc(q.src[1]) + '</span>' : '') + '</div></div>'; }).join('') +
+      pick.map(function (q, i) { var o = shuffle(q.v.map(function (v, k) { return [v, k]; })); return '<div class="qz" data-q="' + i + '" data-id="' + q.id + '"><div class="q"><span class="qn2">' + (i + 1) + '</span>' + pair(bt(q.q), q.tr ? bt(q.tr) : '') + '</div>' + (q.tr || q.v.some(function (v) { return v[1] && v[1] !== v[0]; }) ? '<button class="btn qtr" data-tr>🌐 Перевести вопрос и ответы</button>' : '') + o.map(function (x) { var why = x[1] === 0 ? (q.why || '') : (q.wo && q.wo[x[1] - 1] || ''); return '<button class="o" data-k="' + x[1] + '">' + '<span class="oe">' + esc(x[0][0]) + '</span>' + (x[0][1] && x[0][1] !== x[0][0] ? '<span class="or">' + esc(x[0][1]) + '</span>' : '') + optWhy(q, x[0][0], x[1], why) + '</button>'; }).join('') + '<div class="ex" hidden><b class="exh">💡 Объяснение</b>' + (q.why ? '<p class="exw">' + esc(q.why) + '</p>' : '') + (q.ex ? '<p>' + esc(q.ex).replace(/^Почему верно(?: \(по ключу\))?:\s*/, '').replace(/\n/g, '<br>').replace(/Ловушки:/, '<b>Ловушки:</b>') + '</p>' : '') + (q.lk ? '<a class="lk" target="_blank" href="#/' + q.lk[0] + '/lec/q-' + q.id + '">📖 Не до конца понятно? Прочитай это место в лекции ' + q.lk[0] + ': «' + esc(q.lk[1].replace(/^[^\wА-Яа-яЁё]+/, '')) + '» →</a>' : '') + (q.src && q.src[1] ? '<span class="mut src">Вопрос УМКД: ' + esc(q.src[1]) + '</span>' : '') + '</div></div>'; }).join('') +
       '<div class="sec"><span class="score"></span> <button class="btn" data-again>Новый набор вопросов</button></div>';
     body.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { quiz(c, body, b.getAttribute('data-m')); }; });
+    if (body.querySelector('[data-lupa]')) body.querySelector('[data-lupa]').onchange = function () { OOP_LUPA.set(this.checked); };
+    if (window.OOP_LUPA) OOP_LUPA.load();
+    body.querySelectorAll('[data-tr]').forEach(function (x) { x.onclick = function () { var z = x.closest('.qz'), on = z.classList.toggle('trn'); x.textContent = on ? '🌐 Скрыть перевод' : '🌐 Перевести вопрос и ответы'; }; });
     body.querySelectorAll('.qz').forEach(function (b) {
-      b.querySelectorAll('.o').forEach(function (o) { o.onclick = function () { if (b.dataset.done) return; b.dataset.done = 1; var ok = o.getAttribute('data-k') === '0', id = b.getAttribute('data-id'); o.classList.add(ok ? 'ok' : 'no'); if (!ok) b.querySelector('[data-k="0"]').classList.add('ok'); b.querySelectorAll('.w').forEach(function (w) { w.hidden = false; }); b.querySelector('.ex').hidden = false; answered++; if (ok) { right++; if (mode === 'bad') delete bad[id]; } else bad[id] = c.n; localStorage.setItem('oop-bad', JSON.stringify(bad)); body.querySelector('.score').textContent = 'Верно: ' + right + ' из ' + answered + (answered === pick.length ? ' — готово!' : ''); if (answered === pick.length) mark(c.n, 'quiz', right); }; });
+      b.querySelectorAll('.o').forEach(function (o) { o.onclick = function () { if (b.dataset.done) return; b.dataset.done = 1; var ok = o.getAttribute('data-k') === '0', id = b.getAttribute('data-id'); o.classList.add(ok ? 'ok' : 'no'); if (!ok) b.querySelector('[data-k="0"]').classList.add('ok'); b.querySelectorAll('.w').forEach(function (w) { w.hidden = false; }); b.querySelector('.ex').hidden = false; b.classList.add('trn'); if (b.querySelector('[data-tr]')) b.querySelector('[data-tr]').textContent = '🌐 Скрыть перевод'; answered++; if (ok) { right++; if (mode === 'bad') delete bad[id]; } else bad[id] = c.n; localStorage.setItem('oop-bad', JSON.stringify(bad)); body.querySelector('.score').textContent = 'Верно: ' + right + ' из ' + answered + (answered === pick.length ? ' — готово!' : ''); if (answered === pick.length) mark(c.n, 'quiz', right); }; });
     });
     body.querySelector('[data-again]').onclick = function () { quiz(c, body, mode); window.scrollTo(0, 0); };
   }

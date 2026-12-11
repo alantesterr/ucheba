@@ -5,7 +5,7 @@
   var ST = JSON.parse(localStorage.getItem('oop-course') || '{}'); ST.done = ST.done || {};
   var save = function () { localStorage.setItem('oop-course', JSON.stringify(ST)); };
   var mark = function (n, k, v) { (ST.done[n] = ST.done[n] || {})[k] = v == null ? 1 : v; save(); };
-  var QB = null, TOP = null; fetch('../data/cpp.json?v=3').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)$/.test(location.hash)) route(); }).catch(function () { QB = []; TOP = []; });
+  var QB = null, TOP = null; fetch('../data/cpp.json?v=4').then(function (r) { return r.json(); }).then(function (d) { QB = d.q; TOP = d.topics; if (/\/(quiz|lec|umkd)$/.test(location.hash)) route(); }).catch(function () { QB = []; TOP = []; });
   var CH = window.OOP_CHAPTERS;
   var hlc = function (code) { return '<pre class="c">' + BSim.hl(code) + '</pre>'; };
   window.OOPC = { hlc: hlc };
@@ -33,7 +33,7 @@
 
   /* ---------- глава ---------- */
   var sim = null, play = null, DGEN = 0;
-  function chapter(n, part) {
+  function chapter(n, part, arg) {
     var c = CH.filter(function (x) { return x.n === n; })[0]; if (!c) return home();
     DGEN++; if (sim && sim.runtime) sim.stop();
     var parts = [['theory', '📖 Теория'], ['lec', '📚 Лекция подробно'], ['demo', '🎬 Смотри в Builder'], ['task', '🛠 Сделай сам'], ['quiz', '✅ Тест']], d = ST.done[n] || {};
@@ -44,7 +44,7 @@
     app.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { location.hash = '#/' + b.getAttribute('data-n') + '/theory'; }; });
     app.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { location.hash = '#/' + n + '/' + b.getAttribute('data-p'); }; });
     var body = $('#body');
-    if (part === 'lec' || part === 'umkd') lecture(c, body, part === 'umkd');
+    if (part === 'lec' || part === 'umkd') lecture(c, body, part === 'umkd', arg);
     else if (part === 'theory') { body.innerHTML = c.theory() + '<div class="sec ai"><b>Непонятно?</b> Открой «📚 Лекция подробно» — там тема разобрана с нуля и с примерами. Или спроси ИИ: <button class="btn" data-ai>📋 Скопировать вопрос для ИИ</button> <span class="mut" data-aiok></span></div><div class="sec" style="text-align:center"><button class="btn p" data-nx>Дальше: смотреть, как это делается в Builder →</button></div>';
       if (window.OOP_MINI) OOP_MINI.mount(body, n, 'th');
       body.querySelector('[data-ai]').onclick = function () { var u = (window.OOP_UMKD || {})[n] || [], txt = 'Ты терпеливый преподаватель C++ (Borland C++Builder 6, ООП). Объясни мне простыми словами, с примерами кода для C++Builder 6 и аналогиями из жизни, тему «' + c.title + '». Я студент, готовлюсь к тестам (вопросы на английском). Пройди по вопросам из программы курса и на каждый дай короткий ответ и пример:\n' + u.map(function (q, i) { return (i + 1) + '. ' + q[0]; }).join('\n') + '\nВ конце дай 5 тестовых вопросов с вариантами ответов на английском для самопроверки.'; try { navigator.clipboard.writeText(txt); body.querySelector('[data-aiok]').textContent = 'Скопировано — вставь в ChatGPT или Claude.'; } catch (e) { prompt('Скопируй:', txt); } }; mark(n, 'th'); if (c.after) c.after(body); body.querySelector('[data-nx]').onclick = function () { location.hash = '#/' + n + '/demo'; }; window.scrollTo(0, 0); }
@@ -87,7 +87,7 @@
       '<details class="basics"' + (n === 7 ? ' open' : '') + '><summary>🧰 Совсем новичок? Минимум C++, без которого ООП не понять (' + B.length + ' вещей)</summary><div class="bgrid">' +
       B.map(function (b, i) { return '<div class="bi"><h4>' + (i + 1) + '. ' + b[0] + '</h4><p>' + b[1] + '</p>' + hlc(b[2]) + '</div>'; }).join('') + '</div></details></section>';
   }
-  function lecture(c, body, toQ) {
+  function lecture(c, body, toQ, arg) {
     if (!TOP) { body.innerHTML = '<div class="sec">Загружаю лекцию…</div>'; return; }
     var tp = TOP.filter(function (x) { return x.n === c.n; })[0];
     if (!tp || !tp.secs) { body.innerHTML = '<div class="sec">Лекции по этой теме нет.</div>'; return; }
@@ -131,7 +131,23 @@
     };
     window.addEventListener('scroll', spy, { passive: true }); spy();
     mark(c.n, 'lec');
-    if (toQ && $('#lq')) setTimeout(function () { $('#lq').scrollIntoView(); }, 30); else window.scrollTo(0, 0);
+    var hq = arg && /^q-/.test(arg) && QB ? QB.filter(function (q) { return q.id === arg.slice(2); })[0] : null;
+    if (hq && hq.lk) setTimeout(function () { jumpTo(art, hq); }, 40);
+    else if (toQ && $('#lq')) setTimeout(function () { $('#lq').scrollIntoView(); }, 30); else window.scrollTo(0, 0);
+  }
+  function jumpTo(art, q) {
+    var norm = function (s) { return String(s).replace(/\([^)]*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    var need = norm(q.lk[2]), title = norm(q.lk[1].replace(/^[^\wА-Яа-яЁё]+/, '')), els = [].slice.call(art.querySelectorAll('p, li, .pair, pre, td, h3, .ok-box, .more, blockquote, .note, .warn'));
+    var inSec = function (el) { var s = el.closest('section'), h = s && s.querySelector('h2, h3'); return s && norm(s.textContent.slice(0, 400)).indexOf(title.slice(0, 25)) >= 0; };
+    var hit = null;
+    [60, 30, 16].some(function (len) { var n = need.slice(0, len); if (n.length < 6) return false; var c = els.filter(function (el) { return norm(el.textContent).indexOf(n) >= 0; }); hit = c.filter(inSec)[0] || c[0]; return !!hit; });
+    if (!hit) { var hs = [].slice.call(art.querySelectorAll('section h2, details h3')).filter(function (h) { return norm(h.textContent).indexOf(title.slice(0, 25)) >= 0; }); hit = hs[0] || null; }
+    if (!hit) return;
+    for (var d = hit.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    var tag = document.createElement('div'); tag.className = 'hitlab'; tag.innerHTML = '📍 Ответ на вопрос теста: <b>' + bt(q.tr || q.q) + '</b><br>Правильно: <code>' + esc(q.v[0][0]) + '</code>' + (q.v[0][1] ? ' — ' + esc(q.v[0][1]) : '') + ' · <a href="#" data-close>закрыть вкладку и вернуться к тесту</a>';
+    hit.parentNode.insertBefore(tag, hit); hit.classList.add('hit');
+    tag.querySelector('[data-close]').onclick = function (e) { e.preventDefault(); window.close(); if (!window.closed) history.back(); };
+    setTimeout(function () { tag.scrollIntoView({ block: 'center' }); }, 30);
   }
 
   /* ---------- демонстрация ---------- */
@@ -174,7 +190,7 @@
     var SP = null; try { SP = saved ? JSON.parse(saved) : null; } catch (e) { SP = null; }
     if (SP && SP.forms) SP.forms.forEach(function (F) { var seen = {}; F.comps = (F.comps || []).filter(function (x) { if (seen[x.name]) return false; seen[x.name] = 1; return true; }); });
     sim = new BSim.Sim(body.querySelector('.simbox'), { project: SP || t.project });
-    if (t.installed) t.installed.forEach(function (x) { sim.installed[x] = 1; }); sim.rPal();
+    if (t.installed) t.installed.forEach(function (x) { sim.installed[x] = 1; }); sim.rPal(); window.OOP_SIM = sim;
     var ran = false;
     var check = function () {
       var P = sim.json(), all = true;
@@ -189,6 +205,28 @@
   }
 
   /* ---------- тест ---------- */
+  function bt(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  var GEN_FAKE = /^!?\s*В C\+\+ ?Builder такого нет/;
+  function chips(list, lab) {
+    var L = list.filter(function (m) { return m[1]; });
+    return L.length ? '<span class="tms">' + (lab ? '<i>' + lab + '</i>' : '') + L.map(function (m) { return '<span class="tm ' + m[0] + '"><code>' + esc(m[2]) + '</code> ' + esc(m[1].replace(/^[^—]*—\s*/, '')) + '</span>'; }).join('') + '</span>' : '';
+  }
+  function optWhy(q, e, k, why) {
+    var T = window.OOP_TERMS, L = T ? T.look(e) : [], fakes = L.filter(function (m) { return m[0] === 'f'; }), other = L.filter(function (m) { return m[0] === 'x'; }), real = L.filter(function (m) { return m[0] === 'r'; });
+    var w = String(why || ''), sent = String(e).trim().split(/\s+/).length >= 4 && !/->|::|[;(){}=<>]/.test(e), isFake = !sent && (/^!/.test(w) || fakes.length > 0), txt = w.replace(/^!\s*/, '');
+    var b, cls, body;
+    if (k === 0) { b = '✔ Верно'; cls = 'ok'; body = esc(txt) + chips(real.concat(other), 'Что это:'); }
+    else if (isFake) {
+      b = '🚫 Выдумано'; cls = 'fake';
+      body = (GEN_FAKE.test(w) || !txt ? 'Такого в C++Builder нет — название придумано, чтобы запутать.' : esc(txt)) +
+        (fakes.length && !/^!/.test(w) ? ' Выдуманное здесь: ' + fakes.map(function (m) { return '<code>' + esc(m[2]) + '</code>'; }).join(', ') + '.' : '') +
+        ' <span class="real">Настоящее: <code>' + esc(q.v[0][0]) + '</code></span>' + chips(real.concat(other), 'Похожие настоящие слова (это другое):');
+    }
+    else if (other.length) { b = '⚠ Не из Builder 6'; cls = 'other'; body = esc(txt) + chips(other.concat(real), ''); }
+    else if (real.length) { b = '✔ Реально есть, но здесь не подходит'; cls = 'real'; body = esc(txt) + chips(real, 'Что это делает на самом деле:'); }
+    else { b = '✘ Неверно'; cls = 'no'; body = esc(txt); }
+    return '<span class="w ' + cls + '" hidden><b class="bdg">' + b + '</b> ' + body + '</span>';
+  }
   function quiz(c, body, mode) {
     if (!QB) { body.innerHTML = '<div class="sec">Загружаю вопросы…</div>'; return; }
     mode = mode || 'rnd';
@@ -198,7 +236,7 @@
     var right = 0, answered = 0;
     body.innerHTML = '<div class="sec"><h3>Тест по теме ' + c.n + '</h3><p>Вопросы из базы преподавателя (по теме ' + pool.length + '). После ответа — разбор <b>каждого</b> варианта: почему верно и почему остальные — ловушки.</p><div class="modes"><button class="btn' + (mode === 'rnd' ? ' p' : '') + '" data-m="rnd">10 случайных</button><button class="btn' + (mode === 'all' ? ' p' : '') + '" data-m="all">Все ' + pool.length + ' по теме</button><button class="btn' + (mode === 'bad' ? ' p' : '') + '" data-m="bad"' + (badIds.length ? '' : ' disabled') + '>Мои ошибки (' + badIds.length + ')</button></div></div>' +
       (pick.length ? '' : '<div class="sec">Ошибок по этой теме нет 👍</div>') +
-      pick.map(function (q, i) { var o = shuffle(q.v.map(function (v, k) { return [v, k]; })); return '<div class="qz" data-q="' + i + '" data-id="' + q.id + '"><div class="q"><span class="qn2">' + (i + 1) + '</span>' + pair(esc(q.q), q.tr ? esc(q.tr) : '') + '</div>' + o.map(function (x) { var why = x[1] === 0 ? (q.why || '') : (q.wo && q.wo[x[1] - 1] || ''); return '<button class="o" data-k="' + x[1] + '">' + '<span class="oe">' + esc(x[0][0]) + '</span>' + (x[0][1] && x[0][1] !== x[0][0] ? '<span class="or">' + esc(x[0][1]) + '</span>' : '') + (why ? '<span class="w" hidden>' + (x[1] === 0 ? '✔ ' : '✘ ') + esc(why) + '</span>' : '') + '</button>'; }).join('') + '<div class="ex" hidden>' + esc(q.ex || '').replace(/\n/g, '<br>') + (q.src && q.src[1] ? '<br><span class="mut">Вопрос УМКД: ' + esc(q.src[1]) + '</span>' : '') + '</div></div>'; }).join('') +
+      pick.map(function (q, i) { var o = shuffle(q.v.map(function (v, k) { return [v, k]; })); return '<div class="qz" data-q="' + i + '" data-id="' + q.id + '"><div class="q"><span class="qn2">' + (i + 1) + '</span>' + pair(bt(q.q), q.tr ? bt(q.tr) : '') + '</div>' + o.map(function (x) { var why = x[1] === 0 ? (q.why || '') : (q.wo && q.wo[x[1] - 1] || ''); return '<button class="o" data-k="' + x[1] + '">' + '<span class="oe">' + esc(x[0][0]) + '</span>' + (x[0][1] && x[0][1] !== x[0][0] ? '<span class="or">' + esc(x[0][1]) + '</span>' : '') + optWhy(q, x[0][0], x[1], why) + '</button>'; }).join('') + '<div class="ex" hidden><b class="exh">💡 Объяснение</b>' + (q.why ? '<p class="exw">' + esc(q.why) + '</p>' : '') + (q.ex ? '<p>' + esc(q.ex).replace(/^Почему верно(?: \(по ключу\))?:\s*/, '').replace(/\n/g, '<br>').replace(/Ловушки:/, '<b>Ловушки:</b>') + '</p>' : '') + (q.lk ? '<a class="lk" target="_blank" href="#/' + q.lk[0] + '/lec/q-' + q.id + '">📖 Не до конца понятно? Прочитай это место в лекции ' + q.lk[0] + ': «' + esc(q.lk[1].replace(/^[^\wА-Яа-яЁё]+/, '')) + '» →</a>' : '') + (q.src && q.src[1] ? '<span class="mut src">Вопрос УМКД: ' + esc(q.src[1]) + '</span>' : '') + '</div></div>'; }).join('') +
       '<div class="sec"><span class="score"></span> <button class="btn" data-again>Новый набор вопросов</button></div>';
     body.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { quiz(c, body, b.getAttribute('data-m')); }; });
     body.querySelectorAll('.qz').forEach(function (b) {
@@ -208,6 +246,6 @@
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  function route() { var m = location.hash.match(/^#\/(\d+)(?:\/(\w+))?/); if (m) chapter(+m[1], m[2] || 'theory'); else home(); }
+  function route() { var m = location.hash.match(/^#\/(\d+)(?:\/(\w+))?(?:\/([\w-]+))?/); if (m) chapter(+m[1], m[2] || 'theory', m[3]); else home(); }
   window.addEventListener('hashchange', route); route();
 })();

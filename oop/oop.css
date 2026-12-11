@@ -216,3 +216,15 @@ details.lec>summary{cursor:pointer;font-size:16px;padding:2px 0}details.lec[open
 .glo .sp2 b{display:block;color:#fff}.glo .sp2 span{display:block;color:var(--blue);font-size:.92em}.glo .gm{color:var(--tx);align-self:center}
 .basics>summary{cursor:pointer;font-weight:700;color:var(--ac);padding:6px 0}.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.bi{background:var(--card2);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:.92em}.bi h4{margin:0 0 6px;color:var(--ac)}.bi p{margin:0 0 8px}.bi pre.c{font-size:13px;margin:0}
 @media(max-width:800px){.bgrid{grid-template-columns:1fr}.glo .gi{grid-template-columns:1fr;gap:2px}}
+.bs-ctx{position:absolute;z-index:40;min-width:250px;padding:3px 0}
+.bs-ctx>div{display:flex;justify-content:space-between;gap:18px}.bs-ctx kbd{font:11px Tahoma;color:#555}.bs-ctx hr{border:0;border-top:1px solid #999;margin:3px 2px}
+.hd{pointer-events:auto!important;z-index:3}
+/* разбор вариантов теста */
+.qz .o .w{line-height:1.45}.qz .o .w .bdg{display:inline-block;font-size:.82em;padding:1px 8px;border-radius:20px;margin-right:4px;font-weight:700}
+.qz .o .w.ok .bdg{background:#16a34a33;color:#4ade80}.qz .o .w.fake .bdg{background:#dc262633;color:#f87171}.qz .o .w.real .bdg{background:#2563eb33;color:#93c5fd}.qz .o .w.other .bdg{background:#d9770633;color:#fdba74}.qz .o .w.no .bdg{background:#ffffff14;color:var(--mut)}
+.qz .o .w .real{color:#4ade80}.qz .o .w code,.qz .ex code,.hitlab code{background:#ffffff14;border-radius:4px;padding:0 4px;font-size:.92em}
+.tms{display:block;margin-top:5px}.tms>i{display:block;font-style:normal;font-size:.85em;color:var(--mut);margin-bottom:2px}.tm{display:block;font-size:.9em;padding:2px 0 2px 10px;border-left:2px solid #2563eb88;margin:2px 0}.tm.x{border-color:#d97706aa}.tm code{color:#fff}
+.qz .ex .exh{display:block;margin-bottom:4px}.qz .ex p{margin:4px 0 8px}.qz .ex .exw{font-weight:600;color:#fff}.qz .ex .lk{display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;background:#2563eb22;border:1px solid #2563eb66;color:#93c5fd;text-decoration:none;font-weight:600}.qz .ex .lk:hover{background:#2563eb44}.qz .ex .src{display:block;font-size:.85em}
+.lart .hit{outline:3px solid #facc15;outline-offset:4px;border-radius:6px;background:#facc1514;animation:hitp 1.6s ease 2}@keyframes hitp{50%{outline-color:#facc1533}}
+.hitlab{background:#facc151f;border:1px solid #facc1588;border-radius:12px;padding:10px 14px;margin:14px 0 10px;font-size:.92em;line-height:1.5}.hitlab a{color:#93c5fd}
+.qz code,.hitlab code{white-space:nowrap}

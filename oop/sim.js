@@ -132,7 +132,7 @@
     $.surf.innerHTML = f.comps.map(function (c) { return s.cHTML(c); }).join('') + (s.sel && s.sel !== f.name && f.comps.some(function (c) { return c.name === s.sel; }) ? s.handles(s.comp(s.sel)) : '');
     $.fsw.innerHTML = this.P.forms.length > 1 ? this.P.forms.map(function (x) { return '<span data-f="' + x.name + '" class="' + (x === f ? 'on' : '') + '">' + x.name + '</span>'; }).join('') : '';
   };
-  Sim.prototype.handles = function (c) { var x = c.x, y = c.y, w = c.w, h = c.h; return [[x - 3, y - 3], [x + w / 2 - 2, y - 3], [x + w - 1, y - 3], [x - 3, y + h / 2 - 2], [x + w - 1, y + h / 2 - 2], [x - 3, y + h - 1], [x + w / 2 - 2, y + h - 1], [x + w - 1, y + h - 1]].map(function (p) { return '<i class="hd" style="left:' + p[0] + 'px;top:' + p[1] + 'px"></i>'; }).join(''); };
+  Sim.prototype.handles = function (c) { var x = c.x, y = c.y, w = c.w, h = c.h; return [[x - 3, y - 3], [x + w / 2 - 2, y - 3], [x + w - 1, y - 3], [x - 3, y + h / 2 - 2], [x + w - 1, y + h / 2 - 2], [x - 3, y + h - 1], [x + w / 2 - 2, y + h - 1], [x + w - 1, y + h - 1]].map(function (p, i) { return '<i class="hd" data-hd="' + i + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px;cursor:' + ['nwse', 'ns', 'nesw', 'ew', 'ew', 'nesw', 'ns', 'nwse'][i] + '-resize"></i>'; }).join(''); };
   Sim.prototype.rOI = function () {
     var s = this, $ = this.$, all = [];
     this.P.forms.forEach(function (f) { all.push([f.name, 'T' + f.name]); f.comps.forEach(function (c) { all.push([c.name, c.type]); }); });
@@ -214,17 +214,36 @@
       t = e.target.closest('.bs-oitabs span'); if (t) { s.oiTab = t.getAttribute('data-t'); s.rOI(); return; }
     });
     $.surf.addEventListener('mousedown', function (e) {
-      if (s.locked) return; e.preventDefault();
+      if (s.locked) return; e.preventDefault(); try { el.focus({ preventScroll: true }); } catch (er) { } s.closeCtx();
       var r = $.surf.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (s.place) { s.add(s.place, x, y); s.view = 'form'; s.msg('Добавлен ' + s.sel + '. Слева в Object Inspector — его свойства. В Unit1.h появилась строка ' + s.comp(s.sel).type + ' *' + s.sel + ';'); return; }
+      if (e.button === 2) return;
+      var hd = e.target.closest('.hd'); if (hd && s.sel) { var hc = s.comp(s.sel); drag = { rs: +hd.getAttribute('data-hd'), c: hc, x0: e.clientX, y0: e.clientY, o: { x: hc.x, y: hc.y, w: hc.w, h: hc.h }, moved: 0 }; return; }
+      if (s.place) { s.snap(); s.add(s.place, x, y); s.view = 'form'; s.msg('Добавлен ' + s.sel + '. Слева в Object Inspector — его свойства. В Unit1.h появилась строка ' + s.comp(s.sel).type + ' *' + s.sel + ';'); return; }
       var c = e.target.closest('.bc'); if (!c) { s.select(s.form.name); return; }
       var cc = s.comp(c.getAttribute('data-c')); s.select(cc.name); drag = { c: cc, dx: x - cc.x, dy: y - cc.y, moved: 0 };
+      s.msg('<b>' + cc.name + '</b> выделен. Тяни мышью — двигать, за чёрные квадратики — менять размер. <b>Del</b> — удалить · <b>Ctrl+C / Ctrl+V</b> — копия · <b>Ctrl+стрелки</b> — сдвиг · <b>Shift+стрелки</b> — размер · <b>Ctrl+Z</b> — отменить · правая кнопка — меню');
     });
-    window.addEventListener('mousemove', function (e) { if (!drag) return; var r = $.surf.getBoundingClientRect(); drag.c.x = Math.max(0, Math.round((e.clientX - r.left - drag.dx) / 8) * 8); drag.c.y = Math.max(0, Math.round((e.clientY - r.top - drag.dy) / 8) * 8); drag.moved = 1; s.rForm(); });
+    window.addEventListener('mousemove', function (e) {
+      if (!drag) return;
+      if (!drag.moved) s.snap();
+      if (drag.rs != null) { var dx = Math.round((e.clientX - drag.x0) / 8) * 8, dy = Math.round((e.clientY - drag.y0) / 8) * 8, o = drag.o, c = drag.c, k = drag.rs;
+        if ([0, 3, 5].indexOf(k) >= 0) { var nw = Math.max(8, o.w - dx); c.x = Math.max(0, o.x + o.w - nw); c.w = nw; } if ([2, 4, 7].indexOf(k) >= 0) c.w = Math.max(8, o.w + dx);
+        if ([0, 1, 2].indexOf(k) >= 0) { var nh = Math.max(8, o.h - dy); c.y = Math.max(0, o.y + o.h - nh); c.h = nh; } if ([5, 6, 7].indexOf(k) >= 0) c.h = Math.max(8, o.h + dy);
+        drag.moved = 1; s.rForm(); return; }
+      var r = $.surf.getBoundingClientRect(); drag.c.x = Math.max(0, Math.round((e.clientX - r.left - drag.dx) / 8) * 8); drag.c.y = Math.max(0, Math.round((e.clientY - r.top - drag.dy) / 8) * 8); drag.moved = 1; s.rForm(); });
     window.addEventListener('mouseup', function () { if (drag && drag.moved) { s.rOI(); s.emit('change'); } drag = null; });
+    $.surf.addEventListener('contextmenu', function (e) {
+      e.preventDefault(); if (s.locked) return; var c = e.target.closest('.bc'); s.select(c ? c.getAttribute('data-c') : s.form.name); try { el.focus({ preventScroll: true }); } catch (er) { }
+      var isC = !!c, R = el.getBoundingClientRect(), d = document.createElement('div'); d.className = 'bs-drop bs-ctx'; d.style.left = (e.clientX - R.left) + 'px'; d.style.top = (e.clientY - R.top) + 'px';
+      var it = isC ? [['✂ Вырезать', 'Ctrl+X', 'e:cut'], ['⧉ Копировать', 'Ctrl+C', 'e:copy'], ['📋 Вставить', 'Ctrl+V', 'e:paste'], ['🗑 Удалить', 'Del', 'e:delete'], 0, ['⚡ Создать обработчик ' + (T[s.comp(s.sel).type].def || ''), 'двойной щелчок', 'e:handler'], 0, ['⬆ На передний план', 'Bring to Front', 'e:front'], ['⬇ На задний план', 'Send to Back', 'e:back'], ['▦ Выровнять по сетке', 'Align to Grid', 'e:grid'], ['↔ По центру формы', 'Align', 'e:center'], 0, ['↶ Отменить', 'Ctrl+Z', 'e:undo']]
+        : [['📋 Вставить', 'Ctrl+V', 'e:paste'], ['⚡ Создать OnCreate формы', 'двойной щелчок', 'e:handler'], ['↶ Отменить', 'Ctrl+Z', 'e:undo'], 0, ['⇄ Код формы', 'F12', 'toggle']];
+      d.innerHTML = it.map(function (x) { return x ? '<div data-act="' + x[2] + '"><span>' + x[0] + '</span><kbd>' + x[1] + '</kbd></div>' : '<hr>'; }).join('');
+      el.appendChild(d); s._ctx = d;
+    });
+    document.addEventListener('mousedown', function (e) { if (s._ctx && !e.target.closest('.bs-ctx')) s.closeCtx(); });
     $.surf.addEventListener('dblclick', function (e) { if (s.locked) return; var c = e.target.closest('.bc'), n = c ? c.getAttribute('data-c') : s.form.name, cc = s.comp(n), d = cc.type ? T[cc.type] : T.TForm; if (d.def) { s.handler(n, d.def); s.msg('Двойной щелчок = событие по умолчанию: ' + d.def + '. Пиши код между { }'); } });
     $.oisel.addEventListener('change', function () { s.select($.oisel.value); });
-    $.grid.addEventListener('change', function (e) { var r = e.target.closest('[data-p]'); if (r && !s.locked) s.setProp(s.sel, r.getAttribute('data-p'), e.target.value); });
+    $.grid.addEventListener('change', function (e) { var r = e.target.closest('[data-p]'); if (r && !s.locked) { s.snap(); s.setProp(s.sel, r.getAttribute('data-p'), e.target.value); } });
     $.grid.addEventListener('dblclick', function (e) { var r = e.target.closest('[data-e]'); if (r && !s.locked) { s.handler(s.sel, r.getAttribute('data-e')); s.msg('Создан обработчик ' + s.comp(s.sel).events[r.getAttribute('data-e')] + ' — пиши код между { }'); } });
     $.ta.addEventListener('input', function () { if (s.cur.file === 'cpp') { s.P.units[s.cur.unit] = $.ta.value; $.hl.innerHTML = hl($.ta.value); s.emit('change'); } });
     $.ta.addEventListener('scroll', function () { $.hl.scrollTop = $.ta.scrollTop; $.hl.scrollLeft = $.ta.scrollLeft; });
@@ -233,12 +252,42 @@
     el.addEventListener('keydown', function (e) {
       if (e.key === 'F9') { e.preventDefault(); s.act('run'); } else if (e.key === 'F12') { e.preventDefault(); s.act('toggle'); }
       else if (e.key === 'F11' && e.altKey) { e.preventDefault(); s.act('incl'); }
-      else if (e.key === 'Delete' && s.view === 'form' && document.activeElement !== $.ta && !e.target.closest('input')) s.del(s.sel);
       else if (e.key === 'Escape' && s.runtime) s.stop();
+      else if (s.view === 'form' && !s.runtime && document.activeElement !== $.ta && !e.target.closest('input,textarea,select')) {
+        var k = (e.key || '').toLowerCase(), ctrl = e.ctrlKey || e.metaKey, ar = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+        if (k === 'delete') { e.preventDefault(); s.edit('delete'); }
+        else if (ctrl && k === 'z') { e.preventDefault(); s.edit('undo'); }
+        else if (ctrl && (k === 'c' || k === 'x' || k === 'v')) { e.preventDefault(); s.edit({ c: 'copy', x: 'cut', v: 'paste' }[k]); }
+        else if (k === 'escape') { s.closeCtx(); if (s.form) s.select(s.form.name); }
+        else if (ar && (ctrl || e.shiftKey) && s.sel && s.form && s.sel !== s.form.name) { e.preventDefault(); var c = s.comp(s.sel); if (!e.repeat) s.snap(); if (ctrl) { c.x = Math.max(0, c.x + ar[0]); c.y = Math.max(0, c.y + ar[1]); } else { c.w = Math.max(8, c.w + ar[0]); c.h = Math.max(8, c.h + ar[1]); } s.rForm(); s.rOI(); s.emit('change'); }
+      }
     });
   };
+  Sim.prototype.closeCtx = function () { if (this._ctx) { this._ctx.remove(); this._ctx = null; } };
+  Sim.prototype.snap = function () { (this.undo = this.undo || []).push(JSON.stringify(this.P)); if (this.undo.length > 40) this.undo.shift(); };
+  Sim.prototype.edit = function (a) {
+    var s = this, f = this.form; if (!f || this.locked || this.P.console) return;
+    var c = this.sel && this.sel !== f.name ? this.comp(this.sel) : null;
+    if (a === 'undo') { if (!this.undo || !this.undo.length) return this.msg('Отменять нечего'); var fn = f.name; this.P = JSON.parse(this.undo.pop()); this.form = this.F(fn) || this.P.forms[0]; this.sel = this.form.name; this.render(); this.emit('change'); return this.msg('↶ Отменено (Ctrl+Z)'); }
+    if (a === 'handler') { var n = c ? c.name : f.name, d = c ? T[c.type] : T.TForm; if (d.def) { this.handler(n, d.def); this.msg('Создан обработчик ' + (c ? c.events[d.def] : f.events[d.def]) + ' — пиши код между { }'); } return; }
+    if (a === 'paste') {
+      if (!this.clipC) return this.msg('Буфер пуст — сначала выдели компонент и нажми Ctrl+C', 1);
+      this.snap(); var k = JSON.parse(JSON.stringify(this.clipC)), old = k.name, taken = !!this.comp(k.name);
+      if (taken) { if (k.props.Caption == null && T[k.type].props.indexOf('Caption') >= 0) k.props.Caption = old; k.name = this.nextName(k.type); k.x += 8; k.y += 8; }
+      f.comps.push(k); this.clipC.x = k.x; this.clipC.y = k.y; this.sel = k.name; this.render(); this.emit('change');
+      return this.msg('Вставлен ' + k.name + (taken ? ' — копия ' + old + ' (свойства и события скопированы; в Unit1.h добавилась строка ' + k.type + ' *' + k.name + ';)' : ''));
+    }
+    if (!c) return this.msg('Сначала выдели компонент на форме (щёлкни по нему)', 1);
+    if (a === 'copy' || a === 'cut') { this.clipC = JSON.parse(JSON.stringify(c)); if (a === 'cut') { this.snap(); this.del(c.name); } return this.msg((a === 'cut' ? '✂ Вырезан ' : '⧉ Скопирован ') + c.name + ' — Ctrl+V вставит его'); }
+    this.snap();
+    if (a === 'delete') { this.del(c.name); return this.msg('🗑 ' + c.name + ' удалён. Builder убрал строку ' + c.type + ' *' + c.name + '; из Unit1.h. Код обработчиков в Unit1.cpp остаётся — пустые Builder сам удалит при сохранении. Ctrl+Z — вернуть.'); }
+    if (a === 'front' || a === 'back') { f.comps = f.comps.filter(function (x) { return x !== c; }); if (a === 'front') f.comps.push(c); else f.comps.unshift(c); this.render(); this.emit('change'); return this.msg(c.name + (a === 'front' ? ' — на переднем плане' : ' — на заднем плане')); }
+    if (a === 'grid') { c.x = Math.round(c.x / 8) * 8; c.y = Math.round(c.y / 8) * 8; }
+    if (a === 'center') c.x = Math.max(0, Math.round((f.w - c.w) / 2));
+    this.render(); this.emit('change');
+  };
   Sim.prototype.menu = function (m, at) {
-    var s = this, items = { File: [['New → Form', 'newform'], ['Include Unit Hdr…  Alt+F11', 'incl']], View: [['Toggle Form/Unit  F12', 'toggle'], ['Forms…  Shift+F12', 'forms']], Project: [['Compile  Ctrl+F9', 'compile']], Run: [['Run  F9', 'run'], ['Program Reset  Ctrl+F2', 'stop']], Component: [['New Component…', 'newcomp'], ['Install Component…', 'install']] }[m] || [];
+    var s = this, items = { File: [['New → Form', 'newform'], ['Include Unit Hdr…  Alt+F11', 'incl']], Edit: [['Undo  Ctrl+Z', 'e:undo'], ['Cut  Ctrl+X', 'e:cut'], ['Copy  Ctrl+C', 'e:copy'], ['Paste  Ctrl+V', 'e:paste'], ['Delete  Del', 'e:delete'], ['Align to Grid', 'e:grid'], ['Bring to Front', 'e:front'], ['Send to Back', 'e:back']], View: [['Toggle Form/Unit  F12', 'toggle'], ['Forms…  Shift+F12', 'forms']], Project: [['Compile  Ctrl+F9', 'compile']], Run: [['Run  F9', 'run'], ['Program Reset  Ctrl+F2', 'stop']], Component: [['New Component…', 'newcomp'], ['Install Component…', 'install']] }[m] || [];
     var old = this.el.querySelector('.bs-drop'); if (old) old.remove();
     var d = document.createElement('div'); d.className = 'bs-drop'; d.style.left = (at.offsetLeft) + 'px'; d.innerHTML = items.map(function (x) { return '<div data-act="' + x[1] + '">' + x[0] + '</div>'; }).join('');
     this.el.querySelector('.bs-menu').appendChild(d); setTimeout(function () { document.addEventListener('click', function f() { d.remove(); document.removeEventListener('click', f); }); }, 0);
@@ -246,6 +295,7 @@
   Sim.prototype.act = function (a) {
     var s = this;
     if (a === 'run') return this.runApp(); if (a === 'stop') return this.stop();
+    if (a.indexOf('e:') === 0) { this.closeCtx(); return this.edit(a.slice(2)); }
     if (this.locked) return;
     if (a === 'toggle') { this.view = this.view === 'form' && this.form ? 'code' : 'form'; if (!this.form) this.view = 'code'; if (this.view === 'code' && this.form) this.cur = { unit: 'Unit' + this.form.name.slice(4), file: 'cpp' }; this.rCode(); this.rView(); }
     else if (a === 'newform') { if (this.P.console) return this.msg('Это консольный проект — форм нет', 1); this.newForm(); }
@@ -270,8 +320,8 @@
   Sim.prototype.stop = function () { if (!this.runtime) return; this.runtime.timers.forEach(clearInterval); this.runtime = null; this.$.run.hidden = true; this.$.run.innerHTML = ''; this.locked = this.demoLock || false; this.msg('Программа завершена'); this.emit('stop'); };
   Sim.prototype.runApp = function () {
     var s = this; if (this.runtime) this.stop();
-    var bad = null; this.P.forms.forEach(function (f) { f.comps.forEach(function (c) { if (bad || !/^T(Button|CheckBox|RadioGroup)$/.test(c.type)) return; var m = s.P.units['Unit' + f.name.slice(4)].replace(/\/\/.*$/gm, '').match(new RegExp('\\b' + c.name + '\\s*->\\s*Color\\b')); if (m) bad = "E2247 'TControl::Color' is not accessible — у кнопки в Builder нельзя менять цвет (это стандартная кнопка Windows). Меняй Color у формы, Panel, Label или Edit; у кнопки можно менять Caption, Enabled, Visible."; }); });
-    if (bad) return this.err(new CPP.CppError(bad));
+    var bad = null; this.P.forms.forEach(function (f) { f.comps.forEach(function (c) { if (bad || !/^T(Button|CheckBox|RadioGroup)$/.test(c.type)) return; var m = s.P.units['Unit' + f.name.slice(4)].replace(/\/\/.*$/gm, '').match(new RegExp('\\b' + c.name + '\\s*->\\s*Color\\b')); if (m) bad = c.name; }); });
+    this.btnWarn = bad;
     var comp; try { comp = CPP.compile(this.P.units, this.P.skip); } catch (e) { return this.err(e); }
     var rt = { forms: {}, timers: [], handlers: {}, ctors: {}, out: null }, $run = this.$.run; this.runtime = rt; $run.hidden = false; $run.innerHTML = ''; this.locked = true;
     var LIB = CPP.LIB, names = Object.keys(LIB), vals = names.map(function (k) { return LIB[k]; });
@@ -311,7 +361,7 @@
     catch (e) { return fail(e); }
     Object.keys(rt.forms).forEach(function (n) { var X = rt.forms[n], P = X.proxy; Object.keys(rt.handlers[n] || {}).forEach(function (h) { if (!(h in P)) P[h] = function () { return rt.call(n, h, [].slice.call(arguments)); }; }); });
     rt.call = function (f, h, args) { var fn = rt.handlers[f] && rt.handlers[f][h]; if (!fn) return; try { return fn.apply(null, args); } catch (e) { fail(e); } };
-    this.msg('▶ Программа запущена. Закрыть: × у главной формы, ■ или Esc');
+    this.msg(this.btnWarn ? '⚠ ' + this.btnWarn + '->Color: в тренажёре цвет кнопки меняется, чтобы было видно. В настоящем Builder 6 эта строка НЕ скомпилируется (E2247 \'TControl::Color\' is not accessible) — там красят Panel, Label или текст кнопки Font->Color. В тесте ответ Button1->Color считают верным.' : '▶ Программа запущена. Закрыть: × у главной формы, ■ или Esc');
     var me = this, rb = document.createElement('div'); rb.className = 'rbar'; rb.innerHTML = '<button type="button">■ Закрыть программу — назад к коду (Esc)</button>'; rb.querySelector('button').onclick = function () { me.stop(); }; this.$.run.appendChild(rb);
     if (main) { try { main(); rt.out && rt.out('\n[программа завершилась — закрой окно ×]'); } catch (e) { fail(e); } this.emit('run', rt); return; }
     Object.keys(rt.forms).forEach(function (n) { var F = rt.forms[n]; try { if (rt.ctors[n]) rt.ctors[n](); } catch (e) { fail(e); } F.fire(F.m, 'OnCreate', []); });
@@ -340,7 +390,7 @@
       def(fo, 'Name', function () { return st.FontName || 'MS Sans Serif'; }, function (v) { st.FontName = v; var t = ft(); if (t) t.style.fontFamily = '"' + v + '", Tahoma, sans-serif'; });
       fo.Assign = function (x) { if (!x) return; if (x.Name) fo.Name = x.Name; if (x.Size) fo.Size = x.Size; if (x.Color) fo.Color = x.Color; };
       def(o, 'Font', function () { return fo; }, function (v) { fo.Assign(v); });
-      def(o, 'Color', function () { return g('Color'); }, function (v) { st.Color = v; var t = el && el.querySelector('.lb,.pnl,input,textarea'); if (t) t.style.background = CPP.css(v); });
+      def(o, 'Color', function () { return g('Color'); }, function (v) { st.Color = v; var t = el && el.querySelector('.lb,.pnl,input,textarea,button'); if (t) t.style.background = CPP.css(v); });
       def(o, 'Cursor', function () { return g('Cursor'); }, function (v) { st.Cursor = v; if (el) { el.style.cursor = CURS[v] || 'default'; el.querySelectorAll('*').forEach(function (x) { x.style.cursor = CURS[v] || ''; }); } });
       def(o, 'Hint', function () { return g('Hint'); }, function (v) { st.Hint = String(v); if (el && g('ShowHint') === 'true') el.title = v; });
       def(o, 'ShowHint', function () { return g('ShowHint') === 'true'; }, function (v) { st.ShowHint = v ? 'true' : 'false'; if (el) el.title = v ? g('Hint') : ''; });

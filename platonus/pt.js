@@ -19,6 +19,13 @@
   try { var sv = JSON.parse(localStorage.getItem('pt-last') || '{}'); if (sv.s) S.s = sv.s; } catch (e) { }
   var LIB = /[?&]from=lib(&|$)/.test(location.search);   /* пришли из библиотеки (дверь «Экзамен») — сразу кабинет, без блокировки */
   var qs0 = /[?&]s=(\w+)/.exec(location.search); if (qs0 && SUBJ.some(function (x) { return x.id === qs0[1]; })) S.s = qs0[1];
+  /* параметры из адреса: t=7-15 (только эти темы), n=25 (вопросов), m=40 (минут), back=oop (вернуться в курс ООП) */
+  var qp = function (k) { var m = new RegExp('[?&]' + k + '=([\\w-]+)').exec(location.search); return m ? m[1] : null; };
+  var TR = /^(\d+)-(\d+)$/.exec(qp('t') || ''), BACK = qp('back') === 'oop' ? 'oop/#/' : null;
+  if (+qp('n') > 0) KIND.ex.n = Math.min(100, +qp('n'));
+  if (+qp('m') > 0) KIND.ex.m = Math.min(240, +qp('m'));
+  if (TR) KIND.ex.t = 'Экзамен (темы ' + TR[1] + '–' + TR[2] + ')';
+  function backUrl() { return BACK || './#/f/' + S.s; }
 
   /* ---------- утилиты ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -39,7 +46,9 @@
   function load(s) {
     if (S.data[s]) return Promise.resolve(S.data[s]);
     return fetch('data/' + s + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(s); return r.json(); }).then(function (d) {
-      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && (!q.dop || s === 'arch'); });   /* архитектура: в экзамен идут и доп-вопросы */ S.data[s] = d; return d;
+      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && (!q.dop || s === 'arch'); });   /* архитектура: в экзамен идут и доп-вопросы */
+      if (TR) { var inR = function (q) { return q.t >= +TR[1] && q.t <= +TR[2]; }, b = d.base.filter(inR); if (b.length < KIND.ex.n) b = b.concat(d.q.filter(function (q) { return q.dop && q.v && q.v.length > 1 && inR(q); })); d.base = b; }
+      S.data[s] = d; return d;
     });
   }
 
@@ -149,7 +158,7 @@
     opt = opt || {};
     app.innerHTML = '<div class="lay noselect"><aside class="side" id="side"><div class="side-logo"><i>' + I.book + '</i></div>' +
       ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].map(function (k, i) { var t = ['Учебный процесс', 'Учебные материалы', 'Заявления', 'Анкетирование', 'Личные данные', 'Социальная деятельность обучающихся'][i]; return '<a title="' + t + '"' + (i === 0 ? ' class="on"' : '') + '>' + I[k] + '</a>'; }).join('') +
-      '</aside><div class="wrap"><nav class="nav"><button class="burger" id="burger">' + I.burger + '</button>' + (LIB ? '<button class="libback" type="button">← Библиотека</button>' : '') +
+      '</aside><div class="wrap"><nav class="nav"><button class="burger" id="burger">' + I.burger + '</button>' + (LIB ? '<button class="libback" type="button">' + (BACK ? '← Курс ООП' : '← Библиотека') + '</button>' : '') +
       '<a class="btn btn-primary map">' + I.sitemap + '<span>Карта сайта</span></a><div class="lang"><a>KZ</a><span>|</span><a class="on">RU</a><span>|</span><a>EN</a></div>' +
       '<a class="ico psy" title="Обратиться за эмоциональной поддержкой">' + I.psy + '</a><a class="ico">' + I.mail + '</a><a class="ico" id="bell">' + I.bell + '<span class="badge" id="badge">' + (opt.badge || 0) + '</span></a>' +
       '<div class="ava-w"><div class="ava">' + I.user + '</div></div></nav><div class="cont">' + content + '</div>' +
@@ -312,7 +321,7 @@
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Итоговые оценки</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th>Балл</th><th>Буквенная оценка</th><th>Цифровой эквивалент</th></tr></thead><tbody><tr><td>' + p + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr></tbody></table></div></div></div>' +
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Результаты тестирования</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th colspan="3">Всего вопросов</th><th colspan="3">Из них правильно</th><th rowspan="2">Оценка за тестирование</th></tr><tr><th>база</th><th>доп</th><th>всего</th><th>база</th><th>доп</th><th>всего</th></tr></thead><tbody><tr><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + c[3] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + p + '</td></tr></tbody></table></div>' +
       ((T.away || T.fs) ? '<p class="hint-o">Нарушения во время тестирования: переходов на другие вкладки — ' + T.away + ', выходов из полноэкранного режима — ' + T.fs + '.</p>' : '') +
-      (LIB ? '<div class="row" style="margin-top:16px"><a class="btn btn-success" href="./#/f/' + S.s + '">← В библиотеку</a></div>' : '') + '</div></div>' +
+      (LIB ? '<div class="row" style="margin-top:16px"><a class="btn btn-success" href="' + backUrl() + '">' + (BACK ? '← В курс ООП' : '← В библиотеку') + '</a></div>' : '') + '</div></div>' +
       '<div class="card acc" id="allc"><button class="acc-btn" id="allb"><span class="ttl"><span style="font-weight:500">Все вопросы</span></span></button><div class="acc-body" id="allq">' +
       T.it.map(function (y) { var good = y.a === 0; return '<div class="qblock"><div class="qnav" style="margin:0"><div class="res-h"><span class="' + (good ? 'green' : 'red') + '">' + (good ? I.ok : I.no) + '</span>Вопрос № ' + y.n + '</div>' + kind(y.q) + '</div>' + qhtml(y, 1) + '</div>'; }).join('') + '</div></div>';
     shell(h, { badge: 0 }); window.scrollTo(0, 0);
@@ -339,8 +348,8 @@
     /* кнопка стоит в верхней панели сразу справа от «трёх полосок» (см. shell) */
     document.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('.libback')) return;
-      var go = function () { if (S.T) S.T.done = 1; stopAll(); location.href = './#/f/' + S.s; };
-      if (S.T && !S.T.done) ynbox('Выйти в библиотеку? Ответы этого теста не сохранятся.', go); else go();
+      var go = function () { if (S.T) S.T.done = 1; stopAll(); location.href = backUrl(); };
+      if (S.T && !S.T.done) ynbox((BACK ? 'Выйти в курс?' : 'Выйти в библиотеку?') + ' Ответы этого теста не сохранятся.', go); else go();
     });
   }
   if (LIB) libBack();

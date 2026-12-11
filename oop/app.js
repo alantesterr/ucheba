@@ -27,10 +27,10 @@
     var dn = function (c) { var d = ST.done[c.n] || {}; return (d.lec ? 1 : 0) + (d.demo ? 1 : 0) + (d.task ? 1 : 0) + (d.quiz != null ? 1 : 0); };
     app.innerHTML = '<div class="wrap home"><h2>ООП в C++Builder 6 — с нуля до среза</h2><p class="lead">Темы 7–15 из УМКД. Теория рядом с практикой: смотришь, как это делается в Builder, потом делаешь сам в тренажёре и проверяешь себя тестами из базы преподавателя.</p>' +
       '<div class="how"><b>Как проходить каждую тему</b><ol><li><b>Теория</b> — коротко, по-простому, с английскими терминами (на тестах они на английском).</li><li><b>Смотри в Builder</b> — анимация: курсор сам кидает компоненты, меняет свойства, создаёт события, пишет код и запускает программу. Под каждым шагом — «почему так».</li><li><b>Сделай сам</b> — та же среда, но руками; галочки сами отмечаются, когда шаг сделан. F9 — запуск, программа реально работает.</li><li><b>Тест</b> — вопросы из нашей базы, разбор каждого варианта, работа над ошибками.</li><li>Если что-то непонятно — <b>Лекция подробно</b>: полная лекция с нуля, с мини-окошками, где всё можно потрогать, а в конце — все вопросы УМКД с ответами.</li></ol><p style="margin:6px 0 0">Тренажёр копирует C++Builder 6: те же палитра, Object Inspector (Properties / Events), Unit1.cpp и Unit1.h, F9, F12, Alt+F11. То, что научишься делать здесь, так же делается в настоящем Builder.</p></div>' +
-      '<div class="exb" data-exam><div><b>📝 Пробный экзамен — как в Платонусе</b><span>Вопросы всех тем 7–15 на английском, таймер, номера вопросов, «Завершить тестирование», итог в процентах. Потом — разбор ошибок.</span></div><button class="btn p">Начать →</button></div>' +
+      '<div class="exb" data-exam><div><b>📝 Пробный экзамен — как в Платонусе</b><span>25 вопросов по темам 7–15 на английском, 40 минут. Тот же экзамен, что в библиотеке «Учёба»: звёзды сложности, номера вопросов, «Завершить», итоговая таблица.</span></div><button class="btn p">Начать →</button></div>' +
       '<div class="chs">' + CH.map(function (c) { var d = dn(c); return '<div class="ch" data-go="' + c.n + '"><b>Тема ' + c.n + '</b><h3>' + esc(c.title) + '</h3><p>' + esc(c.short) + '</p>' + (d ? '<span class="dn">' + '●'.repeat(d) + '○'.repeat(4 - d) + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
     app.querySelectorAll('[data-go]').forEach(function (x) { x.onclick = function () { location.hash = '#/' + x.getAttribute('data-go') + '/theory'; }; });
-    app.querySelector('[data-exam]').onclick = function () { location.hash = '#/exam'; };
+    app.querySelector('[data-exam]').onclick = function () { location.href = '../platonus.html?s=cpp&t=7-15&n=25&m=40&from=lib&back=oop'; };
   }
 
   /* ---------- глава ---------- */
@@ -295,6 +295,6 @@
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  function route() { if (/^#\/exam/.test(location.hash)) { DGEN++; if (sim && sim.runtime) sim.stop(); if (!window.OOP_EXAM) return setTimeout(route, 30); return OOP_EXAM.open(app, QB); } var m = location.hash.match(/^#\/(\d+)(?:\/(\w+))?(?:\/([\w-]+))?/); if (m) chapter(+m[1], m[2] || 'theory', m[3]); else home(); }
+  function route() { if (/^#\/exam/.test(location.hash)) { DGEN++; if (sim && sim.runtime) sim.stop(); return location.replace('../platonus.html?s=cpp&t=7-15&n=25&m=40&from=lib&back=oop'); } var m = location.hash.match(/^#\/(\d+)(?:\/(\w+))?(?:\/([\w-]+))?/); if (m) chapter(+m[1], m[2] || 'theory', m[3]); else home(); }
   window.addEventListener('hashchange', route); route();
 })();

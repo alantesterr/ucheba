@@ -27,9 +27,18 @@
   function rec(x, v) {   /* один раз за попытку: v = true / false / null (не ответил) */
     if (x.rec) return; x.rec = 1;
     var r = entry(sid(), x.q.id), e = r.e; e.n++; e.t = Date.now();
-    if (v === true) e.ok++; else if (v === false) { e.bad++; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; } else e.skip = (e.skip || 0) + 1;
+    if (v === true) e.ok++; else if (v === false) { e.bad++; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; try { libMark(x.q.id); } catch (er) { } } else e.skip = (e.skip || 0) + 1;
     if (x.tr) e.tr++; Object.keys(x.h || {}).forEach(function (k) { e.h[k] = 1; });
     setJ(KEY, r.L);
+  }
+  /* общие ошибки с библиотекой («❗ полка ошибок»): localStorage 'study-v1' → c[id].err */
+  function lib() { return getJ('study-v1', null); }
+  function libErr(id) { var L = lib(), c = L && L.c && L.c[id]; return !!(c && (c.err || c.ex)); }
+  function libMark(id) {
+    var L = lib(); if (!L || !L.c) return;
+    var d = new Date(); d.setHours(4, 0, 0, 0); if (new Date().getHours() < 4) d.setDate(d.getDate() - 1); d.setDate(d.getDate() + 1);
+    var c = L.c[id] || (L.c[id] = { b: 0, n: 0, w: 0, seen: Date.now() }); c.err = 1; c.ex = 1; c.b = 0; c.fk = 0; c.ft = 0; c.w = (c.w || 0) + 1; c.due = d.getTime();
+    setJ('study-v1', L);
   }
   function used(k) {   /* воспользовался помощью на текущем вопросе */
     var x = CUR; if (!x) return; x.h = x.h || {}; x.h[k] = 1;
@@ -200,6 +209,7 @@
     P().redraw(); if (v) P().toast('info', '🦉 Помощник включён', 'Выбери ответ — через 5 секунд он покажет, верно ли. Нажми на него — откроются подсказки.');
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pthT')) setOn(!ON); });
+  document.addEventListener('change', function (e) { if (e.target.name !== 'ptpick') return; localStorage.setItem('pt-pick', e.target.value); document.querySelectorAll('.pk').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); P().toast('info', 'Настройка сохранена', e.target.value === 'new' ? 'Сначала будут незнакомые вопросы и немного твоих ошибок' : 'Вопросы — случайно, как на экзамене'); });
 
   /* ---------- лупа (только C++: вопросы на английском) ---------- */
   var lp = (function () {
@@ -271,20 +281,21 @@
     var ids = Object.keys(L).filter(function (id) { return byId[id]; }), hasH = function (e) { return Object.keys(e.h || {}).length > 0; };
     return {
       L: L, byId: byId,
-      bad: ids.filter(function (id) { return L[id].bad; }),
+      bad: ids.filter(function (id) { return L[id].bad; }).concat(pool.filter(function (q) { return !(L[q.id] && L[q.id].bad) && libErr(q.id); }).map(function (q) { return q.id; })),
       help: ids.filter(function (id) { return hasH(L[id]); }),
       tr: ids.filter(function (id) { return L[id].tr; }),
       self: ids.filter(function (id) { var e = L[id]; return e.ok && !e.bad && !hasH(e) && !e.tr; }),
-      unseen: pool.filter(function (q) { return !L[q.id]; }).map(function (q) { return q.id; }),
+      unseen: pool.filter(function (q) { return !L[q.id]; }).map(function (q) { return q.id; }), lib: libErr,
       pool: pool.length, seen: ids.length
     };
   }
   function qItem(s, q, e, cls) {
     var cpp = s === 'cpp', h = e ? Object.keys(e.h || {}).map(function (k) { return TOOL[k]; }).filter(Boolean) : [];
+    var fromLib = !e && libErr(q.id) ? '<div class="jr-m"><b class="red">ошибка из библиотеки</b> (полка «❗ ошибки»)</div>' : '';
     return '<div class="jr-q ' + (cls || '') + '"><div class="jr-qq">' + P().fmt(q.q) + (cpp && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + '</div>' +
       '<div class="jr-a">✔ ' + esc(plain(q.v[0][0])) + (cpp && q.v[0][1] && q.v[0][1] !== q.v[0][0] ? ' <i>(' + esc(q.v[0][1]) + ')</i>' : '') + '</div>' +
       (e && e.my ? '<div class="jr-my">✘ мой ответ: ' + esc(plain(e.my)) + '</div>' : '') +
-      (e ? '<div class="jr-m">' + (e.bad ? '<b class="red">ошибок: ' + e.bad + '</b>' + (e.ok ? ' · потом верно: ' + e.ok : '') : 'верно: ' + e.ok) + ' · попадался: ' + e.n + (h.length ? ' · помощь: ' + h.join(', ') : '') + (e.tr ? ' · с переводом' : '') + '</div>' : '') + '</div>';
+      (e ? '<div class="jr-m">' + (e.bad ? '<b class="red">ошибок: ' + e.bad + '</b>' + (e.ok ? ' · потом верно: ' + e.ok : '') : 'верно: ' + e.ok) + ' · попадался: ' + e.n + (h.length ? ' · помощь: ' + h.join(', ') : '') + (e.tr ? ' · с переводом' : '') + '</div>' : fromLib) + '</div>';
   }
   function journal(s0) {
     var s = s0 || sid() || 'cpp';
@@ -299,10 +310,12 @@
       function tab(k) {
         m.querySelectorAll('.jr-t button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
         if (k === 'words') { box.innerHTML = W.length ? '<table class="tbl tbl-b jr-w"><tbody>' + W.map(function (o) { return '<tr><td><b>' + esc(o.w) + '</b></td><td>' + esc(o.tr) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="muted">Пока пусто. Включи помощника, в C++ задержи курсор на английском слове 2 секунды — слово попадёт сюда.</p>'; return; }
-        if (k === 'unseen') { box.innerHTML = '<div class="jr-big">' + X.unseen.length + '</div><p class="muted" style="text-align:center">вопросов ещё ни разу не попадались на экзамене</p>' + (X.unseen.length ? '<div style="text-align:center"><button class="btn btn-info" data-us>Показать эти вопросы</button></div>' : ''); var u = box.querySelector('[data-us]'); if (u) u.onclick = function () { box.innerHTML = X.unseen.map(function (id) { return qItem(s, X.byId[id]); }).join(''); }; return; }
+        if (k === 'unseen') { box.innerHTML = '<div class="jr-big">' + X.unseen.length + '</div><p class="muted" style="text-align:center">вопросов ещё ни разу не попадались на экзамене</p>' + (X.unseen.length ? '<div style="text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-info" data-us>Показать эти вопросы</button>' + run(X.unseen, 'Незнакомые вопросы').replace(/^<div class="jr-run">|<\/div>$/g, '') + '</div>' : ''); bindRun(); var u = box.querySelector('[data-us]'); if (u) u.onclick = function () { box.innerHTML = X.unseen.map(function (id) { return qItem(s, X.byId[id]); }).join(''); }; return; }
         var ids = X[k], cls = k === 'bad' ? 'bad' : '';
-        box.innerHTML = ids.length ? ids.map(function (id) { return qItem(s, X.byId[id], X.L[id], cls || (X.L[id].bad ? 'bad' : '')); }).join('') : '<p class="muted">Пока пусто.</p>';
+        box.innerHTML = (k === 'bad' && ids.length ? run(ids, 'Работа над ошибками') : '') + (ids.length ? ids.map(function (id) { return qItem(s, X.byId[id], X.L[id], cls || (X.L[id].bad ? 'bad' : '')); }).join('') : '<p class="muted">Пока пусто.</p>'); bindRun();
       }
+      function run(ids, title) { var n = Math.min(ids.length, 40); return '<div class="jr-run"><button class="btn btn-success" data-run="' + esc(title) + '" data-ids="' + ids.join(',') + '"' + (T() ? ' disabled title="Сначала закончи текущий тест"' : '') + '>▶ Пройти тест по этим вопросам (' + n + (ids.length > n ? ' из ' + ids.length : '') + ')</button></div>'; }
+      function bindRun() { box.querySelectorAll('[data-run]').forEach(function (b) { b.onclick = function () { var ids = b.getAttribute('data-ids').split(','); m.remove(); P().startWith(s, ids.map(function (id) { return X.byId[id]; }).filter(Boolean), b.getAttribute('data-run')); }; }); }
       tab('bad');
       m.querySelector('.jr-t').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) tab(b.getAttribute('data-k')); };
       m.querySelector('.jr-s').onchange = function () { m.remove(); journal(this.value); };
@@ -322,6 +335,7 @@
         out.push((i + 1) + '. ' + plain(q.q).replace(/\n+/g, ' ') + (cpp && q.tr ? ' (' + q.tr + ')' : ''));
         out.push('   - Правильно: ' + plain(q.v[0][0]) + (cpp && q.v[0][1] && q.v[0][1] !== q.v[0][0] ? ' (' + q.v[0][1] + ')' : ''));
         if (e && e.my) out.push('   - Мой неверный ответ: ' + plain(e.my));
+        if (!e && X.lib(id)) out.push('   - Ошибка из библиотеки (полка ошибок)');
         if (e) out.push('   - Ошибок: ' + e.bad + ', верно: ' + e.ok + (h.length ? ', помощь: ' + h.join(', ') : '') + (e.tr ? ', с переводом' : ''));
       });
       out.push('');
@@ -338,7 +352,31 @@
 
   window.PTH = {
     btn: function () { return '<button id="pthT" type="button" class="pth-t' + (ON ? ' on' : '') + '" title="Совёнок реагирует на ответы и подсказывает">🦉 Помощник: ' + (ON ? 'вкл' : 'выкл') + '</button>'; },
-    btnJ: function () { return '<button class="btn btn-outline" data-jr type="button">📒 Журнал подготовки: ошибки, слова, не попадавшиеся вопросы</button>'; },
+    btnJ: function () {
+      var m = localStorage.getItem('pt-pick') === 'new' ? 'new' : 'rand', r = function (v, t, sub) { return '<label class="pk' + (m === v ? ' on' : '') + '"><input type="radio" name="ptpick" value="' + v + '"' + (m === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + sub + '</small></span></label>'; };
+      return '<div class="pset"><div class="pset-h">⚙ Как выбирать вопросы в тест</div>' + r('rand', '🎲 Случайно', 'как на настоящем экзамене') + r('new', '🆕 Сначала незнакомые', 'те, что ещё не попадались, и немного своих ошибок') + '</div>' +
+        '<button class="btn btn-outline" data-jr type="button">📒 Журнал подготовки: ошибки, слова, не попадавшиеся вопросы</button>';
+    },
+    /* выбор вопросов: «случайно» — как было (поровну по темам); «незнакомые» — ~30% ошибки, дальше не попадавшиеся, остальное добор */
+    pick: function (pool, n, byTopic, shuf) {
+      if (localStorage.getItem('pt-pick') !== 'new') return byTopic(pool, n);
+      var L = getJ(KEY, {})[sid()] || {}, bad = [], un = [], rest = [];
+      pool.forEach(function (q) { var e = L[q.id]; if ((e && e.bad && !(e.ok > e.bad)) || (!e && libErr(q.id))) bad.push(q); else if (!e) un.push(q); else rest.push(q); });
+      var out = shuf(bad).slice(0, Math.round(n * .3)); out = out.concat(byTopic(un, n - out.length));
+      if (out.length < n) out = out.concat(byTopic(rest.concat(bad.filter(function (q) { return out.indexOf(q) < 0; })), n - out.length));
+      return shuf(out);
+    },
+    /* итог после теста */
+    sum: function (t) {
+      var c = { self: 0, help: 0, tr: 0, bad: 0, fix: 0, skip: 0 };
+      t.it.forEach(function (x) {
+        var v = x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0, h = Object.keys(x.h || {}).length > 0;
+        if (v == null) c.skip++; else if (!v) { c.bad++; if (x.a === 0) c.fix++; } else if (x.tr) c.tr++; else if (h) c.help++; else c.self++;
+      });
+      var cell = function (ic, n, t2, cls) { return '<div class="sm-c ' + cls + '"><b>' + n + '</b><span>' + ic + ' ' + t2 + '</span></div>'; };
+      return '<div class="sumb"><h4 class="h4">🦉 Как ты отвечал</h4><div class="sm-g">' + cell('🟢', c.self, 'сам, верно', 'g') + cell('🟡', c.help, 'верно с помощью', 'y') + (sid() === 'cpp' ? cell('🌐', c.tr, 'верно с переводом', 'b') : '') + cell('🔴', c.bad, 'ошибся' + (c.fix ? ' (исправил: ' + c.fix + ')' : ''), 'r') + cell('⚪', c.skip, 'без ответа', 'n') + '</div>' +
+        '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p></div>';
+    },
     draw: function (x) { var t = T(); if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (el) showFor(CUR); if (ON && sid() === 'cpp') lp.load(); },
     ans: function (x) { CUR = x; if (ON && el) react(x); },
     fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); unmount(); lp.stop(); },

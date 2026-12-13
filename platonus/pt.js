@@ -2,7 +2,7 @@
    1) выбор предмета → 2) «достаём тесты у преподавателя» (образно, это анимация) →
    3) кабинет, раздел «Тестирование»: загрузка, появляется назначенное тестирование →
    4) запуск «безопасного режима экзамена» (полный экран) → 5) тест → 6) результат.
-   Вопросы — только база (точные вопросы из экзаменационных файлов), варианты перемешаны.
+   Вопросы — база, доп и поправленные (без «не точно»), варианты перемешаны. Помощник — platonus/helper.js.
    Ничего никуда не отправляется: всё в браузере. */
 (function () {
   'use strict';
@@ -46,8 +46,9 @@
   function load(s) {
     if (S.data[s]) return Promise.resolve(S.data[s]);
     return fetch('data/' + s + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(s); return r.json(); }).then(function (d) {
-      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && (!q.dop || s === 'arch'); });   /* архитектура: в экзамен идут и доп-вопросы */
-      if (TR) { var inR = function (q) { return q.t >= +TR[1] && q.t <= +TR[2]; }, b = d.base.filter(inR); if (b.length < KIND.ex.n) b = b.concat(d.q.filter(function (q) { return q.dop && q.v && q.v.length > 1 && inR(q); })); d.base = b; }
+      /* в экзамен: база, доп (в C++ это и вопросы курса ООП) и поправленные «✎ изменён»; «⚠ не точно» — никуда */
+      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt; });
+      if (TR) d.base = d.base.filter(function (q) { return q.t >= +TR[1] && q.t <= +TR[2]; });
       S.data[s] = d; return d;
     });
   }
@@ -216,6 +217,7 @@
     var html = topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Назначенные на сегодня тестирования:</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="30%" style="text-align:left">Наименование</th><th class="center m-hide">Начало тестирования</th><th class="center m-hide">Завершение тестирования</th><th class="center">Пройти тестирование</th></tr></thead><tbody><tr' + (fresh ? ' class="new-row"' : '') + '><td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + K.t) + '<div class="m-show muted" style="font-size:13px;margin-top:4px">' + dts(st) + ' — ' + dts(fin) + '</div></td><td class="center m-hide">' + dts(st) + '</td><td class="center m-hide">' + dts(fin) + '</td><td class="center"><a class="link-info" id="pass">Перейти к тестированию</a></td></tr></tbody></table></div>');
     shell(html, { badge: fresh ? 0 : 1 }); bindTop();
     document.getElementById('pass').onclick = function () { ynbox('Вы действительно хотите пройти тестирование?', seb); };
+    if (window.PTH) { var jr = document.createElement('div'); jr.className = 'jr-row'; jr.innerHTML = PTH.btnJ(); var cd = document.querySelector('.cont .card'); if (cd) cd.appendChild(jr); }
   }
 
   /* ========== 4. «безопасный режим экзамена» ========== */
@@ -251,7 +253,7 @@
     S.tick = setInterval(clock, 1000); draw();
   }
   function noCtx(e) { if (S.T && !S.T.done) e.preventDefault(); }
-  function onAway() { var T = S.T; if (T && !T.done && document.hidden) { T.away++; setTimeout(function () { toast('warn', 'Нарушение', 'Зафиксирован переход на другую вкладку или программу (' + T.away + ')'); }, 300); } }
+  function onAway() { var T = S.T; if (T && !T.done && document.hidden && !(window.PTH && PTH.ext())) { T.away++; setTimeout(function () { toast('warn', 'Нарушение', 'Зафиксирован переход на другую вкладку или программу (' + T.away + ')'); }, 300); } }
   function onFs() { var T = S.T; if (T && !T.done && !document.fullscreenElement) { T.fs++; toast('warn', 'Нарушение', 'Выход из полноэкранного режима (' + T.fs + ')'); } }
   function stopAll() { clearInterval(S.tick); S.tick = 0; document.removeEventListener('visibilitychange', onAway); document.removeEventListener('fullscreenchange', onFs); document.removeEventListener('contextmenu', noCtx); document.removeEventListener('copy', noCtx); }
   function answered() { return S.T.it.filter(function (x) { return x.a != null; }).length; }
@@ -266,10 +268,10 @@
   function kind(q) { return (q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : ''); }
   function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i>' + (d >= 2 ? '<i title="средней сложности">' + I.star + '</i>' : '') + (d === 3 ? '<i title="сложный">' + I.star + '</i>' : '') + '</div>'; }
   function qhtml(x, res) {
-    var q = x.q, h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '</caption><tbody>';
+    var q = x.q, tr = (x.tr || res) && S.s === 'cpp', h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + (tr && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '</caption><tbody>';
     x.ord.forEach(function (j) {
       var id = 'variant_' + x.n + '_' + j;
-      h += '<tr' + (res && j === 0 ? ' class="table-success"' : '') + '><td><input class="form-check-input" type="radio" name="question' + x.n + '" id="' + id + '" data-n="' + x.n + '" data-v="' + j + '"' + (x.a === j ? ' checked' : '') + (res ? ' disabled' : '') + '></td><td><label for="' + id + '">' + fmt(q.v[j][0]) + '</label></td></tr>';
+      h += '<tr' + (res && j === 0 ? ' class="table-success"' : '') + '><td><input class="form-check-input" type="radio" name="question' + x.n + '" id="' + id + '" data-n="' + x.n + '" data-v="' + j + '"' + (x.a === j ? ' checked' : '') + (res ? ' disabled' : '') + '></td><td><label for="' + id + '">' + fmt(q.v[j][0]) + (tr && q.v[j][1] && q.v[j][1] !== q.v[j][0] ? '<span class="trx">' + esc(q.v[j][1]) + '</span>' : '') + '</label></td></tr>';
     });
     return h + '</tbody></table>';
   }
@@ -280,7 +282,7 @@
         '<div class="info-r"><div class="l1">До завершения осталось</div><div><span class="text-color timer timer-v">' + left + '</span></div><div class="stat"><span>Вы ответили на</span> <span class="text-color">' + answered() + '</span> <span>из</span> <span class="text-color">' + T.it.length + '</span></div><button class="btn btn-info" id="mode">' + (T.all ? 'По одному вопросу' : 'Показать все вопросы') + '</button></div></div></div>' : '') + '</div><br>';
   }
   function draw() {
-    var T = S.T, N = T.it.length, all = answered() === N, h = '<div class="seb">' + (LIB ? '' : '<span class="lk">🔒 Безопасный режим экзамена</span>') + '<span class="t">Тестирование · ' + esc(sub().name) + '</span><span id="sebclock"></span></div>' + head();
+    var T = S.T, N = T.it.length, all = answered() === N, h = '<div class="seb">' + (LIB ? '' : '<span class="lk">🔒 Безопасный режим экзамена</span>') + '<span class="t">Тестирование · ' + esc(sub().name) + '</span>' + (window.PTH ? PTH.btn() : '') + '<span id="sebclock"></span></div>' + head();
     if (!T.all) {
       var x = T.it[T.i];
       h += '<div class="card mb-4"><div class="card-header"><div class="qnav"><div class="qnav-l"><button class="btn" id="prev" title="Предыдущий вопрос"' + (T.i ? '' : ' disabled') + '>' + I.left + '</button><select class="qsel" id="qsel">' + T.it.map(function (y, i) { return '<option value="' + i + '"' + (i === T.i ? ' selected' : '') + '>Вопрос ' + y.n + '</option>'; }).join('') + '</select><button class="btn" id="next" title="Следующий вопрос"' + (T.i < N - 1 ? '' : ' disabled') + '>' + I.right + '</button></div>' + kind(x.q) + '</div>' +
@@ -297,12 +299,14 @@
     if ($('next')) $('next').onclick = function () { T.i++; draw(); };
     if ($('qsel')) $('qsel').onchange = function () { T.i = +this.value; draw(); };
     document.querySelectorAll('.page-link').forEach(function (a) { a.onclick = function () { T.i = +a.getAttribute('data-i'); draw(); }; });
-    document.querySelectorAll('.form-check-input').forEach(function (r) { r.onchange = function () { T.it[+r.getAttribute('data-n') - 1].a = +r.getAttribute('data-v'); draw(); }; });
+    document.querySelectorAll('.form-check-input').forEach(function (r) { r.onchange = function () { setAns(T.it[+r.getAttribute('data-n') - 1], +r.getAttribute('data-v')); }; });
+    if (window.PTH) PTH.draw(T.all ? null : T.it[T.i]);
     $('fin').onclick = function () { if (!this.disabled) ynbox('Вы действительно хотите завершить данное тестирование?' + (answered() < N ? '<br><small style="color:#df3c3c">Без ответа: ' + (N - answered()) + '</small>' : ''), function () { finish(0); }); };
     clock();
   }
+  function setAns(x, j) { x.a = j; draw(); if (window.PTH) PTH.ans(x); }
   function finish(auto) {
-    var T = S.T; if (!T || T.done) return; T.done = 1; T.t1 = Date.now(); stopAll();
+    var T = S.T; if (!T || T.done) return; T.done = 1; T.t1 = Date.now(); stopAll(); if (window.PTH) PTH.fin(T);
     blk(1, ''); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
     wait(1200).then(function () { blk(0); result(auto); });
   }
@@ -321,7 +325,7 @@
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Итоговые оценки</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th>Балл</th><th>Буквенная оценка</th><th>Цифровой эквивалент</th></tr></thead><tbody><tr><td>' + p + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr></tbody></table></div></div></div>' +
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Результаты тестирования</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th colspan="3">Всего вопросов</th><th colspan="3">Из них правильно</th><th rowspan="2">Оценка за тестирование</th></tr><tr><th>база</th><th>доп</th><th>всего</th><th>база</th><th>доп</th><th>всего</th></tr></thead><tbody><tr><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + c[3] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + p + '</td></tr></tbody></table></div>' +
       ((T.away || T.fs) ? '<p class="hint-o">Нарушения во время тестирования: переходов на другие вкладки — ' + T.away + ', выходов из полноэкранного режима — ' + T.fs + '.</p>' : '') +
-      (LIB ? '<div class="row" style="margin-top:16px"><a class="btn btn-success" href="' + backUrl() + '">' + (BACK ? '← В курс ООП' : '← В библиотеку') + '</a></div>' : '') + '</div></div>' +
+      '<div class="row" style="margin-top:16px">' + (LIB ? '<a class="btn btn-success" href="' + backUrl() + '">' + (BACK ? '← В курс ООП' : '← В библиотеку') + '</a>' : '') + (window.PTH ? '<button class="btn btn-outline" data-jr>📒 Мой журнал подготовки</button>' : '') + '</div>' + '</div></div>' +
       '<div class="card acc" id="allc"><button class="acc-btn" id="allb"><span class="ttl"><span style="font-weight:500">Все вопросы</span></span></button><div class="acc-body" id="allq">' +
       T.it.map(function (y) { var good = y.a === 0; return '<div class="qblock"><div class="qnav" style="margin:0"><div class="res-h"><span class="' + (good ? 'green' : 'red') + '">' + (good ? I.ok : I.no) + '</span>Вопрос № ' + y.n + '</div>' + kind(y.q) + '</div>' + qhtml(y, 1) + '</div>'; }).join('') + '</div></div>';
     shell(h, { badge: 0 }); window.scrollTo(0, 0);
@@ -334,7 +338,7 @@
     var T = S.T; if (!T || T.done || T.all || e.target.tagName === 'SELECT' || document.querySelector('.mdl')) return;
     if (e.key === 'ArrowLeft' && T.i > 0) { T.i--; draw(); }
     else if (e.key === 'ArrowRight' && T.i < T.it.length - 1) { T.i++; draw(); }
-    else if (/^[1-5]$/.test(e.key)) { var x = T.it[T.i], j = x.ord[+e.key - 1]; if (j != null) { x.a = j; draw(); } }
+    else if (/^[1-5]$/.test(e.key)) { var x = T.it[T.i], j = x.ord[+e.key - 1]; if (j != null) setAns(x, j); }
   });
   window.addEventListener('beforeunload', function (e) { if (S.T && !S.T.done) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -353,6 +357,9 @@
     });
   }
   if (LIB) libBack();
+  /* для помощника (platonus/helper.js) */
+  window.PT = { S: S, esc: esc, fmt: fmt, modal: modal, toast: toast, sub: sub, redraw: function () { if (S.T && !S.T.done) draw(); }, pool: function () { return (S.data[S.s] || {}).base || []; }, data: function () { return S.data[S.s]; }, load: load };
+  document.addEventListener('click', function (e) { if (window.PTH && e.target.closest && e.target.closest('[data-jr]')) PTH.journal(); });
   var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }
   if (LIB && S.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; load(S.s).then(cabinet, pick); } else if (used) dead(); else pick();
 })();

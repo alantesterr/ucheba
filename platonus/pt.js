@@ -25,6 +25,9 @@
   if (+qp('n') > 0) KIND.ex.n = Math.min(100, +qp('n'));
   if (+qp('m') > 0) KIND.ex.m = Math.min(240, +qp('m'));
   if (TR) KIND.ex.t = 'Экзамен (темы ' + TR[1] + '–' + TR[2] + ')';
+  /* параметры из адреса (n, m, темы) — только для предмета из адреса; у других — обычный экзамен 40 вопросов / 60 мин */
+  var S0 = S.s, KURL = { n: KIND.ex.n, m: KIND.ex.m, t: KIND.ex.t }, KDEF = { n: 40, m: 60, t: 'Экзамен' };
+  function setKind(s) { var k = s === S0 ? KURL : KDEF; KIND.ex.n = k.n; KIND.ex.m = k.m; KIND.ex.t = k.t; }
   function backUrl() { return BACK || './#/f/' + S.s; }
 
   /* ---------- утилиты ---------- */
@@ -48,7 +51,7 @@
     return fetch('data/' + s + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(s); return r.json(); }).then(function (d) {
       /* в экзамен: база, доп (в C++ это и вопросы курса ООП) и поправленные «✎ изменён»; «⚠ не точно» — никуда */
       d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt; });
-      if (TR) d.base = d.base.filter(function (q) { return q.t >= +TR[1] && q.t <= +TR[2]; });
+      if (TR && s === S0) d.base = d.base.filter(function (q) { return q.t >= +TR[1] && q.t <= +TR[2]; });
       S.data[s] = d; return d;
     });
   }
@@ -211,6 +214,28 @@
       toast('info', 'Уведомление', 'Вам назначено тестирование: ' + sub().name);
     });
   }
+  /* «Карта сайта» → раздел «Тестирование»: все доступные предметы, вход в любой одним нажатием */
+  function allTests() {
+    stopAll(); document.body.className = ''; history.replaceState(null, '', '#/testing/all');
+    shell('<div class="boot"><div class="spin"></div></div>', { badge: 0 });
+    Promise.all(SUBJ.map(function (x) { return load(x.id).then(function (d) { return d; }, function () { return null; }); })).then(function (ds) {
+      var sv = {}; try { sv = JSON.parse(localStorage.getItem('study-v1') || '{}'); } catch (e) { }
+      var now = Date.now(), rows = SUBJ.map(function (x, i) {
+        var d = ds[i]; if (!d) return ''; var k = x.id === S0 ? KURL : KDEF, n = Math.min(k.n, d.base.length), b = (sv.exres || {})[x.id], bh = (sv.exresH || {})[x.id];
+        return '<tr' + (x.id === S.s ? ' class="cur-row"' : '') + '><td style="text-align:left">' + esc(x.name + ' ' + x.code) + '<div class="muted" style="font-size:13px;margin-top:3px">' + k.t + ' · ' + n + ' вопр. · ' + k.m + ' мин. · в базе ' + d.base.length + '</div></td>' +
+          '<td class="center m-hide">' + (b != null ? '<b>' + b + '%</b>' : '—') + (bh ? '<div class="muted" style="font-size:12px">🦉 ' + bh + '%</div>' : '') + '</td>' +
+          '<td class="center"><a class="link-info" data-go="' + x.id + '">Перейти к тестированию</a></td></tr>';
+      }).join('');
+      shell(topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Тестирование: все мои дисциплины</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="55%" style="text-align:left">Дисциплина</th><th class="center m-hide">Лучший результат</th><th class="center">Пройти тестирование</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="muted" style="margin:10px 0 0;font-size:13px">Лучший результат — без совёнка; с совёнком — отдельно (🦉).</p>'), { badge: 0 });
+      bindTop(); void now;
+      document.querySelectorAll('[data-go]').forEach(function (a) { a.onclick = function () { S.s = a.getAttribute('data-go'); setKind(S.s); try { localStorage.setItem('pt-last', JSON.stringify({ s: S.s })); } catch (e) { } window.scrollTo(0, 0); history.replaceState(null, '', '#/testing/assigned/testings'); assigned(false); }; });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.nav .map')) return; e.preventDefault();
+    if (S.T && !S.T.done) return toast('warn', 'Идёт тестирование', 'Сначала заверши тест — потом откроется список всех тестирований');
+    if (!S.s && !S.data) return; allTests();
+  });
   function assigned(fresh) {
     S.ttl = null; S.only = null;
     var x = sub(), K = KIND[S.k], d = S.data[S.s], n = Math.min(K.n, d.base.length), now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;

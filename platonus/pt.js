@@ -285,8 +285,9 @@
   function stopAll() { clearInterval(S.tick); S.tick = 0; document.removeEventListener('visibilitychange', onAway); document.removeEventListener('fullscreenchange', onFs); document.removeEventListener('contextmenu', noCtx); document.removeEventListener('copy', noCtx); }
   function answered() { return S.T.it.filter(function (x) { return x.a != null; }).length; }
   function clock() {
-    var T = S.T; if (!T || T.done) return; var left = T.end - Date.now();
-    document.querySelectorAll('.timer-v').forEach(function (e) { e.textContent = hms(left); });
+    var T = S.T; if (!T || T.done) return; var left = T.end - (T.paused || Date.now());
+    document.querySelectorAll('.timer-v').forEach(function (e) { e.textContent = hms(left); e.classList.toggle('paused', !!T.paused); });
+    if (T.paused) return;   /* ⏸ время остановлено совёнком */
     var sc = document.getElementById('sebclock'); if (sc) { var d = new Date(); sc.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
     if (!T.warn && left <= 5 * 6e4) { T.warn = 1; modal('', '<h4 style="font-size:1.3rem;font-weight:500;margin:0">До окончания времени прохождения тестирования осталось <span class="text-color timer timer-v">' + hms(left) + '</span></h4>'); }
     if (left <= 0) finish(1);
@@ -303,7 +304,7 @@
     return h + '</tbody></table>';
   }
   function head() {
-    var T = S.T, x = sub(), K = KIND[S.k], left = hms(T.end - Date.now());
+    var T = S.T, x = sub(), K = KIND[S.k], left = hms(T.end - (T.paused || Date.now()));
     return '<div class="card acc' + (T.open ? '' : ' collapsed sticky') + '"><button class="acc-btn" id="acc">' + (T.open ? '<span class="ttl"><span>' + esc(fio()) + '</span></span>' : '<span class="ttl"><span>' + esc(fio()) + '</span><span>До завершения осталось: <span class="timer-v">' + left + '</span></span></span>') + '</button>' +
       (T.open ? '<div class="acc-body"><div class="info"><div class="info-l"><div class="round-large">' + I.user + '</div><div style="width:80%"><ul class="fa-ul"><li title="' + esc(x.name) + '"><i>' + I.book + '</i>Дисциплина: <span class="bold">' + esc(x.name) + '</span></li><li><i>' + I.clock + '</i><span>Время тестирования: </span><span class="bold">' + K.m + ' мин.</span></li><li><i>' + I.list + '</i>Вид контроля: <span class="bold">' + (S.ttl || K.t) + '</span></li></ul></div></div>' +
         '<div class="info-r"><div class="l1">До завершения осталось</div><div><span class="text-color timer timer-v">' + left + '</span></div><div class="stat"><span>Вы ответили на</span> <span class="text-color">' + answered() + '</span> <span>из</span> <span class="text-color">' + T.it.length + '</span></div><button class="btn btn-info" id="mode">' + (T.all ? 'По одному вопросу' : 'Показать все вопросы') + '</button></div></div></div>' : '') + '</div><br>';
@@ -395,6 +396,9 @@
   /* для помощника (platonus/helper.js) */
   window.PT = { S: S, esc: esc, fmt: fmt, modal: modal, toast: toast, sub: sub, redraw: function () { if (S.T && !S.T.done) draw(); }, pool: function () { return (S.data[S.s] || {}).base || []; }, data: function () { return S.data[S.s]; }, load: load,
     /* тест по своему списку (из журнала): работа над ошибками / незнакомые */
+    /* ⏸ пауза времени (только с совёнком) */
+    pause: function (on) { var T = S.T; if (!T || T.done) return false; if (on && !T.paused) { T.paused = Date.now(); T.hp = 1; } else if (!on && T.paused) { T.end += Date.now() - T.paused; T.paused = 0; } clock(); return !!T.paused; },
+    paused: function () { return !!(S.T && !S.T.done && S.T.paused); },
     startWith: function (s, qs, title) { if (S.T && !S.T.done) return; S.s = s; load(s).then(function () { S.only = qs; S.ttl = title; document.querySelectorAll('.mdl').forEach(function (m) { m.remove(); }); seb(); }); } };
   document.addEventListener('click', function (e) { if (window.PTH && e.target.closest && e.target.closest('[data-jr]')) PTH.journal(); });
   var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }

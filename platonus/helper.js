@@ -174,6 +174,7 @@
     var b = function (k, ic, txt, sub) { return '<button type="button" data-t="' + k + '"><i>' + ic + '</i><span>' + txt + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>'; };
     pan.innerHTML = '<div class="pth-ph"><b>🦉 Помощь · вопрос ' + x.n + '</b><button type="button" data-t="x" aria-label="Закрыть">✕</button></div><div class="pth-g">' +
       b('g', '🔎', 'Загуглить', 'вопрос и варианты') + b('cl', '🤖', 'Claude', 'объяснит') + b('gpt', '💬', 'ChatGPT', 'объяснит') +
+      b('ps', P().paused() ? '▶' : '⏸', P().paused() ? 'Пустить время' : 'Остановить время', P().paused() ? 'время сейчас стоит' : 'тест не закончится сам') +
       (cpp ? b('tr', '🌐', x.tr ? 'Скрыть перевод' : 'Перевести', 'вопрос и ответы') : '') +
       (cpp ? b('lu', '🔍', 'Лупа: ' + (LUPA ? 'вкл' : 'выкл'), 'слово — задержи курсор 2 с') : '') +
       (lu ? b('lec', '📖', 'Лекция', cpp && q.lk ? 'курс ООП, тема ' + q.lk[0] : 'это место в библиотеке') : '') +
@@ -199,16 +200,18 @@
         var a = ex.querySelector('[data-lk]'); if (a) a.onclick = function () { EXT = Date.now(); used('lec'); };
         pan.classList.add('wide'); ex.scrollIntoView({ block: 'nearest' });
       }
+      else if (k === 'ps') { var on = P().pause(!P().paused()); closePan(); P().redraw(); P().toast('info', on ? '⏸ Время остановлено' : '▶ Время пошло', on ? 'Тест не закончится, пока не пустишь время снова' : 'Таймер продолжает отсчёт'); }
       else if (k === 'jr') { closePan(); journal(); }
-      else if (k === 'off') { setOn(false); closePan(); }
+      else if (k === 'off') { if (P().paused()) P().pause(false); setOn(false); closePan(); }
     };
   }
   document.addEventListener('click', function (e) { if (pan && !e.target.closest('.pth-p') && !e.target.closest('.pth')) closePan(); });
   function setOn(v) {
-    ON = v; localStorage.setItem('pt-help', v ? '1' : '0'); if (!v) { unmount(); lp.stop(); }
+    ON = v; localStorage.setItem('pt-help', v ? '1' : '0'); if (!v) { unmount(); lp.stop(); if (P().paused()) P().pause(false); }
     P().redraw(); if (v) P().toast('info', '🦉 Помощник включён', 'Выбери ответ — через 5 секунд он покажет, верно ли. Нажми на него — откроются подсказки.');
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pthT')) setOn(!ON); });
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#pthP')) return; var on = P().pause(!P().paused()); P().redraw(); P().toast('info', on ? '⏸ Время остановлено' : '▶ Время пошло', on ? 'Тест не закончится, пока не пустишь время снова' : 'Таймер продолжает отсчёт'); });
   document.addEventListener('change', function (e) { if (e.target.name === 'ptbase') { localStorage.setItem('pt-base', e.target.checked ? '1' : '0'); e.target.closest('.pk').classList.toggle('on', e.target.checked); P().toast('info', 'Настройка сохранена', e.target.checked ? 'Сначала база, доп — только если базы не хватит' : 'База и доп вперемешку'); } });
   document.addEventListener('change', function (e) { if (e.target.name !== 'ptpick') return; localStorage.setItem('pt-pick', e.target.value); document.querySelectorAll('.pk:not(.pkb)').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); P().toast('info', 'Настройка сохранена', e.target.value === 'new' ? 'Сначала будут незнакомые вопросы и немного твоих ошибок' : 'Вопросы — случайно, как на экзамене'); });
 
@@ -352,7 +355,7 @@
   }
 
   window.PTH = {
-    btn: function () { return '<button id="pthT" type="button" class="pth-t' + (ON ? ' on' : '') + '" title="Совёнок реагирует на ответы и подсказывает">🦉 Помощник: ' + (ON ? 'вкл' : 'выкл') + '</button>'; },
+    btn: function () { var p = P().paused(); return '<button id="pthT" type="button" class="pth-t' + (ON ? ' on' : '') + '" title="Совёнок реагирует на ответы и подсказывает">🦉 Помощник: ' + (ON ? 'вкл' : 'выкл') + '</button>' + (ON ? '<button id="pthP" type="button" class="pth-t' + (p ? ' ps' : '') + '" title="Остановить или пустить время теста">' + (p ? '▶ Пустить время' : '⏸ Остановить время') + '</button>' : ''); },
     btnJ: function () {
       var bf = localStorage.getItem('pt-base') === '1', m = localStorage.getItem('pt-pick') === 'new' ? 'new' : 'rand', r = function (v, t, sub) { return '<label class="pk' + (m === v ? ' on' : '') + '"><input type="radio" name="ptpick" value="' + v + '"' + (m === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + sub + '</small></span></label>'; };
       return '<div class="pset"><div class="pset-h">⚙ Как выбирать вопросы в тест</div>' + r('rand', '🎲 Случайно', 'как на настоящем экзамене') + r('new', '🆕 Сначала незнакомые', 'те, что ещё не попадались, и немного своих ошибок') +

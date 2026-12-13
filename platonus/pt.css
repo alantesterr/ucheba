@@ -324,3 +324,4 @@ body:has(.pth) .qcap,body:has(.pth) .qtbl label{-webkit-user-select:text;user-se
 .pkb{display:flex;width:fit-content;margin-top:4px}
 .bestn{margin:14px 0 0;padding:8px 12px;border-radius:6px;background:#ecf9f0;color:#1f6e3a}.bestn.h{background:#eef1ff;color:#3a46a8}
 .cur-row td{background:#f3f6ff}.nav .map{cursor:pointer}
+.seb .pth-t.ps{background:#e0a100;color:#1b1b1b}.timer-v.paused{color:#e0a100!important}.timer-v.paused::after{content:" ⏸";font-size:.7em}

@@ -396,6 +396,8 @@
       def(o, 'ShowHint', function () { return g('ShowHint') === 'true'; }, function (v) { st.ShowHint = v ? 'true' : 'false'; if (el) el.title = v ? g('Hint') : ''; });
       def(o, 'Name', function () { return c.name; }, function (v) { c.name = String(v); });
       o.__el = el; o.__F = F; o.ClassName = function () { return c.type; }; o.ClassType = function () { return clsInfo(c.type); }; o.ClassParent = function () { return clsInfo(PAR[c.type]); }; o.InheritsFrom = function (x) { return clsInfo(c.type).InheritsFrom(x); }; o.__is = o.InheritsFrom;
+      if (o.Tag === undefined) o.Tag = +(g('Tag') || 0);      /* Tag — своё число компонента, по умолчанию 0 */
+      if (!o.Hide) o.Hide = function () { o.Visible = false; }; if (!o.Show) o.Show = function () { o.Visible = true; };
       o.Free = o.__free = function () { if (el) el.remove(); }; o.Repaint = o.Refresh = o.Invalidate = function () { }; o.BringToFront = function () { if (el && el.parentNode) el.parentNode.appendChild(el); };
       (T[c.type].events || []).forEach(function (e) { def(o, e, function () { return cc.events[e] || null; }, function (v) { cc.events[e] = v; }); });
       if (el) {
@@ -448,6 +450,9 @@
       return o;
     };
     f.comps.forEach(function (c) { var o = mkComp(c, w.querySelector('[data-c="' + c.name + '"]')); F.comps[c.name] = o; P[c.name] = o; });
+    /* только для чтения: сколько компонентов принадлежит форме и доступ к ним по номеру */
+    def(P, 'ComponentCount', function () { return Object.keys(F.comps).length; }, function () { throw new CPP.FE('ComponentCount — свойство только для чтения', 'E2247'); });
+    def(P, 'Components', function () { return Object.keys(F.comps).map(function (k) { return F.comps[k]; }); }, function () { });
     F.create = function (tp) { if (!T[tp] || T[tp].nv) throw new CPP.FE('Класс ' + tp + ' тренажёр кодом не создаёт', 'Info'); var c = { type: tp, name: '', x: 0, y: 0, w: T[tp].w || 75, h: T[tp].h || 25, props: { Caption: '', Text: '', Lines: '' }, events: {} }; var box = document.createElement('div'); box.innerHTML = s.cHTML(c, 1); var el = box.firstChild, o = mkComp(c, el), par = null; def(o, 'Parent', function () { return par; }, function (v) { par = v; var host = v === P ? surf : v && v.__el; if (host) host.appendChild(el); else el.remove(); }); def(o, 'Owner', function () { return P; }); return o; };
     var surf = w.querySelector('.rs'); P.__el = surf; P.__F = F;
     P.ClassName = function () { return 'T' + f.name; }; P.ClassType = function () { var x = clsInfo('TForm'); return { ClassName: function () { return 'T' + f.name; }, ClassParent: function () { return x; }, InheritsFrom: function (k) { return (k && k.__cls || k) === 'T' + f.name || x.InheritsFrom(k); } }; }; P.ClassParent = function () { return clsInfo('TForm'); }; P.InheritsFrom = function (k) { return P.ClassType().InheritsFrom(k); }; P.__is = P.InheritsFrom;

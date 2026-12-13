@@ -13,6 +13,24 @@
 .bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--ok)}
 .tp{margin:22px 0 8px;font-size:19px}.tp small{color:var(--mut);font-weight:400;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+/* разделы и быстрый переход */
+.sec{position:sticky;top:0;z-index:5;background:var(--bg,#0f1320);padding:8px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--ln)}
+.sw{display:flex;gap:8px;margin-bottom:8px}.sw a{flex:1;text-align:center;text-decoration:none;padding:10px 8px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:inherit;font-weight:700;font-size:16px}
+.sw a.on{background:var(--ac);border-color:var(--ac);color:#1d1400}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips a{flex:0 0 auto;text-decoration:none;color:inherit;padding:5px 11px;border-radius:999px;border:1px solid var(--ln);background:var(--card2);font-size:14px}
+.tp{scroll-margin-top:120px}
+/* лента роликов темы — листается вбок */
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin}
+.row>*{scroll-snap-align:start}
+/* раздел «Задачи» */
+.les{border:1px solid var(--ln);background:var(--card);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.les h3{margin:0 0 2px;font-size:16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.les h3 small{color:var(--mut);font-weight:400;font-size:13px}
+.les .bar{height:5px;margin:6px 0 8px}
+.tk{display:flex;gap:6px;flex-wrap:wrap}
+.tk a{text-decoration:none;color:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--card2);font-size:14px;line-height:1.3}
+.tk a:hover{border-color:var(--ac)}.tk a.done{border-color:var(--ok);background:#123a2a}.tk a.vid{border-style:dashed}
+.ptop{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
 .v{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:7px;border-radius:12px;border:1px solid var(--ln);background:var(--card);transition:.15s}
 .v:hover,.v:focus-visible{border-color:var(--ac);transform:translateY(-2px)}
 .v.task{border-color:#7F77DD}.v.done{border-color:var(--ok)}
@@ -21,17 +39,32 @@
 .pic{position:relative;display:block;aspect-ratio:9/16;border-radius:9px;overflow:hidden;background:#0b0f18}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .pl{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center}
-.ok{position:absolute;top:6px;right:6px;background:var(--ok);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.v .ok{position:absolute;top:6px;right:6px;background:var(--ok);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px}
-.player{display:flex;flex-direction:column;align-items:center;gap:12px}
-.player video{height:min(76vh,820px);max-width:100%;aspect-ratio:9/16;background:#000;border-radius:14px}
+.vplay{display:flex;flex-direction:column;align-items:center;gap:12px}
+.vplay video{height:min(76vh,820px);max-width:100%;aspect-ratio:9/16;background:#000;border-radius:14px}
 .nav{display:flex;gap:10px;width:100%;max-width:640px;justify-content:space-between;flex-wrap:wrap}
 .nav .btn{max-width:48%;text-align:left}
 .ptitle{font-size:20px;margin:0;text-align:center}
-@media (max-width:600px){.player video{height:auto;width:100%;max-height:72vh}.nav .btn{max-width:100%;flex:1 1 100%}}
+.pk{margin-top:26px;border-top:1px solid var(--ln);padding-top:16px;width:100%}
+.pk-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.pk-head h2{margin:0;font-size:22px}.mut{color:var(--mut)}
+.pk-cond{margin-bottom:10px}.pk-cond b{display:block;margin-bottom:4px;color:var(--ac)}
+.pk-win{margin:10px 0;padding:10px 12px;border-radius:10px;background:#123a2a;border:1px solid var(--ok)}.pk-win .btn{margin-top:8px}
+.pk-qq{font-size:18px}.pk-opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pk-o{text-align:left;display:block}.pk-o small{display:block;color:var(--mut)}.pk-o.good{border-color:var(--ok);background:#123a2a}.pk-o.bad{border-color:var(--bad);background:#3a1616}
+.pk-go{margin-top:6px}
+@media (max-width:600px){.row{grid-auto-columns:128px}.sw a{font-size:15px;padding:9px 6px}.vplay video{height:auto;width:100%;max-height:72vh}.nav .btn{max-width:100%;flex:1 1 100%}}
 </style></head><body>
 <div class="top"><a href="../" class="btn" style="text-decoration:none">← Учёба</a><h1>🎬 Курсы C++ · ООП в C++</h1><a href="../oop/" class="btn" style="text-decoration:none">📘 Курс в Builder</a></div>
 <div class="wrap" id="app"></div>
+<script src="../oop/cpp.js?v=12"></script>
+<script src="../oop/sim.js?v=12"></script>
+<script src="prak.js?v=3"></script>
+<script src="zad-07.js?v=2"></script>
+<script src="zad-08.js?v=1"></script>
+<script src="zad-09.js?v=1"></script>
+<script src="zad-10.js?v=2"></script>
+<script src="zad-11.js?v=2"></script>
 <script>
 (function () {
   var DIR = 'video/';
@@ -56,12 +89,21 @@
   function mark(k) { var s = seen(); s[k] = Date.now(); try { localStorage.setItem('kursy-seen', JSON.stringify(s)); } catch (e) {} }
   function ready() { return ALL.filter(function (x) { return have[x.k]; }); }
 
+  function prog(k) { var S = (KPRAK.state() || {})[k] || {}, Z = KZ[k]; if (!Z) return [0, 0, S]; var n = (S.ex ? 1 : 0) + (S.q != null ? 1 : 0); Z.tasks.forEach(function (t, i) { if (S['t' + i]) n++; }); return [n, Z.tasks.length + 2, S]; }
+  /* шапка: два раздела и темы для быстрого перехода */
+  function head(sec, small) {
+    if (small) return '<div class="sec" style="position:static;border:0;padding-bottom:0"><div class="sw"><a href="#video" class="on">🎬 Видеоуроки</a><a href="#zadachi">🧩 Задачи</a></div></div>';
+    return '<div class="sec"><div class="sw"><a href="#video" class="' + (sec === 'video' ? 'on' : '') + '">🎬 Видеоуроки</a><a href="#zadachi" class="' + (sec === 'zad' ? 'on' : '') + '">🧩 Задачи</a></div>' +
+      '<div class="chips">' + TOPICS.map(function (tp) { return '<a href="#' + (sec === 'zad' ? 'zadachi-t' : 't') + tp.n + '">Тема ' + tp.n + ' · ' + esc(tp.t) + '</a>'; }).join('') + '</div></div>';
+  }
+  function jumpTo(id) { var e = id && document.getElementById(id); if (e) e.scrollIntoView(); else window.scrollTo(0, 0); }
+
   function list(jump) {
     var s = seen(), r = ready(), ns = r.filter(function (x) { return s[x.k]; }).length;
-    app.innerHTML = '<p class="lead">Короткие вертикальные ролики (до 3 минут): код появляется на экране по шагам, голос объясняет, в C++ Builder показаны формы и каждый компонент. В конце каждой темы — <b>🧪 Разбор задач</b>: как решать лабы и что спросят в тесте. Смотри по порядку.</p>' +
+    app.innerHTML = head('video') + '<p class="lead">Короткие ролики до 3 минут. Ленту темы листай вбок 👉. Задачи можно решать и без видео — раздел <a href="#zadachi">🧩 Задачи</a>.</p>' +
       '<div class="bar"><i style="width:' + (r.length ? ns / r.length * 100 : 0) + '%"></i></div><p class="lead" style="font-size:14px">Просмотрено <b>' + ns + '</b> из ' + r.length + (ALL.length > r.length ? ' · ещё ' + (ALL.length - r.length) + ' скоро' : '') + '</p>' +
       TOPICS.map(function (tp) {
-        return '<h2 class="tp" id="t' + tp.n + '">Тема ' + tp.n + ' · ' + esc(tp.t) + '</h2><div class="grid">' + ALL.filter(function (x) { return x.tp === tp; }).map(function (x) {
+        return '<h2 class="tp" id="t' + tp.n + '">Тема ' + tp.n + ' · ' + esc(tp.t) + ' <small>' + tp.v.length + ' роликов · <a href="#zadachi-t' + tp.n + '">задачи →</a></small></h2><div class="row">' + ALL.filter(function (x) { return x.tp === tp; }).map(function (x) {
           var ok = have[x.k];
           return '<button class="v' + (ok ? '' : ' soon') + (s[x.k] ? ' done' : '') + (x.task ? ' task' : '') + '"' + (ok ? ' data-k="' + x.k + '"' : ' disabled') + '><span class="pic">' +
             (ok ? '<img loading="lazy" src="' + DIR + x.k + '.jpg" alt=""><span class="pl">▶</span>' : '<span class="sn">⏳ скоро</span>') + (s[x.k] ? '<span class="ok">✓</span>' : '') +
@@ -69,22 +111,65 @@
         }).join('') + '</div>';
       }).join('');
     app.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { location.hash = b.getAttribute('data-k'); }; });
-    if (jump) { var e = document.getElementById('t' + jump); if (e) e.scrollIntoView(); } else window.scrollTo(0, 0);
+    jumpTo(jump && 't' + jump);
+  }
+
+  /* раздел «Задачи»: сразу к примеру, задаче или тесту любого урока, без просмотра */
+  function tasks(jump) {
+    var all = 0, done = 0;
+    var html = TOPICS.map(function (tp) {
+      return '<h2 class="tp" id="zt' + tp.n + '">Тема ' + tp.n + ' · ' + esc(tp.t) + '</h2>' + ALL.filter(function (x) { return x.tp === tp && KZ[x.k]; }).map(function (x) {
+        var Z = KZ[x.k], p = prog(x.k), S = p[2]; all += p[1]; done += p[0];
+        var a = function (tab, txt, ok, cls) { return '<a href="#prak/' + x.k + '/' + tab + '" class="' + (ok ? 'done ' : '') + (cls || '') + '">' + (ok ? '✓ ' : '') + txt + '</a>'; };
+        return '<div class="les"><h3>' + esc(x.t) + ' <small>' + (x.task ? '🧪 разбор' : 'часть ' + x.i) + ' · сделано ' + p[0] + ' из ' + p[1] + '</small></h3>' +
+          '<div class="bar"><i style="width:' + (p[0] / p[1] * 100) + '%"></i></div><div class="tk">' +
+          a('ex', '👀 Пример: ' + esc(Z.ex.title), S.ex) +
+          Z.tasks.map(function (t, i) { return a('t' + i, ['🟢', '🟡', '🔴'][i] + ' ' + esc(t.title), S['t' + i]); }).join('') +
+          a('q', '❓ Тест', S.q != null) + (have[x.k] ? '<a href="#' + x.k + '" class="vid">🎬 Видео</a>' : '') + '</div></div>';
+      }).join('');
+    }).join('');
+    app.innerHTML = head('zad') + '<p class="lead">Выбирай любую задачу — видео смотреть не обязательно. В каждом уроке: пример по шагам, 3 задачи от простой к сложной и тест. Решено всего <b>' + done + '</b> из ' + all + '.</p>' + html;
+    jumpTo(jump && 'zt' + jump);
+  }
+
+  /* практика одного урока отдельно от видео */
+  function prak(k, tab) {
+    var x = ALL.filter(function (y) { return y.k === k; })[0]; if (!x || !KZ[k]) return tasks();
+    var i = ALL.indexOf(x), pv = ALL[i - 1], nx = ALL[i + 1];
+    app.innerHTML = head('zad') + '<p class="ptitle">Тема ' + x.tp.n + ' · ' + esc(x.t) + '</p><div class="ptop"><a class="btn" href="#zadachi-t' + x.tp.n + '">← Все задачи</a>' +
+      (have[k] ? '<a class="btn" href="#' + k + '">🎬 Смотреть видео</a>' : '') +
+      (pv && KZ[pv.k] ? '<a class="btn" href="#prak/' + pv.k + '">⏮ Пред. урок</a>' : '') + (nx && KZ[nx.k] ? '<a class="btn p" href="#prak/' + nx.k + '">След. урок ⏭</a>' : '') + '</div><div class="pk" id="pk" style="margin-top:8px"></div>';
+    KPRAK.render(document.getElementById('pk'), k, tab || null); window.scrollTo(0, 0);
   }
   function play(k) {
-    var r = ready(), i = -1; r.forEach(function (x, j) { if (x.k === k) i = j; }); if (i < 0) return list();
+    var r = ready(), i = -1; r.forEach(function (x, j) { if (x.k === k) i = j; }); if (i < 0) return KZ[k] ? prak(k) : list();
     var x = r[i], pv = r[i - 1], nx = r[i + 1];
-    app.innerHTML = '<div class="player"><p class="ptitle">Тема ' + x.tp.n + ' · ' + esc(x.t) + '</p>' +
+    app.innerHTML = head('video', 1) + '<div class="vplay"><p class="ptitle">Тема ' + x.tp.n + ' · ' + esc(x.t) + '</p>' +
       '<video src="' + DIR + x.k + '.mp4" poster="' + DIR + x.k + '.jpg" controls autoplay playsinline preload="metadata"></video>' +
       '<div class="nav">' + (pv ? '<a class="btn" href="#' + pv.k + '">⏮ ' + esc(pv.t) + '</a>' : '<span></span>') +
-      (nx ? '<a class="btn p" href="#' + nx.k + '">' + esc(nx.t) + ' ⏭</a>' : '<a class="btn g" href="#t' + x.tp.n + '">✓ Всё просмотрено — к списку</a>') + '</div>' +
-      '<p><a class="btn" href="#t' + x.tp.n + '">← Все ролики</a> <a class="btn" href="../oop/#/' + x.tp.n + '/theory">📘 Тема ' + x.tp.n + ' в курсе Builder</a></p></div>';
+      (nx ? '<a class="btn p" href="#' + nx.k + '">' + esc(nx.t) + ' ⏭</a>' : '<a class="btn g" href="#t' + x.tp.n + '">✓ Всё просмотрено — к списку</a>') + '</div><small class="mut">На телефоне листай свайпом влево/вправо по видео, на компьютере — стрелками ← →</small>' +
+      '<p><a class="btn" href="#t' + x.tp.n + '">← Все ролики</a> <a class="btn" href="../oop/#/' + x.tp.n + '/theory">📘 Тема ' + x.tp.n + ' в курсе Builder</a></p></div>' +
+      (window.KZ && KZ[x.k] ? '<p class="pk-go" style="text-align:center"><button class="btn p" data-pk>🧩 После видео — практика: пример по шагам и 3 задачи ↓</button></p><div class="pk" id="pk"></div>' : '');
     var vd = app.querySelector('video'), done = 0, fin = function () { if (!done) { done = 1; mark(x.k); } };
     vd.addEventListener('timeupdate', function () { if (vd.duration && vd.currentTime / vd.duration > .9) fin(); });
     vd.addEventListener('ended', fin);
+    /* листать ролики: свайп влево/вправо по видео или стрелки ← → на клавиатуре */
+    var sx = null, sy = 0;
+    vd.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    vd.addEventListener('touchend', function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { var to = dx < 0 ? nx : pv; if (to) location.hash = to.k; } });
+    KEYS = function (e) { if (/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || e.target.isContentEditable) return; if (e.key === 'ArrowRight' && nx) location.hash = nx.k; if (e.key === 'ArrowLeft' && pv) location.hash = pv.k; };
+    var pk = document.getElementById('pk');
+    if (pk) { KPRAK.render(pk, x.k); var toPk = function () { pk.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; app.querySelector('[data-pk]').onclick = toPk; vd.addEventListener('ended', toPk); }
     window.scrollTo(0, 0);
   }
-  function route() { var h = decodeURIComponent(location.hash.slice(1)); if (/^tema/.test(h)) play(h); else list(h.replace(/^t/, '')); }
+  var KEYS = null; addEventListener('keydown', function (e) { if (KEYS && !e.ctrlKey && !e.altKey && !e.metaKey) KEYS(e); });
+  function route() { if (window.KPRAK) KPRAK.stop(); KEYS = null;
+    var h = decodeURIComponent(location.hash.slice(1)), m;
+    if ((m = h.match(/^prak\/(tema\d+-chast\d+)(?:\/(\w+))?/))) prak(m[1], m[2]);
+    else if (/^tema/.test(h)) play(h);
+    else if ((m = h.match(/^zadachi(?:-t(\d+))?$/))) tasks(m[1]);
+    else list(h.replace(/^t/, '').replace(/^video$/, '')); }
   addEventListener('hashchange', route);
   /* какие ролики уже есть на сайте */
   Promise.all(ALL.map(function (x) { return fetch(DIR + x.k + '.mp4', { method: 'HEAD', cache: 'no-store' }).then(function (r) { if (r.ok) have[x.k] = 1; }, function () {}); })).then(route);

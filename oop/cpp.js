@@ -66,13 +66,15 @@
   }
 
   /* ---------- разбор классов ---------- */
+  /* параметр-объект без & и * — по значению: внутри функции работаем с копией (как в C++) */
+  function valCopies(ps, cls) { return ps.filter(function (p) { return p.val && cls && cls[p.ty]; }).map(function (p) { return p.n + '=__copy(' + p.n + ');'; }).join(''); }
   function parseParams(p) {
     p = p.trim(); if (!p || p === 'void') return [];
     return splitTop(p, ',').map(function (x) {
       x = x.trim(); var def = null, eq = x.indexOf('='); if (eq >= 0) { def = x.slice(eq + 1).trim(); x = x.slice(0, eq).trim(); }
       var nm = (x.match(/(\w+)\s*(\[\s*\d*\s*\])?$/) || [])[1] || 'p';
       var ty = x.slice(0, x.lastIndexOf(nm)).replace(/[&*]|\bconst\b/g, '').trim();
-      return { n: nm, def: def, ty: ty };
+      return { n: nm, def: def, ty: ty, val: !/[&*]/.test(x.slice(0, x.lastIndexOf(nm))) && !/\[/.test(x) };   /* val: объект по значению — функция получит копию */
     });
   }
   function parseClass(name, base, body, isStruct) {
@@ -116,9 +118,11 @@
     var cls = ctx.classes, typeRe = '(?:const\\s+|static\\s+)*(?:unsigned\\s+)?(' + PRIM.concat(Object.keys(cls), VCLT).join('|') + ')\\b';
     code = code.replace(/\bstd::/g, '').replace(/\b__fastcall\b|\bPACKAGE\b|\binline\b/g, '');
     code = code.replace(/->/g, '.');
-    code = code.replace(/([=(,?:]|\breturn)(\s*)&(?=\s*[A-Za-z_])(?!&)/g, '$1$2');   /* &obj — адрес объекта: в тренажёре объекты и так ссылки */
+    code = code.replace(/([=(,?:{]|\breturn)(\s*)&(?=\s*[A-Za-z_])(?!&)/g, '$1$2');   /* &obj — адрес объекта: в тренажёре объекты и так ссылки */
+    code = code.replace(/\(\s*\*\s*(\w+)\s*\)(?=\s*(\.|\[|->))/g, '$1');   /* (*p).x — то же, что p->x */
     code = code.replace(/\.c_str\(\)/g, '').replace(/\.(length|size|Length)\s*\(\s*\)/g, '.length');
     code = code.replace(/\(\s*(?:int|long|short)\s*\)\s*(\w+(?:\.\w+)*(?:\([^()]*\))?|\([^()]*\))/g, 'Math.trunc($1)');
+    code = code.replace(/\bcatch\s*\(\s*\.\.\.\s*\)/g, 'catch (__e)');     /* catch (...) — поймать любое исключение */
     code = code.replace(/\b(?:dynamic_cast|static_cast|reinterpret_cast)\s*<\s*(\w+)\s*\*\s*>\s*\(/g, function (_, ty) { return '__dc("' + ty + '",'; }).replace(/\b__classid\s*\(\s*(\w+)\s*\)/g, '__classid("$1")');
     code = code.replace(/\(\s*(?:float|double)\s*\)\s*/g, '');
     code = code.replace(/\(\s*T?\w+\s*\*\s*\)\s*/g, '');
@@ -145,8 +149,8 @@
         if (code[e + 1 + aft] === '{') {
           var ps = parseParams(code.slice(p2 + 1, e));
           ps.forEach(function (p) { if (INTS[p.ty]) ctx.intVars[p.n] = 1; if (/String|string/.test(p.ty)) ctx.strVars[p.n] = 1; });
-          out += cp(last, start) + 'function ' + nm + '(' + ps.map(function (p) { return p.n + (p.def ? '=' + p.def : ''); }).join(',') + ')';
-          last = e + 1 + aft; ctx.funcs[nm] = 1; re.lastIndex = last; continue;
+          out += cp(last, start) + 'function ' + nm + '(' + ps.map(function (p) { return p.n + (p.def ? '=' + p.def : ''); }).join(',') + '){' + valCopies(ps, cls);
+          last = e + 2 + aft; ctx.funcs[nm] = 1; re.lastIndex = last; continue;
         }
       }
       if (ty === 'void') continue;
@@ -177,9 +181,10 @@
     }
     out += cp(last, code.length + 1); code = out;
     /* целочисленное деление */
-    code = code.replace(/((?:this\.)?\b[A-Za-z_]\w*|\b\d+)\s*\/\s*((?:this\.)?\b[A-Za-z_]\w*|\b\d+)\b(?!\s*\.)/g, function (all, a, b) {
+    /* цепочка a * b / c: целое, только если все множители целые; (выражение) * 5 / 9 не трогаем — тип слева неизвестен */
+    code = code.replace(/(?<![*\/%)\w.]\s*)((?:(?:this\.)?\b[A-Za-z_]\w*|\b\d+)(?:\s*[*%]\s*(?:(?:this\.)?\b[A-Za-z_]\w*|\b\d+))*)\s*\/\s*((?:this\.)?\b[A-Za-z_]\w*|\b\d+)\b(?!\s*[.(\[])/g, function (all, a, b) {
       var isI = function (x) { return /^\d+$/.test(x) || ctx.intVars[x.replace(/^this\./, '')]; };
-      return isI(a) && isI(b) ? 'Math.trunc(' + a + '/' + b + ')' : all;
+      return a.split(/\s*[*%]\s*/).every(isI) && isI(b) ? 'Math.trunc(' + a + '/' + b + ')' : all;
     });
     code = code.replace(/\b(sqrt|pow|floor|ceil|sin|cos|tan|atan|log|exp)\s*\(/g, 'Math.$1(').replace(/\b(fabs|abs)\s*\(/g, 'Math.abs(').replace(/\bM_PI\b/g, 'Math.PI').replace(/\bNULL\b|\bnullptr\b/g, 'null');
     code = code.replace(/\brandom\s*\(/g, '__random(').replace(/\brand\s*\(\s*\)/g, '__rand()').replace(/\bstrlen\s*\(([^)]*)\)/g, '($1).length');
@@ -223,7 +228,7 @@
     C.methods.forEach(function (m) {
       if (m.n === C.name || m.n === '~' + C.name || m.body == null && !m.pure) return;
       var args = m.ps.map(function (p) { return p.n + (p.def ? '=' + p.def : ''); }).join(',');
-      s += (m.st ? 'static ' : '') + m.n + '(' + args + '){' + (m.pure ? 'throw new __E("pure virtual function called");' : methodBody(C, m, classes, m.body)) + '}\n';
+      s += (m.st ? 'static ' : '') + m.n + '(' + args + '){' + valCopies(m.ps, classes) + (m.pure ? 'throw new __E("pure virtual function called");' : methodBody(C, m, classes, m.body)) + '}\n';
     });
     C.props.forEach(function (p) {
       var isM = function (n) { for (var c = C; c; c = classes[c.base]) if (c.methods.some(function (m) { return m.n === n; })) return true; return false; };
@@ -298,6 +303,7 @@
   var LIB = {
     StrToInt: function (s) { s = String(s).trim(); if (!/^[+-]?\d+$/.test(s)) throw new FE("'" + s + "' is not a valid integer value", 'EConvertError'); return parseInt(s, 10); },
     StrToFloat: function (s) { s = String(s).trim().replace(',', '.'); if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) throw new FE("'" + s + "' is not a valid floating point value", 'EConvertError'); return parseFloat(s); },
+    StrToIntDef: function (s, d) { s = String(s).trim(); return /^[+-]?\d+$/.test(s) ? parseInt(s, 10) : d; },
     IntToStr: function (x) { return String(Math.trunc(+x)); },
     FloatToStr: function (x) { x = +x; return (Number.isInteger(x) ? String(x) : String(parseFloat(x.toPrecision(15)))).replace('.', ','); },
     FloatToStrF: function (x, f, p, d) { return (+x).toFixed(d == null ? 2 : d).replace('.', ','); },

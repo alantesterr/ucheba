@@ -503,6 +503,27 @@
     px(x - 10, FL - 35, 22, 4, '#efe6d8'); px(x + 1, FL - 36, 1, 5, '#b8a27a'); for (var l = 0; l < 3; l++) { px(x - 8, FL - 34 + l, 7, 1, '#8a7a5a'); px(x + 3, FL - 34 + l, 7, 1, '#8a7a5a'); } var fl = (T / 1600) % 1; if (fl < .3) { var k = fl / .3; px(x + 1 + (k < .5 ? 0 : -Math.round((k - .5) * 20)), FL - 36, Math.max(1, Math.round((k < .5 ? k : 1 - k) * 20)), 4, '#fff8ea'); }
     if (near && !calm) { px(x - 2, FL - 60 - (T / 60) % 6, 3, 3, '#FAC775'); px(x + 4, FL - 64 - (T / 70) % 6, 2, 2, '#FAC775'); }
   }
+  /* тумба с телевизором «Курсы C++» справа от стола: на экране мигает ▶ и бегут строки кода */
+  function tvStand(x, t, near) {
+    var T = calm ? 0 : t, pu = calm ? .5 : .5 + .5 * Math.sin(T / 300), i;
+    c.save(); c.globalCompositeOperation = 'lighter'; var g = c.createRadialGradient(x, FL - 58, 2, x, FL - 58, 56); g.addColorStop(0, 'rgba(93,202,165,' + ((near ? .3 : .16) + .08 * pu).toFixed(3) + ')'); g.addColorStop(1, 'rgba(93,202,165,0)'); c.fillStyle = g; c.fillRect(x - 60, FL - 120, 120, 120); c.restore();
+    px(x - 26, FL - 26, 52, 26, '#5a3a1e'); px(x - 26, FL - 26, 52, 2, '#8a5e34'); px(x - 23, FL - 21, 22, 17, '#6b4526'); px(x + 1, FL - 21, 22, 17, '#6b4526'); px(x - 4, FL - 14, 2, 3, '#e0a92e'); px(x + 3, FL - 14, 2, 3, '#e0a92e');
+    px(x - 4, FL - 32, 8, 6, '#2a2a2a'); px(x - 10, FL - 28, 20, 2, '#2a2a2a');
+    px(x - 28, FL - 82, 56, 52, '#1b1b1f'); px(x - 28, FL - 82, 56, 1, '#45454d');
+    var sx = x - 25, sy = FL - 79, sw = 50, sh = 44; c.save(); c.beginPath(); c.rect(sx, sy, sw, sh); c.clip(); px(sx, sy, sw, sh, near ? '#0f4a40' : '#0b3a33');
+    var cols = ['#c792ea', '#FAC775', '#85B7EB', '#5DCAA5', '#efe6d8']; for (i = 0; i < 7; i++) { var ln = (i + (T / 700 | 0)) % 9; px(sx + 3 + (ln % 3) * 3, sy + 4 + i * 6, 6 + (ln * 7) % 24, 2, cols[ln % 5]); }
+    px(sx, sy, sw, sh, 'rgba(0,0,0,.35)');
+    c.fillStyle = 'rgba(255,255,255,' + (.7 + .3 * pu).toFixed(2) + ')'; c.beginPath(); c.moveTo(x - 7, FL - 67); c.lineTo(x + 10, FL - 57); c.lineTo(x - 7, FL - 47); c.closePath(); c.fill();
+    for (i = 0; i < sh; i += 2) px(sx, sy + i, sw, 1, 'rgba(0,0,0,.18)');
+    c.restore();
+    px(x - 23, FL - 34, 2, 1, Math.floor(T / 800) % 2 ? '#5DCAA5' : '#2a6a52');
+    if (near && !calm) { px(x - 2, FL - 92 - (T / 60) % 6, 3, 3, '#5DCAA5'); px(x + 5, FL - 96 - (T / 70) % 6, 2, 2, '#9FE1CB'); }
+  }
+  /* Курсы C++: видеокурс (kursy/) и курс ООП в Builder (oop/) */
+  G.kursy = function () {
+    var d = board('Курсы C++', '<p class="mut">Тут собраны курсы по C++. Начни с видеоуроков, потом закрепи в курсе с тренажёром Builder.</p><div class="opts">' + opt('vid', '🎬 Видеоуроки «ООП в C++»', 'темы 7–11 · короткие ролики с кодом на экране и разбором задач') + opt('oop', '📘 Курс ООП в C++Builder 6', 'темы 7–15: теория, анимация в Builder, задачи, тесты') + '</div>');
+    pick(d, function (k) { location.href = k === 'vid' ? 'kursy/' : 'oop/'; });
+  };
   /* «атмосфера» библиотеки: столбы света, пылинки, тёплая виньетка */
   function libVibe(t, w, s) {
     var L = LC[s] || '255,220,150', T = calm ? 0 : t; c.save(); c.globalCompositeOperation = 'lighter';
@@ -749,14 +770,15 @@
     if (C.main.indexOf(st.room.cur) < 0) st.room.cur = C.main[0];
     if (!G._boot) { G._boot = 1; var g0 = C.main.filter(function (s) { var m = norm(s); return m && m.left > 0; }).sort(function (a, b) { return C.left(a) - C.left(b); })[0] || st.room.cur; G._in = g0; return R.go('#/f/' + g0); }
     MOOD.scene('hall');
-    var X = [220, 332, 444, 556, 668], w = 830, xw = 140, nb = C.plan().b.filter(function (b) { return b.t === 'rand' && !F.bdone(b); })[0], er = C.main.reduce(function (n, s) { return n + F.errs(s).length; }, 0), todo = C.plan().b.filter(function (b) { return !b.opt; }), td = todo.filter(F.bdone).length, sk = C.streak();
+    var X = [220, 332, 444, 556, 668], w = 910, xw = 140, nb = C.plan().b.filter(function (b) { return b.t === 'rand' && !F.bdone(b); })[0], er = C.main.reduce(function (n, s) { return n + F.errs(s).length; }, 0), todo = C.plan().b.filter(function (b) { return !b.opt; }), td = todo.filter(F.bdone).length, sk = C.streak();
     scene({ w: w, walk: 1, spots: [], row: 0, esc: function () { R.go('#/f/' + st.room.cur); } }); hud('в зал', 'Холл', sk ? plural(sk, 'день', 'дня', 'дней') + ' подряд' : ''); tipEl(); var go1 = C.main.filter(function (s) { var m = norm(s); return m && m.left > 0; }).sort(function (a, b) { return C.left(a) - C.left(b); })[0]; if (go1 && (st.room.hd !== C.day() || !norm(st.room.cur) || !norm(st.room.cur).left)) st.room.cur = go1; st.room.hd = C.day(); hero.x = X[Math.max(0, C.main.indexOf(st.room.cur))]; sage.x = -999; if (G._from) { var fi = C.main.indexOf(G._from); G._from = null; if (fi >= 0) { hero.x = X[fi]; sc.hout = { x: X[fi], t0: performance.now() }; } }
     var ow = { x0: xw - 26, x1: xw + 26, y0: FL - 92, y1: FL, at: xw, tip: 'Гардероб: выбрать и переодеть героя', f: function () { G.me(); } };
     sc.spots.push(ow); label(xw, 98, 'Гардероб<span>мой герой</span>', function () { goSpot(ow); });
     C.main.forEach(function (s, i) { var f = function () { if (sc.hin) return; snd.door(); st.room.cur = s; sc.hin = { x: X[i], t0: performance.now(), go: function () { G._in = s; R.go('#/f/' + s); } }; sc.walk = 0; held = {}; }, o = { x0: X[i] - 36, x1: X[i] + 36, y0: FL - 72, y1: FL, at: X[i], tip: C.name[s] + ': войти', f: f }; sc.spots.push(o); label(X[i], 30, '<em>' + (i + 1) + '</em>' + C.name[s] + '<span>' + F.pct(F.all(s, 'test')) + '%' + (norm(s) ? norm(s).left ? ' · сегодня ' + norm(s).left : ' · ✓' : '') + '</span><span class="d">' + (F.when(s) || '') + '</span>', function () { goSpot(o); }, 'sptag').style.setProperty('--sc', 'rgb(' + (LC[s] || '255,220,150') + ')'); });
     var spGo = function () { if (sc.spE || sc.spX) return; sc.spE = performance.now(); sc.spGo = 0; sc.walk = 0; held = {}; hero.to = null; if (window.MOOD) MOOD.sfx.coin(); }, ospc = { x0: 16, x1: 64, y0: FL - 64, y1: FL, at: 40, tip: 'Компьютер: открыть StudyPlay', f: spGo }; sc.spots.push(ospc); label(40, 112, 'StudyPlay<span>расписание · оценки</span>', function () { goSpot(ospc); });
     calInit(null); var oc = { x0: 792, x1: 820, y0: 46, y1: 84, at: 790, tip: 'Календарь: сколько дней до экзаменов', f: function () { G.cal(); } }; sc.spots.push(oc);
-    var xd = 760, o3 = { x0: xd - 40, x1: xd + 40, y0: 150, y1: FL, at: xd, tip: 'Стол: план, ошибки, итоги, отдых, настройки', f: function () { G.desk(er); } }; sc.spots.push(o3); label(xd, 120, 'Стол<span>план · ошибки · итоги</span>', function () { goSpot(o3); }); sc.pickN = function (n) { if (C.main[n]) { snd.door(); st.room.cur = C.main[n]; (st.room.hx = st.room.hx || {})[C.main[n]] = 60; R.go('#/f/' + C.main[n]); } };
+    var xd = 760, o3 = { x0: xd - 40, x1: xd + 40, y0: 150, y1: FL, at: xd, tip: 'Стол: план, ошибки, итоги, отдых, настройки', f: function () { G.desk(er); } }; sc.spots.push(o3); label(xd, 120, 'Стол<span>план · ошибки · итоги</span>', function () { goSpot(o3); });
+    var xk = 862, ok5 = { x0: xk - 30, x1: xk + 30, y0: 120, y1: FL, at: xk, tip: 'Курсы C++: видеоуроки', f: G.kursy }; sc.spots.push(ok5); label(xk, 108, 'Курсы C++<span>видеоуроки ООП</span>', function () { goSpot(ok5); }); sc.pickN = function (n) { if (C.main[n]) { snd.door(); st.room.cur = C.main[n]; (st.room.hx = st.room.hx || {})[C.main[n]] = 60; R.go('#/f/' + C.main[n]); } };
     sc.draw = function (t, dt) {
       for (var i = 0; i * 480 < w; i++) { c.save(); c.translate(i * 480, 0); A.bgRoom(c, t, { theme: 'crypt' }); c.restore(); } c.fillStyle = 'rgba(120,84,40,.12)'; c.fillRect(0, 0, w, 270); var hw = (THP[theme()] || {}).wall; if (hw) { c.globalAlpha = .45; c.fillStyle = hw; c.fillRect(0, 0, w, FL); c.globalAlpha = 1; } themeDecor(t, w);
       clock(92, t); calendar(806, 52, null, t);
@@ -767,7 +789,7 @@
       [206, 318, 430, 542].forEach(function (x, i) { A.torch(c, x, 130, t + i * 300); });
       wardrobe(xw, t);
       C.main.forEach(function (s, i) { var P = TP(s), n = Math.abs(hero.x - X[i]) < 26; sc.dO = sc.dO || {}; sc.dO[s] = (sc.dO[s] || 0) + (((n || (sc.hin && sc.hin.x === X[i])) ? 1 : 0) - (sc.dO[s] || 0)) * .12; hallDoor(X[i], sc.dO[s], P, t, s); });
-      desk(760, t, Math.abs(hero.x - 760) < 44);
+      desk(760, t, Math.abs(hero.x - 760) < 44); tvStand(862, t, Math.abs(hero.x - 862) < 34);
       var o = act(); if (o) frameBox(o, t); sage.x = -999; var LT = C.main.reduce(function (a, z) { return a + lvl(z); }, 0); dim(.42 * (1 - LT / (C.main.length * 10))); themeTint(); themeFx(t); C.main.forEach(function (z, i) { spiritAt(t, z, X[i], FL - 118); }); body(t); if (sc.hin) { var hk = (performance.now() - sc.hin.t0) / 750; c.fillStyle = 'rgba(5,4,10,' + Math.min(1, Math.max(0, hk * 1.3 - .2)).toFixed(3) + ')'; c.save(); archP(sc.hin.x); c.clip(); c.fillRect(sc.hin.x - 32, FL - 80, 64, 80); c.restore(); hero.x += (sc.hin.x - hero.x) * .15; hero.dz = Math.max(0, Math.min(1, hk * 1.5 - .25)); if (hk > .75) { c.fillStyle = 'rgba(6,4,14,' + Math.min(1, (hk - .75) * 4).toFixed(3) + ')'; c.fillRect(cam - 10, 0, W + 20, 400); } if (hk >= 1 && !sc.hin.done) { sc.hin.done = 1; sc.hin.go(); } } if (sc.hout) { var ho = (performance.now() - sc.hout.t0) / 700; if (ho < 1) { c.fillStyle = 'rgba(5,4,10,' + (1 - ho).toFixed(3) + ')'; c.save(); archP(sc.hout.x); c.clip(); c.fillRect(sc.hout.x - 32, FL - 80, 64, 80); c.restore(); } else sc.hout = null; }
     };
     sc.enter = function () { var o = near(); if (o) goSpot(o); }; st.room.sc = 'hall';

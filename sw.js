@@ -6,6 +6,7 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (/\.mp4$/.test(u.pathname)) return;   /* видео (kursy/video) не кэшируем: большие и идут кусками */
   e.respondWith(fetch(r).then(function (res) {
     if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copy); }); }
     return res;

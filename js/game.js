@@ -519,11 +519,8 @@
     px(x - 23, FL - 34, 2, 1, Math.floor(T / 800) % 2 ? '#5DCAA5' : '#2a6a52');
     if (near && !calm) { px(x - 2, FL - 92 - (T / 60) % 6, 3, 3, '#5DCAA5'); px(x + 5, FL - 96 - (T / 70) % 6, 2, 2, '#9FE1CB'); }
   }
-  /* Курсы C++: видеокурс (kursy/) и курс ООП в Builder (oop/) */
-  G.kursy = function () {
-    var d = board('Курсы C++', '<p class="mut">Тут собраны курсы по C++. Начни с видеоуроков, потом закрепи в курсе с тренажёром Builder.</p><div class="opts">' + opt('vid', '🎬 Видеоуроки «ООП в C++»', 'темы 7–11 · короткие ролики с кодом на экране и разбором задач') + opt('oop', '📘 Курс ООП в C++Builder 6', 'темы 7–15: теория, анимация в Builder, задачи, тесты') + '</div>');
-    pick(d, function (k) { location.href = k === 'vid' ? 'kursy/' : 'oop/'; });
-  };
+  /* Курсы C++: сразу в курс ООП в Builder (oop/) — там у тем 7–11 вкладка «🎥 Видеоурок» и задачи 🎯 */
+  G.kursy = function () { location.href = 'oop/'; };
   /* «атмосфера» библиотеки: столбы света, пылинки, тёплая виньетка */
   function libVibe(t, w, s) {
     var L = LC[s] || '255,220,150', T = calm ? 0 : t; c.save(); c.globalCompositeOperation = 'lighter';

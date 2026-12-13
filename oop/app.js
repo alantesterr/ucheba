@@ -39,6 +39,7 @@
     var c = CH.filter(function (x) { return x.n === n; })[0]; if (!c) return home();
     DGEN++; if (sim && sim.runtime) sim.stop();
     var parts = [['theory', '📖 Теория'], ['lec', '📚 Лекция подробно'], ['demo', '🎬 Смотри в Builder'], ['task', '🛠 Сделай сам'], ['quiz', '✅ Тест']], d = ST.done[n] || {};
+    if (c.video && window.OOP_VID) parts.unshift(['video', '🎥 Видеоурок']);
     var i = CH.indexOf(c), prev = CH[i - 1], next = CH[i + 1];
     app.innerHTML = '<div class="wrap"><div class="ctop"><button class="btn" data-h>← Все темы</button><h2>Тема ' + n + '. ' + esc(c.title) + '</h2>' + (prev ? '<button class="btn" data-n="' + prev.n + '">← ' + prev.n + '</button>' : '') + (next ? '<button class="btn" data-n="' + next.n + '">' + next.n + ' →</button>' : '') + '</div>' +
       '<div class="steps">' + parts.map(function (p) { var ok = p[0] === 'demo' ? d.demo : p[0] === 'task' ? d.task : p[0] === 'quiz' ? d.quiz != null : p[0] === 'lec' ? d.lec : p[0] === 'umkd' ? d.umkd : d.th; return '<span data-p="' + p[0] + '" class="' + (p[0] === part ? 'on' : '') + (ok ? ' ok' : '') + '">' + p[1] + '</span>'; }).join('') + '</div><div id="body"></div></div>';
@@ -51,7 +52,8 @@
       if (window.OOP_MINI) OOP_MINI.mount(body, n, 'th');
       body.querySelector('[data-ai]').onclick = function () { var u = (window.OOP_UMKD || {})[n] || [], txt = 'Ты терпеливый преподаватель C++ (Borland C++Builder 6, ООП). Объясни мне простыми словами, с примерами кода для C++Builder 6 и аналогиями из жизни, тему «' + c.title + '». Я студент, готовлюсь к тестам (вопросы на английском). Пройди по вопросам из программы курса и на каждый дай короткий ответ и пример:\n' + u.map(function (q, i) { return (i + 1) + '. ' + q[0]; }).join('\n') + '\nВ конце дай 5 тестовых вопросов с вариантами ответов на английском для самопроверки.'; try { navigator.clipboard.writeText(txt); body.querySelector('[data-aiok]').textContent = 'Скопировано — вставь в ChatGPT или Claude.'; } catch (e) { prompt('Скопируй:', txt); } }; mark(n, 'th'); if (c.after) c.after(body); body.querySelector('[data-nx]').onclick = function () { location.hash = '#/' + n + '/demo'; }; window.scrollTo(0, 0); }
     else if (part === 'demo') demo(c, body);
-    else if (part === 'task') task(c, body, 0);
+    else if (part === 'video' && window.OOP_VID) OOP_VID.render(c, body);
+    else if (part === 'task') task(c, body, Math.min(+arg || 0, c.tasks.length - 1));
     else quiz(c, body);
   }
 
@@ -199,6 +201,7 @@
   /* ---------- практика ---------- */
   function task(c, body, ti) {
     var tasks = c.tasks, t = tasks[ti];
+    lastOut = '';
     body.innerHTML = (tasks.length > 1 ? '<div class="steps">' + tasks.map(function (x, i) { return '<span data-t="' + i + '" class="' + (i === ti ? 'on' : '') + ((ST.done[c.n] || {})['t' + i] ? ' ok' : '') + '">' + esc(x.title) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="player"><div class="say"><div class="task"><b>' + esc(t.title) + '</b><div class="cond">' + t.cond + (t.en ? '<div class="pair test" style="margin-top:10px"><div class="pe"><span class="tg">EN</span>' + esc(t.en) + '</div><div class="pr">так это звучит в задании УМКД</div></div>' : '') + '</div></div>' + (window.OOP_WALK ? '<button class="btn walk" data-walk>🎬 Разбор: смотри, как это решается — по шагам, с объяснением</button>' : '') + '<ul class="chk">' + t.checks.map(function (x, i) { return '<li data-k="' + i + '">' + x[0] + '</li>'; }).join('') + '</ul><div class="ctl"><button class="btn g" data-run>▶ Запустить (F9)</button><button class="btn" data-reset>↺ Сначала</button></div>' + '<div class="stp"></div>' + (t.hint ? '<details class="sol"><summary>Общая подсказка</summary><div>' + t.hint + '</div></details>' : '') + '<details class="sol"><summary>Показать всё решение (если совсем застрял)</summary>' + hlc(t.sol) + (t.solNote ? '<p>' + t.solNote + '</p>' : '') + '</details></div><div class="simbox"></div></div>';
     body.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { task(c, body, +b.getAttribute('data-t')); }; });
@@ -212,15 +215,24 @@
     var check = function () {
       var P = sim.json(), all = true;
       var first = -1;
-      t.checks.forEach(function (x, i) { var ok = false; try { ok = !!x[1](P, K, ran); } catch (e) { } body.querySelector('[data-k="' + i + '"]').classList.toggle('ok', ok); if (!ok) { all = false; if (first < 0) first = i; } });
+      var out = runOut();
+      t.checks.forEach(function (x, i) { var ok = false; try { ok = !!x[1](P, K, ran, out); } catch (e) { } body.querySelector('[data-k="' + i + '"]').classList.toggle('ok', ok); if (!ok) { all = false; if (first < 0) first = i; } });
       stepHelp(body.querySelector('.stp'), t, first);
       if (all && !(ST.done[c.n] || {})['t' + ti]) { mark(c.n, 't' + ti); mark(c.n, 'task'); sim.msg('🎉 Все пункты выполнены! Задача решена.'); }
       localStorage.setItem(key, JSON.stringify(P));
     };
-    sim.on('change', check); sim.on('run', function () { ran = true; setTimeout(check, 50); }); sim.on('menu', function (a) { if (t.onMenu) t.onMenu(a, sim); });
+    sim.on('change', check); sim.on('run', function () { ran = true; setTimeout(check, 50); var S0 = sim, iv = setInterval(function () { if (sim !== S0 || !S0.runtime) clearInterval(iv); check(); }, 800); }); sim.on('menu', function (a) { if (t.onMenu) t.onMenu(a, sim); });
     body.querySelector('[data-run]').onclick = function () { sim.runApp(); };
     body.querySelector('[data-reset]').onclick = function () { if (!confirm('Начать задачу заново? Всё сделанное в ней сотрётся.')) return; localStorage.removeItem(key); task(c, body, ti); };
     check();
+  }
+
+  /* что вывела программа: текст консоли или надписи и поля окон (для проверок 🎯-задач) */
+  var lastOut = '';
+  function runOut() {
+    var r = sim && sim.$ && sim.$.run; if (!r || !sim.runtime) return lastOut;
+    var o = r.querySelector('.out'); if (o) return (lastOut = o.textContent);
+    return (lastOut = [].map.call(r.querySelectorAll('[data-c], .dlg'), function (el) { return (el.textContent || '') + ' ' + [].map.call(el.querySelectorAll('input:not([type=checkbox]):not([type=radio]),textarea'), function (x) { return x.value; }).join(' '); }).join('\n') + ' ' + [].map.call(r.querySelectorAll('.rt'), function (x) { return x.textContent; }).join(' '));
   }
 
   function walk(c, body, ti) {

@@ -270,3 +270,17 @@ details.lec>summary{cursor:pointer;font-size:16px;padding:2px 0}details.lec[open
 .wk{margin:6px 0 0 0;padding-left:18px}.wk li{margin:3px 0}.wk-lk{white-space:nowrap;font-size:.88em}.wkh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .btn.walk{background:linear-gradient(90deg,#7c3aed,#2563eb);border-color:#7c3aed;color:#fff;margin:8px 0 4px;width:100%}
 .hitlab.kw{border-color:#7c3aed}
+/* 🎥 видеоурок темы (vid.js) */
+.vid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.vid .vbox video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+.vid .vmiss{padding:40px 20px;text-align:center;border:1px dashed #556;border-radius:12px}
+.vid .vside{display:flex;flex-direction:column;gap:8px}
+.vid .vsp button{border:1px solid #445;background:transparent;color:inherit;border-radius:8px;padding:2px 8px;margin-left:4px;cursor:pointer}
+.vid .vsp button.on{background:#ffb648;color:#111;border-color:#ffb648}
+.vid .vch{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto}
+.vid .vch li{padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.vid .vch li span{opacity:.6;font-variant-numeric:tabular-nums;margin-right:4px}
+.vid .vch li:hover{background:rgba(127,127,127,.15)}
+.vid .vch li.on{background:rgba(255,182,72,.2);font-weight:600}
+.vnote{margin-top:10px}
+@media (max-width:820px){.vid{grid-template-columns:1fr}.vid .vch{max-height:none}}

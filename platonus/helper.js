@@ -13,7 +13,7 @@
   var ON = localStorage.getItem('pt-help') === '1', LUPA = localStorage.getItem('pt-lupa') !== '0';
   var CUR = null, TM = 0, CNT = 0, EXT = 0, el = null, pan = null;
   var SN = { cpp: 'C++ Builder 6 (ООП)', phil: 'Философия', arch: 'Архитектура компьютера', ict: 'ИКТ', io: 'Исследование операций' };
-  var TOOL = { g: 'Google', ai: 'ИИ', lec: 'лекция', pr: 'практика', why: 'объяснение' };
+  var TOOL = { g: 'Google', ai: 'ИИ', lec: 'лекция', pr: 'практика', why: 'разбор «почему так»' };
   function P() { return window.PT; }
   function esc(s) { return P().esc(s); }
   function getJ(k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } }
@@ -41,14 +41,49 @@
   }
 
   /* ---------- совёнок ---------- */
-  var OWL = '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M15 28L20 9l12 13zM65 28L60 9 48 22z" fill="#5b7cfa"/><ellipse cx="40" cy="46" rx="30" ry="29" fill="#6c8cff"/><ellipse cx="40" cy="55" rx="18" ry="15" fill="#e3e9ff"/>' +
-    '<g class="o-eye"><circle cx="28" cy="36" r="10" fill="#fff"/><circle cx="52" cy="36" r="10" fill="#fff"/><circle class="o-p" cx="28" cy="37" r="4.5" fill="#1d2433"/><circle class="o-p" cx="52" cy="37" r="4.5" fill="#1d2433"/></g>' +
-    '<g class="o-hap"><path d="M20 38q8-9 16 0M44 38q8-9 16 0" stroke="#1d2433" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="18" cy="48" r="4" fill="#ff9db5"/><circle cx="62" cy="48" r="4" fill="#ff9db5"/></g>' +
-    '<g class="o-sad"><path d="M19 27l14 5M61 27l-14 5" stroke="#1d2433" stroke-width="3" stroke-linecap="round"/><path d="M60 46q3 6 0 9q-3-3 0-9z" fill="#7cc7ff"/></g>' +
-    '<path class="o-bk" d="M36 44h8l-4 7z" fill="#ffb347"/><path class="o-mo" d="M33 58q7 5 14 0" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+  /* совёнок-отличник: шапочка выпускника, крылья, моргает, следит глазами за курсором */
+  var OWL = '<svg viewBox="0 0 120 130" aria-hidden="true"><defs>' +
+    '<radialGradient id="owB" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#9db0ff"/><stop offset=".55" stop-color="#6b7ff0"/><stop offset="1" stop-color="#4150c4"/></radialGradient>' +
+    '<radialGradient id="owT" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3dfbd"/></radialGradient>' +
+    '<linearGradient id="owW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5463d8"/><stop offset="1" stop-color="#36409e"/></linearGradient>' +
+    '<radialGradient id="owI" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#e28a12"/></radialGradient></defs>' +
+    '<ellipse class="o-sh" cx="60" cy="124" rx="30" ry="4.5" fill="rgba(20,30,80,.18)"/>' +
+    '<g class="o-all">' +
+    '<path class="o-wl" d="M24 66C10 74 8 96 20 110c4-10 8-18 14-26z" fill="url(#owW)"/>' +
+    '<path class="o-wr" d="M96 66c14 8 16 30 4 44-4-10-8-18-14-26z" fill="url(#owW)"/>' +
+    '<path d="M60 30c26 0 36 22 36 48 0 26-16 42-36 42S24 104 24 78c0-26 10-48 36-48z" fill="url(#owB)"/>' +
+    '<path d="M30 46 22 20l22 16zM90 46l8-26-22 16z" fill="#4f5fd0"/>' +
+    '<ellipse cx="60" cy="90" rx="22" ry="25" fill="url(#owT)"/>' +
+    '<g stroke="#e2c58f" stroke-width="2" fill="none" stroke-linecap="round"><path d="M50 82q4 4 8 0M62 82q4 4 8 0M44 92q4 4 8 0M56 92q4 4 8 0M68 92q4 4 8 0M50 102q4 4 8 0M62 102q4 4 8 0"/></g>' +
+    '<path d="M48 120q-3 6-8 6M48 120q0 6-2 8M48 120q2 6 0 8M72 120q3 6 8 6M72 120q0 6 2 8M72 120q-2 6 0 8" stroke="#f0a020" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    '<g class="o-face"><circle cx="45" cy="58" r="17" fill="#e9edff"/><circle cx="75" cy="58" r="17" fill="#e9edff"/>' +
+    '<g class="o-eye"><circle cx="45" cy="58" r="12" fill="#fff"/><circle cx="75" cy="58" r="12" fill="#fff"/>' +
+    '<g class="o-p"><circle cx="45" cy="58" r="7.5" fill="url(#owI)"/><circle cx="75" cy="58" r="7.5" fill="url(#owI)"/><circle cx="45" cy="58" r="4" fill="#1b1533"/><circle cx="75" cy="58" r="4" fill="#1b1533"/><circle cx="42.5" cy="55.5" r="1.8" fill="#fff"/><circle cx="72.5" cy="55.5" r="1.8" fill="#fff"/></g>' +
+    '<g class="o-lid"><ellipse cx="45" cy="58" rx="13" ry="13" fill="#7486f2"/><ellipse cx="75" cy="58" rx="13" ry="13" fill="#7486f2"/></g></g>' +
+    '<g class="o-hap"><path d="M35 61q10-12 20 0M65 61q10-12 20 0" stroke="#1b1533" stroke-width="4" fill="none" stroke-linecap="round"/></g>' +
+    '<g class="o-sad"><path d="M32 42l17 7M88 42l-17 7" stroke="#2a2350" stroke-width="3.5" stroke-linecap="round"/></g>' +
+    '<g class="o-blush"><ellipse cx="33" cy="74" rx="6" ry="3.5" fill="#ff8fb0" opacity=".7"/><ellipse cx="87" cy="74" rx="6" ry="3.5" fill="#ff8fb0" opacity=".7"/></g>' +
+    '<path d="M55 68h10l-5 10z" fill="#ffb02e" stroke="#e08a10" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path class="o-tear" d="M90 68q4 7 0 10q-4-3 0-10z" fill="#6cc4ff"/></g>' +
+    '<g class="o-cap"><path d="M34 26 60 14l26 12-26 12z" fill="#22263b"/><path d="M46 32v8q14 6 28 0v-8l-14 6z" fill="#2f344d"/><path d="M80 29v13" stroke="#ffc83d" stroke-width="2"/><path d="M78 42h4l1 6h-6z" fill="#ffc83d"/><circle cx="60" cy="26" r="2" fill="#ffc83d"/></g>' +
+    '</g>' +
+    '<g class="o-fx"><path d="M14 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffd24a"/><path d="M104 22l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z" fill="#ffd24a"/><path d="M108 58l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2z" fill="#7be0a0"/></g>' +
+    '<g class="o-q"><circle cx="100" cy="24" r="3" fill="#9aa6d8"/><circle cx="108" cy="14" r="4" fill="#9aa6d8"/><circle cx="114" cy="3" r="2.4" fill="#9aa6d8"/></g>' +
+    '</svg>';
+  /* глаза следят за курсором */
+  var eyeRaf = 0;
+  document.addEventListener('mousemove', function (e) {
+    if (!el || eyeRaf) return; var cx = e.clientX, cy = e.clientY;
+    eyeRaf = requestAnimationFrame(function () {
+      eyeRaf = 0; if (!el) return; var o = el.querySelector('.pth-o'), p = el.querySelector('.o-p'); if (!o || !p) return;
+      var r = o.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height * .45), d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 300) * 4;
+      p.style.transform = 'translate(' + (dx / d * k).toFixed(2) + 'px,' + (dy / d * k).toFixed(2) + 'px)';
+    });
+  });
   function mood(m, text) {
     if (!el) return; el.setAttribute('data-m', m); var b = el.querySelector('.pth-b'); b.innerHTML = text || ''; b.hidden = !text;
     var o = el.querySelector('.pth-o'); o.classList.remove('jump', 'shake'); void o.offsetWidth; if (m === 'ok') o.classList.add('jump'); if (m === 'bad') o.classList.add('shake');
+    if (m !== 'idle') { var pp = el.querySelector('.o-p'); if (pp) pp.style.transform = ''; }
   }
   function mount() {
     var t = T(); if (!ON || !t) { unmount(); return; }
@@ -79,7 +114,7 @@
   }
 
   /* ---------- меню помощника ---------- */
-  function closePan() { if (pan) pan.remove(); pan = null; }
+  function closePan() { if (pan) pan.remove(); pan = null; if (el) el.classList.remove('pan'); }
   function lecUrl(q) {
     var s = sid();
     if (s === 'cpp' && q.lk) return 'oop/#/' + q.lk[0] + '/lec/q-' + q.id;
@@ -88,6 +123,34 @@
     var i = t.secs.map(function (o) { return o.t; }).indexOf(sc[1]); return './#/l/' + s + '/' + sc[0] + '/' + Math.max(0, i);
   }
   function prUrl(q) { return sid() === 'cpp' && q.t >= 7 && q.t <= 15 ? 'oop/#/' + q.t + '/demo' : null; }
+  /* «▶ Запустить код этого вопроса» — тот же показ, что в библиотеке (lab/: SHOWMAP — Builder, TRY — живой код) */
+  function tq(q) { var d = P().data() || {}, pr = d.pr && q.pr; return { pr: pr ? { c: d.pr[q.pr[0]], a: q.pr[1], so: q.pr[2] } : null, q: q.q, tr: q.tr, topic: q.t, type: 'choice', ex: q.ex || '', opts: q.v.map(function (v, i) { return { t: v[0], tr: v[1], right: i === 0 }; }) }; }
+  function hasDemo(q) { var s = sid(); if (s !== 'cpp' && s !== 'arch') return false; try { var t = tq(q); return (s === 'cpp' && window.SHOWMAP && SHOWMAP.has(t)) || (window.TRY && TRY.find(t, s).length > 0); } catch (e) { return false; } }
+  var LF = null;
+  function demo(q, x) {
+    try { var t = tq(q); if (x && x.a != null) t.my = x.a; sessionStorage.setItem('study-try', JSON.stringify(t)); } catch (e) { return P().toast('warn', 'Не открылось', 'Браузер не даёт открыть пример'); }
+    closePan(); LF = document.createElement('iframe'); LF.className = 'pth-lab'; LF.title = 'Практика по вопросу'; LF.allow = 'clipboard-write'; LF.src = 'lab/index.html?v=128#try=1&s=' + sid();
+    document.body.appendChild(LF); document.body.style.overflow = 'hidden';
+  }
+  function closeLab() { if (LF) LF.remove(); LF = null; document.body.style.overflow = ''; }
+  addEventListener('message', function (e) { if (LF && e.source === LF.contentWindow && e.data && e.data.lab === 'exit') closeLab(); });
+  addEventListener('keydown', function (e) { if (LF && e.key === 'Escape') closeLab(); }, true);
+  /* разбор «почему так», как в библиотеке: про мой неверный ответ — наверху, дальше про каждый вариант */
+  function inl(t) { return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function whyHtml(q, k, cpp) {
+    var ru = function (i) { return cpp && q.v[i][1] && q.v[i][1] !== q.v[i][0] ? ' <i class="ru">(' + esc(q.v[i][1]) + ')</i>' : ''; };
+    var h = '<div class="pw-ok">✔ <b>Правильно:</b> ' + inl(q.v[0][0]) + ru(0) + '</div>';
+    if (q.wo) {
+      var ln = function (i) { var o = q.wo[i - 1] || '', m = o[0] === '!'; return (m ? '<b>Выдуманный вариант.</b> ' : '') + inl(m ? o.slice(1) : o); }, why = q.why || String(q.ex || '').split('\n')[0];
+      if (k > 0) h += '<div class="pw-my">✘ <b>Твой ответ</b> «' + inl(q.v[k][0].slice(0, 90)) + '»: ' + ln(k) + '</div>';
+      h += '<p><b>Почему верно.</b> ' + inl(why) + '</p><p class="pw-h">Почему не остальные:</p><ul>' + q.v.map(function (v, i) { return i && i !== k ? '<li><b>' + inl(v[0].slice(0, 90)) + '</b>' + ru(i) + ' — ' + ln(i) + '</li>' : ''; }).join('') + '</ul>';
+      if (q.ex && q.why && plain(q.ex).indexOf(plain(q.why).slice(0, 40)) < 0) h += '<details><summary>подробнее</summary><p>' + inl(q.ex).replace(/\n/g, '<br>') + '</p></details>';
+    } else {
+      if (q.why) h += '<p>' + inl(q.why) + '</p>';
+      if (q.ex) h += '<p>' + inl(q.ex).replace(/^Почему верно(?: \(по ключу\))?:\s*/, '').replace(/\n/g, '<br>') + '</p>';
+    }
+    return h;
+  }
   function query(x, ai) {
     var q = x.q, p = 'Предмет: ' + SN[sid()] + '.\nВопрос: ' + plain(q.q).slice(0, 700) + '\nВарианты:\n' +
       x.ord.map(function (k, i) { return 'АБВГДЕ'[i] + ') ' + plain(q.v[k][0]).slice(0, 180); }).join('\n');
@@ -97,7 +160,7 @@
   function panel() {
     if (pan) return closePan();
     var t = T(), x = CUR || (t && t.it[t.i]); if (!x) return; CUR = x;
-    var q = x.q, cpp = sid() === 'cpp', lu = lecUrl(q), pu = prUrl(q), d = P().data();
+    var q = x.q, cpp = sid() === 'cpp', lu = lecUrl(q), pu = prUrl(q), dm = hasDemo(q);
     pan = document.createElement('div'); pan.className = 'pth-p';
     var b = function (k, ic, txt, sub) { return '<button type="button" data-t="' + k + '"><i>' + ic + '</i><span>' + txt + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>'; };
     pan.innerHTML = '<div class="pth-ph"><b>🦉 Помощь · вопрос ' + x.n + '</b><button type="button" data-t="x" aria-label="Закрыть">✕</button></div><div class="pth-g">' +
@@ -105,11 +168,11 @@
       (cpp ? b('tr', '🌐', x.tr ? 'Скрыть перевод' : 'Перевести', 'вопрос и ответы') : '') +
       (cpp ? b('lu', '🔍', 'Лупа: ' + (LUPA ? 'вкл' : 'выкл'), 'слово — задержи курсор 2 с') : '') +
       (lu ? b('lec', '📖', 'Лекция', cpp && q.lk ? 'курс ООП, тема ' + q.lk[0] : 'это место в библиотеке') : '') +
-      (pu ? b('pr', '🛠', 'Практика', 'тема ' + q.t + ' в Builder') : '') +
-      ((q.why || q.ex) ? b('why', '💡', 'Объяснение', 'почему так') : '') +
+      (dm ? b('demo', '▶', 'Практика', cpp ? 'запустить код этого вопроса' : 'показать этот вопрос') : pu ? b('pr', '🛠', 'Практика', 'тема ' + q.t + ' в Builder') : '') +
+      ((q.why || q.ex) ? b('why', '💡', 'Почему так', 'разбор всех вариантов') : '') +
       b('jr', '📒', 'Журнал', 'ошибки, слова, скачать') + b('off', '⏻', 'Выключить', 'помощника') +
       '</div><div class="pth-x" hidden></div><p class="pth-n">Помощь до ответа запишется в журнал: «ответил с помощью»' + (cpp ? ', перевод — отдельно' : '') + '.</p>';
-    document.body.appendChild(pan);
+    document.body.appendChild(pan); if (el) el.classList.add('pan');
     pan.onclick = function (e) {
       var k = e.target.closest('[data-t]'); if (!k) return; k = k.getAttribute('data-t'); var ex = pan.querySelector('.pth-x');
       if (k === 'x') return closePan();
@@ -119,17 +182,17 @@
       else if (k === 'lu') { LUPA = !LUPA; localStorage.setItem('pt-lupa', LUPA ? '1' : '0'); if (!LUPA) lp.stop(); closePan(); panel(); }
       else if (k === 'lec') { used('lec'); open(lu); }
       else if (k === 'pr') { used('pr'); open(pu); }
+      else if (k === 'demo') { used('pr'); demo(q, x); }
       else if (k === 'why') {
         used('why'); ex.hidden = false;
-        ex.innerHTML = '<b>💡 Правильно:</b> ' + esc(plain(q.v[0][0])) + (cpp && q.v[0][1] && q.v[0][1] !== q.v[0][0] ? ' <i>(' + esc(q.v[0][1]) + ')</i>' : '') +
-          (q.why ? '<p>' + esc(q.why) + '</p>' : '') + (q.ex && plain(q.ex).indexOf(plain(q.why || '#').slice(0, 40)) < 0 ? '<p>' + esc(q.ex).replace(/^Почему верно(?: \(по ключу\))?:\s*/, '').replace(/\n/g, '<br>') + '</p>' : '') +
-          (lu ? '<a href="' + esc(lu) + '" target="_blank" rel="noopener" data-lk>📖 Это место в лекции →</a>' : '');
+        ex.innerHTML = whyHtml(q, x.a != null ? x.a : -1, cpp) + '<div class="pw-b">' + (dm ? '<button type="button" data-t="demo">▶ ' + (cpp ? 'Запустить код этого вопроса' : 'Показать на примере') + '</button>' : '') +
+          (lu ? '<a href="' + esc(lu) + '" target="_blank" rel="noopener" data-lk>📖 Это место в лекции →</a>' : '') + '</div>';
         var a = ex.querySelector('[data-lk]'); if (a) a.onclick = function () { EXT = Date.now(); used('lec'); };
+        pan.classList.add('wide'); ex.scrollIntoView({ block: 'nearest' });
       }
       else if (k === 'jr') { closePan(); journal(); }
       else if (k === 'off') { setOn(false); closePan(); }
     };
-    void d;
   }
   document.addEventListener('click', function (e) { if (pan && !e.target.closest('.pth-p') && !e.target.closest('.pth')) closePan(); });
   function setOn(v) {

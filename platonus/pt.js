@@ -314,6 +314,12 @@
   }
 
   /* ========== 6. результат ========== */
+  function best(T, p) {
+    var sv = {}; try { sv = JSON.parse(localStorage.getItem('study-v1') || '{}'); } catch (e) { }
+    var b = (sv.exres || {})[S.s] || 0, bh = (sv.exresH || {})[S.s] || 0;
+    return T.hp ? '<p class="bestn h">🦉 Тест с совёнком — в лучший результат библиотеки <b>не идёт</b>. Лучший без совёнка: <b>' + (b ? Math.max(b, 0) + '%' : 'ещё нет') + '</b>' + (bh || p ? ' · лучший с совёнком: <b>' + Math.max(bh, p) + '%</b>' : '') + '</p>'
+      : '<p class="bestn">✔ Тест без совёнка — засчитан в библиотеку. Лучший результат: <b>' + Math.max(b, p) + '%</b></p>';
+  }
   function grade(p) { var L = [[95, 'A', '4,0'], [90, 'A-', '3,67'], [85, 'B+', '3,33'], [80, 'B', '3,0'], [75, 'B-', '2,67'], [70, 'C+', '2,33'], [65, 'C', '2,0'], [60, 'C-', '1,67'], [55, 'D+', '1,33'], [50, 'D', '1,0'], [25, 'FX', '0'], [0, 'F', '0']]; for (var i = 0; i < L.length; i++) if (p >= L[i][0]) return L[i]; }
   function result(auto) {
     var T = S.T, x = sub(), K = KIND[S.k], c = [0, 0, 0, 0], r = [0, 0, 0, 0], ok = 0, N = T.it.length;
@@ -326,13 +332,14 @@
       (auto ? '<div class="alert-w">Время тестирования истекло. Тестирование завершено автоматически.</div>' : '') +
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Итоговые оценки</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th>Балл</th><th>Буквенная оценка</th><th>Цифровой эквивалент</th></tr></thead><tbody><tr><td>' + p + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr></tbody></table></div></div></div>' +
       '<div class="card mb-4"><div class="card-header"><h4 class="h4">Результаты тестирования</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b center"><thead><tr><th colspan="3">Всего вопросов</th><th colspan="3">Из них правильно</th><th rowspan="2">Оценка за тестирование</th></tr><tr><th>база</th><th>доп</th><th>всего</th><th>база</th><th>доп</th><th>всего</th></tr></thead><tbody><tr><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + c[3] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + p + '</td></tr></tbody></table></div>' +
-      (window.PTH ? PTH.sum(T) : '') +
+      (LIB ? best(T, p) : '') + (window.PTH ? PTH.sum(T) : '') +
       ((T.away || T.fs) ? '<p class="hint-o">Нарушения во время тестирования: переходов на другие вкладки — ' + T.away + ', выходов из полноэкранного режима — ' + T.fs + '.</p>' : '') +
       '<div class="row" style="margin-top:16px">' + (LIB ? '<a class="btn btn-success" href="' + backUrl() + '">' + (BACK ? '← В курс ООП' : '← В библиотеку') + '</a>' : '') + (window.PTH ? '<button class="btn btn-outline" data-jr>📒 Мой журнал подготовки</button>' : '') + '</div>' + '</div></div>' +
       '<div class="card acc" id="allc"><button class="acc-btn" id="allb"><span class="ttl"><span style="font-weight:500">Все вопросы</span></span></button><div class="acc-body" id="allq">' +
       T.it.map(function (y) { var good = y.a === 0; return '<div class="qblock"><div class="qnav" style="margin:0"><div class="res-h"><span class="' + (good ? 'green' : 'red') + '">' + (good ? I.ok : I.no) + '</span>Вопрос № ' + y.n + '</div>' + kind(y.q) + '</div>' + qhtml(y, 1) + '</div>'; }).join('') + '</div></div>';
     shell(h, { badge: 0 }); window.scrollTo(0, 0);
-    if (LIB) try { var sv = JSON.parse(localStorage.getItem('study-v1') || '{}'); sv.exres = sv.exres || {}; sv.exres[S.s] = Math.max(sv.exres[S.s] || 0, p); localStorage.setItem('study-v1', JSON.stringify(sv)); } catch (e) { }
+    /* лучший результат в библиотеке — только тесты БЕЗ совёнка; с совёнком — отдельно (exresH) */
+    if (LIB) try { var sv = JSON.parse(localStorage.getItem('study-v1') || '{}'), hk = T.hp ? 'exresH' : 'exres'; sv[hk] = sv[hk] || {}; sv[hk][S.s] = Math.max(sv[hk][S.s] || 0, p); localStorage.setItem('study-v1', JSON.stringify(sv)); } catch (e) { }
     document.getElementById('allb').onclick = function () { var a = document.getElementById('allq'); a.hidden = !a.hidden; document.getElementById('allc').classList.toggle('collapsed', a.hidden); };
   }
 

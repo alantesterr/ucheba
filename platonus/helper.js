@@ -209,7 +209,8 @@
     P().redraw(); if (v) P().toast('info', '🦉 Помощник включён', 'Выбери ответ — через 5 секунд он покажет, верно ли. Нажми на него — откроются подсказки.');
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pthT')) setOn(!ON); });
-  document.addEventListener('change', function (e) { if (e.target.name !== 'ptpick') return; localStorage.setItem('pt-pick', e.target.value); document.querySelectorAll('.pk').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); P().toast('info', 'Настройка сохранена', e.target.value === 'new' ? 'Сначала будут незнакомые вопросы и немного твоих ошибок' : 'Вопросы — случайно, как на экзамене'); });
+  document.addEventListener('change', function (e) { if (e.target.name === 'ptbase') { localStorage.setItem('pt-base', e.target.checked ? '1' : '0'); e.target.closest('.pk').classList.toggle('on', e.target.checked); P().toast('info', 'Настройка сохранена', e.target.checked ? 'Сначала база, доп — только если базы не хватит' : 'База и доп вперемешку'); } });
+  document.addEventListener('change', function (e) { if (e.target.name !== 'ptpick') return; localStorage.setItem('pt-pick', e.target.value); document.querySelectorAll('.pk:not(.pkb)').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); P().toast('info', 'Настройка сохранена', e.target.value === 'new' ? 'Сначала будут незнакомые вопросы и немного твоих ошибок' : 'Вопросы — случайно, как на экзамене'); });
 
   /* ---------- лупа (только C++: вопросы на английском) ---------- */
   var lp = (function () {
@@ -353,12 +354,20 @@
   window.PTH = {
     btn: function () { return '<button id="pthT" type="button" class="pth-t' + (ON ? ' on' : '') + '" title="Совёнок реагирует на ответы и подсказывает">🦉 Помощник: ' + (ON ? 'вкл' : 'выкл') + '</button>'; },
     btnJ: function () {
-      var m = localStorage.getItem('pt-pick') === 'new' ? 'new' : 'rand', r = function (v, t, sub) { return '<label class="pk' + (m === v ? ' on' : '') + '"><input type="radio" name="ptpick" value="' + v + '"' + (m === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + sub + '</small></span></label>'; };
-      return '<div class="pset"><div class="pset-h">⚙ Как выбирать вопросы в тест</div>' + r('rand', '🎲 Случайно', 'как на настоящем экзамене') + r('new', '🆕 Сначала незнакомые', 'те, что ещё не попадались, и немного своих ошибок') + '</div>' +
+      var bf = localStorage.getItem('pt-base') === '1', m = localStorage.getItem('pt-pick') === 'new' ? 'new' : 'rand', r = function (v, t, sub) { return '<label class="pk' + (m === v ? ' on' : '') + '"><input type="radio" name="ptpick" value="' + v + '"' + (m === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + sub + '</small></span></label>'; };
+      return '<div class="pset"><div class="pset-h">⚙ Как выбирать вопросы в тест</div>' + r('rand', '🎲 Случайно', 'как на настоящем экзамене') + r('new', '🆕 Сначала незнакомые', 'те, что ещё не попадались, и немного своих ошибок') +
+        '<label class="pk pkb' + (bf ? ' on' : '') + '"><input type="checkbox" name="ptbase"' + (bf ? ' checked' : '') + '><span><b>⭐ Сначала база, потом доп</b><small>доп попадёт, только если базы не хватит на тест</small></span></label></div>' +
         '<button class="btn btn-outline" data-jr type="button">📒 Журнал подготовки: ошибки, слова, не попадавшиеся вопросы</button>';
     },
     /* выбор вопросов: «случайно» — как было (поровну по темам); «незнакомые» — ~30% ошибки, дальше не попадавшиеся, остальное добор */
     pick: function (pool, n, byTopic, shuf) {
+      if (localStorage.getItem('pt-base') === '1') {   /* ⭐ сначала база: доп — только добор */
+        var base = pool.filter(function (q) { return !q.dop; }), dop = pool.filter(function (q) { return q.dop; });
+        var a = PTH.pick0(base, n, byTopic, shuf); return a.length >= n || !dop.length ? a : shuf(a.concat(PTH.pick0(dop, n - a.length, byTopic, shuf)));
+      }
+      return PTH.pick0(pool, n, byTopic, shuf);
+    },
+    pick0: function (pool, n, byTopic, shuf) {
       if (localStorage.getItem('pt-pick') !== 'new') return byTopic(pool, n);
       var L = getJ(KEY, {})[sid()] || {}, bad = [], un = [], rest = [];
       pool.forEach(function (q) { var e = L[q.id]; if ((e && e.bad && !(e.ok > e.bad)) || (!e && libErr(q.id))) bad.push(q); else if (!e) un.push(q); else rest.push(q); });
@@ -377,7 +386,7 @@
       return '<div class="sumb"><h4 class="h4">🦉 Как ты отвечал</h4><div class="sm-g">' + cell('🟢', c.self, 'сам, верно', 'g') + cell('🟡', c.help, 'верно с помощью', 'y') + (sid() === 'cpp' ? cell('🌐', c.tr, 'верно с переводом', 'b') : '') + cell('🔴', c.bad, 'ошибся' + (c.fix ? ' (исправил: ' + c.fix + ')' : ''), 'r') + cell('⚪', c.skip, 'без ответа', 'n') + '</div>' +
         '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p></div>';
     },
-    draw: function (x) { var t = T(); if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (el) showFor(CUR); if (ON && sid() === 'cpp') lp.load(); },
+    draw: function (x) { var t = T(); if (t && ON) t.hp = 1; if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (el) showFor(CUR); if (ON && sid() === 'cpp') lp.load(); },
     ans: function (x) { CUR = x; if (ON && el) react(x); },
     fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); unmount(); lp.stop(); },
     ext: function () { return Date.now() - EXT < 4000; },

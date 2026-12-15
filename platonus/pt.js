@@ -250,11 +250,20 @@
   });
   function assigned(fresh) {
     S.ttl = null; S.only = null;
-    var x = sub(), K = KIND[S.k], d = S.data[S.s], n = Math.min(K.n, d.base.length), now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;
-    S.when = { st: st, fin: fin };
-    var html = topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Назначенные на сегодня тестирования:</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="30%" style="text-align:left">Наименование</th><th class="center m-hide">Начало тестирования</th><th class="center m-hide">Завершение тестирования</th><th class="center">Пройти тестирование</th></tr></thead><tbody><tr' + (fresh ? ' class="new-row"' : '') + '><td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + K.t) + '<div class="m-show muted" style="font-size:13px;margin-top:4px">' + dts(st) + ' — ' + dts(fin) + '</div></td><td class="center m-hide">' + dts(st) + '</td><td class="center m-hide">' + dts(fin) + '</td><td class="center"><a class="link-info" id="pass">Перейти к тестированию</a></td></tr></tbody></table></div>');
-    shell(html, { badge: fresh ? 0 : 1 }); bindTop();
-    document.getElementById('pass').onclick = function () { ynbox('Вы действительно хотите пройти тестирование?', seb); };
+    var x = sub(), K = KIND[S.k], d = S.data[S.s], now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;
+    S.when = { st: st, fin: fin }; void d;
+    /* незавершённая попытка этого предмета (комп отключился) — как в Платонусе: строка «Продолжить» с оставшимся временем */
+    var liv = readT(), mine = liv && liv.s === S.s && liv.it && liv.it.length && (liv.inf || liv.end - now > 0) ? liv : null;
+    var ans = mine ? mine.it.filter(function (y) { return y.a != null; }).length : 0;
+    var leftTxt = mine ? (mine.inf ? 'без ограничения' : hms(mine.end - (mine.paused || now))) : '';
+    var nameCell = '<td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + (mine && mine.ttl ? mine.ttl : K.t)) +
+      (mine ? '<div class="muted" style="font-size:13px;margin-top:4px">Тестирование начато · отвечено ' + ans + ' из ' + mine.it.length + '</div>' : '<div class="m-show muted" style="font-size:13px;margin-top:4px">' + dts(st) + ' — ' + dts(fin) + '</div>') + '</td>';
+    var endCell = mine ? '<td class="center m-hide"><span class="bold">осталось ' + leftTxt + '</span></td>' : '<td class="center m-hide">' + dts(fin) + '</td>';
+    var actCell = '<td class="center"><a class="link-info" id="pass">' + (mine ? 'Продолжить тестирование' : 'Перейти к тестированию') + '</a>' + (mine ? '<div style="margin-top:6px"><a id="restart" style="font-size:12px;color:#888;cursor:pointer">начать заново</a></div>' : '') + '</td>';
+    var html = topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Назначенные на сегодня тестирования:</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="30%" style="text-align:left">Наименование</th><th class="center m-hide">Начало тестирования</th><th class="center m-hide">' + (mine ? 'Осталось времени' : 'Завершение тестирования') + '</th><th class="center">Пройти тестирование</th></tr></thead><tbody><tr' + (fresh && !mine ? ' class="new-row"' : '') + '>' + nameCell + '<td class="center m-hide">' + dts(st) + '</td>' + endCell + actCell + '</tr></tbody></table></div>');
+    shell(html, { badge: fresh && !mine ? 0 : 1 }); bindTop();
+    document.getElementById('pass').onclick = mine ? function () { resume(mine); } : function () { ynbox('Вы действительно хотите пройти тестирование?', seb); };
+    var rb = document.getElementById('restart'); if (rb) rb.onclick = function () { ynbox('Начать заново? Текущие ответы будут удалены.', function () { clearT(); assigned(false); }); };
     if (window.PTH) { var jr = document.createElement('div'); jr.className = 'jr-row'; jr.innerHTML = PTH.btnJ(); var cd = document.querySelector('.cont .card'); if (cd) cd.appendChild(jr); }
   }
 
@@ -378,17 +387,11 @@
     }, function () { clearT(); pick(); });
   }
   function resumeOffer(sv) {
-    S.s = sv.s;
-    load(S.s).then(function (d) {
-      void d; var alive = sv.inf || (sv.end - Date.now() > 0);
-      if (!sv.it || !sv.it.length || !alive) { clearT(); return LIB ? cabinet() : pick(); }
-      var ans = sv.it.filter(function (x) { return x.a != null; }).length;
-      var leftTxt = sv.inf ? 'без ограничения' : hms(sv.end - (sv.paused || Date.now()));
-      shell(topCard('<div class="card acc"><div class="acc-btn" style="cursor:default"><span class="ttl"><span>Незавершённое тестирование</span></span></div><div class="acc-body"><p style="margin:0 0 10px">Прошлое тестирование не было завершено — возможно, отключился компьютер или закрылась программа. Можно продолжить с того же места: вопросы, их порядок, порядок вариантов и ваши ответы сохранены.</p><ul class="fa-ul" style="margin:0 0 14px"><li title="' + esc(sub().name) + '"><i>' + I.book + '</i>Дисциплина: <span class="bold">' + esc(sub().name) + '</span></li><li><i>' + I.list + '</i>Отвечено: <span class="bold">' + ans + '</span> из <span class="bold">' + sv.it.length + '</span></li><li><i>' + I.clock + '</i>Осталось времени: <span class="bold">' + leftTxt + '</span></li></ul><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-success" id="rz">Продолжить тестирование</button><button class="btn btn-default" id="rzn">Начать заново</button></div></div></div>'), { badge: 1 });
-      bindTop();
-      document.getElementById('rz').onclick = function () { resume(sv); };
-      document.getElementById('rzn').onclick = function () { clearT(); S.only = null; S.ttl = null; S.inf = 0; cabinet(); };
-    }, function () { clearT(); pick(); });
+    var alive = sv.inf || (sv.end - Date.now() > 0);
+    if (!sv.s || !sv.it || !sv.it.length || !alive) { clearT(); return LIB && S.s ? load(S.s).then(cabinet, pick) : pick(); }
+    S.s = sv.s; setKind(S.s);
+    history.replaceState(null, '', '#/testing/assigned/testings');
+    load(S.s).then(function () { assigned(false); }, function () { clearT(); pick(); });
   }
   function finish(auto) {
     var T = S.T; if (!T || T.done) return; T.done = 1; clearT(); T.t1 = Date.now(); stopAll(); if (window.PTH) PTH.fin(T);

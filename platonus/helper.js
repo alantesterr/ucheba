@@ -28,7 +28,7 @@
     if (x.rec) return; x.rec = 1;
     var r = entry(sid(), x.q.id), e = r.e; e.n++; e.t = Date.now();
     if (v === true) e.ok++; else if (v === false) { e.bad++; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; } else e.skip = (e.skip || 0) + 1;
-    if (x.tr) e.tr++; Object.keys(x.h || {}).forEach(function (k) { e.h[k] = 1; });
+    if (x.tr && x.hb) e.tr++; if (x.hb) Object.keys(x.h || {}).forEach(function (k) { e.h[k] = 1; });
     setJ(KEY, r.L);
   }
   /* общие ошибки с библиотекой («❗ полка ошибок»): localStorage 'study-v1' → c[id].err */
@@ -60,12 +60,12 @@
   function toLib(t) {
     var L = lib(); if (!L) L = { v: 1, c: {}, days: {}, exams: {} };
     L.c = L.c || {}; L.days = L.days || {}; L.exams = L.exams || {};
-    var r = { g: 0, y: 0, r: 0 }, s = sid(), help = !!t.hp;
+    var r = { g: 0, y: 0, r: 0 }, s = sid();
     t.it.forEach(function (x) {
       if (x.a == null && !x.vw) return;                 /* не открывал — книга не меняется */
       var v = x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0;
       if (v == null) return;                            /* пропустил — тоже не меняется */
-      var used = help || Object.keys(x.h || {}).length > 0 || x.tr;
+      var used = !!x.hb;   /* жёлтая — только если подсказку открыл до ответа */
       var g = v ? (used ? 1 : 2) : 0;
       libRate(L, s, x.q.id, g); if (g === 2) r.g++; else if (g === 1) r.y++; else r.r++;
     });
@@ -73,7 +73,8 @@
   }
   function used(k) {   /* воспользовался помощью на текущем вопросе */
     var x = CUR; if (!x) return; x.h = x.h || {}; x.h[k] = 1;
-    if (x.rec) { var r = entry(sid(), x.q.id); if (k === 'tr') r.e.tr++; else r.e.h[k] = 1; setJ(KEY, r.L); }
+    if (x.a == null) x.hb = 1;   /* подсказка открыта ДО ответа — это помощь; после верного ответа («закрепить») — нет */
+    if (x.rec && x.hb) { var r = entry(sid(), x.q.id); if (k === 'tr') r.e.tr++; else r.e.h[k] = 1; setJ(KEY, r.L); }
   }
   function word(w, tr) {
     var W = getJ(WKEY, []), lw = w.toLowerCase(); if (W.some(function (o) { return o.w.toLowerCase() === lw; })) return;
@@ -436,15 +437,15 @@
     sum: function (t) {
       var c = { self: 0, help: 0, tr: 0, bad: 0, fix: 0, skip: 0 };
       t.it.forEach(function (x) {
-        var v = x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0, h = Object.keys(x.h || {}).length > 0;
-        if (v == null) c.skip++; else if (!v) { c.bad++; if (x.a === 0) c.fix++; } else if (x.tr) c.tr++; else if (h) c.help++; else c.self++;
+        var v = x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0, h = !!x.hb;
+        if (v == null) c.skip++; else if (!v) { c.bad++; if (x.a === 0) c.fix++; } else if (x.tr && h) c.tr++; else if (h) c.help++; else c.self++;
       });
       var cell = function (ic, n, t2, cls) { return '<div class="sm-c ' + cls + '"><b>' + n + '</b><span>' + ic + ' ' + t2 + '</span></div>'; };
       return '<div class="sumb"><h4 class="h4">🦉 Как ты отвечал</h4><div class="sm-g">' + cell('🟢', c.self, 'сам, верно', 'g') + cell('🟡', c.help, 'верно с помощью', 'y') + (sid() === 'cpp' ? cell('🌐', c.tr, 'верно с переводом', 'b') : '') + cell('🔴', c.bad, 'ошибся' + (c.fix ? ' (исправил: ' + c.fix + ')' : ''), 'r') + cell('⚪', c.skip, 'без ответа', 'n') + '</div>' +
-        (t.lib ? '<p style="margin:10px 0 0;font-size:14px">📚 <b>В библиотеку записано:</b> 🟢 ' + t.lib.g + ' зелёных · 🟡 ' + t.lib.y + ' жёлтых · 🔴 ' + t.lib.r + ' красных. <a href="./#/f/' + sid() + '" style="color:#2a7ab8">Открыть библиотеку</a></p><p class="muted" style="margin:4px 0 0;font-size:13px">' + (t.hp ? 'Тест шёл с совёнком, поэтому верные ответы — жёлтые (зелёными станут, когда ответишь сам, без совёнка). ' : 'Тест без совёнка: верные ответы — зелёные. ') + 'Ошибки — красные, на полке «❗ ошибки». Не открытые и пропущенные вопросы не менялись.</p>' : '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p>') + '</div>';
+        (t.lib ? '<p style="margin:10px 0 0;font-size:14px">📚 <b>В библиотеку записано:</b> 🟢 ' + t.lib.g + ' зелёных · 🟡 ' + t.lib.y + ' жёлтых · 🔴 ' + t.lib.r + ' красных. <a href="./#/f/' + sid() + '" style="color:#2a7ab8">Открыть библиотеку</a></p><p class="muted" style="margin:4px 0 0;font-size:13px">' + 'Жёлтые — где подсказку открыл до ответа; если ответил сам, а разбор открыл потом — зелёная. ' + 'Ошибки — красные, на полке «❗ ошибки». Не открытые и пропущенные вопросы не менялись.</p>' : '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p>') + '</div>';
     },
     draw: function (x) { var t = T(); if (t && ON) t.hp = 1; if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (el) showFor(CUR); if (ON && sid() === 'cpp') lp.load(); },
-    ans: function (x) { CUR = x; if (ON && el) react(x); },
+    ans: function (x) { CUR = x; x.ac = (x.ac || 0) + 1; if (x.ac > 1 && Object.keys(x.h || {}).length) x.hb = 1; if (ON && el) react(x); },
     fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); try { t.lib = toLib(t); } catch (e) { } unmount(); lp.stop(); },
     ext: function () { return Date.now() - EXT < 4000; },
     journal: function () { journal(); }

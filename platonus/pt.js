@@ -161,7 +161,7 @@
   function shell(content, opt) {
     opt = opt || {};
     app.innerHTML = '<div class="lay noselect"><aside class="side" id="side"><div class="side-logo"><i>' + I.book + '</i></div>' +
-      ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].map(function (k, i) { var t = ['Учебный процесс', 'Учебные материалы', 'Заявления', 'Анкетирование', 'Личные данные', 'Социальная деятельность обучающихся'][i]; return '<a title="' + t + '"' + (i === 0 ? ' class="on"' : '') + '>' + I[k] + '</a>'; }).join('') +
+      ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].map(function (k, i) { var t = ['Учебный процесс', 'Учебные материалы', 'Заявления', 'Анкетирование — все вопросы предмета, без таймера, с совёнком', 'Личные данные', 'Социальная деятельность обучающихся'][i]; return '<a title="' + t + '"' + (i === 0 ? ' class="on"' : i === 3 ? ' class="ank"' : '') + '>' + I[k] + '</a>'; }).join('') +
       '</aside><div class="wrap"><nav class="nav"><button class="burger" id="burger">' + I.burger + '</button>' + (LIB ? '<button class="libback" type="button">' + (BACK ? '← Курс ООП' : '← Библиотека') + '</button>' : '') +
       '<a class="btn btn-primary map">' + I.sitemap + '<span>Карта сайта</span></a><div class="lang"><a>KZ</a><span>|</span><a class="on">RU</a><span>|</span><a>EN</a></div>' +
       '<a class="ico psy" title="Обратиться за эмоциональной поддержкой">' + I.psy + '</a><a class="ico">' + I.mail + '</a><a class="ico" id="bell">' + I.bell + '<span class="badge" id="badge">' + (opt.badge || 0) + '</span></a>' +
@@ -236,6 +236,18 @@
     if (S.T && !S.T.done) return toast('warn', 'Идёт тестирование', 'Сначала заверши тест — потом откроется список всех тестирований');
     if (!S.s && !S.data) return; allTests();
   });
+  /* «Анкетирование» = тренировка: ВСЕ вопросы предмета (и доп, и «не точно»), случайный порядок, без таймера, с совёнком */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.side .ank')) return; e.preventDefault();
+    if (S.T && !S.T.done) return toast('warn', 'Идёт тестирование', 'Сначала заверши текущий тест');
+    if (!S.s) return;
+    load(S.s).then(function (d) {
+      var all = d.q.filter(function (q) { return q.v && q.v.length > 1; }), nm = sub().name;
+      ynbox('Пройти ВСЕ вопросы «' + nm + '» (' + all.length + ') в случайном порядке? Таймера нет, совёнок включён. В лучший результат библиотеки не идёт.', function () {
+        if (window.PTH && PTH.on) PTH.on(); S.only = all; S.inf = 1; S.ttl = 'Все вопросы: ' + nm; seb();
+      });
+    });
+  });
   function assigned(fresh) {
     S.ttl = null; S.only = null;
     var x = sub(), K = KIND[S.k], d = S.data[S.s], n = Math.min(K.n, d.base.length), now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;
@@ -248,7 +260,7 @@
 
   /* ========== 4. «безопасный режим экзамена» ========== */
   function seb() {
-    if (LIB) return start();   /* из библиотеки — без «безопасного режима» и полного экрана */
+    if (LIB || S.inf) return start();   /* из библиотеки — без «безопасного режима» и полного экрана */
     var boot = document.createElement('div'); boot.className = 'seb-boot'; boot.innerHTML = '<div><div class="spin"></div><b>Запуск безопасного режима экзамена</b><small>Закройте другие программы. Выход из полноэкранного режима будет зафиксирован.</small></div>';
     document.body.appendChild(boot);
     try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () { }); } catch (e) { }
@@ -269,11 +281,13 @@
     return shuf(out);
   }
   function start() {
-    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? shuf(S.only).slice(0, K.n) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
+    var inf = S.inf; S.inf = 0;
+    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (inf ? shuf(S.only) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
     if (!S.only) S.ttl = null; S.only = null;
     S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: 1, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
+    if (inf) { S.T.inf = 1; S.T.paused = Date.now(); S.T.hp = 1; }   /* без таймера; считается как тест с совёнком */
     document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));
-    if (!LIB) {   /* из библиотеки — без слежки за вкладками и полным экраном */
+    if (!LIB && !inf) {   /* из библиотеки — без слежки за вкладками и полным экраном */
       document.addEventListener('visibilitychange', onAway); document.addEventListener('fullscreenchange', onFs);
       document.addEventListener('contextmenu', noCtx); document.addEventListener('copy', noCtx);
     }
@@ -286,6 +300,7 @@
   function answered() { return S.T.it.filter(function (x) { return x.a != null; }).length; }
   function clock() {
     var T = S.T; if (!T || T.done) return; var left = T.end - (T.paused || Date.now());
+    if (T.inf) { document.querySelectorAll('.timer-v').forEach(function (e) { e.textContent = '∞ без времени'; e.classList.add('paused'); }); return; }
     document.querySelectorAll('.timer-v').forEach(function (e) { e.textContent = hms(left); e.classList.toggle('paused', !!T.paused); });
     if (T.paused) return;   /* ⏸ время остановлено совёнком */
     var sc = document.getElementById('sebclock'); if (sc) { var d = new Date(); sc.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -306,7 +321,7 @@
   function head() {
     var T = S.T, x = sub(), K = KIND[S.k], left = hms(T.end - (T.paused || Date.now()));
     return '<div class="card acc' + (T.open ? '' : ' collapsed sticky') + '"><button class="acc-btn" id="acc">' + (T.open ? '<span class="ttl"><span>' + esc(fio()) + '</span></span>' : '<span class="ttl"><span>' + esc(fio()) + '</span><span>До завершения осталось: <span class="timer-v">' + left + '</span></span></span>') + '</button>' +
-      (T.open ? '<div class="acc-body"><div class="info"><div class="info-l"><div class="round-large">' + I.user + '</div><div style="width:80%"><ul class="fa-ul"><li title="' + esc(x.name) + '"><i>' + I.book + '</i>Дисциплина: <span class="bold">' + esc(x.name) + '</span></li><li><i>' + I.clock + '</i><span>Время тестирования: </span><span class="bold">' + K.m + ' мин.</span></li><li><i>' + I.list + '</i>Вид контроля: <span class="bold">' + (S.ttl || K.t) + '</span></li></ul></div></div>' +
+      (T.open ? '<div class="acc-body"><div class="info"><div class="info-l"><div class="round-large">' + I.user + '</div><div style="width:80%"><ul class="fa-ul"><li title="' + esc(x.name) + '"><i>' + I.book + '</i>Дисциплина: <span class="bold">' + esc(x.name) + '</span></li><li><i>' + I.clock + '</i><span>Время тестирования: </span><span class="bold">' + (T.inf ? 'без ограничения' : K.m + ' мин.') + '</span></li><li><i>' + I.list + '</i>Вид контроля: <span class="bold">' + (S.ttl || K.t) + '</span></li></ul></div></div>' +
         '<div class="info-r"><div class="l1">До завершения осталось</div><div><span class="text-color timer timer-v">' + left + '</span></div>' + (window.PTH ? PTH.pbtn() : '') + '<div class="stat"><span>Вы ответили на</span> <span class="text-color">' + answered() + '</span> <span>из</span> <span class="text-color">' + T.it.length + '</span></div><button class="btn btn-info" id="mode">' + (T.all ? 'По одному вопросу' : 'Показать все вопросы') + '</button></div></div></div>' : '') + '</div><br>';
   }
   function draw() {
@@ -397,7 +412,7 @@
   window.PT = { S: S, esc: esc, fmt: fmt, modal: modal, toast: toast, sub: sub, redraw: function () { if (S.T && !S.T.done) draw(); }, pool: function () { return (S.data[S.s] || {}).base || []; }, data: function () { return S.data[S.s]; }, load: load,
     /* тест по своему списку (из журнала): работа над ошибками / незнакомые */
     /* ⏸ пауза времени (только с совёнком) */
-    pause: function (on) { var T = S.T; if (!T || T.done) return false; if (on && !T.paused) { T.paused = Date.now(); T.hp = 1; } else if (!on && T.paused) { T.end += Date.now() - T.paused; T.paused = 0; } clock(); return !!T.paused; },
+    pause: function (on) { var T = S.T; if (!T || T.done) return false; if (T.inf) return true; if (on && !T.paused) { T.paused = Date.now(); T.hp = 1; } else if (!on && T.paused) { T.end += Date.now() - T.paused; T.paused = 0; } clock(); return !!T.paused; },
     paused: function () { return !!(S.T && !S.T.done && S.T.paused); },
     startWith: function (s, qs, title) { if (S.T && !S.T.done) return; S.s = s; load(s).then(function () { S.only = qs; S.ttl = title; document.querySelectorAll('.mdl').forEach(function (m) { m.remove(); }); seb(); }); } };
   document.addEventListener('click', function (e) { if (window.PTH && e.target.closest && e.target.closest('[data-jr]')) PTH.journal(); });

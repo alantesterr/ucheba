@@ -357,7 +357,8 @@
   window.PTH = {
     btn: function () { var p = P().paused(); return '<button id="pthT" type="button" class="pth-t' + (ON ? ' on' : '') + '" title="Совёнок реагирует на ответы и подсказывает">🦉 Помощник: ' + (ON ? 'вкл' : 'выкл') + '</button>' + (ON ? '<button data-pp type="button" class="pth-t' + (p ? ' ps' : '') + '" title="Остановить или пустить время теста">' + (p ? '▶ Пустить время' : '⏸ Остановить время') + '</button>' : ''); },
     /* большая кнопка паузы под таймером; без совёнка — подсказка, как включить */
-    pbtn: function () { var p = P().paused(); return ON ? '<button id="pthP" type="button" class="pbig' + (p ? ' ps' : '') + '">' + (p ? '▶ Пустить время' : '⏸ Остановить время') + '</button>' : '<button type="button" class="pbig off">🦉 Включить совёнка — можно будет остановить время</button>'; },
+    on: function () { if (!ON) setOn(true); },
+    pbtn: function () { var t = P().S.T; if (t && t.inf) return '<div class="pbig ps" style="cursor:default">∞ Тренировка без таймера — отвечай спокойно</div>'; var p = P().paused(); return ON ? '<button id="pthP" type="button" class="pbig' + (p ? ' ps' : '') + '">' + (p ? '▶ Пустить время' : '⏸ Остановить время') + '</button>' : '<button type="button" class="pbig off">🦉 Включить совёнка — можно будет остановить время</button>'; },
     btnJ: function () {
       var bf = localStorage.getItem('pt-base') === '1', m = localStorage.getItem('pt-pick') === 'new' ? 'new' : 'rand', r = function (v, t, sub) { return '<label class="pk' + (m === v ? ' on' : '') + '"><input type="radio" name="ptpick" value="' + v + '"' + (m === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + sub + '</small></span></label>'; };
       return '<div class="pset"><div class="pset-h">⚙ Как выбирать вопросы в тест</div>' + r('rand', '🎲 Случайно', 'как на настоящем экзамене') + r('new', '🆕 Сначала незнакомые', 'те, что ещё не попадались, и немного своих ошибок') +

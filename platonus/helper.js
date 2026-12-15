@@ -27,18 +27,49 @@
   function rec(x, v) {   /* один раз за попытку: v = true / false / null (не ответил) */
     if (x.rec) return; x.rec = 1;
     var r = entry(sid(), x.q.id), e = r.e; e.n++; e.t = Date.now();
-    if (v === true) e.ok++; else if (v === false) { e.bad++; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; try { libMark(x.q.id); } catch (er) { } } else e.skip = (e.skip || 0) + 1;
+    if (v === true) e.ok++; else if (v === false) { e.bad++; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; } else e.skip = (e.skip || 0) + 1;
     if (x.tr) e.tr++; Object.keys(x.h || {}).forEach(function (k) { e.h[k] = 1; });
     setJ(KEY, r.L);
   }
   /* общие ошибки с библиотекой («❗ полка ошибок»): localStorage 'study-v1' → c[id].err */
   function lib() { return getJ('study-v1', null); }
   function libErr(id) { var L = lib(), c = L && L.c && L.c[id]; return !!(c && (c.err || c.ex)); }
-  function libMark(id) {
-    var L = lib(); if (!L || !L.c) return;
-    var d = new Date(); d.setHours(4, 0, 0, 0); if (new Date().getHours() < 4) d.setDate(d.getDate() - 1); d.setDate(d.getDate() + 1);
-    var c = L.c[id] || (L.c[id] = { b: 0, n: 0, w: 0, seen: Date.now() }); c.err = 1; c.ex = 1; c.b = 0; c.fk = 0; c.ft = 0; c.w = (c.w || 0) + 1; c.due = d.getTime();
-    setJ('study-v1', L);
+  /* ---- книги библиотеки: те же правила «ящиков», что в js/core.js (C.rate). g: 0 ошибся (красная), 1 верно с помощью (жёлтая), 2 верно сам (зелёная) ---- */
+  var GAP = [0, 1, 3, 7, 16, 35];
+  function dayKey(d) { d = d ? new Date(d) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function midnight(add) { var d = new Date(); d.setHours(4, 0, 0, 0); if (new Date().getHours() < 4) d.setDate(d.getDate() - 1); d.setDate(d.getDate() + add); return d.getTime(); }
+  function libRate(L, sid0, id, g) {
+    var c = L.c[id] || { b: 0, n: 0, w: 0 }, first = !c.n, k = dayKey(), same = c.ld === k, was = c.b;
+    c.n++; c.seen = Date.now(); c.ld = k;
+    var gapOk = !c.ft || Date.now() - c.ft > 6e5;
+    if (g === 0) { c.b = 0; c.w = (c.w || 0) + 1; c.err = 1; c.ex = 1; c.fk = 0; c.ft = 0; }
+    else if (c.ex) {
+      if (g === 2 && gapOk) { c.fk = (c.fk || 0) + 1; c.ft = Date.now(); }
+      if (c.fk >= 4) { c.ex = 0; c.err = 0; c.b = Math.max(2, c.b); } else if (c.fk >= 2) { c.err = 0; c.b = 1; } else { c.err = 1; c.b = 0; }
+    }
+    else if (c.err) { c.ex = 1; c.fk = g === 2 ? Math.max(1, c.fk || 0) : 0; c.ft = Date.now(); }
+    else if (g === 1) { if (!(was >= 2)) c.b = 1; }   /* верно с помощью совёнка: выученную книгу не роняем */
+    else c.b = first ? 2 : c.b < 2 ? 2 : same ? c.b : Math.min(5, c.b + 1);
+    var gap = g === 0 ? 1 : GAP[c.b], ex = L.exams && L.exams[sid0], left = ex ? Math.round((new Date(ex + 'T12:00') - new Date(k + 'T12:00')) / 864e5) : null;
+    if (left != null && left > 0) gap = Math.min(gap, Math.max(1, Math.floor(left / 2)));
+    if (!(g === 1 && was >= 2 && !c.err)) c.due = midnight(gap);
+    L.c[id] = c;
+    var dd = (L.days[k] = L.days[k] || { n: 0, ok: 0, s: {} }); dd.n++; if (g === 2) dd.ok++; dd.s[sid0] = (dd.s[sid0] || 0) + 1;
+  }
+  /* итог теста → библиотека: книги получают цвет. Вернёт {g, y, r} или null, если библиотеки ещё нет */
+  function toLib(t) {
+    var L = lib(); if (!L) L = { v: 1, c: {}, days: {}, exams: {} };
+    L.c = L.c || {}; L.days = L.days || {}; L.exams = L.exams || {};
+    var r = { g: 0, y: 0, r: 0 }, s = sid(), help = !!t.hp;
+    t.it.forEach(function (x) {
+      if (x.a == null && !x.vw) return;                 /* не открывал — книга не меняется */
+      var v = x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0;
+      if (v == null) return;                            /* пропустил — тоже не меняется */
+      var used = help || Object.keys(x.h || {}).length > 0 || x.tr;
+      var g = v ? (used ? 1 : 2) : 0;
+      libRate(L, s, x.q.id, g); if (g === 2) r.g++; else if (g === 1) r.y++; else r.r++;
+    });
+    setJ('study-v1', L); return r;
   }
   function used(k) {   /* воспользовался помощью на текущем вопросе */
     var x = CUR; if (!x) return; x.h = x.h || {}; x.h[k] = 1;
@@ -410,11 +441,11 @@
       });
       var cell = function (ic, n, t2, cls) { return '<div class="sm-c ' + cls + '"><b>' + n + '</b><span>' + ic + ' ' + t2 + '</span></div>'; };
       return '<div class="sumb"><h4 class="h4">🦉 Как ты отвечал</h4><div class="sm-g">' + cell('🟢', c.self, 'сам, верно', 'g') + cell('🟡', c.help, 'верно с помощью', 'y') + (sid() === 'cpp' ? cell('🌐', c.tr, 'верно с переводом', 'b') : '') + cell('🔴', c.bad, 'ошибся' + (c.fix ? ' (исправил: ' + c.fix + ')' : ''), 'r') + cell('⚪', c.skip, 'без ответа', 'n') + '</div>' +
-        '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p></div>';
+        (t.lib ? '<p style="margin:10px 0 0;font-size:14px">📚 <b>В библиотеку записано:</b> 🟢 ' + t.lib.g + ' зелёных · 🟡 ' + t.lib.y + ' жёлтых · 🔴 ' + t.lib.r + ' красных. <a href="./#/f/' + sid() + '" style="color:#2a7ab8">Открыть библиотеку</a></p><p class="muted" style="margin:4px 0 0;font-size:13px">' + (t.hp ? 'Тест шёл с совёнком, поэтому верные ответы — жёлтые (зелёными станут, когда ответишь сам, без совёнка). ' : 'Тест без совёнка: верные ответы — зелёные. ') + 'Ошибки — красные, на полке «❗ ошибки». Не открытые и пропущенные вопросы не менялись.</p>' : '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p>') + '</div>';
     },
     draw: function (x) { var t = T(); if (t && ON) t.hp = 1; if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (el) showFor(CUR); if (ON && sid() === 'cpp') lp.load(); },
     ans: function (x) { CUR = x; if (ON && el) react(x); },
-    fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); unmount(); lp.stop(); },
+    fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); try { t.lib = toLib(t); } catch (e) { } unmount(); lp.stop(); },
     ext: function () { return Date.now() - EXT < 4000; },
     journal: function () { journal(); }
   };

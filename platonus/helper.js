@@ -450,4 +450,26 @@
     ext: function () { return Date.now() - EXT < 4000; },
     journal: function () { journal(); }
   };
+  /* ---------- клавиша S (Ы): открыть StudyPlay поверх теста, Esc — вернуться. Тест при этом не теряется ---------- */
+  var SPURL = 'https://alantesterr.github.io/testerw/', spw = null;
+  function spToggle(on) {
+    if (!spw) {
+      spw = document.createElement('div'); spw.id = 'pth-sp'; spw.hidden = true;
+      spw.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#fff;display:flex;flex-direction:column';
+      spw.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:8px 14px;background:#12263a;color:#fff;font:500 14px system-ui,sans-serif"><button type="button" data-spx style="background:#2b4a6a;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit">← Назад к тесту <kbd style="opacity:.7;margin-left:6px">Esc</kbd></button><b>StudyPlay</b><span style="opacity:.7">расписание · оценки · предметы</span><button type="button" data-spr title="Обновить" style="margin-left:auto;background:none;color:#fff;border:1px solid #fff5;border-radius:6px;padding:4px 10px;cursor:pointer">↻</button></div><iframe title="StudyPlay" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer" style="flex:1;border:0;width:100%"></iframe>';
+      document.body.appendChild(spw);
+      spw.querySelector('[data-spx]').onclick = function () { spToggle(false); };
+      spw.querySelector('[data-spr]').onclick = function () { spw.querySelector('iframe').src = SPURL; };
+    }
+    var f = spw.querySelector('iframe'); if (on && !f.getAttribute('src')) f.src = SPURL;
+    spw.hidden = !on; document.body.style.overflow = on ? 'hidden' : '';
+    if (on) { EXT = Date.now(); setTimeout(function () { try { f.focus(); } catch (e) { } }, 300); }
+  }
+  document.addEventListener('keydown', function (e) {
+    var a = e.target;
+    if (e.key === 'Escape' && spw && !spw.hidden) { e.preventDefault(); e.stopPropagation(); return spToggle(false); }
+    if (e.code !== 'KeyS' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'radio' && a.type !== 'checkbox' || a.isContentEditable)) return;
+    e.preventDefault(); spToggle(!(spw && !spw.hidden));
+  }, true);
 })();

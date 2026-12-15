@@ -243,27 +243,37 @@
     if (!S.s) return;
     load(S.s).then(function (d) {
       var all = d.q.filter(function (q) { return q.v && q.v.length > 1; }), nm = sub().name;
-      ynbox('Пройти ВСЕ вопросы «' + nm + '» (' + all.length + ') в случайном порядке? Таймера нет, совёнок включён. В лучший результат библиотеки не идёт.', function () {
-        if (window.PTH && PTH.on) PTH.on(); S.only = all; S.inf = 1; S.ttl = 'Все вопросы: ' + nm; seb();
-      });
+      var go = function () { clearT(S.s + '|inf'); if (window.PTH && PTH.on) PTH.on(); S.only = all; S.inf = 1; S.ttl = 'Все вопросы: ' + nm; seb(); }, old = allT()[S.s + '|inf'];
+      if (old) {
+        var ans = old.it.filter(function (y) { return y.a != null; }).length;
+        choice('Есть незавершённый тест «Все вопросы»: отвечено ' + ans + ' из ' + old.it.length + '. Продолжить его?', 'Продолжить', 'Начать заново', function () { resume(old); }, function () { ynbox('Начать заново? Прежние ответы будут удалены.', go); });
+      } else ynbox('Пройти ВСЕ вопросы «' + nm + '» (' + all.length + ') в случайном порядке? Таймера нет, совёнок включён. В лучший результат библиотеки не идёт.', go);
     });
   });
+  function choice(text, yesL, noL, yes, no) {
+    var m = modal('', '<div style="text-align:center;padding:10px 0 0"><div class="yn-ic">?</div><h4 style="font-size:1.15rem;font-weight:500;margin:0">' + text + '</h4></div>', '<button class="btn btn-success" data-y>' + yesL + '</button><button class="btn btn-outline" data-n>' + noL + '</button>');
+    m.querySelector('.mdl-f').style.justifyContent = 'center';
+    m.querySelector('[data-y]').onclick = function () { m.remove(); yes(); };
+    m.querySelector('[data-n]').onclick = function () { m.remove(); if (no) no(); };
+  }
   function assigned(fresh) {
     S.ttl = null; S.only = null;
-    var x = sub(), K = KIND[S.k], d = S.data[S.s], now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;
-    S.when = { st: st, fin: fin }; void d;
-    /* незавершённая попытка этого предмета (комп отключился) — как в Платонусе: строка «Продолжить» с оставшимся временем */
-    var liv = readT(), mine = liv && liv.s === S.s && liv.it && liv.it.length && (liv.inf || liv.end - now > 0) ? liv : null;
-    var ans = mine ? mine.it.filter(function (y) { return y.a != null; }).length : 0;
-    var leftTxt = mine ? (mine.inf ? 'без ограничения' : hms(mine.end - (mine.paused || now))) : '';
-    var nameCell = '<td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + (mine && mine.ttl ? mine.ttl : K.t)) +
-      (mine ? '<div class="muted" style="font-size:13px;margin-top:4px">Тестирование начато · отвечено ' + ans + ' из ' + mine.it.length + '</div>' : '<div class="m-show muted" style="font-size:13px;margin-top:4px">' + dts(st) + ' — ' + dts(fin) + '</div>') + '</td>';
-    var endCell = mine ? '<td class="center m-hide"><span class="bold">осталось ' + leftTxt + '</span></td>' : '<td class="center m-hide">' + dts(fin) + '</td>';
-    var actCell = '<td class="center"><a class="link-info" id="pass">' + (mine ? 'Продолжить тестирование' : 'Перейти к тестированию') + '</a>' + (mine ? '<div style="margin-top:6px"><a id="restart" style="font-size:12px;color:#888;cursor:pointer">начать заново</a></div>' : '') + '</td>';
-    var html = topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Назначенные на сегодня тестирования:</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="30%" style="text-align:left">Наименование</th><th class="center m-hide">Начало тестирования</th><th class="center m-hide">' + (mine ? 'Осталось времени' : 'Завершение тестирования') + '</th><th class="center">Пройти тестирование</th></tr></thead><tbody><tr' + (fresh && !mine ? ' class="new-row"' : '') + '>' + nameCell + '<td class="center m-hide">' + dts(st) + '</td>' + endCell + actCell + '</tr></tbody></table></div>');
-    shell(html, { badge: fresh && !mine ? 0 : 1 }); bindTop();
-    document.getElementById('pass').onclick = mine ? function () { resume(mine); } : function () { ynbox('Вы действительно хотите пройти тестирование?', seb); };
-    var rb = document.getElementById('restart'); if (rb) rb.onclick = function () { ynbox('Начать заново? Текущие ответы будут удалены.', function () { clearT(); assigned(false); }); };
+    var x = sub(), K = KIND[S.k], now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;
+    S.when = { st: st, fin: fin };
+    var all = allT(), mine = Object.keys(all).map(function (k) { return all[k]; }).filter(function (a) { return a.s === S.s; })
+      .sort(function (a, b) { var o = { ex: 0, own: 1, inf: 2 }; return o[(a.slot || '').split('|')[1]] - o[(b.slot || '').split('|')[1]]; });
+    var hasEx = mine.some(function (a) { return !a.inf && !a.own; }), rows = '';
+    mine.forEach(function (a) {
+      var ans = a.it.filter(function (y) { return y.a != null; }).length, kind = a.inf ? 'Все вопросы · без таймера' : a.own ? (a.ttl || 'Свой тест') : K.t;
+      rows += '<tr><td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + kind) + '<div class="muted" style="font-size:13px;margin-top:4px">Тестирование начато · отвечено ' + ans + ' из ' + a.it.length + '</div></td><td class="center m-hide">' + dts(a.t0 || st) + '</td><td class="center m-hide"><span class="bold">' + (a.inf ? 'без ограничения' : 'осталось ' + hms(a.end - (a.paused || now))) + '</span></td>' +
+        '<td class="center"><a class="link-info" data-res="' + esc(a.slot) + '">Продолжить тестирование</a><div style="margin-top:6px"><a data-rst="' + esc(a.slot) + '" style="font-size:12px;color:#888;cursor:pointer">начать заново</a></div></td></tr>';
+    });
+    if (!hasEx) rows += '<tr' + (fresh && !mine.length ? ' class="new-row"' : '') + '><td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + K.t) + '<div class="m-show muted" style="font-size:13px;margin-top:4px">' + dts(st) + ' — ' + dts(fin) + '</div></td><td class="center m-hide">' + dts(st) + '</td><td class="center m-hide">' + dts(fin) + '</td><td class="center"><a class="link-info" id="pass">Перейти к тестированию</a></td></tr>';
+    var html = topCard('<h4 class="h4" style="margin:0 0 10px;color:#343434">Назначенные на сегодня тестирования:</h4><div class="table-responsive"><table class="tbl tbl-s tbl-h tbl-b tbl-c"><thead><tr><th width="30%" style="text-align:left">Наименование</th><th class="center m-hide">Начало тестирования</th><th class="center m-hide">' + (mine.length ? 'Осталось времени' : 'Завершение тестирования') + '</th><th class="center">Пройти тестирование</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
+    shell(html, { badge: fresh && !mine.length ? 0 : 1 }); bindTop();
+    var ps = document.getElementById('pass'); if (ps) ps.onclick = function () { ynbox('Вы действительно хотите пройти тестирование?', seb); };
+    document.querySelectorAll('[data-res]').forEach(function (a) { a.onclick = function () { resume(all[a.getAttribute('data-res')]); }; });
+    document.querySelectorAll('[data-rst]').forEach(function (a) { a.onclick = function () { var k = a.getAttribute('data-rst'); ynbox('Начать заново? Ответы этого теста будут удалены.', function () { clearT(k); assigned(false); }); }; });
     if (window.PTH) { var jr = document.createElement('div'); jr.className = 'jr-row'; jr.innerHTML = PTH.btnJ(); var cd = document.querySelector('.cont .card'); if (cd) cd.appendChild(jr); }
   }
 
@@ -290,10 +300,11 @@
     return shuf(out);
   }
   function start() {
-    var inf = S.inf; S.inf = 0;
+    var inf = S.inf; S.inf = 0; var own = !!S.only && !inf;
     var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (inf ? shuf(S.only) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
     if (!S.only) S.ttl = null; S.only = null;
     S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: 1, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
+    if (own) S.T.own = 1;
     if (inf) { S.T.inf = 1; S.T.paused = Date.now(); S.T.hp = 1; }   /* без таймера; считается как тест с совёнком */
     document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));
     if (!LIB && !inf) {   /* из библиотеки — без слежки за вкладками и полным экраном */
@@ -357,41 +368,54 @@
     clock(); saveT();
   }
   function setAns(x, j) { x.a = j; draw(); if (window.PTH) PTH.ans(x); }
-  /* ---- сохранение попытки: пережить перезагрузку / отключение компьютера (как в Платонусе) ---- */
-  function readT() { try { return JSON.parse(localStorage.getItem('pt-live') || 'null'); } catch (e) { return null; } }
-  function clearT() { try { localStorage.removeItem('pt-live'); } catch (e) { } }
+  /* ---- сохранение попыток: пережить перезагрузку / отключение (как в Платонусе).
+     Ячейка на предмет и вид теста: «экзамен», «свой» (из журнала), «все вопросы» (без таймера). Новый тест другого вида старый не стирает. ---- */
+  var LK = 'pt-live';
+  function slotOf(s0, T) { return s0 + '|' + (T.inf ? 'inf' : T.own ? 'own' : 'ex'); }
+  function allT() {
+    var m = {}; try { m = JSON.parse(localStorage.getItem(LK) || 'null') || {}; } catch (e) { m = {}; }
+    if (m.it) { var o = {}; o[slotOf(m.s, { inf: m.inf, own: !!m.ttl && !m.inf })] = m; m = o; }   /* старый формат: одна попытка */
+    var now = Date.now();
+    Object.keys(m).forEach(function (k) { var a = m[k]; if (!a || !a.it || !a.it.length || (!a.inf && a.end - now <= 0)) delete m[k]; });
+    return m;
+  }
+  function writeAll(m) { try { if (Object.keys(m).length) localStorage.setItem(LK, JSON.stringify(m)); else localStorage.removeItem(LK); } catch (e) { } }
+  function clearT(slot) { var k = slot || (S.T && S.T.slot); if (!k) return; var m = allT(); delete m[k]; writeAll(m); }
   function saveT() {
     var T = S.T; if (!T || T.done) return;
-    try {
-      localStorage.setItem('pt-live', JSON.stringify({
-        s: S.s, ttl: S.ttl || null, inf: !!T.inf, hp: !!T.hp,
-        it: T.it.map(function (x) { return { id: x.q.id, ord: x.ord, a: x.a }; }),
-        i: T.i, all: T.all ? 1 : 0, open: T.open ? 1 : 0, t0: T.t0, end: T.end,
-        paused: T.paused || 0, warn: T.warn ? 1 : 0, away: T.away || 0, fs: T.fs || 0
-      }));
-    } catch (e) { }
+    T.slot = T.slot || slotOf(S.s, T);
+    var m = allT();
+    m[T.slot] = {
+      slot: T.slot, u: Date.now(), s: S.s, ttl: S.ttl || null, inf: !!T.inf, own: !!T.own, hp: !!T.hp,
+      it: T.it.map(function (x) { return { id: x.q.id, ord: x.ord, a: x.a, v1: x.v1 == null ? null : x.v1, vw: x.vw ? 1 : 0, hb: x.hb ? 1 : 0, ac: x.ac || 0, rec: x.rec ? 1 : 0, tr: x.tr ? 1 : 0, h: Object.keys(x.h || {}) }; }),
+      i: T.i, all: T.all ? 1 : 0, open: T.open ? 1 : 0, t0: T.t0, end: T.end,
+      paused: T.paused || 0, warn: T.warn ? 1 : 0, away: T.away || 0, fs: T.fs || 0
+    };
+    writeAll(m);
   }
   function resume(sv) {
     S.s = sv.s; setKind(S.s);
     return load(S.s).then(function (d) {
       var by = {}; d.q.forEach(function (q) { by[q.id] = q; });
-      var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(); return cabinet(); } it.push({ q: q, n: i + 1, d: diff(q.id), ord: r.ord, a: r.a }); }
+      var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(sv.slot); return assigned(false); } var y = { q: q, n: i + 1, d: diff(q.id), ord: r.ord, a: r.a }; if (r.v1 != null) y.v1 = r.v1; if (r.vw) y.vw = 1; if (r.hb) y.hb = 1; if (r.ac) y.ac = r.ac; if (r.rec) y.rec = 1; if (r.tr) y.tr = 1; if (r.h && r.h.length) { y.h = {}; r.h.forEach(function (k) { y.h[k] = 1; }); } it.push(y); }
       S.ttl = sv.ttl || null;
-      S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0 };
+      S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0, slot: sv.slot || slotOf(sv.s, sv) };
       if (sv.inf) { S.T.inf = 1; if (!S.T.paused) S.T.paused = Date.now(); }
+      if (sv.own) S.T.own = 1;
       if (sv.hp) S.T.hp = 1;
       document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));
       if (!LIB && !S.T.inf) { document.addEventListener('visibilitychange', onAway); document.addEventListener('fullscreenchange', onFs); document.addEventListener('contextmenu', noCtx); document.addEventListener('copy', noCtx); }
       S.tick = setInterval(clock, 1000); draw();
       toast('info', 'Тестирование восстановлено', 'Продолжайте с того же места');
-    }, function () { clearT(); pick(); });
+    }, function () { pick(); });
   }
-  function resumeOffer(sv) {
-    var alive = sv.inf || (sv.end - Date.now() > 0);
-    if (!sv.s || !sv.it || !sv.it.length || !alive) { clearT(); return LIB && S.s ? load(S.s).then(cabinet, pick) : pick(); }
-    S.s = sv.s; setKind(S.s);
-    history.replaceState(null, '', '#/testing/assigned/testings');
-    load(S.s).then(function () { assigned(false); }, function () { clearT(); pick(); });
+  /* при входе: если есть незавершённые тесты — сразу к списку «Назначенные», где они стоят строками «Продолжить» */
+  function resumeOffer() {
+    var m = allT(), ks = Object.keys(m);
+    if (!ks.length) { writeAll(m); return LIB && S.s ? load(S.s).then(cabinet, pick) : pick(); }
+    var best = ks.map(function (k) { return m[k]; }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); })[0];
+    S.s = best.s; setKind(S.s); history.replaceState(null, '', '#/testing/assigned/testings');
+    load(S.s).then(function () { assigned(false); }, function () { pick(); });
   }
   function finish(auto) {
     var T = S.T; if (!T || T.done) return; T.done = 1; clearT(); T.t1 = Date.now(); stopAll(); if (window.PTH) PTH.fin(T);
@@ -436,7 +460,7 @@
     else if (e.key === 'ArrowRight' && T.i < T.it.length - 1) { T.i++; draw(); }
     else if (/^[1-5]$/.test(e.key)) { var x = T.it[T.i], j = x.ord[+e.key - 1]; if (j != null) setAns(x, j); }
   });
-  window.addEventListener('beforeunload', function (e) { if (S.T && !S.T.done) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('pagehide', function () { saveT(); });   /* закрыл вкладку — тест уже сохранён */
 
   /* одноразово: после «Разрешить» страница больше не работает — только пустой раздел «Тестирование» */
   function dead() {
@@ -448,8 +472,8 @@
     /* кнопка стоит в верхней панели сразу справа от «трёх полосок» (см. shell) */
     document.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('.libback')) return;
-      var go = function () { if (S.T) S.T.done = 1; clearT(); stopAll(); location.href = backUrl(); };
-      if (S.T && !S.T.done) ynbox((BACK ? 'Выйти в курс?' : 'Выйти в библиотеку?') + ' Ответы этого теста не сохранятся.', go); else go();
+      var go = function () { saveT(); if (S.T) S.T.done = 1; stopAll(); location.href = backUrl(); };
+      if (S.T && !S.T.done) ynbox((BACK ? 'Выйти в курс?' : 'Выйти в библиотеку?') + ' Тест сохранится — продолжишь с этого места' + (S.T.inf ? '.' : ' (время будет идти).'), go); else go();
     });
   }
   if (LIB) libBack();
@@ -462,7 +486,6 @@
     startWith: function (s, qs, title) { if (S.T && !S.T.done) return; S.s = s; load(s).then(function () { S.only = qs; S.ttl = title; document.querySelectorAll('.mdl').forEach(function (m) { m.remove(); }); seb(); }); } };
   document.addEventListener('click', function (e) { if (window.PTH && e.target.closest && e.target.closest('[data-jr]')) PTH.journal(); });
   var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }
-  var liv = readT();
-  if (liv && liv.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; resumeOffer(liv); }
+  if (Object.keys(allT()).length) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; resumeOffer(); }
   else if (LIB && S.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; load(S.s).then(cabinet, pick); } else if (used) dead(); else pick();
 })();

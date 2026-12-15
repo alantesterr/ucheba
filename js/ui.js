@@ -60,7 +60,16 @@
     $('[data-f]', d).onclick = function () { d.close(); dlg(sc.t.t, '<div class="lec">' + sc.t.secs.map(function (y) { return '<h2>' + esc(y.t) + '</h2>' + U.md(y.md); }).join('') + '</div>', 1); };
   };
   /* пояснение; строку про выбранный неверный вариант поднимаем наверх */
-  U.why = function (q, k) {
+  function relHtml(q, k, esc) {
+      if (!q.rel || !q.rel.length) return '';
+      var rows = q.rel.slice().sort(function (a, b) { return (a[0] === k ? -1 : 0) - (b[0] === k ? -1 : 0); }).map(function (r) {
+        var v = q.v[r[0]]; if (!v) return '';
+        return '<li' + (r[0] === k ? ' style="font-weight:500"' : '') + '><b>' + esc(v[0].slice(0, 70)) + '</b>' + (r[0] === 0 ? ' <i>(верный здесь)</i>' : r[0] === k ? ' <i>(твой ответ)</i>' : '') + ' — верно в другом вопросе: ' + r[1].map(function (o) { return '«' + esc(o[1]) + '»'; }).join(' · ') + '</li>';
+      }).join('');
+      return '<div class="relb" style="margin-top:10px;padding:8px 12px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:0 6px 6px 0;font-size:.93em"><b>🔗 Не путай.</b> Эти варианты — правильный ответ на другие вопросы:<ul style="margin:6px 0 0 18px;padding:0">' + rows + '</ul></div>';
+    }
+  U.why = function (q, k) { return U.why0(q, k) + relHtml(q, k, esc); };
+  U.why0 = function (q, k) {
     if (q.wo) { var ln = function (i) { var o = q.wo[i - 1] || '', m = o[0] === '!'; return (m ? '<b>Выдуманный вариант.</b> ' : '') + inl(m ? o.slice(1) : o); }, why = q.why || String(q.ex || '').split('\n')[0]; return (k > 0 ? '<div class="box">Твой ответ «' + esc(q.v[k][0].slice(0, 90)) + '»: ' + ln(k) + '</div>' : '') + '<p><b>Почему верно.</b> ' + inl(why) + '</p><ul>' + q.v.map(function (v, i) { return i && i !== k ? '<li><b>' + esc(v[0].slice(0, 90)) + '</b> — ' + ln(i) + '</li>' : ''; }).join('') + '</ul>' + (/[0-9]/.test(q.ex || '') && q.why ? '<details><summary>подробнее</summary>' + U.md(q.ex) + '</details>' : ''); }
     var L = q.ex.split('\n'), my = null;
     if (k > 0) {

@@ -158,7 +158,15 @@
       if (q.why) h += '<p>' + inl(q.why) + '</p>';
       if (q.ex) h += '<p>' + inl(q.ex).replace(/^Почему верно(?: \(по ключу\))?:\s*/, '').replace(/\n/g, '<br>') + '</p>';
     }
-    return h;
+    return h + relHtml(q, k);
+  }
+  function relHtml(q, k) {
+    if (!q.rel || !q.rel.length) return '';
+    var rows = q.rel.slice().sort(function (a, b) { return (a[0] === k ? -1 : 0) - (b[0] === k ? -1 : 0); }).map(function (r) {
+      var v = q.v[r[0]]; if (!v) return '';
+      return '<li' + (r[0] === k ? ' style="font-weight:500"' : '') + '><b>' + esc(v[0].slice(0, 70)) + '</b>' + (r[0] === 0 ? ' <i>(верный здесь)</i>' : r[0] === k ? ' <i>(твой ответ)</i>' : '') + ' — верно в другом вопросе: ' + r[1].map(function (o) { return '«' + esc(o[1]) + '»'; }).join(' · ') + '</li>';
+    }).join('');
+    return '<div class="relb" style="margin-top:10px;padding:8px 12px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:0 6px 6px 0;font-size:.93em"><b>🔗 Не путай.</b> Эти варианты — правильный ответ на другие вопросы:<ul style="margin:6px 0 0 18px;padding:0">' + rows + '</ul></div>';
   }
   function query(x, ai) {
     var q = x.q, p = 'Предмет: ' + SN[sid()] + '.\nВопрос: ' + plain(q.q).slice(0, 700) + '\nВарианты:\n' +

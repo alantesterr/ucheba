@@ -291,7 +291,7 @@
       document.addEventListener('visibilitychange', onAway); document.addEventListener('fullscreenchange', onFs);
       document.addEventListener('contextmenu', noCtx); document.addEventListener('copy', noCtx);
     }
-    S.tick = setInterval(clock, 1000); draw();
+    S.tick = setInterval(clock, 1000); draw(); saveT();
   }
   function noCtx(e) { if (S.T && !S.T.done) e.preventDefault(); }
   function onAway() { var T = S.T; if (T && !T.done && document.hidden && !(window.PTH && PTH.ext())) { T.away++; setTimeout(function () { toast('warn', 'Нарушение', 'Зафиксирован переход на другую вкладку или программу (' + T.away + ')'); }, 300); } }
@@ -345,11 +345,53 @@
     document.querySelectorAll('.form-check-input').forEach(function (r) { r.onchange = function () { setAns(T.it[+r.getAttribute('data-n') - 1], +r.getAttribute('data-v')); }; });
     if (window.PTH) PTH.draw(T.all ? null : T.it[T.i]);
     $('fin').onclick = function () { if (!this.disabled) ynbox('Вы действительно хотите завершить данное тестирование?' + (answered() < N ? '<br><small style="color:#df3c3c">Без ответа: ' + (N - answered()) + '</small>' : ''), function () { finish(0); }); };
-    clock();
+    clock(); saveT();
   }
   function setAns(x, j) { x.a = j; draw(); if (window.PTH) PTH.ans(x); }
+  /* ---- сохранение попытки: пережить перезагрузку / отключение компьютера (как в Платонусе) ---- */
+  function readT() { try { return JSON.parse(localStorage.getItem('pt-live') || 'null'); } catch (e) { return null; } }
+  function clearT() { try { localStorage.removeItem('pt-live'); } catch (e) { } }
+  function saveT() {
+    var T = S.T; if (!T || T.done) return;
+    try {
+      localStorage.setItem('pt-live', JSON.stringify({
+        s: S.s, ttl: S.ttl || null, inf: !!T.inf, hp: !!T.hp,
+        it: T.it.map(function (x) { return { id: x.q.id, ord: x.ord, a: x.a }; }),
+        i: T.i, all: T.all ? 1 : 0, open: T.open ? 1 : 0, t0: T.t0, end: T.end,
+        paused: T.paused || 0, warn: T.warn ? 1 : 0, away: T.away || 0, fs: T.fs || 0
+      }));
+    } catch (e) { }
+  }
+  function resume(sv) {
+    S.s = sv.s; setKind(S.s);
+    return load(S.s).then(function (d) {
+      var by = {}; d.q.forEach(function (q) { by[q.id] = q; });
+      var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(); return cabinet(); } it.push({ q: q, n: i + 1, d: diff(q.id), ord: r.ord, a: r.a }); }
+      S.ttl = sv.ttl || null;
+      S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0 };
+      if (sv.inf) { S.T.inf = 1; if (!S.T.paused) S.T.paused = Date.now(); }
+      if (sv.hp) S.T.hp = 1;
+      document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));
+      if (!LIB && !S.T.inf) { document.addEventListener('visibilitychange', onAway); document.addEventListener('fullscreenchange', onFs); document.addEventListener('contextmenu', noCtx); document.addEventListener('copy', noCtx); }
+      S.tick = setInterval(clock, 1000); draw();
+      toast('info', 'Тестирование восстановлено', 'Продолжайте с того же места');
+    }, function () { clearT(); pick(); });
+  }
+  function resumeOffer(sv) {
+    S.s = sv.s;
+    load(S.s).then(function (d) {
+      void d; var alive = sv.inf || (sv.end - Date.now() > 0);
+      if (!sv.it || !sv.it.length || !alive) { clearT(); return LIB ? cabinet() : pick(); }
+      var ans = sv.it.filter(function (x) { return x.a != null; }).length;
+      var leftTxt = sv.inf ? 'без ограничения' : hms(sv.end - (sv.paused || Date.now()));
+      shell(topCard('<div class="card acc"><div class="acc-btn" style="cursor:default"><span class="ttl"><span>Незавершённое тестирование</span></span></div><div class="acc-body"><p style="margin:0 0 10px">Прошлое тестирование не было завершено — возможно, отключился компьютер или закрылась программа. Можно продолжить с того же места: вопросы, их порядок, порядок вариантов и ваши ответы сохранены.</p><ul class="fa-ul" style="margin:0 0 14px"><li title="' + esc(sub().name) + '"><i>' + I.book + '</i>Дисциплина: <span class="bold">' + esc(sub().name) + '</span></li><li><i>' + I.list + '</i>Отвечено: <span class="bold">' + ans + '</span> из <span class="bold">' + sv.it.length + '</span></li><li><i>' + I.clock + '</i>Осталось времени: <span class="bold">' + leftTxt + '</span></li></ul><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-success" id="rz">Продолжить тестирование</button><button class="btn btn-default" id="rzn">Начать заново</button></div></div></div>'), { badge: 1 });
+      bindTop();
+      document.getElementById('rz').onclick = function () { resume(sv); };
+      document.getElementById('rzn').onclick = function () { clearT(); S.only = null; S.ttl = null; S.inf = 0; cabinet(); };
+    }, function () { clearT(); pick(); });
+  }
   function finish(auto) {
-    var T = S.T; if (!T || T.done) return; T.done = 1; T.t1 = Date.now(); stopAll(); if (window.PTH) PTH.fin(T);
+    var T = S.T; if (!T || T.done) return; T.done = 1; clearT(); T.t1 = Date.now(); stopAll(); if (window.PTH) PTH.fin(T);
     blk(1, ''); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
     wait(1200).then(function () { blk(0); result(auto); });
   }
@@ -403,7 +445,7 @@
     /* кнопка стоит в верхней панели сразу справа от «трёх полосок» (см. shell) */
     document.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('.libback')) return;
-      var go = function () { if (S.T) S.T.done = 1; stopAll(); location.href = backUrl(); };
+      var go = function () { if (S.T) S.T.done = 1; clearT(); stopAll(); location.href = backUrl(); };
       if (S.T && !S.T.done) ynbox((BACK ? 'Выйти в курс?' : 'Выйти в библиотеку?') + ' Ответы этого теста не сохранятся.', go); else go();
     });
   }
@@ -412,10 +454,12 @@
   window.PT = { S: S, esc: esc, fmt: fmt, modal: modal, toast: toast, sub: sub, redraw: function () { if (S.T && !S.T.done) draw(); }, pool: function () { return (S.data[S.s] || {}).base || []; }, data: function () { return S.data[S.s]; }, load: load,
     /* тест по своему списку (из журнала): работа над ошибками / незнакомые */
     /* ⏸ пауза времени (только с совёнком) */
-    pause: function (on) { var T = S.T; if (!T || T.done) return false; if (T.inf) return true; if (on && !T.paused) { T.paused = Date.now(); T.hp = 1; } else if (!on && T.paused) { T.end += Date.now() - T.paused; T.paused = 0; } clock(); return !!T.paused; },
+    pause: function (on) { var T = S.T; if (!T || T.done) return false; if (T.inf) return true; if (on && !T.paused) { T.paused = Date.now(); T.hp = 1; } else if (!on && T.paused) { T.end += Date.now() - T.paused; T.paused = 0; } clock(); saveT(); return !!T.paused; },
     paused: function () { return !!(S.T && !S.T.done && S.T.paused); },
     startWith: function (s, qs, title) { if (S.T && !S.T.done) return; S.s = s; load(s).then(function () { S.only = qs; S.ttl = title; document.querySelectorAll('.mdl').forEach(function (m) { m.remove(); }); seb(); }); } };
   document.addEventListener('click', function (e) { if (window.PTH && e.target.closest && e.target.closest('[data-jr]')) PTH.journal(); });
   var used = null; try { used = JSON.parse(localStorage.getItem('pt-used') || 'null'); } catch (e) { }
-  if (LIB && S.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; load(S.s).then(cabinet, pick); } else if (used) dead(); else pick();
+  var liv = readT();
+  if (liv && liv.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; resumeOffer(liv); }
+  else if (LIB && S.s) { app.innerHTML = '<div class="boot"><div class="spin"></div></div>'; load(S.s).then(cabinet, pick); } else if (used) dead(); else pick();
 })();

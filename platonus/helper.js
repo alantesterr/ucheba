@@ -138,20 +138,23 @@
     if (!el || !x) return;
     if (x.pend) return;
     if (x.rx != null && x.rx === x.a) mood(x.a === 0 ? 'ok' : 'bad', x.a === 0 ? 'Верно! 👍' : 'Неверно… Нажми на меня — помогу разобраться');
-    else mood('idle', x.a == null ? 'Выбери ответ — через 5 секунд скажу, верно ли' : '');
+    else mood('idle', x.a == null ? 'Выбери ответ — ' + secs(WAIT()) + ' скажу, верно ли' : '');
   }
+  /* сколько секунд совёнок «думает» перед ответом — задаёшь сам (0 = сразу) */
+  function WAIT() { var v = parseFloat(localStorage.getItem('pt-wait')); return isNaN(v) ? 5 : Math.max(0, Math.min(60, v)); }
+  function secs(n) { return n === 0 ? 'сразу' : 'через ' + String(n).replace('.', ',') + ' с'; }
   var PX = null;   /* вопрос, по которому совёнок ещё «думает» */
   function settle(x) { x.pend = 0; if (x.a != null && x.v1 == null) { x.v1 = x.a === 0; x.rx = x.a; rec(x, x.v1); } }
   function react(x) {
-    clearTimeout(TM); clearInterval(CNT); if (PX && PX !== x) settle(PX); PX = x; x.pend = 1; var n = 5;
-    mood('think', 'Хм… ' + n); CNT = setInterval(function () { n--; if (el && CUR === x && n > 0) mood('think', 'Хм… ' + n); }, 1000);
+    clearTimeout(TM); clearInterval(CNT); if (PX && PX !== x) settle(PX); PX = x; x.pend = 1; var w = WAIT(), n = Math.ceil(w);
+    if (n > 0) mood('think', 'Хм… ' + n); CNT = setInterval(function () { n--; if (el && CUR === x && n > 0) mood('think', 'Хм… ' + n); }, 1000);
     TM = setTimeout(function () {
       clearInterval(CNT); x.pend = 0; PX = null; if (!T() || x.a == null) return;
       x.rx = x.a; var ok = x.a === 0;
       if (x.v1 == null) { x.v1 = ok; rec(x, ok); }
       if (CUR === x) mood(ok ? 'ok' : 'bad', ok ? 'Верно! 👍' : 'Неверно… Нажми на меня — помогу разобраться');
       else if (el) P().toast(ok ? 'info' : 'warn', 'Вопрос ' + x.n, ok ? 'Верно 👍' : 'Неверно — вернись к нему');
-    }, 5000);
+    }, w * 1000);
   }
 
   /* ---------- меню помощника ---------- */
@@ -220,12 +223,21 @@
       (lu ? b('lec', '📖', 'Лекция', cpp && q.lk ? 'курс ООП, тема ' + q.lk[0] : 'это место в библиотеке') : '') +
       (dm ? b('demo', '▶', 'Практика', cpp ? 'запустить код этого вопроса' : 'показать этот вопрос') : pu ? b('pr', '🛠', 'Практика', 'тема ' + q.t + ' в Builder') : '') +
       ((q.why || q.ex) ? b('why', '💡', 'Почему так', 'разбор всех вариантов') : '') +
-      b('jr', '📒', 'Журнал', 'ошибки, слова, скачать') + b('off', '⏻', 'Выключить', 'помощника') +
+      b('wt', '⏱', 'Ждать: ' + String(WAIT()).replace('.', ',') + ' с', 'сколько думать перед «верно»') + b('jr', '📒', 'Журнал', 'ошибки, слова, скачать') + b('off', '⏻', 'Выключить', 'помощника') +
       '</div><div class="pth-x" hidden></div><p class="pth-n">Помощь до ответа запишется в журнал: «ответил с помощью»' + (cpp ? ', перевод — отдельно' : '') + '.</p>';
     document.body.appendChild(pan); if (el) el.classList.add('pan');
     pan.onclick = function (e) {
       var k = e.target.closest('[data-t]'); if (!k) return; k = k.getAttribute('data-t'); var ex = pan.querySelector('.pth-x');
       if (k === 'x') return closePan();
+      if (k === 'wt') {
+        ex.hidden = false;
+        ex.innerHTML = '<div style="padding:6px 2px"><b>⏱ Сколько секунд совёнок ждёт перед «Верно / Неверно»</b><div style="display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap"><input type="number" min="0" max="60" step="0.5" value="' + WAIT() + '" data-wv style="width:80px;padding:5px 8px;border:1px solid #ccc;border-radius:6px;font-size:15px"> <span>сек</span> <button type="button" data-ws style="padding:5px 12px;border:0;border-radius:6px;background:#2e7d32;color:#fff;cursor:pointer">Сохранить</button></div><div style="display:flex;gap:6px;flex-wrap:wrap">' + [0, 1, 2, 3, 5, 10].map(function (v) { return '<button type="button" data-wq="' + v + '" style="padding:3px 10px;border:1px solid #ccc;border-radius:12px;background:#fff;cursor:pointer">' + (v ? v + ' с' : 'сразу') + '</button>'; }).join('') + '</div><small class="muted">0 — сразу. Запоминается на всех тестах.</small></div>';
+        var inp = ex.querySelector('[data-wv]'), save = function (v) { v = parseFloat(String(v).replace(',', '.')); if (isNaN(v)) return; v = Math.max(0, Math.min(60, v)); localStorage.setItem('pt-wait', String(v)); var bt = pan.querySelector('[data-t="wt"] span'); if (bt) bt.firstChild.textContent = 'Ждать: ' + String(v).replace('.', ',') + ' с'; P().toast('info', '⏱ Совёнок', 'Теперь отвечает ' + secs(v)); ex.hidden = true; };
+        ex.querySelector('[data-ws]').onclick = function () { save(inp.value); };
+        inp.onkeydown = function (ev) { ev.stopPropagation(); if (ev.key === 'Enter') save(inp.value); };
+        ex.querySelectorAll('[data-wq]').forEach(function (b2) { b2.onclick = function () { save(b2.getAttribute('data-wq')); }; });
+        setTimeout(function () { inp.focus(); inp.select(); }, 50); return;
+      }
       if (k === 'g') { used('g'); open('https://www.google.com/search?udm=50&q=' + encodeURIComponent(query(x))); }
       else if (k === 'cl' || k === 'gpt') { used('ai'); open((k === 'cl' ? 'https://claude.ai/new?q=' : 'https://chatgpt.com/?q=') + encodeURIComponent(query(x, 1))); }
       else if (k === 'tr') { x.tr = !x.tr; if (x.tr) used('tr'); closePan(); P().redraw(); }
@@ -248,7 +260,7 @@
   document.addEventListener('click', function (e) { if (pan && !e.target.closest('.pth-p') && !e.target.closest('.pth')) closePan(); });
   function setOn(v) {
     ON = v; localStorage.setItem('pt-help', v ? '1' : '0'); if (!v) { unmount(); lp.stop(); if (P().paused()) P().pause(false); }
-    P().redraw(); if (v) P().toast('info', '🦉 Помощник включён', 'Выбери ответ — через 5 секунд он покажет, верно ли. Нажми на него — откроются подсказки.');
+    P().redraw(); if (v) P().toast('info', '🦉 Помощник включён', 'Выбери ответ — ' + secs(WAIT()) + ' он покажет, верно ли. Нажми на него — откроются подсказки.');
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pthT, .pbig.off')) setOn(!ON); });
   document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#pthP, [data-pp]')) return; var on = P().pause(!P().paused()); P().redraw(); P().toast('info', on ? '⏸ Время остановлено' : '▶ Время пошло', on ? 'Тест не закончится, пока не пустишь время снова' : 'Таймер продолжает отсчёт'); });

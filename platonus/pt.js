@@ -455,7 +455,7 @@
 
   /* клавиши: ← → по вопросам, 1–5 — варианты по порядку на экране */
   document.addEventListener('keydown', function (e) {
-    var T = S.T; if (!T || T.done || T.all || e.target.tagName === 'SELECT' || document.querySelector('.mdl')) return;
+    var T = S.T; if (!T || T.done || T.all || /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('.mdl')) return;
     if (e.key === 'ArrowLeft' && T.i > 0) { T.i--; draw(); }
     else if (e.key === 'ArrowRight' && T.i < T.it.length - 1) { T.i++; draw(); }
     else if (/^[1-5]$/.test(e.key)) { var x = T.it[T.i], j = x.ord[+e.key - 1]; if (j != null) setAns(x, j); }

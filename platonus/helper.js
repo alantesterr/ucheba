@@ -278,6 +278,11 @@
     return { stop: stop, load: load };
   })();
 
+  /* обнулить вопросы: убрать из журнала и из «красных» библиотеки → снова «не попадались» */
+  function resetIds(s, ids) {
+    var L = getJ(KEY, {}); if (L[s]) { ids.forEach(function (id) { delete L[s][id]; }); setJ(KEY, L); }
+    try { var V = getJ('study-v1', null); if (V && V.c) { ids.forEach(function (id) { delete V.c[id]; }); setJ('study-v1', V); } } catch (e) { }
+  }
   /* ---------- журнал подготовки ---------- */
   function lists(s, d) {
     var L = getJ(KEY, {})[s] || {}, byId = {}, pool = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt; });
@@ -293,16 +298,17 @@
       pool: pool.length, seen: ids.length
     };
   }
-  function qItem(s, q, e, cls) {
+  function qItem(s, q, e, cls, rst) {
     var cpp = s === 'cpp', h = e ? Object.keys(e.h || {}).map(function (k) { return TOOL[k]; }).filter(Boolean) : [];
     var fromLib = !e && libErr(q.id) ? '<div class="jr-m"><b class="red">ошибка из библиотеки</b> (полка «❗ ошибки»)</div>' : '';
     return '<div class="jr-q ' + (cls || '') + '"><div class="jr-qq">' + P().fmt(q.q) + (cpp && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + '</div>' +
       '<div class="jr-a">✔ ' + esc(plain(q.v[0][0])) + (cpp && q.v[0][1] && q.v[0][1] !== q.v[0][0] ? ' <i>(' + esc(q.v[0][1]) + ')</i>' : '') + '</div>' +
       (e && e.my ? '<div class="jr-my">✘ мой ответ: ' + esc(plain(e.my)) + '</div>' : '') +
-      (e ? '<div class="jr-m">' + (e.bad ? '<b class="red">ошибок: ' + e.bad + '</b>' + (e.ok ? ' · потом верно: ' + e.ok : '') : 'верно: ' + e.ok) + ' · попадался: ' + e.n + (h.length ? ' · помощь: ' + h.join(', ') : '') + (e.tr ? ' · с переводом' : '') + '</div>' : fromLib) + '</div>';
+      (e ? '<div class="jr-m">' + (e.bad ? '<b class="red">ошибок: ' + e.bad + '</b>' + (e.ok ? ' · потом верно: ' + e.ok : '') : 'верно: ' + e.ok) + ' · попадался: ' + e.n + (h.length ? ' · помощь: ' + h.join(', ') : '') + (e.tr ? ' · с переводом' : '') + '</div>' : fromLib) +
+      (rst ? '<button type="button" class="jr-rst" data-rst="' + q.id + '" title="Обнулить: вопрос снова станет «не попадался»" style="font-size:12px;color:#888;background:none;border:1px solid #ddd;border-radius:4px;padding:2px 8px;cursor:pointer;margin-top:6px">↺ обнулить</button>' : '') + '</div>';
   }
-  function journal(s0) {
-    var s = s0 || sid() || 'cpp';
+  function journal(s0, k0) {
+    var s = s0 || sid() || 'cpp', cur = k0 || 'bad';
     P().load(s).then(function (d) {
       var X = lists(s, d), W = getJ(WKEY, []).filter(function (o) { return o.s === s; }), cpp = s === 'cpp';
       var tabs = [['bad', '🔴 Ошибки', X.bad.length], ['help', '🟡 С помощью', X.help.length]].concat(cpp ? [['tr', '🌐 С переводом', X.tr.length]] : []).concat([['self', '🟢 Сам', X.self.length], ['words', '📖 Слова', W.length], ['unseen', '⚪ Не попадались', X.unseen.length]]);
@@ -312,15 +318,21 @@
         '<button class="btn btn-success" data-dl>⬇ Скачать для ИИ</button><button class="btn btn-outline" data-cp>⧉ Скопировать</button><button class="btn btn-outline" data-clr style="margin-left:auto">Очистить</button>', 1);
       var box = m.querySelector('.jr-l');
       function tab(k) {
+        cur = k;
         m.querySelectorAll('.jr-t button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
         if (k === 'words') { box.innerHTML = W.length ? '<table class="tbl tbl-b jr-w"><tbody>' + W.map(function (o) { return '<tr><td><b>' + esc(o.w) + '</b></td><td>' + esc(o.tr) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="muted">Пока пусто. Включи помощника, в C++ задержи курсор на английском слове 2 секунды — слово попадёт сюда.</p>'; return; }
         if (k === 'unseen') { box.innerHTML = '<div class="jr-big">' + X.unseen.length + '</div><p class="muted" style="text-align:center">вопросов ещё ни разу не попадались на экзамене</p>' + (X.unseen.length ? '<div style="text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-info" data-us>Показать эти вопросы</button>' + run(X.unseen, 'Незнакомые вопросы').replace(/^<div class="jr-run">|<\/div>$/g, '') + '</div>' : ''); bindRun(); var u = box.querySelector('[data-us]'); if (u) u.onclick = function () { box.innerHTML = X.unseen.map(function (id) { return qItem(s, X.byId[id]); }).join(''); }; return; }
         var ids = X[k], cls = k === 'bad' ? 'bad' : '';
-        box.innerHTML = (k === 'bad' && ids.length ? run(ids, 'Работа над ошибками') : '') + (ids.length ? ids.map(function (id) { return qItem(s, X.byId[id], X.L[id], cls || (X.L[id].bad ? 'bad' : '')); }).join('') : '<p class="muted">Пока пусто.</p>'); bindRun();
+        var rstBar = ids.length ? '<div style="text-align:right;margin:4px 0 8px"><button type="button" class="btn btn-outline jr-rstall" data-ids="' + ids.join(',') + '">↺ Обнулить все эти (' + ids.length + ')</button></div>' : '';
+        box.innerHTML = (k === 'bad' && ids.length ? run(ids, 'Работа над ошибками') : '') + rstBar + (ids.length ? ids.map(function (id) { return qItem(s, X.byId[id], X.L[id], cls || (X.L[id].bad ? 'bad' : ''), true); }).join('') : '<p class="muted">Пока пусто.</p>'); bindRun(); bindRst();
+      }
+      function bindRst() {
+        box.querySelectorAll('[data-rst]').forEach(function (b) { b.onclick = function () { resetIds(s, [b.getAttribute('data-rst')]); m.remove(); journal(s, cur); }; });
+        var all = box.querySelector('.jr-rstall'); if (all) all.onclick = function () { var ids = all.getAttribute('data-ids').split(','); if (!confirm('Обнулить ' + ids.length + ' вопрос(ов)? Они снова станут «не попадались», отметки и ошибки по ним уберутся.')) return; resetIds(s, ids); m.remove(); journal(s, cur); };
       }
       function run(ids, title) { var n = Math.min(ids.length, 40); return '<div class="jr-run"><button class="btn btn-success" data-run="' + esc(title) + '" data-ids="' + ids.join(',') + '"' + (T() ? ' disabled title="Сначала закончи текущий тест"' : '') + '>▶ Пройти тест по этим вопросам (' + n + (ids.length > n ? ' из ' + ids.length : '') + ')</button></div>'; }
       function bindRun() { box.querySelectorAll('[data-run]').forEach(function (b) { b.onclick = function () { var ids = b.getAttribute('data-ids').split(','); m.remove(); P().startWith(s, ids.map(function (id) { return X.byId[id]; }).filter(Boolean), b.getAttribute('data-run')); }; }); }
-      tab('bad');
+      tab(cur);
       m.querySelector('.jr-t').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) tab(b.getAttribute('data-k')); };
       m.querySelector('.jr-s').onchange = function () { m.remove(); journal(this.value); };
       m.querySelector('[data-dl]').onclick = function () { var a = document.createElement('a'), t = text(s, d, X, W); a.href = URL.createObjectURL(new Blob([t], { type: 'text/markdown;charset=utf-8' })); a.download = 'журнал-' + s + '-' + new Date().toISOString().slice(0, 10) + '.md'; document.body.appendChild(a); a.click(); a.remove(); };

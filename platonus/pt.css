@@ -326,3 +326,19 @@ body:has(.pth) .qcap,body:has(.pth) .qtbl label{-webkit-user-select:text;user-se
 .cur-row td{background:#f3f6ff}.nav .map{cursor:pointer}
 .seb .pth-t.ps{background:#e0a100;color:#1b1b1b}.timer-v.paused{color:#e0a100!important}.timer-v.paused::after{content:" ⏸";font-size:.7em}
 .pbig{display:block;margin:8px auto 4px;border:0;border-radius:6px;padding:8px 14px;font:500 14px "Public Sans",system-ui,sans-serif;cursor:pointer;background:#4f6bff;color:#fff}.pbig.ps{background:#e0a100;color:#1b1b1b}.pbig.off{background:#eef1ff;color:#3a46a8;font-size:13px}
+
+/* «🤖 Итоги для ИИ» — как стойка в библиотеке: тёмная доска в деревянной рамке */
+.aiw{position:fixed;inset:0;z-index:99980;background:rgba(10,8,16,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.aiw-d{width:min(760px,94vw);max-height:90vh;overflow:auto;border:8px solid #6b4526;border-radius:10px;background:#221e2e;color:#eeeaf6;padding:14px 18px;font-size:15px;box-shadow:0 20px 60px #000a}
+.aiw-h{display:flex;align-items:center;justify-content:space-between;font-size:18px;margin-bottom:4px}
+.aiw-h button{background:none;border:0;color:#eeeaf6;font-size:20px;cursor:pointer}
+.aiw .gl{opacity:.85;margin:6px 0}
+.aiw .aik{display:grid;gap:6px;margin:10px 0}
+.aiw .aik label{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);cursor:pointer}
+.aiw .aik label span{font-weight:700;opacity:.8}.aiw .aik label span::before{content:'· '}
+.aiw .aik small{flex-basis:100%;opacity:.7;margin-left:24px}
+.aiw .aisum{margin:6px 0;font-weight:600}
+.aiw .aib{display:flex;flex-wrap:wrap;gap:8px}
+.aiw .aib .btn{padding:8px 14px;border-radius:8px;border:1px solid #a8875a;background:#3a3046;color:#eeeaf6;cursor:pointer;font:inherit}
+.aiw .aib .btn.p{background:#2e7d32;border-color:#2e7d32;color:#fff}.aiw .aib .btn:disabled{opacity:.5;cursor:default}
+.aiw .aipv{max-height:46vh;overflow:auto;white-space:pre-wrap;font-size:12px;background:rgba(0,0,0,.25);padding:8px;border-radius:8px;margin-top:8px;user-select:text;color:#eeeaf6}

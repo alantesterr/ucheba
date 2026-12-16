@@ -27,7 +27,7 @@
   function rec(x, v) {   /* один раз за попытку: v = true / false / null (не ответил) */
     if (x.rec) return; x.rec = 1;
     var r = entry(sid(), x.q.id), e = r.e; e.n++; e.t = Date.now();
-    if (v === true) e.ok++; else if (v === false) { e.bad++; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; } else e.skip = (e.skip || 0) + 1;
+    if (v === true) { e.ok++; e.last = x.hb ? 'y' : 'g'; } else if (v === false) { e.bad++; e.last = 'r'; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; } else e.skip = (e.skip || 0) + 1;
     if (x.tr && x.hb) e.tr++; if (x.hb) Object.keys(x.h || {}).forEach(function (k) { e.h[k] = 1; });
     setJ(KEY, r.L);
   }
@@ -336,27 +336,28 @@
     try { var V = getJ('study-v1', null); if (V && V.c) { ids.forEach(function (id) { delete V.c[id]; }); setJ('study-v1', V); } } catch (e) { }
   }
   /* ---------- журнал подготовки ---------- */
+  /* общий цвет вопроса (js/aishared.js): совёнок побеждает, иначе цвет книги из библиотеки */
+  function kindOf(id, L) { return window.AIS ? AIS.kind(id, lib(), L) : (L[id] ? (L[id].bad ? 'r' : 'g') : 'n'); }
   function lists(s, d) {
-    var L = getJ(KEY, {})[s] || {}, byId = {}, pool = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt; });
+    var L = getJ(KEY, {})[s] || {}, byId = {}, pool = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt; }), K = {};
     d.q.forEach(function (q) { byId[q.id] = q; });
-    var ids = Object.keys(L).filter(function (id) { return byId[id]; }), hasH = function (e) { return Object.keys(e.h || {}).length > 0; };
+    pool.forEach(function (q) { K[q.id] = kindOf(q.id, L); });
+    var of = function (ks) { return pool.filter(function (q) { return ks.indexOf(K[q.id]) >= 0; }).map(function (q) { return q.id; }); };
     return {
-      L: L, byId: byId,
-      bad: ids.filter(function (id) { return L[id].bad; }).concat(pool.filter(function (q) { return !(L[q.id] && L[q.id].bad) && libErr(q.id); }).map(function (q) { return q.id; })),
-      help: ids.filter(function (id) { return hasH(L[id]); }),
-      tr: ids.filter(function (id) { return L[id].tr; }),
-      self: ids.filter(function (id) { var e = L[id]; return e.ok && !e.bad && !hasH(e) && !e.tr; }),
-      unseen: pool.filter(function (q) { return !L[q.id]; }).map(function (q) { return q.id; }), lib: libErr,
-      pool: pool.length, seen: ids.length
+      L: L, byId: byId, K: K,
+      bad: of('r'), help: of('y'), self: of('gd'), unseen: of('n'),
+      tr: Object.keys(L).filter(function (id) { return byId[id] && L[id].tr; }), lib: libErr,
+      pool: pool.length, seen: pool.length - of('n').length
     };
   }
   function qItem(s, q, e, cls, rst) {
     var cpp = s === 'cpp', h = e ? Object.keys(e.h || {}).map(function (k) { return TOOL[k]; }).filter(Boolean) : [];
-    var fromLib = !e && libErr(q.id) ? '<div class="jr-m"><b class="red">ошибка из библиотеки</b> (полка «❗ ошибки»)</div>' : '';
+    var lk = !e && window.AIS ? AIS.libKind((lib() || {}).c && lib().c[q.id]) : 'n', LN = { r: '<b class="red">ошибка в библиотеке</b> (полка «❗ ошибки»)', y: 'в библиотеке: жёлтая книга', d: 'в библиотеке: выучено, пора повторить', g: 'в библиотеке: зелёная книга' };
+    var fromLib = LN[lk] ? '<div class="jr-m">' + LN[lk] + '</div>' : '';
     return '<div class="jr-q ' + (cls || '') + '"><div class="jr-qq">' + P().fmt(q.q) + (cpp && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + '</div>' +
       '<div class="jr-a">✔ ' + esc(plain(q.v[0][0])) + (cpp && q.v[0][1] && q.v[0][1] !== q.v[0][0] ? ' <i>(' + esc(q.v[0][1]) + ')</i>' : '') + '</div>' +
       (e && e.my ? '<div class="jr-my">✘ мой ответ: ' + esc(plain(e.my)) + '</div>' : '') +
-      (e ? '<div class="jr-m">' + (e.bad ? '<b class="red">ошибок: ' + e.bad + '</b>' + (e.ok ? ' · потом верно: ' + e.ok : '') : 'верно: ' + e.ok) + ' · попадался: ' + e.n + (h.length ? ' · помощь: ' + h.join(', ') : '') + (e.tr ? ' · с переводом' : '') + '</div>' : fromLib) +
+      (e ? '<div class="jr-m">' + (e.last ? { g: '🟢 последний раз сам · ', y: '🟡 последний раз с помощью · ', r: '🔴 последний раз ошибся · ' }[e.last] : '') + (e.bad ? '<b class="red">ошибок: ' + e.bad + '</b>' + (e.ok ? ' · верно: ' + e.ok : '') : 'верно: ' + e.ok) + ' · попадался: ' + e.n + (h.length ? ' · помощь: ' + h.join(', ') : '') + (e.tr ? ' · с переводом' : '') + '</div>' : fromLib) +
       (rst ? '<button type="button" class="jr-rst" data-rst="' + q.id + '" title="Обнулить: вопрос снова станет «не попадался»" style="font-size:12px;color:#888;background:none;border:1px solid #ddd;border-radius:4px;padding:2px 8px;cursor:pointer;margin-top:6px">↺ обнулить</button>' : '') + '</div>';
   }
   function journal(s0, k0) {
@@ -367,7 +368,7 @@
       var subs = Object.keys(SN).map(function (k) { return '<option value="' + k + '"' + (k === s ? ' selected' : '') + '>' + SN[k] + '</option>'; }).join('');
       var m = P().modal('📒 Журнал подготовки', '<div class="jr"><select class="jr-s">' + subs + '</select><p class="jr-top">Попадалось <b>' + X.seen + '</b> из <b>' + X.pool + '</b> вопросов экзамена · ещё не видел: <b>' + X.unseen.length + '</b></p>' +
         '<div class="jr-t">' + tabs.map(function (t, i) { return '<button type="button" data-k="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + ' <b>' + t[2] + '</b></button>'; }).join('') + '</div><div class="jr-l"></div></div>',
-        '<button class="btn btn-success" data-dl>⬇ Скачать для ИИ</button><button class="btn btn-outline" data-cp>⧉ Скопировать</button><button class="btn btn-outline" data-clr style="margin-left:auto">Очистить</button>', 1);
+        '<button class="btn btn-success" data-ai>🤖 Итоги для ИИ</button><button class="btn btn-outline" data-clr style="margin-left:auto">Очистить</button>', 1);
       var box = m.querySelector('.jr-l');
       function tab(k) {
         cur = k;
@@ -387,35 +388,29 @@
       tab(cur);
       m.querySelector('.jr-t').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) tab(b.getAttribute('data-k')); };
       m.querySelector('.jr-s').onchange = function () { m.remove(); journal(this.value); };
-      m.querySelector('[data-dl]').onclick = function () { var a = document.createElement('a'), t = text(s, d, X, W); a.href = URL.createObjectURL(new Blob([t], { type: 'text/markdown;charset=utf-8' })); a.download = 'журнал-' + s + '-' + new Date().toISOString().slice(0, 10) + '.md'; document.body.appendChild(a); a.click(); a.remove(); };
-      m.querySelector('[data-cp]').onclick = function () { var t = text(s, d, X, W), b = this; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = '✔ Скопировано'; }, function () { window.prompt('Скопируй:', t); }); };
+      m.querySelector('[data-ai]').onclick = function () { aiDlg(s, d, W); };
       m.querySelector('[data-clr]').onclick = function () { if (!confirm('Очистить журнал по предмету «' + SN[s] + '»? Ошибки, отметки и слова этого предмета удалятся.')) return; var L = getJ(KEY, {}); delete L[s]; setJ(KEY, L); setJ(WKEY, getJ(WKEY, []).filter(function (o) { return o.s !== s; })); m.remove(); journal(s); };
     });
   }
-  function text(s, d, X, W) {
-    var cpp = s === 'cpp', L = X.L, out = [];
-    out.push('# Мой журнал подготовки к экзамену: ' + SN[s], '', 'Это выгрузка из тренажёра экзамена (сайт «Учёба»). Помоги мне подготовиться: объясни просто мои ошибки, дай способ запомнить, проверь меня похожими вопросами. Отвечай по-русски.', '',
-      'Попадалось ' + X.seen + ' из ' + X.pool + ' вопросов, ещё не видел: ' + X.unseen.length + '.', '');
-    function block(title, ids, note) {
-      out.push('## ' + title + ' (' + ids.length + ')'); if (note) out.push(note); out.push('');
-      ids.forEach(function (id, i) {
-        var q = X.byId[id], e = L[id], h = e ? Object.keys(e.h || {}).map(function (k) { return TOOL[k]; }).filter(Boolean) : [];
-        out.push((i + 1) + '. ' + plain(q.q).replace(/\n+/g, ' ') + (cpp && q.tr ? ' (' + q.tr + ')' : ''));
-        out.push('   - Правильно: ' + plain(q.v[0][0]) + (cpp && q.v[0][1] && q.v[0][1] !== q.v[0][0] ? ' (' + q.v[0][1] + ')' : ''));
-        if (e && e.my) out.push('   - Мой неверный ответ: ' + plain(e.my));
-        if (!e && X.lib(id)) out.push('   - Ошибка из библиотеки (полка ошибок)');
-        if (e) out.push('   - Ошибок: ' + e.bad + ', верно: ' + e.ok + (h.length ? ', помощь: ' + h.join(', ') : '') + (e.tr ? ', с переводом' : ''));
-      });
-      out.push('');
-    }
-    block('Ошибки', X.bad, 'Здесь все вопросы, где я хоть раз ответил неверно (даже если потом исправил).');
-    block('Ответил с помощью (Google, ИИ, лекция, практика, объяснение)', X.help);
-    if (cpp) block('Ответил с переводом', X.tr);
-    block('Ответил сам, верно', X.self);
-    if (W.length) { out.push('## Слова, которые смотрел лупой (' + W.length + ')', ''); W.forEach(function (o) { out.push('- ' + o.w + ' — ' + o.tr); }); out.push(''); }
-    out.push('## Ещё не попадались: ' + X.unseen.length + ' вопросов', '');
-    X.unseen.forEach(function (id, i) { var q = X.byId[id]; out.push((i + 1) + '. ' + plain(q.q).replace(/\n+/g, ' ') + ' — правильно: ' + plain(q.v[0][0])); });
-    return out.join('\n');
+  /* «🤖 Итоги для ИИ» — то же окно и тот же файл, что у стойки в библиотеке (js/aishared.js) */
+  function aiDlg(s, d, W) {
+    if (!window.AIS) return;
+    var V = lib() || { c: {} }, o = AIS.cfg(V), L = getJ(KEY, {})[s] || {};
+    var extra = W && W.length ? ['=== СЛОВА, КОТОРЫЕ Я СМОТРЕЛ ЛУПОЙ (' + W.length + ') ==='].concat(W.map(function (x) { return '- ' + x.w + ' — ' + x.tr; })) : [];
+    var ex = V.exams && V.exams[s], left = ex ? Math.round((new Date(ex + 'T12:00') - new Date(new Date().toDateString())) / 864e5) : null;
+    var when = left == null ? '' : left < 0 ? 'сдан' : left === 0 ? 'сегодня' : left === 1 ? 'завтра' : 'через ' + left + ' дн.';
+    var w = document.createElement('div'); w.className = 'aiw';
+    w.innerHTML = '<div class="aiw-d"><div class="aiw-h"><b>🤖 Итоги для ИИ · ' + esc(SN[s] || s) + '</b><button type="button" data-x aria-label="Закрыть">✕</button></div>' + AIS.html((d.open || []).length > 0) + '</div>';
+    document.body.appendChild(w);
+    var close = function () { w.remove(); document.removeEventListener('keydown', k, true); }, k = function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', k, true);
+    w.onclick = function (e) { if (e.target === w || e.target.closest('[data-x]')) close(); };
+    AIS.bind(w, s, {
+      o: o, save: function () { var v = lib(); if (v) { v.aitx = o; setJ('study-v1', v); } },
+      all: function () { return AIS.items(d, lib() || V, L); },
+      text: function (oo) { return AIS.text(s, d, lib() || V, L, oo, { name: SN[s] || s, when: when, extra: extra }); },
+      toast: function (m2) { P().toast('info', '🤖 Итоги для ИИ', m2); }
+    });
   }
 
   window.PTH = {
@@ -440,7 +435,7 @@
     pick0: function (pool, n, byTopic, shuf) {
       if (localStorage.getItem('pt-pick') !== 'new') return byTopic(pool, n);
       var L = getJ(KEY, {})[sid()] || {}, bad = [], un = [], rest = [];
-      pool.forEach(function (q) { var e = L[q.id]; if ((e && e.bad && !(e.ok > e.bad)) || (!e && libErr(q.id))) bad.push(q); else if (!e) un.push(q); else rest.push(q); });
+      pool.forEach(function (q) { var e = L[q.id]; if (kindOf(q.id, L) === 'r') bad.push(q); else if (!e) un.push(q); else rest.push(q); });
       var out = shuf(bad).slice(0, Math.round(n * .3)); out = out.concat(byTopic(un, n - out.length));
       if (out.length < n) out = out.concat(byTopic(rest.concat(bad.filter(function (q) { return out.indexOf(q) < 0; })), n - out.length));
       return shuf(out);

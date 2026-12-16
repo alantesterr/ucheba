@@ -29,11 +29,33 @@
     if (e.bad) return 'r'; if (Object.keys(e.h || {}).length || e.tr) return 'y'; if (e.ok) return 'g'; return null;
   };
   AIS.libKind = function (c) { return !c ? 'n' : c.err ? 'r' : c.b < 2 ? 'y' : c.due <= Date.now() ? 'd' : 'g'; };
-  /* общий цвет: совёнок побеждает; зелёная у совёнка, но книга давно не повторялась — пыльная */
+  /* общий цвет. Результат совёнка перекрашивает книгу (applyOwl), поэтому обычно они совпадают.
+     Если книга ещё не перекрашена (библиотеку после экзамена не открывал) — побеждает совёнок;
+     если после экзамена ты ответил на этот вопрос в библиотеке — считается этот, более новый ответ. */
   AIS.kind = function (id, V, L) {
-    var o = AIS.owlKind(L && L[id]), c = V && V.c && V.c[id];
-    if (o === 'g') return c && !c.err && c.b >= 2 && c.due <= Date.now() && (!L[id].t || Date.now() - L[id].t > DAY) ? 'd' : 'g';
-    return o || AIS.libKind(c);
+    var e = L && L[id], o = AIS.owlKind(e), c = V && V.c && V.c[id];
+    if (o && !(c && e.t && (c.seen || 0) > e.t)) return o;
+    return AIS.libKind(c);
+  };
+  /* книга берёт цвет совёнка: r — красная, y — жёлтая, g — зелёная (без «круга ошибок» библиотеки) */
+  AIS.applyOwl = function (c, k, t) {
+    var now = Date.now(), tm = new Date(); tm.setHours(4, 0, 0, 0); if (tm.getTime() <= now) tm.setDate(tm.getDate() + 1);
+    c.n = Math.max(c.n || 0, 1); c.seen = Math.max(c.seen || 0, t || now); c.ow = c.seen;
+    if (k === 'r') { c.err = 1; c.ex = 1; c.fk = 0; c.ft = 0; c.b = 0; c.due = tm.getTime(); }
+    else { c.err = 0; c.ex = 0; c.fk = 0; c.ft = 0; c.b = k === 'g' ? Math.max(2, c.b || 0) : 1; if (!(c.due > now)) c.due = tm.getTime(); }
+    return c;
+  };
+  /* при входе в библиотеку: результаты совёнка, которые книги ещё не знают, переносятся на полки */
+  AIS.syncLib = function (V) {
+    var all = getJ('pt-log', {}), n = 0; if (!V) return 0; V.c = V.c || {};
+    Object.keys(all).forEach(function (s) {
+      Object.keys(all[s] || {}).forEach(function (id) {
+        var e = all[s][id], k = AIS.owlKind(e), c = V.c[id]; if (!k || !e.t) return;
+        if (c && ((c.ow || 0) >= e.t || (c.seen || 0) > e.t)) return;   /* уже перенесено, или в библиотеке ответ новее */
+        V.c[id] = AIS.applyOwl(c || { b: 0, n: 0, w: 0 }, k, e.t); n++;
+      });
+    });
+    return n;
   };
   AIS.items = function (D, V, L) {
     var T = D.q.map(function (q) { return { q: q, op: 0, k: AIS.kind(q.id, V, L) }; });

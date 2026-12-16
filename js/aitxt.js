@@ -4,6 +4,7 @@
    Ничего никуда не отправляет сам — только скачать файл или скопировать текст. */
 (function () {
   var AI = window.AITXT = {}, st = C.st;
+  try { if (window.AIS && AIS.syncLib(st)) C.save(); } catch (e) { }   /* книги берут цвет совёнка */
   function owl(s) { return window.AIS ? AIS.owlAll(s) : {}; }
   function cfg() { st.aitx = AIS.cfg(st); return st.aitx; }
   AI.text = function (s, o) { return AIS.text(s, C.S[s], st, owl(s), o || cfg(), { name: C.name[s], when: F.when(s) }); };

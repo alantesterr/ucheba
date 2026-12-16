@@ -67,7 +67,7 @@
       if (v == null) return;                            /* пропустил — тоже не меняется */
       var used = !!x.hb;   /* жёлтая — только если подсказку открыл до ответа */
       var g = v ? (used ? 1 : 2) : 0;
-      libRate(L, s, x.q.id, g); if (g === 2) r.g++; else if (g === 1) r.y++; else r.r++;
+      libRate(L, s, x.q.id, g); if (window.AIS) AIS.applyOwl(L.c[x.q.id], ['r', 'y', 'g'][g], Date.now()); if (g === 2) r.g++; else if (g === 1) r.y++; else r.r++;
     });
     setJ('study-v1', L); return r;
   }

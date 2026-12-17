@@ -49,6 +49,10 @@ for n, title, qs in T:
                 fl = best[:1]
         UMAP['%d:%d' % (n, j)] = {'s': ['%d:%d' % (n, i) for i in sh], 'f': ['%d:%d' % (n, i) for i in fl]}
 QMETA = {}
+PUSED = set()
+HINT = {}
+import glob as _g, os as _o
+for _f in sorted(_g.glob(_o.path.join(_o.path.dirname(_o.path.abspath(sys.argv[0])), 'hints*.py'))): exec(open(_f, encoding='utf-8').read())
 for qid, q in Q.items():
     m = {}
     if q.get('why'): m['w'] = q['why']
@@ -57,6 +61,8 @@ for qid, q in Q.items():
     if q.get('lk'):
         i = idx_by_title(q['lk'][0], q['lk'][1])
         if i is not None and '%d:%d' % (q['lk'][0], i) in LEC: m['l'] = '%d:%d' % (q['lk'][0], i)
+    if q.get('pr') and q['pr'][1]: m['p'] = q['pr']; PUSED.add(q['pr'][0])
+    if HINT.get(qid): m['h'] = HINT[qid]
     QMETA[qid] = m
 for _f in ('more1.py', 'more2.py', 'more3.py'): exec(open(sys.argv[0].replace('umkd.py', _f), encoding='utf-8').read())
-LECJS = json.dumps({'L': LEC, 'U': UMAP, 'Q': QMETA, 'M': MORE}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+LECJS = json.dumps({'L': LEC, 'U': UMAP, 'Q': QMETA, 'M': MORE, 'P': {str(i): d['pr'][i] for i in PUSED}}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

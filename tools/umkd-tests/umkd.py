@@ -188,7 +188,7 @@ def test(q):
     for k, v in enumerate(q['v']):
         ru = v[1] if len(v) > 1 and v[1] and v[1] != v[0] else ''
         h += '<li data-k="%d"%s>%s%s</li>' % (k, ' data-ok="1"' if k == 0 else '', txt(v[0]), ' <span class="tr">— ' + E(ru) + '</span>' if ru else '')
-    h += '</ol><div class="res"></div>'
+    h += '</ol><div class="res"></div><button class="hb" data-h>💡 Подсказка</button><div class="lad"></div>'
     if q.get('why'): h += '<div class="why"><b>Почему:</b> ' + txt(q['why']) + '</div>'
     return h + '</div>'
 
@@ -273,6 +273,11 @@ details.oth>summary::before{content:"▸ "}details.oth[open]>summary::before{con
 .dr .more2{font:inherit;font-size:13px;margin:10px 0;padding:5px 12px;border:1px solid #9bbcd8;background:#eef5fb;color:#1a4f80;border-radius:4px;cursor:pointer}
 .dr-bg{position:fixed;inset:0;background:rgba(0,0,0,.12);z-index:39;display:none}.dr-bg.on{display:block}
 @media print{.bar{display:none}}
+.hb{display:inline-block;margin:6px 0 2px;font-family:Arial,sans-serif;font-size:13px;padding:4px 12px;border:1px solid #e8c88a;background:#fff8e6;color:#7a5200;border-radius:14px;cursor:pointer}.hb:hover{background:#fdefc8}.hb:disabled{opacity:.55;cursor:default}
+.lad{font-family:Arial,sans-serif;font-size:14px;line-height:1.55}.ls{border-left:3px solid #f0b400;background:#fffdf5;padding:6px 10px;margin:6px 0}.lh{font-size:12px;font-weight:bold;color:#8a5a00;margin-bottom:3px}.ls p{margin:4px 0}
+.lq{font-weight:bold}.gl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:#444}.gl b{color:#1a4f80}.mut{color:#777;font-size:12px}
+.pg{font-size:12.5px;background:#f6f8fa;border:1px solid #e3e6ea;border-radius:4px;padding:4px 0;margin:4px 0;overflow-x:auto}.pl{display:flex;gap:14px;padding:0 8px;white-space:pre}.pl code{min-width:44%;font-family:Consolas,monospace}.pl small{color:#888;white-space:normal}.pl.hit{background:#fff1a8}.pl.hit small{color:#5a4500}
+.ls .vr{margin:4px 0}.ls .vr span{margin-left:8px;color:#777;font-weight:normal}.ls .note{margin:4px 0}
 </style></head><body class="notr">
 <h1>C++ — вопросы УМКД (темы 1–15) и тесты к ним</h1>
 <div class="sub">Нажми на вопрос УМКД — откроются тесты к нему: сначала <b>база</b>, потом <b>доп</b>, <b>придумано</b> — там, где в тестах ничего нет. Тесты на английском, перевод появляется после ответа. Выбирай ответ — сразу скажет, верно или нет, и покажет «почему». Под каждой темой — «Другие тесты по теме»: все остальные тесты библиотеки по этой теме (база и доп), по 10 штук. 🔍 Лупа: задержи курсор на английском слове 3 секунды — всплывёт перевод.</div>
@@ -379,6 +384,7 @@ dr.addEventListener('click',function(e){var a=e.target.closest('[data-all]');if(
 $('[data-close]',dr).onclick=shut;bg.onclick=shut;
 $('[data-back]',dr).onclick=function(){if(!hist.length)return;db.innerHTML=hist.pop();db.scrollTop=0;$('[data-back]',dr).hidden=!hist.length};
 addEventListener('keydown',function(e){if(e.key==='Escape'&&dr.classList.contains('on'))shut()});
+''' + open(sys.argv[0].replace('umkd.py', 'ladder.js'), encoding='utf-8').read() + '''
 })();
 </script></body></html>'''
 

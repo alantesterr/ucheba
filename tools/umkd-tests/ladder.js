@@ -23,8 +23,11 @@ function steps(t){var id=t.getAttribute('data-q'),m=LEC.Q[id]||{},q=qText(t),has
  if(m.e)f+='<div class="lec">'+md(m.e.replace(/^Почему верно(?: \(по ключу\))?:\s*/,''))+'</div>';
  f+='<button class="more2" data-lec>📖 Пояснение — открыть подробно (лекция)</button>';
  S.push(['Полный разбор',f]);return S}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-h]');if(b){var t=b.closest('.t'),lad=$('.lad',t),S=t._S||(t._S=steps(t)),n=lad.children.length;
-  if(n<S.length){lad.insertAdjacentHTML('beforeend','<div class="ls"><div class="lh">'+(n+1)+' · '+S[n][0]+'</div>'+S[n][1]+'</div>');lad.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})}
-  n=lad.children.length;b.textContent=n<S.length?'💡 Подсказка '+(n+1)+' из '+S.length+': '+S[n][0].toLowerCase():'📖 Пояснение';if(n>=S.length&&b._done)openT(t);b._done=n>=S.length;return}
+function lclose(t){var lad=$('.lad',t),b=$('[data-h]',t);lad.innerHTML='';if(b){b._done=b._open=false;b.textContent='💡 Подсказка'}}
+document.addEventListener('click',function(e){var x=e.target.closest('[data-lx]');if(x){lclose(x.closest('.t'));return}
+ var b=e.target.closest('[data-h]');if(b){var t=b.closest('.t'),lad=$('.lad',t),S=t._S||(t._S=steps(t)),n=$$('.ls',lad).length;
+  if(b._open){lclose(t);return}
+  if(n<S.length){var lx=$('.lx',lad);if(lx)lx.outerHTML='';lad.insertAdjacentHTML('beforeend','<div class="ls"><div class="lh">'+(n+1)+' · '+S[n][0]+'</div>'+S[n][1]+'</div><button class="lx" data-lx>✕ Скрыть подсказки</button>');$$('.ls',lad).pop().scrollIntoView({block:'nearest',behavior:'smooth'})}
+  n=$$('.ls',lad).length;b.textContent=n<S.length?'💡 Подсказка '+(n+1)+' из '+S.length+': '+S[n][0].toLowerCase():'📖 Пояснение';if(n>=S.length&&b._done){openT(t);b._open=true}b._done=n>=S.length;return}
  var l=e.target.closest('[data-lec]');if(l&&!l.closest('.dr')){openT(l.closest('.t'))}});
-$('#reset').addEventListener('click',function(){$$('.lad').forEach(function(x){x.innerHTML=''});$$('[data-h]').forEach(function(b){b._done=false;b.textContent='💡 Подсказка'})});
+$('#reset').addEventListener('click',function(){$$('.t').forEach(function(t){if($('.lad',t))lclose(t)})});

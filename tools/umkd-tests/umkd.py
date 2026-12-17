@@ -277,6 +277,7 @@ details.oth>summary::before{content:"▸ "}details.oth[open]>summary::before{con
 .lad{font-family:Arial,sans-serif;font-size:14px;line-height:1.55}.ls{border-left:3px solid #f0b400;background:#fffdf5;padding:6px 10px;margin:6px 0}.lh{font-size:12px;font-weight:bold;color:#8a5a00;margin-bottom:3px}.ls p{margin:4px 0}
 .lq{font-weight:bold}.gl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:#444}.gl b{color:#1a4f80}.mut{color:#777;font-size:12px}
 .pg{font-size:12.5px;background:#f6f8fa;border:1px solid #e3e6ea;border-radius:4px;padding:4px 0;margin:4px 0;overflow-x:auto}.pl{display:flex;gap:14px;padding:0 8px;white-space:pre}.pl code{min-width:44%;font-family:Consolas,monospace}.pl small{color:#888;white-space:normal}.pl.hit{background:#fff1a8}.pl.hit small{color:#5a4500}
+.lx{font-family:Arial,sans-serif;font-size:12px;color:#777;background:none;border:1px solid #ddd;border-radius:12px;padding:2px 10px;margin:2px 0 6px;cursor:pointer}.lx:hover{color:#a33;border-color:#e0b0b0}
 .ls .vr{margin:4px 0}.ls .vr span{margin-left:8px;color:#777;font-weight:normal}.ls .note{margin:4px 0}
 </style></head><body class="notr">
 <h1>C++ — вопросы УМКД (темы 1–15) и тесты к ним</h1>

@@ -7,7 +7,7 @@
   var touch = false, tip = null, hl = null, cur = '', used = [], qKey = '', hadEn = false, saveT = 0;
   var AREA = '.qt, .pl, .ans, .arqt, .aro', SKIP = '.tr, pre, code, .k, kbd, .lupa-tip';
   st.lw = st.lw || {};
-  function load() { if (D || wait) return wait; wait = fetch('data/cpp-dict.json?v=2').then(function (r) { return r.json(); }).then(function (j) { D = j; return j; }).catch(function () { wait = null; }); return wait; }
+  function load() { if (D || wait) return wait; wait = fetch('data/cpp-dict.json?v=3').then(function (r) { return r.json(); }).then(function (j) { D = j; return j; }).catch(function () { wait = null; }); return wait; }
   function blocked() { return document.body.classList.contains('exam') && st.set.lupaEx === false; }
   
   /* ---- словарь: формы слова и составные имена ---- */
@@ -48,13 +48,14 @@
     var box = el.closest(AREA), all = box.textContent, before = 0, it = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n; while ((n = it.nextNode()) && n !== node) before += n.data.length;
     return { w: w, rc: rc, text: all, a: before + s };
   }
+function lupaNb(text,a,w,r,lem,W,esc){var lw=w.toLowerCase(),ph=r.w&&/[ -]/.test(r.w)&&r.w.toLowerCase()!==lw?r.w.toLowerCase():'',low=text.toLowerCase(),f=a,l=a+w.length,o='';var tr=function(x){var b=lem(x);return b&&W[b]?String(W[b][0]).split(/[,;(|]/)[0].trim():''};if(ph){var i=low.lastIndexOf(ph,a);if(i>=0&&i+ph.length>=a){f=i;l=i+ph.length}var t0=tr(w);if(t0)o+='<small class="lw">'+esc(w)+' — '+esc(t0)+'</small>'}var S={the:1,a:1,an:1,is:1,are:1,be:1,to:1,and:1,or:1,it:1,its:1,this:1,that:1},re=/[A-Za-z][A-Za-z']*/g,m,ws=[];while((m=re.exec(text)))ws.push([m[0],m.index]);var p=null,n=null,k;for(k=ws.length-1;k>=0;k--){if(ws[k][1]+ws[k][0].length<=f&&!S[ws[k][0].toLowerCase()]){if(f-ws[k][1]<40)p=ws[k];break}}for(k=0;k<ws.length;k++){if(ws[k][1]>=l&&!S[ws[k][0].toLowerCase()]){if(ws[k][1]-l<40)n=ws[k];break}}var a2=[];if(p&&tr(p[0]))a2.push('← '+esc(p[0])+' — '+esc(tr(p[0])));if(n&&tr(n[0]))a2.push(esc(n[0])+' — '+esc(tr(n[0]))+' →');if(a2.length)o+='<small class="nb">рядом: '+a2.join(' · ')+'</small>';return o}
   function hide() { if (tip) tip.hidden = true; if (hl) hl.hidden = true; cur = ''; }
   function show(h) {
     if (!tip) { tip = document.createElement('div'); tip.className = 'lupa-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); hl = document.createElement('div'); hl.className = 'lupa-hl'; document.body.appendChild(hl); }
     var r = look(h.w, h.text, h.a), id = h.w + '@' + h.a;
     if (id !== cur) {
       cur = id; tip.className = 'lupa-tip' + (r.none ? ' none' : '');
-      tip.innerHTML = '<b>' + esc(r.w) + '</b>' + (r.b ? '<i> → ' + esc(r.b) + '</i>' : '') + '<span>' + esc(r.tr) + '</span>' + (r.n ? '<small>' + esc(r.n) + '</small>' : '');
+      tip.innerHTML = '<b>' + esc(r.w) + '</b>' + (r.b ? '<i> → ' + esc(r.b) + '</i>' : '') + '<span>' + esc(r.tr) + '</span>' + (r.n ? '<small>' + esc(r.n) + '</small>' : '') + (r.none ? '' : lupaNb(h.text, h.a, h.w, r, lem, D.w, esc));
       if (r.k && !r.cmp) note(r);
     }
     tip.hidden = false; hl.hidden = false;

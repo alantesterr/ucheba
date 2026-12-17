@@ -750,3 +750,5 @@ body.mob.game #gu:has(.bd) .bub .bk{font-size:14px!important;margin-top:6px}
 /* верный/неверный вариант не светлеет под мышкой (белый текст пропадал на светлом фоне) */
 html body .pl.ok:hover,html body .pl.ok:focus-visible{background:#23995f!important;color:#fff!important}
 html body .pl.no:hover,html body .pl.no:focus-visible{background:#b53838!important;color:#fff!important}
+.lupa-tip small.lw { color: #5a1f10; }
+.lupa-tip small.nb { border-top: 1px dashed #d9c48f; padding-top: 3px; margin-top: 4px; }

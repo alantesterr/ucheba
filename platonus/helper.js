@@ -270,7 +270,7 @@
   /* ---------- лупа (только C++: вопросы на английском) ---------- */
   var lp = (function () {
     var D = null, wt = null, tip = null, hl = null, cur = '', AREA = '.qcap, .qtbl label', SKIP = '.trx, pre, .lupa-tip';
-    function load() { if (D || wt) return wt; wt = fetch('data/cpp-dict.json?v=2').then(function (r) { return r.json(); }).then(function (j) { D = j; }).catch(function () { wt = null; }); return wt; }
+    function load() { if (D || wt) return wt; wt = fetch('data/cpp-dict.json?v=3').then(function (r) { return r.json(); }).then(function (j) { D = j; }).catch(function () { wt = null; }); return wt; }
     var SUF = [['ies', 'y'], ['ied', 'y'], ['es', ''], ['s', ''], ['ed', ''], ['ed', 'e'], ['d', ''], ['ing', ''], ['ing', 'e'], ['ly', ''], ['ily', 'y'], ['er', ''], ['est', ''], ['ment', ''], ['ness', '']];
     function lem(w) {
       var W = D.w; w = w.toLowerCase(); if (W[w]) return w; if (/'s$/.test(w) && W[w.slice(0, -2)]) return w.slice(0, -2);
@@ -290,6 +290,7 @@
       if (ps.length > 1) { var out = [], miss = 0; ps.forEach(function (x) { var y = lem(x); if (y) out.push(x + ' — ' + D.w[y][0].split(/[,;(|]/)[0].trim()); else if (/^\d+$/.test(x)) out.push(x); else { miss++; out.push(x + ' — ?'); } }); if (miss < ps.length) return { w: w, tr: out.join(' · '), n: 'имя из C++ Builder, собрано из частей' }; }
       return { w: w, tr: w.length < 3 ? 'имя в коде, не слово' : 'нет в словаре', none: 1 };
     }
+function lupaNb(text,a,w,r,lem,W,esc){var lw=w.toLowerCase(),ph=r.w&&/[ -]/.test(r.w)&&r.w.toLowerCase()!==lw?r.w.toLowerCase():'',low=text.toLowerCase(),f=a,l=a+w.length,o='';var tr=function(x){var b=lem(x);return b&&W[b]?String(W[b][0]).split(/[,;(|]/)[0].trim():''};if(ph){var i=low.lastIndexOf(ph,a);if(i>=0&&i+ph.length>=a){f=i;l=i+ph.length}var t0=tr(w);if(t0)o+='<small class="lw">'+esc(w)+' — '+esc(t0)+'</small>'}var S={the:1,a:1,an:1,is:1,are:1,be:1,to:1,and:1,or:1,it:1,its:1,this:1,that:1},re=/[A-Za-z][A-Za-z']*/g,m,ws=[];while((m=re.exec(text)))ws.push([m[0],m.index]);var p=null,n=null,k;for(k=ws.length-1;k>=0;k--){if(ws[k][1]+ws[k][0].length<=f&&!S[ws[k][0].toLowerCase()]){if(f-ws[k][1]<40)p=ws[k];break}}for(k=0;k<ws.length;k++){if(ws[k][1]>=l&&!S[ws[k][0].toLowerCase()]){if(ws[k][1]-l<40)n=ws[k];break}}var a2=[];if(p&&tr(p[0]))a2.push('← '+esc(p[0])+' — '+esc(tr(p[0])));if(n&&tr(n[0]))a2.push(esc(n[0])+' — '+esc(tr(n[0]))+' →');if(a2.length)o+='<small class="nb">рядом: '+a2.join(' · ')+'</small>';return o}
     function atPoint(x, y) {
       var node, off; if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(x, y); if (!p) return null; node = p.offsetNode; off = p.offset; } else if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); if (!r) return null; node = r.startContainer; off = r.startOffset; } else return null;
       if (!node || node.nodeType !== 3) return null; var e = node.parentElement; if (!e || !e.closest(AREA) || e.closest(SKIP)) return null;
@@ -306,7 +307,7 @@
     function show(h) {
       if (!tip) { tip = document.createElement('div'); tip.className = 'lupa-tip'; document.body.appendChild(tip); hl = document.createElement('div'); hl.className = 'lupa-hl'; document.body.appendChild(hl); }
       var r = look(h.w, h.text, h.a), id = h.w + '@' + h.a;
-      if (id !== cur) { cur = id; tip.className = 'lupa-tip' + (r.none ? ' none' : ''); tip.innerHTML = '<b>' + esc(r.w) + '</b>' + (r.b ? '<i> → ' + esc(r.b) + '</i>' : '') + '<span>' + esc(r.tr) + '</span>' + (r.n ? '<small>' + esc(r.n) + '</small>' : ''); if (!r.none) word(r.w, r.tr); }
+      if (id !== cur) { cur = id; tip.className = 'lupa-tip' + (r.none ? ' none' : ''); tip.innerHTML = '<b>' + esc(r.w) + '</b>' + (r.b ? '<i> → ' + esc(r.b) + '</i>' : '') + '<span>' + esc(r.tr) + '</span>' + (r.n ? '<small>' + esc(r.n) + '</small>' : '') + (r.none ? '' : lupaNb(h.text, h.a, h.w, r, lem, D.w, esc)); if (!r.none) word(r.w, r.tr); }
       tip.hidden = false; hl.hidden = false;
       hl.style.cssText = 'left:' + (h.rc.left - 2) + 'px;top:' + (h.rc.top - 1) + 'px;width:' + (h.rc.width + 4) + 'px;height:' + (h.rc.height + 2) + 'px';
       var tw = tip.offsetWidth, th = tip.offsetHeight, lx = Math.max(6, Math.min(innerWidth - tw - 6, h.rc.left + h.rc.width / 2 - tw / 2)), ty = h.rc.top - th - 8; if (ty < 6) ty = h.rc.bottom + 8;

@@ -9,7 +9,7 @@
   function q0(id) { return C.S[cs].by[id]; }
   function topicOf(n) { return C.S[cs].topics.filter(function (t) { return t.n === n; })[0]; }
   var FILT = { smart: 'само подберёт', none: 'только новые', err: 'мои ошибки', nt: 'неточные', code: 'с кодом', rk1: 'РК1', rk2: 'РК2', t16: 'РК1: темы 1–6', t715: 'ООП: темы 7–15' };
-  R.filters = function (s) { return ['smart', 'none', 'err'].concat({ cpp: ['t16', 't715', 'code', 'nt'], phil: ['nt'], arch: ['nt'], ict: ['rk1', 'rk2'], io: [] }[s]); };
+  R.filters = function (s) { return ['smart', 'none', 'err'].concat({ cpp: ['t16', 't715', 'code'], phil: ['nt'], arch: ['nt'], ict: ['rk1', 'rk2'], io: [] }[s]); };
   R.pool = function (s, mode, topic, f) {
     var d = C.S[s], a = mode === 'open' ? d.open : d.q;
     return a.filter(function (q) { return (!topic || q.t === topic) && (f === 'none' ? !st.c[q.id] : f === 'err' ? (st.c[q.id] || {}).err : f === 'nt' ? q.nt : f === 'code' ? /```|cout|printf/.test(q.q) : f === 'rk1' ? q.rk === 1 : f === 'rk2' ? q.rk === 2 : f === 't16' ? q.t <= 6 : f === 't715' ? q.t > 6 : true); });

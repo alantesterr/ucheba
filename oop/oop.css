@@ -284,3 +284,4 @@ details.lec>summary{cursor:pointer;font-size:16px;padding:2px 0}details.lec[open
 .vid .vch li.on{background:rgba(255,182,72,.2);font-weight:600}
 .vnote{margin-top:10px}
 @media (max-width:820px){.vid{grid-template-columns:1fr}.vid .vch{max-height:none}}
+.lupa-tip small.nb{border-top:1px dashed #d9c48f;padding-top:3px;margin-top:4px}

@@ -342,3 +342,4 @@ body:has(.pth) .qcap,body:has(.pth) .qtbl label{-webkit-user-select:text;user-se
 .aiw .aib .btn{padding:8px 14px;border-radius:8px;border:1px solid #a8875a;background:#3a3046;color:#eeeaf6;cursor:pointer;font:inherit}
 .aiw .aib .btn.p{background:#2e7d32;border-color:#2e7d32;color:#fff}.aiw .aib .btn:disabled{opacity:.5;cursor:default}
 .aiw .aipv{max-height:46vh;overflow:auto;white-space:pre-wrap;font-size:12px;background:rgba(0,0,0,.25);padding:8px;border-radius:8px;margin-top:8px;user-select:text;color:#eeeaf6}
+.lupa-tip small.lw{color:#ffe08a}.lupa-tip small.nb{border-top:1px dashed #556;padding-top:3px;margin-top:4px}

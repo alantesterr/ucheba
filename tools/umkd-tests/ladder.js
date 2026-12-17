@@ -21,10 +21,10 @@ function steps(t){var id=t.getAttribute('data-q'),m=LEC.Q[id]||{},q=qText(t),has
  vs.forEach(function(li){var k=+li.getAttribute('data-k'),c=li.cloneNode(true),ru=$('.tr',c);$$('.tr',c).forEach(function(x){x.remove()});var ok=li.hasAttribute('data-ok'),w=ok?m.w:(m.o||[])[k-1];
   f+='<div class="vr'+(ok?' ok':'')+'"><b>'+(ok?'✓ ':'✗ ')+esc(c.textContent.trim())+'</b>'+(ru?'<span>'+esc(ru.textContent.replace(/^\s*—\s*/,''))+'</span>':'')+(w?'<p style="margin:4px 0 0">'+inl(String(w).replace(/^!/,''))+'</p>':'')+'</div>'});
  if(m.e)f+='<div class="lec">'+md(m.e.replace(/^Почему верно(?: \(по ключу\))?:\s*/,''))+'</div>';
- f+='<button class="more2" data-lec>📖 Ещё подробнее — лекция</button>';
+ f+='<button class="more2" data-lec>📖 Пояснение — открыть подробно (лекция)</button>';
  S.push(['Полный разбор',f]);return S}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-h]');if(b){var t=b.closest('.t'),lad=$('.lad',t),S=t._S||(t._S=steps(t)),n=lad.children.length;
   if(n<S.length){lad.insertAdjacentHTML('beforeend','<div class="ls"><div class="lh">'+(n+1)+' · '+S[n][0]+'</div>'+S[n][1]+'</div>');lad.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})}
-  n=lad.children.length;b.textContent=n<S.length?'💡 Подсказка '+(n+1)+' из '+S.length+': '+S[n][0].toLowerCase():'Подсказки закончились';b.disabled=n>=S.length;return}
+  n=lad.children.length;b.textContent=n<S.length?'💡 Подсказка '+(n+1)+' из '+S.length+': '+S[n][0].toLowerCase():'📖 Пояснение';if(n>=S.length&&b._done)openT(t);b._done=n>=S.length;return}
  var l=e.target.closest('[data-lec]');if(l&&!l.closest('.dr')){openT(l.closest('.t'))}});
-$('#reset').addEventListener('click',function(){$$('.lad').forEach(function(x){x.innerHTML=''});$$('[data-h]').forEach(function(b){b.disabled=false;b.textContent='💡 Подсказка'})});
+$('#reset').addEventListener('click',function(){$$('.lad').forEach(function(x){x.innerHTML=''});$$('[data-h]').forEach(function(b){b._done=false;b.textContent='💡 Подсказка'})});

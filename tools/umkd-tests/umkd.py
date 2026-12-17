@@ -182,7 +182,7 @@ def txt(s):
 def test(q):
     b = bool(q.get('base')); k = 'm' if q.get('my') else 'b' if b else 'd'
     mk = ('<span class="tag w" title="%s">⚠ не точно</span>' % E(q['nt']) if q.get('nt') else '') + ('<span class="tag w" title="Вопрос поправлен: в файле была опечатка или не хватало вариантов">✎ изменён</span>' if q.get('orig') else '')
-    h = '<div class="t" data-q="' + q['id'] + '"><div class="tq"><span class="tag %s" title="Нажми — пояснение к тесту">%s</span>%s%s</div>' % (k, {'m': 'придумано', 'b': 'база', 'd': 'доп'}[k], mk, txt(q['q']))
+    h = '<div class="t" data-q="' + q['id'] + '"><div class="tq"><span class="tag %s" title="Нажми — следующая подсказка (в конце — пояснение)">%s</span>%s%s</div>' % (k, {'m': 'придумано', 'b': 'база', 'd': 'доп'}[k], mk, txt(q['q']))
     if q.get('tr'): h += '<div class="tr">' + txt(q['tr']) + '</div>'
     h += '<ol class="v">'
     for k, v in enumerate(q['v']):
@@ -296,7 +296,7 @@ $$('.box').forEach(function(b){var ts=$$(':scope > .t',b);if(ts.length<=10)retur
  var m=document.createElement('button');m.className='more';b.appendChild(m);
  function lab(){var h=$$(':scope > .t.hid',b).length;m.textContent='Показать ещё '+Math.min(10,h)+' (осталось '+h+' из '+ts.length+')';m.hidden=!h}
  m.onclick=function(){$$(':scope > .t.hid',b).slice(0,10).forEach(function(t){t.classList.remove('hid')});lab()};lab()});
-document.addEventListener('click',function(e){var x=e.target.closest('.tq .tag,summary .cnt');if(x){e.preventDefault();if(x.classList.contains('cnt'))openU(x.closest('li[data-u]').getAttribute('data-u'));else openT(x.closest('.t'));return}var li=e.target.closest('ol.v li');if(!li)return;var ol=li.parentNode;if(ol.classList.contains('done'))return;
+document.addEventListener('click',function(e){var x=e.target.closest('.tq .tag,summary .cnt');if(x){e.preventDefault();if(x.classList.contains('cnt'))openU(x.closest('li[data-u]').getAttribute('data-u'));else{var hb=$('[data-h]',x.closest('.t'));if(hb&&!hb.disabled)hb.click();else openT(x.closest('.t'))}return}var li=e.target.closest('ol.v li');if(!li)return;var ol=li.parentNode;if(ol.classList.contains('done'))return;
  ol.classList.add('done');var t=ol.parentNode,r=$('.res',t),g=li.hasAttribute('data-ok');t.classList.add('ans');all++;
  if(g){ok++;r.className='res ok';r.textContent='✓ Верно'}else{li.classList.add('bad');r.className='res no';r.textContent='✗ Неверно — правильный ответ выделен зелёным'}sc()});
 $('#reset').onclick=function(){$$('ol.v').forEach(function(o){o.classList.remove('done');$$('li',o).forEach(function(l){l.classList.remove('bad')});shuffle(o)});$$('.t').forEach(function(t){t.classList.remove('ans')});$$('.res').forEach(function(r){r.className='res';r.textContent=''});ok=all=0;sc()};

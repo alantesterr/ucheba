@@ -182,7 +182,7 @@ def txt(s):
 def test(q):
     b = bool(q.get('base')); k = 'm' if q.get('my') else 'b' if b else 'd'
     mk = ('<span class="tag w" title="%s">⚠ не точно</span>' % E(q['nt']) if q.get('nt') else '') + ('<span class="tag w" title="Вопрос поправлен: в файле была опечатка или не хватало вариантов">✎ изменён</span>' if q.get('orig') else '')
-    h = '<div class="t" data-q="' + q['id'] + '"><div class="tq"><span class="tag %s">%s</span>%s%s</div>' % (k, {'m': 'придумано', 'b': 'база', 'd': 'доп'}[k], mk, txt(q['q']))
+    h = '<div class="t" data-q="' + q['id'] + '"><div class="tq"><span class="tag %s" title="Нажми — пояснение к тесту">%s</span>%s%s</div>' % (k, {'m': 'придумано', 'b': 'база', 'd': 'доп'}[k], mk, txt(q['q']))
     if q.get('tr'): h += '<div class="tr">' + txt(q['tr']) + '</div>'
     h += '<ol class="v">'
     for k, v in enumerate(q['v']):
@@ -211,7 +211,7 @@ for n, title, qs in T:
         L = tests(ids.split() if ids else [])
         nb = sum(1 for q in L if q.get('base'))
         cnt = ('%d тест%s' % (len(L), '' if len(L) == 1 else 'а' if len(L) < 5 else 'ов')) if L else 'тестов нет'
-        s.append('<li data-u="%d:%d"><details><summary><span class="hl">%s</span> <span class="cnt%s">%s</span></summary><div class="box">%s</div></details></li>' % (
+        s.append('<li data-u="%d:%d"><details><summary><span class="hl">%s</span> <span class="cnt%s" title="Нажми — ответ и пояснение по лекции">%s</span></summary><div class="box">%s</div></details></li>' % (
             n, j, E(text), '' if L else ' none', cnt + (' · база %d' % nb if nb else ' · придумано' if L and L[0].get('my') else ''),
             ''.join(test(q) for q in L) if L else '<p class="emp">Прямого теста на этот вопрос в базе нет — это открытый вопрос, учи по лекции.</p>'))
     s.append('</ol>')
@@ -240,7 +240,7 @@ summary .hl:hover,details[open]>summary .hl{text-decoration:underline;text-decor
 .box{border-left:2px solid #ccc;margin:4px 0 12px 0;padding:2px 0 2px 14px;font-family:Arial,sans-serif;font-size:15px}
 .t{margin:8px 0 14px}.tq{font-weight:bold}.tr{color:#777;font-weight:normal;font-size:13px}body.notr .tr{display:none}body.notr .t.ans .tr{display:revert}
 .tag{font-size:10px;font-weight:bold;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px;letter-spacing:.3px}
-.tag.b{background:#1f5f99;color:#fff}.tag.d{background:#e4e4e4;color:#555}.tag.m{background:#fff0d6;color:#8a5a00;border:1px solid #e8c88a}
+.tq .tag,summary .cnt{cursor:pointer}.tq .tag:hover,summary .cnt:hover{outline:2px solid #f0b400;outline-offset:1px}summary .cnt:hover{color:#1a4f80;text-decoration:underline}.tag.b{background:#1f5f99;color:#fff}.tag.d{background:#e4e4e4;color:#555}.tag.m{background:#fff0d6;color:#8a5a00;border:1px solid #e8c88a}
 ol.v{margin:5px 0 0;padding:0;list-style:none}ol.v li{margin:3px 0;padding:4px 8px 4px 30px;border:1px solid #ddd;border-radius:4px;cursor:pointer;position:relative;background:#fff}
 ol.v li::before{content:attr(data-n);position:absolute;left:9px;top:4px;color:#888;font-weight:bold}
 ol.v li:hover{background:#f3f7fb;border-color:#b8cde0}
@@ -291,7 +291,7 @@ $$('.box').forEach(function(b){var ts=$$(':scope > .t',b);if(ts.length<=10)retur
  var m=document.createElement('button');m.className='more';b.appendChild(m);
  function lab(){var h=$$(':scope > .t.hid',b).length;m.textContent='Показать ещё '+Math.min(10,h)+' (осталось '+h+' из '+ts.length+')';m.hidden=!h}
  m.onclick=function(){$$(':scope > .t.hid',b).slice(0,10).forEach(function(t){t.classList.remove('hid')});lab()};lab()});
-document.addEventListener('click',function(e){var x=e.target.closest('[data-ex],[data-ux]');if(x){e.preventDefault();if(x.hasAttribute('data-ux'))openU(x.closest('li[data-u]').getAttribute('data-u'));else openT(x.closest('.t'));return}var li=e.target.closest('ol.v li');if(!li)return;var ol=li.parentNode;if(ol.classList.contains('done'))return;
+document.addEventListener('click',function(e){var x=e.target.closest('.tq .tag,summary .cnt');if(x){e.preventDefault();if(x.classList.contains('cnt'))openU(x.closest('li[data-u]').getAttribute('data-u'));else openT(x.closest('.t'));return}var li=e.target.closest('ol.v li');if(!li)return;var ol=li.parentNode;if(ol.classList.contains('done'))return;
  ol.classList.add('done');var t=ol.parentNode,r=$('.res',t),g=li.hasAttribute('data-ok');t.classList.add('ans');all++;
  if(g){ok++;r.className='res ok';r.textContent='✓ Верно'}else{li.classList.add('bad');r.className='res no';r.textContent='✗ Неверно — правильный ответ выделен зелёным'}sc()});
 $('#reset').onclick=function(){$$('ol.v').forEach(function(o){o.classList.remove('done');$$('li',o).forEach(function(l){l.classList.remove('bad')});shuffle(o)});$$('.t').forEach(function(t){t.classList.remove('ans')});$$('.res').forEach(function(r){r.className='res';r.textContent=''});ok=all=0;sc()};

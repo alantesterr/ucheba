@@ -188,7 +188,7 @@ def test(q):
     for k, v in enumerate(q['v']):
         ru = v[1] if len(v) > 1 and v[1] and v[1] != v[0] else ''
         h += '<li data-k="%d"%s>%s%s</li>' % (k, ' data-ok="1"' if k == 0 else '', txt(v[0]), ' <span class="tr">— ' + E(ru) + '</span>' if ru else '')
-    h += '</ol><div class="res"></div><button class="exq" data-ex>📖 Пояснение</button>'
+    h += '</ol><div class="res"></div>'
     if q.get('why'): h += '<div class="why"><b>Почему:</b> ' + txt(q['why']) + '</div>'
     return h + '</div>'
 
@@ -211,7 +211,7 @@ for n, title, qs in T:
         L = tests(ids.split() if ids else [])
         nb = sum(1 for q in L if q.get('base'))
         cnt = ('%d тест%s' % (len(L), '' if len(L) == 1 else 'а' if len(L) < 5 else 'ов')) if L else 'тестов нет'
-        s.append('<li data-u="%d:%d"><details><summary><span class="hl">%s</span> <span class="cnt%s">%s</span></summary><div class="box"><button class="exq u" data-ux>📖 Пояснение к вопросу — лекция</button>%s</div></details></li>' % (
+        s.append('<li data-u="%d:%d"><details><summary><span class="hl">%s</span> <span class="cnt%s">%s</span></summary><div class="box">%s</div></details></li>' % (
             n, j, E(text), '' if L else ' none', cnt + (' · база %d' % nb if nb else ' · придумано' if L and L[0].get('my') else ''),
             ''.join(test(q) for q in L) if L else '<p class="emp">Прямого теста на этот вопрос в базе нет — это открытый вопрос, учи по лекции.</p>'))
     s.append('</ol>')
@@ -323,7 +323,7 @@ function atPoint(x,y){var node,off;if(document.caretPositionFromPoint){var p=doc
  return{w:w,rc:rc,text:box.textContent,a:before+s}}
 var tip=document.createElement('div'),hl=document.createElement('div'),ring=document.createElement('div');tip.className='lupa-tip';hl.className='lupa-hl';ring.className='lupa-ring';tip.hidden=hl.hidden=ring.hidden=true;document.body.appendChild(tip);document.body.appendChild(hl);document.body.appendChild(ring);
 function hide(){tip.hidden=hl.hidden=ring.hidden=true}
-function show(h){var r=look(h.w,h.text,h.a);tip.className='lupa-tip'+(r.none?' none':'');
+function tipShow(h){var r=look(h.w,h.text,h.a);tip.className='lupa-tip'+(r.none?' none':'');
  tip.innerHTML='<b>'+esc(r.w)+'</b>'+(r.b?'<i> → '+esc(r.b)+'</i>':'')+'<span>'+esc(r.tr)+'</span>'+(r.n?'<small>'+esc(r.n)+'</small>':'');
  tip.hidden=hl.hidden=false;ring.hidden=true;hl.style.cssText='left:'+(h.rc.left-2)+'px;top:'+(h.rc.top-1)+'px;width:'+(h.rc.width+4)+'px;height:'+(h.rc.height+2)+'px';
  var tw=tip.offsetWidth,th=tip.offsetHeight,lx=Math.max(6,Math.min(innerWidth-tw-6,h.rc.left+h.rc.width/2-tw/2)),ty=h.rc.top-th-8;if(ty<6)ty=h.rc.bottom+8;tip.style.left=lx+'px';tip.style.top=ty+'px'}
@@ -331,7 +331,7 @@ var mx=0,my=0,raf=0,id='',T=0,R=0,on=true;
 function stop(){clearTimeout(T);clearTimeout(R);T=R=0;id='';hide()}
 function dwell(){if(!on)return stop();var h=atPoint(mx,my),k=h?h.w+'@'+h.a:'';if(k===id)return;stop();if(!h)return;id=k;
  R=setTimeout(function(){ring.style.left=(h.rc.right+3)+'px';ring.style.top=(h.rc.top-10)+'px';ring.hidden=false},800);
- T=setTimeout(function(){var g=atPoint(mx,my);if(!g||g.w+'@'+g.a!==id)return;show(g)},DW)}
+ T=setTimeout(function(){var g=atPoint(mx,my);if(!g||g.w+'@'+g.a!==id)return;tipShow(g)},DW)}
 document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;if(raf)return;raf=requestAnimationFrame(function(){raf=0;dwell()})},true);
 addEventListener('scroll',stop,true);$('#lp').onchange=function(){on=this.checked;stop()};
 /* ---- панель «Пояснение»: справа, на этой же странице ---- */

@@ -236,13 +236,13 @@
     if (S.T && !S.T.done) return toast('warn', 'Идёт тестирование', 'Сначала заверши тест — потом откроется список всех тестирований');
     if (!S.s && !S.data) return; allTests();
   });
-  /* «Анкетирование» = тренировка: ВСЕ вопросы предмета (и доп, и «не точно»), случайный порядок, без таймера, с совёнком */
+  /* «Анкетирование» = тренировка: ВСЕ вопросы предмета (и доп; «не точно» по C++ пока убраны), случайный порядок, без таймера, с совёнком */
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('.side .ank')) return; e.preventDefault();
     if (S.T && !S.T.done) return toast('warn', 'Идёт тестирование', 'Сначала заверши текущий тест');
     if (!S.s) return;
     load(S.s).then(function (d) {
-      var all = d.q.filter(function (q) { return q.v && q.v.length > 1; }), nm = sub().name;
+      var all = d.q.filter(function (q) { return q.v && q.v.length > 1 && !(S.s === 'cpp' && q.nt); }), nm = sub().name;
       var go = function () { clearT(S.s + '|inf'); if (window.PTH && PTH.on) PTH.on(); S.only = all; S.inf = 1; S.ttl = 'Все вопросы: ' + nm; seb(); }, old = allT()[S.s + '|inf'];
       if (old) {
         var ans = old.it.filter(function (y) { return y.a != null; }).length;
@@ -397,7 +397,7 @@
     S.s = sv.s; setKind(S.s);
     return load(S.s).then(function (d) {
       var by = {}; d.q.forEach(function (q) { by[q.id] = q; });
-      var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(sv.slot); return assigned(false); } var y = { q: q, n: i + 1, d: diff(q.id), ord: r.ord, a: r.a }; if (r.v1 != null) y.v1 = r.v1; if (r.vw) y.vw = 1; if (r.hb) y.hb = 1; if (r.ac) y.ac = r.ac; if (r.rec) y.rec = 1; if (r.tr) y.tr = 1; if (r.h && r.h.length) { y.h = {}; r.h.forEach(function (k) { y.h[k] = 1; }); } it.push(y); }
+      var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(sv.slot); return assigned(false); } if (q.nt && sv.s === 'cpp') continue; /* «не точно» по C++ убраны и из начатых тестов */ var y = { q: q, n: it.length + 1, d: diff(q.id), ord: r.ord, a: r.a }; if (r.v1 != null) y.v1 = r.v1; if (r.vw) y.vw = 1; if (r.hb) y.hb = 1; if (r.ac) y.ac = r.ac; if (r.rec) y.rec = 1; if (r.tr) y.tr = 1; if (r.h && r.h.length) { y.h = {}; r.h.forEach(function (k) { y.h[k] = 1; }); } it.push(y); }
       S.ttl = sv.ttl || null;
       S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0, slot: sv.slot || slotOf(sv.s, sv) };
       if (sv.inf) { S.T.inf = 1; if (!S.T.paused) S.T.paused = Date.now(); }

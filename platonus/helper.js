@@ -209,6 +209,15 @@
     return p + '\n\n' + (ai ? 'Какой вариант правильный и почему? Объясни просто, по-русски, и почему не подходят остальные.' : 'Какой вариант правильный?');
   }
   function open(u) { EXT = Date.now(); window.open(u, '_blank', 'noopener'); }
+  /* Claude / ChatGPT — всегда ОДНА вкладка (по имени). Уже открыта → не новый чат: вопрос копируется, вкладка выходит вперёд, вставь Ctrl+V */
+  function ai(k, txt) {
+    EXT = Date.now(); var nm = k === 'cl' ? 'Claude' : 'ChatGPT', u = (k === 'cl' ? 'https://claude.ai/new?q=' : 'https://chatgpt.com/?q=') + encodeURIComponent(txt);
+    try { navigator.clipboard.writeText(txt).catch(function () { }); } catch (e) { }   /* копируем ДО переключения вкладки, пока страница в фокусе */
+    var w = window.open('', 'pt-ai-' + k), fresh = true; if (!w) return window.open(u, '_blank');
+    try { fresh = w.location.href === 'about:blank'; } catch (e) { fresh = false; }   /* чужой адрес не читается — значит, там уже чат */
+    if (fresh) { w.location.href = u; return; }
+    w.focus(); P().toast('info', '📋 Вопрос скопирован', 'Открыл ту же вкладку ' + nm + ' — вставь Ctrl+V и Enter, чат продолжится. Нужен новый чат — закрой ту вкладку и нажми снова.');
+  }
   function panel() {
     if (pan) return closePan();
     var t = T(), x = CUR || (t && t.it[t.i]); if (!x) return; CUR = x;
@@ -239,7 +248,7 @@
         setTimeout(function () { inp.focus(); inp.select(); }, 50); return;
       }
       if (k === 'g') { used('g'); open('https://www.google.com/search?udm=50&q=' + encodeURIComponent(query(x))); }
-      else if (k === 'cl' || k === 'gpt') { used('ai'); open((k === 'cl' ? 'https://claude.ai/new?q=' : 'https://chatgpt.com/?q=') + encodeURIComponent(query(x, 1))); }
+      else if (k === 'cl' || k === 'gpt') { used('ai'); ai(k, query(x, 1)); }
       else if (k === 'tr') { x.tr = !x.tr; if (x.tr) used('tr'); closePan(); P().redraw(); }
       else if (k === 'lu') { LUPA = !LUPA; localStorage.setItem('pt-lupa', LUPA ? '1' : '0'); if (!LUPA) lp.stop(); closePan(); panel(); }
       else if (k === 'lec') { used('lec'); open(lu); }

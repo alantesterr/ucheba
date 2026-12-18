@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   var KEY = 'pt-log', WKEY = 'pt-words';
-  var ON = localStorage.getItem('pt-help') === '1', LUPA = localStorage.getItem('pt-lupa') !== '0';
+  var ON = localStorage.getItem('pt-help') === '1', LUPA = localStorage.getItem('pt-lupa') !== '0', TROK = localStorage.getItem('pt-trok') === '1';
   var CUR = null, TM = 0, CNT = 0, EXT = 0, el = null, pan = null;
   var SN = { cpp: 'C++ Builder 6 (ООП)', phil: 'Философия', arch: 'Архитектура компьютера', ict: 'ИКТ', io: 'Исследование операций' };
   var TOOL = { g: 'Google', ai: 'ИИ', lec: 'лекция', pr: 'практика', why: 'разбор «почему так»' };
@@ -152,6 +152,7 @@
       clearInterval(CNT); x.pend = 0; PX = null; if (!T() || x.a == null) return;
       x.rx = x.a; var ok = x.a === 0;
       if (x.v1 == null) { x.v1 = ok; rec(x, ok); }
+      if (ok && TROK && !x.tr) { x.tr = 1; P().redraw(); }   /* «перевод после верного» — сам, не считается помощью */
       if (CUR === x) mood(ok ? 'ok' : 'bad', ok ? 'Верно! 👍' : 'Неверно… Нажми на меня — помогу разобраться');
       else if (el) P().toast(ok ? 'info' : 'warn', 'Вопрос ' + x.n, ok ? 'Верно 👍' : 'Неверно — вернись к нему');
     }, w * 1000);
@@ -228,6 +229,7 @@
       b('g', '🔎', 'Загуглить', 'вопрос и варианты') + b('cl', '🤖', 'Claude', 'объяснит') + b('gpt', '💬', 'ChatGPT', 'объяснит') +
       b('ps', P().paused() ? '▶' : '⏸', P().paused() ? 'Пустить время' : 'Остановить время', P().paused() ? 'время сейчас стоит' : 'тест не закончится сам') +
       (cpp ? b('tr', '🌐', x.tr ? 'Скрыть перевод' : 'Перевести', 'вопрос и ответы') : '') +
+      (cpp ? b('to', '🌐', 'Перевод после верного: ' + (TROK ? 'вкл' : 'выкл'), 'ответил верно — сразу видишь перевод') : '') +
       (cpp ? b('lu', '🔍', 'Лупа: ' + (LUPA ? 'вкл' : 'выкл'), 'слово — задержи курсор 2 с') : '') +
       (lu ? b('lec', '📖', 'Лекция', cpp && q.lk ? 'курс ООП, тема ' + q.lk[0] : 'это место в библиотеке') : '') +
       (dm ? b('demo', '▶', 'Практика', cpp ? 'запустить код этого вопроса' : 'показать этот вопрос') : pu ? b('pr', '🛠', 'Практика', 'тема ' + q.t + ' в Builder') : '') +
@@ -250,6 +252,7 @@
       if (k === 'g') { used('g'); open('https://www.google.com/search?udm=50&q=' + encodeURIComponent(query(x))); }
       else if (k === 'cl' || k === 'gpt') { used('ai'); ai(k, query(x, 1)); }
       else if (k === 'tr') { x.tr = !x.tr; if (x.tr) used('tr'); closePan(); P().redraw(); }
+      else if (k === 'to') { TROK = !TROK; localStorage.setItem('pt-trok', TROK ? '1' : '0'); closePan(); panel(); }
       else if (k === 'lu') { LUPA = !LUPA; localStorage.setItem('pt-lupa', LUPA ? '1' : '0'); if (!LUPA) lp.stop(); closePan(); panel(); }
       else if (k === 'lec') { used('lec'); open(lu); }
       else if (k === 'pr') { used('pr'); open(pu); }

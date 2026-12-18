@@ -289,19 +289,28 @@
   /* ========== 5. тест ========== */
   /* вопросы поровну из каждой темы: 40 / 15 тем = по 2–3 из темы; если в теме мало — добор из других */
   /* «Все вопросы»: пачки по n — в каждой все темы, поровну к их остатку (большая тема 4–5 раз, маленькая 1);
+     сначала база, потом «✎ изменён», потом доп (недостающее в пачке добирается из следующего слоя);
      под конец маленькие темы кончаются и выпадают. Каждый вопрос — ровно один раз. */
   function packs(all, n) {
-    var by = {}, out = []; shuf(all).forEach(function (q) { var k = q.t == null ? '-' : q.t; (by[k] = by[k] || []).push(q); });
-    while (true) {
-      var ks = Object.keys(by).filter(function (k) { return by[k].length; }); if (!ks.length) break;
-      var R = ks.reduce(function (s, k) { return s + by[k].length; }, 0), m = Math.min(n, R), qt = {}, sum = 0, fr = [];
+    var L = [{}, {}, {}], out = [];
+    shuf(all).forEach(function (q) { var b = L[q.dop ? 2 : q.orig ? 1 : 0], k = q.t == null ? '-' : q.t; (b[k] = b[k] || []).push(q); });
+    var rem = function (by) { return Object.keys(by).reduce(function (s, k) { return s + by[k].length; }, 0); };
+    function take(by, m) {   /* m вопросов из слоя: все темы, пропорционально остатку */
+      var ks = Object.keys(by).filter(function (k) { return by[k].length; }), R = rem(by), qt = {}, sum = 0, fr = [], blk = []; m = Math.min(m, R); if (!m) return blk;
       if (ks.length > m) { ks = shuf(ks).sort(function (a, b) { return by[b].length - by[a].length; }).slice(0, m); ks.forEach(function (k) { qt[k] = 1; }); sum = m; }
       else {
         ks.forEach(function (k) { var e = m * by[k].length / R; qt[k] = Math.max(1, Math.floor(e)); sum += qt[k]; fr.push([k, e - Math.floor(e)]); });
         while (sum > m) { var big = ks.filter(function (k) { return qt[k] > 1; }).sort(function (a, b) { return qt[b] - qt[a]; })[0]; qt[big]--; sum--; }
         fr.sort(function (a, b) { return b[1] - a[1]; }); for (var i = 0; sum < m; i = (i + 1) % fr.length) { var k = fr[i][0]; if (qt[k] < by[k].length) { qt[k]++; sum++; } }
       }
-      var blk = []; ks.forEach(function (k) { blk = blk.concat(by[k].splice(0, qt[k])); }); out = out.concat(shuf(blk));
+      ks.forEach(function (k) { blk = blk.concat(by[k].splice(0, qt[k])); }); return blk;
+    }
+    while (L.some(function (b) { return rem(b); })) {
+      /* по 1 вопросу от КАЖДОЙ темы, где ещё что-то осталось (из базы, если есть, иначе из следующего слоя) */
+      var tk = {}, blk = []; L.forEach(function (b) { Object.keys(b).forEach(function (k) { if (b[k].length) tk[k] = 1; }); });
+      shuf(Object.keys(tk)).slice(0, n).forEach(function (k) { for (var j = 0; j < 3; j++) if (L[j][k] && L[j][k].length) { blk.push(L[j][k].shift()); break; } });
+      L.forEach(function (b) { if (blk.length < n) blk = blk.concat(take(b, n - blk.length)); });
+      out = out.concat(shuf(blk));
     }
     return out;
   }

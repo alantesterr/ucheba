@@ -288,6 +288,23 @@
 
   /* ========== 5. тест ========== */
   /* вопросы поровну из каждой темы: 40 / 15 тем = по 2–3 из темы; если в теме мало — добор из других */
+  /* «Все вопросы»: пачки по n — в каждой все темы, поровну к их остатку (большая тема 4–5 раз, маленькая 1);
+     под конец маленькие темы кончаются и выпадают. Каждый вопрос — ровно один раз. */
+  function packs(all, n) {
+    var by = {}, out = []; shuf(all).forEach(function (q) { var k = q.t == null ? '-' : q.t; (by[k] = by[k] || []).push(q); });
+    while (true) {
+      var ks = Object.keys(by).filter(function (k) { return by[k].length; }); if (!ks.length) break;
+      var R = ks.reduce(function (s, k) { return s + by[k].length; }, 0), m = Math.min(n, R), qt = {}, sum = 0, fr = [];
+      if (ks.length > m) { ks = shuf(ks).sort(function (a, b) { return by[b].length - by[a].length; }).slice(0, m); ks.forEach(function (k) { qt[k] = 1; }); sum = m; }
+      else {
+        ks.forEach(function (k) { var e = m * by[k].length / R; qt[k] = Math.max(1, Math.floor(e)); sum += qt[k]; fr.push([k, e - Math.floor(e)]); });
+        while (sum > m) { var big = ks.filter(function (k) { return qt[k] > 1; }).sort(function (a, b) { return qt[b] - qt[a]; })[0]; qt[big]--; sum--; }
+        fr.sort(function (a, b) { return b[1] - a[1]; }); for (var i = 0; sum < m; i = (i + 1) % fr.length) { var k = fr[i][0]; if (qt[k] < by[k].length) { qt[k]++; sum++; } }
+      }
+      var blk = []; ks.forEach(function (k) { blk = blk.concat(by[k].splice(0, qt[k])); }); out = out.concat(shuf(blk));
+    }
+    return out;
+  }
   function pickByTopic(all, n) {
     var by = {}, keys, out = [], left;
     shuf(all).forEach(function (q) { var k = q.t == null ? '-' : q.t; (by[k] = by[k] || []).push(q); });
@@ -301,7 +318,7 @@
   }
   function start() {
     var inf = S.inf; S.inf = 0; var own = !!S.only && !inf;
-    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (inf ? shuf(S.only) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
+    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (inf ? packs(S.only, 40) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
     if (!S.only) S.ttl = null; S.only = null;
     S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: 1, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
     if (own) S.T.own = 1;

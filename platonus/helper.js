@@ -437,7 +437,12 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
       if (localStorage.getItem('pt-pick') !== 'new') return byTopic(pool, n);
       var L = getJ(KEY, {})[sid()] || {}, bad = [], un = [], rest = [];
       pool.forEach(function (q) { var e = L[q.id]; if (kindOf(q.id, L) === 'r') bad.push(q); else if (!e) un.push(q); else rest.push(q); });
-      var out = shuf(bad).slice(0, Math.round(n * .3)); out = out.concat(byTopic(un, n - out.length));
+      /* сначала по 1 вопросу из КАЖДОЙ темы: незнакомый → ошибка → знакомый (чтобы ни одна тема не выпала) */
+      var tp = {}, one = []; pool.forEach(function (q) { var k = q.t == null ? '-' : q.t; tp[k] = 1; });
+      shuf(Object.keys(tp)).slice(0, n).forEach(function (k) { var f = function (a) { return shuf(a.filter(function (q) { return String(q.t == null ? '-' : q.t) === k; }))[0]; }, q = f(un) || f(bad) || f(rest); if (q) one.push(q); });
+      var no = function (a) { return a.filter(function (q) { return one.indexOf(q) < 0; }); }; bad = no(bad); un = no(un); rest = no(rest);
+      var nb = Math.max(0, Math.round(n * .3) - one.filter(function (q) { return kindOf(q.id, L) === 'r'; }).length);
+      var out = one.concat(shuf(bad).slice(0, Math.min(nb, n - one.length))); out = out.concat(byTopic(un, n - out.length));
       if (out.length < n) out = out.concat(byTopic(rest.concat(bad.filter(function (q) { return out.indexOf(q) < 0; })), n - out.length));
       return shuf(out);
     },

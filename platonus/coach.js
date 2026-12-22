@@ -67,6 +67,7 @@
   function hasWord(q, ws) { var s = ' ' + q.q.toLowerCase() + ' '; return ws.filter(function (w) { return s.indexOf(w) >= 0; }).length; }
 
   /* ---------- сбор пачки ---------- */
+  function isB(q) { return !!q.base || q.mt === 2; }   /* «база» для пачек = база + новые из пробника преподавателя */
   function build(m, all, rnd) {
     rnd = rnd || Math.random; var by = {}; all.forEach(function (q) { by[q.id] = q; });
     var P = m.p + 1, S = states(m), A = skills(m, by), learn = Object.keys(m.w).filter(function (w) { return m.w[w].b < 3; });
@@ -75,16 +76,16 @@
       return x + g * 1.2 + Math.min(3, hasWord(q, learn)) * .12 + rnd() * .5;
     };
     var sort = function (a) { return a.map(function (q) { return [need(q), q]; }).sort(function (x, y) { return y[0] - x[0]; }).map(function (x) { return x[1]; }); };
-    var unB = all.filter(function (q) { return q.base && !S[q.id]; }), unN = all.filter(function (q) { return !q.base && !S[q.id]; }), baseOn = unB.length > 0;
+    var unB = all.filter(function (q) { return isB(q) && !S[q.id]; }), unN = all.filter(function (q) { return !isB(q) && !S[q.id]; }), kt = function (q) { return q.t + (q.mt === 2 ? 'p' : ''); }, baseOn = unB.length > 0;
     var out = [], inn = {}, tc = {}, why = { rep: 0, base: 0, nw: 0, chk: 0 }, put = function (q, k) { if (inn[q.id] || out.length >= N) return false; inn[q.id] = k; out.push(q); why[k]++; tc[q.t] = (tc[q.t] || 0) + 1; return true; };
     /* 1. повторы, которым пора: сначала ошибки */
-    var due = all.filter(function (q) { return S[q.id] && S[q.id].due <= P && (!baseOn || q.base); }).sort(function (a, b) { var x = S[a.id], y = S[b.id]; return (x.sc - y.sc) || (y.bad - x.bad) || (x.due - y.due); });
+    var due = all.filter(function (q) { return S[q.id] && S[q.id].due <= P && (!baseOn || isB(q)); }).sort(function (a, b) { var x = S[a.id], y = S[b.id]; return (x.sc - y.sc) || (y.bad - x.bad) || (x.due - y.due); });
     due.slice(0, baseOn ? 12 : 14).forEach(function (q) { put(q, 'rep'); });
     /* 2. база, пока не кончилась; потом — все 15 тем и новые */
     var fill = function (list, k, cap) { sort(list).forEach(function (q) { if (out.length < N && (tc[q.t] || 0) < cap) put(q, k); }); };
     if (baseOn) { /* доля темы — по остатку базы, чтобы большая тема 11 не скопилась в конце */
-      var rt = {}, bc = {}, slots = N - out.length; unB.forEach(function (q) { rt[q.t] = (rt[q.t] || 0) + 1; });
-      sort(unB).forEach(function (q) { if ((bc[q.t] || 0) < Math.max(1, Math.ceil(slots * rt[q.t] / unB.length * 1.15)) && put(q, 'base')) bc[q.t] = (bc[q.t] || 0) + 1; });
+      var rt = {}, bc = {}, slots = N - out.length; unB.forEach(function (q) { rt[kt(q)] = (rt[kt(q)] || 0) + 1; });
+      sort(unB).forEach(function (q) { var k = kt(q); if ((bc[k] || 0) < Math.max(1, Math.ceil(slots * rt[k] / unB.length)) && put(q, 'base')) bc[k] = (bc[k] || 0) + 1; });
       fill(unB, 'base', INF); }
     if (out.length < N) {
       var ts = {}; all.forEach(function (q) { ts[q.t] = 1; });
@@ -166,7 +167,7 @@
   function weak(A, pre, n) { return Object.keys(A).filter(function (k) { return k[0] === pre && A[k].n >= 2 && A[k].bad && A[k].p < .78; }).sort(function (a, b) { return A[a].p - A[b].p; }).slice(0, n).map(function (k) { return { k: k.slice(1), p: A[k].p, n: A[k].n, bad: A[k].bad }; }); }
   function info() {
     init(); var all = PT.pool(), by = {}, c = { b: 0, bs: 0, n: 0, ns: 0, ok: 0, wk: 0 }; all.forEach(function (q) { by[q.id] = q; }); var S = states(M);
-    all.forEach(function (q) { var s = S[q.id]; if (q.base) { c.b++; if (s) c.bs++; } else { c.n++; if (s) c.ns++; } if (s) { if (s.weak) c.wk++; else c.ok++; } });
+    all.forEach(function (q) { var s = S[q.id]; if (isB(q)) { c.b++; if (s) c.bs++; } else { c.n++; if (s) c.ns++; } if (s) { if (s.weak) c.wk++; else c.ok++; } });
     var l = M.ev.slice(-80); c.e = l.length ? l.filter(engOk).length / l.length : 0; c.self = l.length ? l.filter(function (e) { return score(e) >= .7; }).length / l.length : 0; c.A = skills(M, by); c.S = S; c.by = by; c.all = all; return c;
   }
   function line(t, a, b) { return '<div class="cl"><span>' + t + '</span><i><u style="width:' + (b ? a / b * 100 : 0) + '%"></u></i><b>' + a + ' / ' + b + '</b></div>'; }
@@ -176,9 +177,9 @@
       var c = info(), live = getJ('pt-live', {})[SID + '|pk'], b = build(M, c.all), wt = weak(c.A, 't', 3), wg = weak(c.A, 'g', 5), el = document.createElement('div'); el.id = 'coach'; el.className = 'coach';
       var got = live ? live.it.filter(function (y) { return y.a != null; }).length : 0;
       el.innerHTML = '<h3>🎯 ' + (live ? 'Пачка ' + live.pk + ' начата: ' + got + ' из ' + live.it.length : 'Пачка ' + (M.p + 1) + ': 40 вопросов для тебя') + '</h3>' +
-        (live ? '' : '<p>' + (b.why.rep ? b.why.rep + ' на повтор, ' : '') + (b.why.base ? b.why.base + ' из базы' : '') + (b.why.base && b.why.nw ? ', ' : '') + (b.why.nw ? b.why.nw + ' новых' : '') + (b.why.chk ? (b.why.base || b.why.nw ? ', ' : '') + b.why.chk + ' на проверку' : '') + '</p>') +
+        (live ? '' : '<p>' + (b.why.rep ? b.why.rep + ' на повтор, ' : '') + (b.why.base ? b.why.base + ' из базы и пробника' : '') + (b.why.base && b.why.nw ? ', ' : '') + (b.why.nw ? b.why.nw + ' новых' : '') + (b.why.chk ? (b.why.base || b.why.nw ? ', ' : '') + b.why.chk + ' на проверку' : '') + '</p>') +
         '<div class="cb"><button class="btn btn-success" data-k="go" type="button">' + (live ? 'Продолжить пачку' : 'Начать пачку') + '</button><button class="btn btn-outline" data-k="w" type="button">🔤 Слова</button>' + (lupaWords().length ? '<button class="btn btn-outline" data-k="wr" type="button">✍️ Слова из лупы</button>' : '') + '<button class="btn btn-outline" data-k="ct" type="button">📝 Контрольная без подсказок</button></div>' +
-        line('База пройдена', c.bs, c.b) + line('Новые пройдены', c.ns, c.n) +
+        line('База + пробник пройдены', c.bs, c.b) + line('Новые пройдены', c.ns, c.n) +
         (M.ev.length ? '<p class="cs">Последние ответы: <b>' + pct(c.self) + '</b> знал сам · <b>' + pct(c.e) + '</b> прочитал по-английски без лупы и перевода · на повторе ' + c.wk + '</p>' : '') +
         (wt.length ? '<p class="cs">Слабые темы: ' + wt.map(function (o) { return '<b>' + o.k + '</b> ' + esc(tname(+o.k)).slice(0, 40) + ' (' + pct(o.p) + ')'; }).join(' · ') + '</p>' : '') + (wg.length ? '<p class="cs">Путаешься в: ' + wg.map(function (o) { return '<b>' + esc(o.k) + '</b>'; }).join(', ') + '</p>' : '');
       h.prepend(el);

@@ -74,14 +74,17 @@ details{border-top:1px solid var(--ln);padding-top:9px;margin-top:11px}summary{c
 .pairs{display:grid;gap:12px}.pair{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.pair>div{padding:13px 17px}.pair>div+div{border-left:1px solid var(--ln)}.pair b{font-size:18px;color:var(--p)}.pair p{margin:0}.pair footer{grid-column:1/-1;background:#fff7dc;padding:9px 17px}
 /* кино */
 .film{max-width:1100px;margin:0 auto}.fstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:10px;scrollbar-width:thin}.fstrip button{flex:0 0 42px;height:40px;border:2px solid transparent;border-radius:8px;background:#fff;font-size:20px;padding:0;opacity:.6}.fstrip button.was{background:var(--mb);opacity:1}.fstrip button.on{border-color:var(--p);opacity:1}
-#fs{min-height:430px}.fgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}.fgrid .stage{height:430px}.fgrid .fm{scale:1.3}
-.fcard{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:20px 24px}.kn{font-weight:600;color:var(--c,var(--p))}.fw{font-size:34px;font-weight:700;line-height:1.2;color:var(--c);overflow-wrap:anywhere}.fcard .ru{font-size:22px;margin:8px 0 12px}.fcard .as{font-size:18px}.fcard .en{font-size:19px;padding:8px 10px;margin:0 -10px;border-radius:8px;transition:background .3s}.fcard .en span{font-size:16px}.lit{background:var(--b,#fff7dc)}
+#fs{min-height:430px}.fgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px 16px}.fgrid .stage{height:auto;min-height:300px}.fgrid .fm{scale:1.15}
+.fcard{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:16px 22px}.kn{font-weight:600;color:var(--c,var(--p))}.fw{font-size:32px;font-weight:700;line-height:1.2;color:var(--c);overflow-wrap:anywhere}.fcard .ru{font-size:21px;margin:6px 0 10px}.fcard .as{font-size:17px}.fcard .en{font-size:18px;padding:8px 10px;margin:0 -10px;border-radius:8px;transition:background .3s}.fcard .en span{font-size:16px}.lit{background:var(--b,#fff7dc)}
 .fin{text-align:center;padding:50px 28px;min-height:430px}.fin i{font:normal 80px/1.1 "Segoe UI Emoji",sans-serif}.fin p{max-width:56ch;margin:12px auto;font-size:19px}
-.fq .ops{gap:7px;margin:10px 0}.fq .op{padding:9px 14px}.fq .op.g{font-weight:700}.fq .think{padding:10px 13px;visibility:hidden}.fq .think.lit{visibility:visible;border-radius:8px}.fq .qen{margin-top:6px}
-.fctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.fctl .pri{min-width:140px}
+.fq .ops{gap:7px;margin:10px 0}.fq .op{padding:9px 14px}.fq .op.g{font-weight:700}.fq .think{padding:10px 13px;visibility:hidden}.fq .think.lit{visibility:visible;border-radius:8px}.fq .qen{margin-top:6px}.fq button.op{font-size:16.5px;width:100%}
+/* код */
+pre.cpp{background:#fff;color:#000;font:15.5px/1.55 Consolas,"Courier New",monospace;overflow:auto;margin:0;white-space:pre}pre.cpp .cl1{display:block;transition:opacity .2s}pre.cpp .wt{opacity:0}pre.cpp b{font-weight:700;color:#0a246a}pre.cpp i{font-style:normal;color:#39704a}pre.cpp q{quotes:none;color:#a03a00}pre.cpp mark{background:var(--c);color:#fff;border-radius:4px;padding:1px 4px}
+.card pre.cpp{border:1px solid var(--ln);font-size:14px;margin:11px 0;padding:9px 12px}
+.fcode{grid-column:1/-1;background:#fff;border:2px solid var(--ln);border-radius:10px;padding:9px 18px 12px;transition:border-color .3s}.fcode>span{display:block;color:var(--mu);font-size:14px;margin-bottom:4px}.fcode.go{border-color:var(--c)}
+.fctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;position:sticky;bottom:0;z-index:12;background:var(--bg);padding:8px 0}.fctl .pri{min-width:140px}
 .start{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0 0;padding:15px 18px;background:#fff;border:2px solid var(--p);border-radius:10px}.start div{flex:1 1 300px}
-@media(max-width:900px){.fgrid{grid-template-columns:1fr}.fgrid .stage{height:240px}.fgrid .fm{scale:1}.fcard{padding:15px}.fw{font-size:27px}.fctl{position:sticky;bottom:0;background:var(--bg);padding:8px 0}}
-.fq button.op{font-size:16.5px;width:100%}
+@media(max-width:900px){.fgrid{grid-template-columns:minmax(0,1fr);gap:10px}.fgrid .stage{height:240px;min-height:0}.fgrid .fm{scale:1}.fcode{order:1;padding:8px 12px}.fcode pre.cpp{font-size:13.5px}.fgrid .fcard{order:2}.fcard{padding:15px}.fw{font-size:27px}}
 
 /* лекция */
 .lek{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fff;border-left:1px solid var(--ln);box-shadow:-3px 0 18px rgba(67,89,113,.25);display:flex;flex-direction:column}.lek div{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(--ln)}.lek div b{flex:1;font-weight:600}.lek iframe{flex:1;border:0;width:100%}
@@ -268,6 +271,423 @@ p|Cells|селлз|одна ячейка таблицы|Выстрел «Б2»: 
 p|ColCount|кол каунт|сколько столбцов|Col — column, колонна. Стоят, как колонны.|the number of columns|количество столбцов|StringGrid1->ColCount = 4;
 p|RowCount|роу каунт|сколько строк|Row — ряд в кинотеатре, лежит поперёк.|the number of rows|количество строк|StringGrid1->RowCount = 5;
 </script>
+<script type="text/plain" id="code">@any.Name
+Panel1->Caption = "Hi";   // Panel1 — это и есть Name
+@any.Tag
+Panel1->Tag = 5;                  // положили число
+Panel1->Tag = Panel1->Tag + 1;    // стало 6
+@any.Caption
+Panel1->Caption = "Привет";   // сменить надпись
+@any.Left
+Panel1->Left = 150;   // 150 пикселей от левого края
+@any.Top
+Panel1->Top = 125;   // 125 пикселей от верха
+@any.Width
+Panel1->Width = 205;   // сделать шире
+@any.Height
+Panel1->Height = 105;   // сделать выше
+@any.Visible
+Panel1->Visible = false;   // спрятать
+Panel1->Visible = true;    // показать
+@any.Enabled
+Panel1->Enabled = false;   // серый, не отвечает
+@any.Font
+Panel1->Font->Color = clRed;                     // красные буквы
+Panel1->Font->Style = TFontStyles() << fsBold;   // жирные
+Panel1->Font->Size = 16;                         // крупнее
+@any.ParentFont
+Form1->Font->Style = TFontStyles() << fsBold;   // шрифт у формы
+Panel1->ParentFont = true;                      // панель берёт его
+@any.Color
+Panel1->Color = clYellow;   // жёлтый фон
+Panel1->Color = clLime;     // зелёный фон
+@any.Cursor
+Panel1->Cursor = crHandPoint;   // над панелью мышь станет рукой
+@any.Hint
+Panel1->Hint = "Нажми меня";   // текст подсказки
+Panel1->ShowHint = true;       // разрешить её
+@any.ShowHint
+Panel1->Hint = "Нажми меня";
+Panel1->ShowHint = true;   // без этой строки подсказки нет
+@any.Align
+Panel1->Align = alBottom;   // прижать вниз
+Panel1->Align = alClient;   // занять всё место
+@any.Alignment
+Panel1->Alignment = taLeftJustify;    // текст слева
+Panel1->Alignment = taRightJustify;   // текст справа
+Panel1->Alignment = taCenter;         // текст в центре
+@any.Anchors
+// держаться за левый и правый край
+Panel1->Anchors = TAnchors() << akLeft << akTop << akRight;
+@any.TabOrder
+Edit1->TabOrder = 0;   // первый по Tab
+Edit2->TabOrder = 1;   // второй
+@any.TabStop
+Edit2->TabStop = false;   // Tab пройдёт мимо
+@any.Show()
+Panel1->Show();   // показать, то же, что Visible = true
+@any.Hide()
+Panel1->Hide();   // спрятать, то же, что Visible = false
+@any.Repaint()
+Panel1->Repaint();   // перерисовать прямо сейчас
+@mouse.OnClick
+void __fastcall TForm1::Label1Click(TObject *Sender)
+{
+  Label1->Caption = "Привет!";   // щёлкнули: меняем надпись
+}
+@mouse.OnDblClick
+void __fastcall TForm1::Label1DblClick(TObject *Sender)
+{
+  Label1->Caption = "Два раза!";
+}
+@mouse.OnMouseDown
+void __fastcall TForm1::Label1MouseDown(TObject *Sender,
+     TMouseButton Button, TShiftState Shift, int X, int Y)
+{
+  Label1->Caption = "Нажато";   // кнопка мыши пошла вниз
+}
+@mouse.OnMouseUp
+void __fastcall TForm1::Label1MouseUp(TObject *Sender,
+     TMouseButton Button, TShiftState Shift, int X, int Y)
+{
+  Label1->Caption = "Отпущено";   // кнопка мыши поднялась
+}
+@mouse.OnMouseMove
+void __fastcall TForm1::Label1MouseMove(TObject *Sender,
+     TShiftState Shift, int X, int Y)   // Button тут нет!
+{
+  Label1->Tag = Label1->Tag + 1;   // сработает много раз
+  Label1->Caption = "Едет: " + IntToStr(Label1->Tag);
+}
+@mouse.OnMouseEnter
+void __fastcall TForm1::Label1MouseEnter(TObject *Sender)
+{
+  Label1->Color = clYellow;   // мышь зашла: жёлтый фон
+}
+@mouse.OnMouseLeave
+void __fastcall TForm1::Label1MouseLeave(TObject *Sender)
+{
+  Label1->Color = clBtnFace;   // мышь ушла: обычный фон
+}
+@mouse.Sender
+void __fastcall TForm1::Label1Click(TObject *Sender)
+{
+  if (Sender == Label1)          // кто позвонил? Label1
+    Label1->Caption = "Это я";
+}
+@mouse.X, Y
+void __fastcall TForm1::Label1MouseMove(TObject *Sender,
+     TShiftState Shift, int X, int Y)
+{
+  Form1->Caption = IntToStr(X) + ", " + IntToStr(Y);   // где мышь
+}
+@keys.OnKeyDown
+void __fastcall TForm1::Edit1KeyDown(TObject *Sender,
+     WORD &Key, TShiftState Shift)
+{
+  if (Key == VK_F1) ShowMessage("Помощь");   // F1 ловит только он
+}
+@keys.OnKeyPress
+void __fastcall TForm1::Edit1KeyPress(TObject *Sender, char &Key)
+{
+  if (Key >= '0' && Key <= '9') Key = 0;   // цифры не пускать
+}
+@keys.OnKeyUp
+void __fastcall TForm1::Edit1KeyUp(TObject *Sender,
+     WORD &Key, TShiftState Shift)
+{
+  Form1->Caption = Edit1->Text;   // клавишу отпустили
+}
+@keys.Key
+void __fastcall TForm1::Edit1KeyPress(TObject *Sender, char &Key)
+{
+  if (Key < '0' || Key > '9')   // это не цифра?
+    Key = 0;                    // выбросить символ
+}
+@keys.Shift
+void __fastcall TForm1::Edit1KeyDown(TObject *Sender,
+     WORD &Key, TShiftState Shift)
+{
+  if (Shift.Contains(ssCtrl) && Key == 'S')   // зажат Ctrl и нажата S
+    ShowMessage("Сохранено");
+}
+@focus.OnEnter
+void __fastcall TForm1::Edit1Enter(TObject *Sender)
+{
+  Edit1->Color = clYellow;   // вошли в поле: подсветить
+}
+@focus.OnExit
+void __fastcall TForm1::Edit1Exit(TObject *Sender)
+{
+  Edit1->Color = clWindow;   // ушли из поля: снова белое
+}
+@focus.OnChange
+void __fastcall TForm1::Edit1Change(TObject *Sender)
+{
+  Edit2->Text = Edit1->Text;   // каждая буква сразу копируется
+}
+@focus.SetFocus()
+Edit2->SetFocus();   // курсор прыгает в Edit2
+@life.OnCreate
+void __fastcall TForm1::FormCreate(TObject *Sender)
+{
+  Edit1->Text = "";   // начальные значения
+}
+@life.OnShow
+void __fastcall TForm1::FormShow(TObject *Sender)
+{
+  Edit1->SetFocus();   // окно появилось: курсор в поле
+}
+@life.OnActivate
+void __fastcall TForm1::FormActivate(TObject *Sender)
+{
+  Caption = "Я активная";   // окно снова в работе
+}
+@life.OnPaint
+void __fastcall TForm1::FormPaint(TObject *Sender)
+{
+  Canvas->Brush->Color = clYellow;
+  Canvas->Ellipse(100, 35, 190, 125);   // нарисовать круг
+}
+@life.OnResize
+void __fastcall TForm1::FormResize(TObject *Sender)
+{
+  Caption = IntToStr(Width);   // показать новую ширину
+}
+@life.OnDeactivate
+void __fastcall TForm1::FormDeactivate(TObject *Sender)
+{
+  Caption = "Ушли в другое окно";
+}
+@life.OnHide
+void __fastcall TForm1::FormHide(TObject *Sender)
+{
+  Timer1->Enabled = false;   // окно спряталось: таймер стоп
+}
+@life.OnCloseQuery
+void __fastcall TForm1::FormCloseQuery(TObject *Sender, bool &CanClose)
+{
+  CanClose = false;   // не разрешить закрыть
+}
+@life.OnClose
+void __fastcall TForm1::FormClose(TObject *Sender, TCloseAction &Action)
+{
+  Action = caFree;   // закрыть и убрать из памяти
+}
+@life.OnDestroy
+void __fastcall TForm1::FormDestroy(TObject *Sender)
+{
+  Memo1->Lines->SaveToFile("a.txt");   // последний шанс сохранить
+}
+@life.ShowModal()
+if (Form2->ShowModal() == mrOk)   // открыть Form2 и ждать
+  Label1->Caption = "OK";         // пойдёт дальше после закрытия
+@life.Close()
+Form1->Close();   // закрыть окно
+@look.BorderStyle
+Form1->BorderStyle = bsNone;     // без рамки
+Form1->BorderStyle = bsDialog;   // размер не тянется
+@look.BorderIcons
+Form1->BorderIcons = TBorderIcons();                   // нет кнопок
+Form1->BorderIcons = TBorderIcons() << biSystemMenu;   // только крестик
+@look.Position
+Form1->Position = poScreenCenter;   // окно в центре экрана
+@look.WindowState
+Form1->WindowState = wsMaximized;   // развернуть
+Form1->WindowState = wsMinimized;   // свернуть
+Form1->WindowState = wsNormal;      // вернуть
+@look.FormStyle
+Form1->FormStyle = fsStayOnTop;   // поверх всех окон
+@look.KeyPreview
+Form1->KeyPreview = true;   // клавиши сначала получает форма
+@look.ActiveControl
+Form1->ActiveControl = Edit1;   // фокус сразу в Edit1
+@look.AlphaBlend
+Form1->AlphaBlend = true;        // включить прозрачность
+Form1->AlphaBlendValue = 128;    // наполовину (0–255)
+@look.ClientWidth
+Panel1->Width = Form1->ClientWidth;   // во всю ширину внутри рамки
+@button.Default
+Button1->Default = true;   // Enter нажмёт эту кнопку
+@button.Cancel
+Button2->Cancel = true;   // Esc нажмёт эту кнопку
+@button.ModalResult
+Button1->ModalResult = mrOk;   // нажали: окно закрылось с ответом OK
+@button.Click()
+Button1->Click();   // нажать кнопку из кода
+@bitbtn.Glyph
+BitBtn1->Glyph->LoadFromFile("save.bmp");   // картинка на кнопку
+@bitbtn.Kind
+BitBtn1->Kind = bkOK;       // галочка и OK
+BitBtn1->Kind = bkCancel;   // крестик и Cancel
+BitBtn1->Kind = bkClose;    // дверь и Close
+@bitbtn.Down
+SpeedButton1->GroupIndex = 1;    // без группы не залипнет
+SpeedButton1->AllowAllUp = true;
+SpeedButton1->Down = true;       // осталась нажатой
+@label.Transparent
+Label1->Transparent = true;   // фон метки прозрачный
+@label.AutoSize
+Label1->AutoSize = true;             // размер по тексту
+Label1->Caption = "Длинный текст";   // метка сама стала шире
+@label.Layout
+Label1->AutoSize = false;
+Label1->Layout = tlTop;      // текст сверху
+Label1->Layout = tlCenter;   // в середине
+Label1->Layout = tlBottom;   // снизу
+@label.WordWrap
+Label1->WordWrap = true;   // не влезло: на новую строку
+@edit.Text
+int n = StrToInt(Edit1->Text);    // "25" превратили в 25
+Edit1->Text = IntToStr(n + 1);    // и обратно в строку
+@edit.ReadOnly
+Edit1->ReadOnly = true;   // читать можно, менять нельзя
+@edit.MaxLength
+Edit1->MaxLength = 5;   // шестой символ не войдёт
+@edit.PasswordChar
+Edit1->PasswordChar = '*';   // вместо букв звёздочки
+@edit.CharCase
+Edit1->CharCase = ecUpperCase;   // все буквы большие
+@edit.SelStart
+Edit1->SetFocus();
+Edit1->SelStart = 2;   // курсор после двух букв
+@edit.SelLength
+Edit1->SelStart = 1;    // начать со второй буквы
+Edit1->SelLength = 3;   // выделить три
+@edit.SelText
+Edit1->SelStart = 1;
+Edit1->SelLength = 3;
+Label1->Caption = Edit1->SelText;   // "ell" из "Hello"
+@edit.Clear()
+Edit1->Clear();   // стереть весь текст
+@edit.SelectAll()
+Edit1->SetFocus();
+Edit1->SelectAll();   // выделить всё
+@edit.CopyToClipboard()
+Edit1->SelectAll();
+Edit1->CopyToClipboard();   // текст остался и лежит в буфере
+@edit.CutToClipboard()
+Edit1->SelectAll();
+Edit1->CutToClipboard();   // тут пропал, в буфере лежит
+@edit.PasteFromClipboard()
+Edit1->PasteFromClipboard();   // вставить из буфера
+@memo.Lines
+Edit1->Text = Memo1->Lines->Strings[0];   // первая строка: "Мама"
+@memo.Lines->Add()
+Memo1->Lines->Add("новая");   // дописать в конец
+@memo.Lines->Insert()
+Memo1->Lines->Insert(0, "первая");   // вставить в начало
+@memo.Lines->Delete()
+Memo1->Lines->Delete(1);   // удалить вторую строку: счёт с 0
+@memo.Lines->Count
+int n = Memo1->Lines->Count;    // сколько строк: 3
+Memo1->Lines->Delete(n - 1);    // удалить последнюю
+@memo.Lines->LoadFromFile()
+Memo1->Lines->LoadFromFile("a.txt");   // из файла в Memo
+@memo.Lines->SaveToFile()
+Memo1->Lines->SaveToFile("a.txt");   // из Memo в файл
+@memo.ScrollBars
+Memo1->ScrollBars = ssVertical;   // полоса сбоку
+@check.Checked
+if (CheckBox1->Checked)              // галочка стоит?
+  Label1->Caption = "С сахаром";
+else
+  Label1->Caption = "Без сахара";
+@check.State
+CheckBox1->State = cbChecked;     // отмечен
+CheckBox1->State = cbUnchecked;   // не отмечен
+CheckBox1->State = cbGrayed;      // серый: не знаю
+@radio.ItemIndex
+if (RadioGroup1->ItemIndex == 0)   // выбран первый
+  Label1->Caption = "Чай";
+if (RadioGroup1->ItemIndex == 1)   // выбран второй
+  Label1->Caption = "Кофе";
+@radio.Items
+RadioGroup1->Items->Add("Чай");
+RadioGroup1->Items->Add("Кофе");
+RadioGroup1->Items->Add("Сок");   // третий вариант
+@list.ItemIndex
+int i = ListBox1->ItemIndex;                  // номер выбранной
+if (i >= 0)                                   // -1: не выбрали
+  Edit1->Text = ListBox1->Items->Strings[i];  // её текст
+@list.Sorted
+ListBox1->Sorted = true;   // по алфавиту
+@list.Items->Add()
+ListBox1->Items->Add("Дана");   // новая строка в списке
+@combo.Style
+ComboBox1->Style = csDropDownList;   // выбирать да, печатать нет
+@combo.OnSelect
+void __fastcall TForm1::ComboBox1Select(TObject *Sender)
+{
+  Label1->Caption = ComboBox1->Text;   // что выбрали
+}
+@box.Parent
+TButton *b = new TButton(this);   // создали кнопку
+b->Parent = Panel1;               // положили в коробку: её видно
+@box.BevelOuter
+Panel1->BevelOuter = bvLowered;   // край вдавлен
+Panel1->BevelOuter = bvRaised;    // край торчит
+@image.Picture
+Image1->Picture->LoadFromFile("a.bmp");   // вставить фото
+@image.Stretch
+Image1->Stretch = true;   // растянуть на всю рамку
+@image.Proportional
+Image1->Proportional = true;   // тянуть и не сплющить
+@shape.Shape
+Shape1->Shape = stCircle;      // круг
+Shape1->Shape = stSquare;      // квадрат
+Shape1->Shape = stRoundSquare; // квадрат с круглыми углами
+@shape.Brush
+Shape1->Brush->Color = clRed;   // закрасить внутри
+@shape.Pen
+Shape1->Pen->Color = clRed;   // цвет линии по краю
+Shape1->Pen->Width = 5;       // толщина линии
+@timer.Interval
+Timer1->Interval = 1000;   // раз в секунду
+Timer1->Interval = 250;    // четыре раза в секунду
+@timer.Enabled
+Timer1->Enabled = false;   // остановить
+@timer.OnTimer
+void __fastcall TForm1::Timer1Timer(TObject *Sender)
+{
+  Label1->Tag = Label1->Tag + 1;              // ещё один раз
+  Label1->Caption = IntToStr(Label1->Tag);    // показать счёт
+}
+@menu.PopupMenu
+Memo1->PopupMenu = PopupMenu1;   // правая кнопка откроет меню
+@menu.Checked
+N1->Checked = !N1->Checked;   // поставить или снять галочку
+@menu.ShortCut
+N1->ShortCut = TextToShortCut("Ctrl+S");   // горячая клавиша
+@dialog.Execute()
+if (OpenDialog1->Execute())   // открыть окно; true, если выбрали
+  Memo1->Lines->LoadFromFile(OpenDialog1->FileName);
+@dialog.FileName
+if (OpenDialog1->Execute())
+  Label1->Caption = OpenDialog1->FileName;   // путь к файлу
+@dialog.Filter
+OpenDialog1->Filter = "Текст|*.txt";   // показывать только .txt
+@bars.Panels
+StatusBar1->Panels->Items[0]->Text = "Готово";            // первая
+StatusBar1->Panels->Items[1]->Text = Now().TimeString();  // вторая
+@bars.Images
+ToolBar1->Images = ImageList1;   // картинки брать отсюда
+@bars.ImageIndex
+ToolButton1->ImageIndex = 0;   // первая картинка из списка
+ToolButton1->ImageIndex = 2;   // третья
+@progress.Position
+ProgressBar1->Position = 25;    // четверть
+ProgressBar1->Position = 100;   // полная
+@progress.Max
+ProgressBar1->Max = 200;       // шкала до 200
+ProgressBar1->Position = 50;   // теперь это четверть
+@grid.Cells
+StringGrid1->Cells[1][2] = "A";   // столбец 1, строка 2
+@grid.ColCount
+StringGrid1->ColCount = 5;   // пять столбцов
+@grid.RowCount
+StringGrid1->RowCount = 6;   // шесть строк
+</script>
 <script>
 (function(){'use strict';
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},M=$('#m');
@@ -276,6 +696,11 @@ var ST=[],IT=[],KN={p:'Свойство',m:'Метод',e:'Событие',x:'П
 $('#data').textContent.trim().split('\n').forEach(function(l){l=l.trim();if(!l)return;var f;
  if(l[0]==='@'){f=l.slice(1).split('|');ST.push({id:f[0],t:f[1],g:f[2],w:f[3],i:f[4],c:f[5].split(' '),n:+f[6],a:f[7],d:f[8],dr:f[9],it:[]})}
  else{f=l.split('|');var s=ST[ST.length-1],x={k:f[0],n:f[1],s:f[2],r:f[3],a:f[4],d:f[5],dr:f[6],c:f.slice(7).join('|'),st:s};x.id=s.id+'.'+x.n;s.it.push(x);IT.push(x)}});
+var CD={};$('#code').textContent.split(/^@/m).slice(1).forEach(function(b){var i=b.indexOf('\n');CD[b.slice(0,i).trim()]=b.slice(i+1).replace(/\s+$/,'')});IT.forEach(function(x){if(CD[x.id])x.c=CD[x.id]});
+/* код как в редакторе Builder: слово, которое учим, подсвечено. У события это конец имени обработчика: OnClick -> Label1Click */
+function hl(x){var n=x.n.replace(/[()]/g,''),w=x.k==='e'?n.slice(2)+'(?=\\()':n==='Name'?'\\bPanel1\\b':n==='X, Y'?'\\b[XY]\\b':'\\b'+n.split('->').join('-&gt;')+'\\b',r=new RegExp(w,'g');
+ return x.c.split('\n').map(function(l){l=h(l);var i=l.indexOf('//'),a=i<0?l:l.slice(0,i),c=i<0?'':'<i>'+l.slice(i)+'</i>';
+  a=a.replace(/&quot;.*?&quot;/g,function(s){return'\u0001'+s+'\u0002'}).replace(r,'\u0003$&\u0004').replace(/\b(void|int|char|bool|if|else|new|true|false|this|__fastcall)\b/g,'<b>$1</b>').replace(/\u0001/g,'<q>').replace(/\u0002/g,'</q>').replace(/\u0003/g,'<mark>').replace(/\u0004/g,'</mark>');return'<span class="cl1">'+(a+c||' ')+'</span>'}).join('')}
 var GR=[['start','🚀 Начни отсюда',0],['events','🔔 События: кто-то позвонил',0],['form','🏠 Окно (TForm)',0],['buttons','👆 Кнопки',0],['text','✏️ Текст',1],['choice','🎯 Выбор',1],['box','📦 Коробки',1],['pics','🎨 Картинки',1],['hidden','👻 Невидимки: на форме есть, в программе не видно',0],['bars','📊 Панели и таблицы',1]];
 var OK={};try{OK=JSON.parse(localStorage.getItem('cpp-karta')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('cpp-karta',JSON.stringify(OK))}catch(e){}}
@@ -516,7 +941,7 @@ function station(id){head('map');var s=ST.filter(function(s){return s.id===id})[
  stopTour=function(){run++;if(tb.isConnected)tb.textContent='▶ Показать всё по очереди';tb.dataset.on=''};
  tb.onclick=async function(){if(tb.dataset.on)return TK++,stopTour();var me=++run;tb.dataset.on=1;tb.textContent='⏸ Стоп';for(var i=0;i<s.it.length;i++){say(s.it[i].n);await show(i);await new Promise(function(r){setTimeout(r,3600)});if(me!==run)return}stopTour()};
  $('#card').innerHTML='<div class="card kp"><b>Нажми на любое слово</b> сбоку. Сценка покажет, что оно делает.</div>';lines();scrollTo(0,0)}
-function card(x){return'<article class="card k'+x.k+'"><div class="nm"><b>'+h(x.n)+'</b><button class="snd" aria-label="Послушать">🔊</button><span>['+h(x.s)+'] · '+KN[x.k].toLowerCase()+'</span></div><div class="ru">'+h(x.r)+'</div><div class="as">💡 '+h(x.a)+'</div><div class="en"><b>'+h(x.d)+'</b><span>'+h(x.dr)+'</span></div><pre>'+h(x.c)+'</pre><div class="row"><button class="btn" data-rep>↻ Ещё раз</button><button class="btn" data-lek>📗 Это в лекции</button></div><details hidden><summary></summary><div></div></details></article>'}
+function card(x){return'<article class="card k'+x.k+'"><div class="nm"><b>'+h(x.n)+'</b><button class="snd" aria-label="Послушать">🔊</button><span>['+h(x.s)+'] · '+KN[x.k].toLowerCase()+'</span></div><div class="ru">'+h(x.r)+'</div><div class="as">💡 '+h(x.a)+'</div><div class="en"><b>'+h(x.d)+'</b><span>'+h(x.dr)+'</span></div><pre class="cpp">'+hl(x)+'</pre><div class="row"><button class="btn" data-rep>↻ Ещё раз</button><button class="btn" data-lek>📗 Это в лекции</button></div><details hidden><summary></summary><div></div></details></article>'}
 
 /* ---------- практика ---------- */
 function shuf(a){a=a.slice();for(var i=a.length;i>1;){var j=Math.random()*i--|0,t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -592,7 +1017,7 @@ async function film(play0){head('film');
    await new Promise(function(a){var u=new SpeechSynthesisUtterance(t.replace(/->/g,' ').replace(/\(\)/g,'').replace(/([a-z])([A-Z])/g,'$1 $2')),d=false,e=function(){if(!d){d=true;a()}};u.voice=v;u.lang=v.lang;u.rate=(l==='en'?.88:1.05)*FSP;u.onend=u.onerror=e;setTimeout(e,(t.length*120+3500)/FSP);speechSynthesis.speak(u)});return nap(250)};
   try{while(true){lbl();fsave();var z=SL[FI],x=z.x;
     if(!x){intro(z.s);await talk(z.s.t.replace(/\bT(?=[A-Z])/g,''),/[а-я]/i.test(z.s.t)?'ru':'en');await talk(z.s.a,'ru')}
-    else if(!z.q){word(x);var pl=play($('.stage',F),x);await talk(x.n,'en');await talk(x.r+'. '+x.a,'ru');mark('.en');await talk(x.d,'en');await pl;ok();await nap(500)}
+    else if(!z.q){word(x);var pl=scene(x);await talk(x.n,'en');await talk(x.r+'. '+x.a,'ru');mark('.en');await talk(x.d,'en');await pl;ok();await nap(500)}
     else{var q=z.q,mine=ask(z),txt=q.q.replace(/```[\s\S]*?```/g,'');
      if(FSELF){talk(txt,'en').catch(function(){});await mine}
      else{var auto=(async function(){await talk(txt,'en');mark('.think');await nap(3200)})();await Promise.race([auto,mine]);ok();z.tell()}
@@ -603,7 +1028,11 @@ async function film(play0){head('film');
  function mark(c){var e=$(c,F);if(e)e.classList.add('lit')}
  function why(q){return q.why||String(q.ex||'').replace(/^Почему верно:\s*/,'')||q.v[0][0]}
  function intro(s){F.innerHTML='<div class="fcard fin"><i>'+s.i+'</i><h1>'+s.t+'</h1><p>'+h(s.a)+'</p><p class="en"><b>'+h(s.d)+'</b><span>'+h(s.dr)+'</span></p></div>'}
- function word(x){F.innerHTML='<div class="fgrid k'+x.k+'"><div class="stage"></div><div class="fcard"><span class="kn">'+KN[x.k]+' · '+x.st.t+'</span><div class="fw">'+h(x.n)+'</div><div class="mu">['+h(x.s)+']</div><div class="ru">'+h(x.r)+'</div><div class="as">💡 '+h(x.a)+'</div><div class="en"><b>'+h(x.d)+'</b><span>'+h(x.dr)+'</span></div></div></div>'}
+ function word(x){F.innerHTML='<div class="fgrid k'+x.k+'"><div class="stage"></div><div class="fcard"><span class="kn">'+KN[x.k]+' · '+x.st.t+'</span><div class="fw">'+h(x.n)+'</div><div class="mu">['+h(x.s)+']</div><div class="ru">'+h(x.r)+'</div><div class="as">💡 '+h(x.a)+'</div><div class="en"><b>'+h(x.d)+'</b><span>'+h(x.dr)+'</span></div></div><div class="fcode"><span>⌨️ Так это пишут в коде</span><pre class="cpp">'+hl(x)+'</pre></div></div>'}
+ /* сначала строка за строкой появляется код, потом он «срабатывает» на сценке */
+ async function scene(x){var S=$('.stage',F),L=$$('.cl1',F),tk=++TK;build(S,x.st.w);if(!RM)for(var i=0;i<L.length;i++)L[i].classList.add('wt');
+  for(i=0;i<L.length;i++){await new Promise(function(a){setTimeout(a,260/FSP)});if(tk!==TK)return;L[i].classList.remove('wt')}
+  await new Promise(function(a){setTimeout(a,500/FSP)});if(tk!==TK||!S.isConnected)return;$('.fcode',F).classList.add('go');return play(S,x)}
  /* кадр с вопросом: ответить можно и во время показа, и на паузе */
  function ask(z){var q=z.q,x=z.x,o=shuf(q.v.map(function(v,i){return[v[0],i===0]})),told=false,res,pr=new Promise(function(a){res=a}),me=FSELF||!FRUN;
   F.innerHTML='<div class="fcard fq"><span class="kn">🎓 Вопрос из теста</span><div class="qen">'+h(q.q.replace(/```(\w+\n)?/g,''))+'</div><button class="btn" data-ftr>Перевести</button><p class="mu" hidden>'+h(q.tr||'')+'</p><div class="ops one">'+o.map(function(a,i){return'<button class="op'+(a[1]?' yes':'')+'" data-q="'+i+'">'+h(a[0])+'</button>'}).join('')+'</div><div class="think'+(me?' lit':'')+'" aria-live="polite">'+(me?'👆 Выбери ответ. Я подожду.':'🤔 Подумай, какой ответ…')+'</div></div>';
@@ -612,7 +1041,7 @@ async function film(play0){head('film');
    if(b){FG[1]++;if(good)FG[0]++;else b.classList.add('r');OK[x.id]=good?Math.min(2,(OK[x.id]||0)+1):0;save();lbl()}
    var t=$('.think',F);t.className='as';t.innerHTML='<b>'+(!b?'✓ Ответ:':good?'Верно!':'Пока нет.')+'</b> '+h(why(q));res()};
   $$('.op',F).forEach(function(b){b.onclick=function(){z.tell(b)}});return pr}
- function still(){var z=SL[FI];if(!z.x)intro(z.s);else if(z.q)ask(z);else{word(z.x);play($('.stage',F),z.x)}}
+ function still(){var z=SL[FI];if(!z.x)intro(z.s);else if(z.q)ask(z);else{word(z.x);scene(z.x)}}
  $$('[data-f]',M).forEach(function(b){b.onclick=function(){var f=b.dataset.f;
   if(f==='p'){FRUN?stop():start()}
   else if(f==='s'){FSND=!FSND;if(FRUN){stop();start()}else lbl();if(FSND&&!voice('ru'))$('#fn').textContent='Русского голоса нет: по-русски читай с экрана'}

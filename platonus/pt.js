@@ -255,9 +255,9 @@
   /* «Анкетирование» по C++: выбор — база + новые, только база, только новые, прежний список с допами. Внутри — блоки по 40, темы вперемешку */
   function ankC() {
     Promise.all([load('cppn'), load('cpp')]).then(function (r) {
-      var ok = function (q) { return q.v && q.v.length > 1 && !q.nt; }, A = r[0].q.filter(ok), B = A.filter(function (q) { return !q.nw; }), N = A.filter(function (q) { return q.nw; }), O = r[1].q.filter(ok);
-      var L = [['cppn', A, 'База + новые', 'сначала вся база: 1–' + B.length + ', потом новые: ' + (B.length + 1) + '–' + A.length, 'База + новые', 1], ['cppn', B, 'Только база', 'точные вопросы преподавателя', 'База'], ['cppn', N, 'Только новые', 'составлены по УМКД, все 15 тем', 'Новые'], ['cpp', O, 'Прежний список', 'база и допы сайта', 'Все вопросы']];
-      var at = allT(), live = ['cppn', 'cpp'].map(function (k) { return at[k + '|inf']; }).filter(Boolean);
+      var ok = function (q) { return q.v && q.v.length > 1 && !q.nt; }, P = r[0].q.filter(function (q) { return q.mt; }), P2 = P.filter(function (q) { return q.mt === 2; }), A = r[0].q.filter(function (q) { return ok(q) && q.mt !== 2; }), B = A.filter(function (q) { return !q.nw; }), N = A.filter(function (q) { return q.nw; }), O = r[1].q.filter(ok);
+      var L = [['cppn', P2, 'Пробник: чего не было в базе', 'начни с них: новые вопросы с mytesting.kz', 'Пробник: новые', 1, 'prb'], ['cppn', P, 'Пробник преподавателя: все', 'сначала новые 1–' + P2.length + ', потом знакомые из базы', 'Пробник: все', 0, 'prb'], ['cppn', A, 'База + новые', 'сначала вся база: 1–' + B.length + ', потом новые: ' + (B.length + 1) + '–' + A.length, 'База + новые', 0], ['cppn', B, 'Только база', 'точные вопросы преподавателя', 'База'], ['cppn', N, 'Только новые', 'составлены по УМКД, все 15 тем', 'Новые'], ['cpp', O, 'Прежний список', 'база и допы сайта', 'Все вопросы']];
+      var at = allT(), live = ['cppn|prb', 'cppn|inf', 'cpp|inf'].map(function (k) { return at[k]; }).filter(Boolean);
       var got = function (o) { return o.it.filter(function (y) { return y.a != null; }).length; };
       var row = function (at, cls, t, d, n) { return '<button type="button" class="ank-o' + cls + '" ' + at + '><span><b>' + t + '</b><small>' + d + '</small></span><i>' + n + '</i></button>'; };
       var m = modal('Анкетирование: C++ Builder', '<p class="ank-p">Все вопросы подряд, без таймера, с совёнком. Внутри они идут блоками по 40, в каждом блоке разные темы. Ответы сохраняются, можно закрыть и вернуться.</p>' +
@@ -267,8 +267,8 @@
       m.addEventListener('click', function (e) {
         var b = e.target.closest('[data-live],[data-new]'); if (!b) return;
         var i = b.getAttribute('data-live'); if (i != null) { m.remove(); return resume(live[+i]); }
-        var x = L[+b.getAttribute('data-new')], old = at[x[0] + '|inf'];
-        var go = function () { m.remove(); clearT(x[0] + '|inf'); S.s = x[0]; setKind(S.s); if (window.PTH && PTH.on) PTH.on(); S.only = x[1]; S.inf = 1; S.ttl = x[4]; seb(); };
+        var x = L[+b.getAttribute('data-new')], sl = x[0] + '|' + (x[6] || 'inf'), old = at[sl];
+        var go = function () { m.remove(); clearT(sl); S.prb = x[6] ? 1 : 0; S.s = x[0]; setKind(S.s); if (window.PTH && PTH.on) PTH.on(); S.only = x[1]; S.inf = 1; S.ttl = x[4]; seb(); };
         if (old && got(old)) ynbox('Начать «' + x[2] + '» заново? В тесте «' + esc(old.ttl || 'Все вопросы') + '» отвечено ' + got(old) + ' из ' + old.it.length + ', эти ответы будут удалены.', go); else go();
       });
     }).catch(function () { toast('warn', 'Не загрузилось', 'Проверь интернет и нажми ещё раз'); });
@@ -284,10 +284,10 @@
     var x = sub(), K = KIND[S.k], now = Date.now(), st = now - 5 * 6e4, fin = now + 3 * 36e5;
     S.when = { st: st, fin: fin };
     var all = allT(), mine = Object.keys(all).map(function (k) { return all[k]; }).filter(function (a) { return a.s === S.s; })
-      .sort(function (a, b) { var o = { pk: -1, ex: 0, own: 1, inf: 2 }; return o[(a.slot || '').split('|')[1]] - o[(b.slot || '').split('|')[1]]; });
+      .sort(function (a, b) { var o = { pk: -1, ex: 0, own: 1, inf: 2, prb: 3 }; return o[(a.slot || '').split('|')[1]] - o[(b.slot || '').split('|')[1]]; });
     var hasEx = mine.some(function (a) { return !a.inf && !a.own; }), rows = '';
     mine.forEach(function (a) {
-      var ans = a.it.filter(function (y) { return y.a != null; }).length, kind = a.pk ? '🎯 ' + a.ttl : a.inf ? 'Все вопросы · без таймера' : a.own ? (a.ttl || 'Свой тест') : K.t;
+      var ans = a.it.filter(function (y) { return y.a != null; }).length, kind = a.pk ? '🎯 ' + a.ttl : a.inf ? 'Все вопросы · без таймера' + (a.prb ? ' · пробник' : '') : a.own ? (a.ttl || 'Свой тест') : K.t;
       rows += '<tr><td style="text-align:left" title="' + esc(x.name) + '">' + esc(x.name + ' ' + x.code + ' — ' + kind) + '<div class="muted" style="font-size:13px;margin-top:4px">Тестирование начато · отвечено ' + ans + ' из ' + a.it.length + '</div></td><td class="center m-hide">' + dts(a.t0 || st) + '</td><td class="center m-hide"><span class="bold">' + (a.inf ? 'без ограничения' : 'осталось ' + hms(a.end - (a.paused || now))) + '</span></td>' +
         '<td class="center"><a class="link-info" data-res="' + esc(a.slot) + '">Продолжить тестирование</a><div style="margin-top:6px"><a data-rst="' + esc(a.slot) + '" style="font-size:12px;color:#888;cursor:pointer">начать заново</a></div></td></tr>';
     });
@@ -365,13 +365,13 @@
     return shuf(out);
   }
   function start() {
-    var inf = S.inf; S.inf = 0; var own = !!S.only && !inf;
-    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (S.pk ? S.only : inf ? (S.s === 'cppn' ? packs(S.only.filter(function (q) { return !q.nw; }), 40).concat(packs(S.only.filter(function (q) { return q.nw; }), 40)) : packs(S.only, 40)) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
+    var inf = S.inf, prb = S.prb; S.inf = S.prb = 0; var own = !!S.only && !inf;
+    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (S.pk ? S.only : inf ? (prb ? packs(S.only.filter(function (q) { return q.mt === 2; }), 40).concat(packs(S.only.filter(function (q) { return q.mt !== 2; }), 40)) : S.s === 'cppn' ? packs(S.only.filter(function (q) { return !q.nw; }), 40).concat(packs(S.only.filter(function (q) { return q.nw; }), 40)) : packs(S.only, 40)) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
     if (!S.only) S.ttl = null; S.only = null;
     S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: 1, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
     if (own) S.T.own = 1;
     if (S.pk) { S.T.pk = S.pk; S.T.ct = S.ct; S.pk = 0; S.ct = 0; }
-    if (inf) { S.T.inf = 1; S.T.paused = Date.now(); S.T.hp = 1; }   /* без таймера; считается как тест с совёнком */
+    if (inf) { S.T.inf = 1; if (prb) S.T.prb = 1; S.T.paused = Date.now(); S.T.hp = 1; }   /* без таймера; считается как тест с совёнком */
     document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));
     if (!LIB && !inf) {   /* из библиотеки — без слежки за вкладками и полным экраном */
       document.addEventListener('visibilitychange', onAway); document.addEventListener('fullscreenchange', onFs);
@@ -394,7 +394,7 @@
     if (left <= 0) finish(1);
   }
   /* вместо звёзд: откуда вопрос — база экзамена или доп */
-  function kind(q) { return (q.nw ? '<span class="kind kind-d">новый</span>' : q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : ''); }
+  function kind(q) { return (q.nw ? '<span class="kind kind-d">новый</span>' : q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : '') + (q.mt ? ' <span class="kind kind-ed" title="Был в пробном тесте преподавателя на mytesting.kz">★ пробник</span>' : ''); }
   function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i>' + (d >= 2 ? '<i title="средней сложности">' + I.star + '</i>' : '') + (d === 3 ? '<i title="сложный">' + I.star + '</i>' : '') + '</div>'; }
   function qhtml(x, res) {
     var q = x.q, tr = (x.tr || res) && isC(S.s), h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + (tr && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '</caption><tbody>';
@@ -437,7 +437,7 @@
   /* ---- сохранение попыток: пережить перезагрузку / отключение (как в Платонусе).
      Ячейка на предмет и вид теста: «экзамен», «свой» (из журнала), «все вопросы» (без таймера). Новый тест другого вида старый не стирает. ---- */
   var LK = 'pt-live';
-  function slotOf(s0, T) { return s0 + '|' + (T.pk ? 'pk' : T.inf ? 'inf' : T.own ? 'own' : 'ex'); }
+  function slotOf(s0, T) { return s0 + '|' + (T.pk ? 'pk' : T.inf ? (T.prb ? 'prb' : 'inf') : T.own ? 'own' : 'ex'); }
   function allT() {
     var m = {}; try { m = JSON.parse(localStorage.getItem(LK) || 'null') || {}; } catch (e) { m = {}; }
     if (m.it) { var o = {}; o[slotOf(m.s, { inf: m.inf, own: !!m.ttl && !m.inf })] = m; m = o; }   /* старый формат: одна попытка */
@@ -452,7 +452,7 @@
     T.slot = T.slot || slotOf(S.s, T);
     var m = allT();
     m[T.slot] = {
-      slot: T.slot, u: Date.now(), s: S.s, ttl: S.ttl || null, inf: !!T.inf, own: !!T.own, hp: !!T.hp, pk: T.pk || 0, ct: T.ct || 0,
+      slot: T.slot, u: Date.now(), s: S.s, ttl: S.ttl || null, inf: !!T.inf, prb: T.prb || 0, own: !!T.own, hp: !!T.hp, pk: T.pk || 0, ct: T.ct || 0,
       it: T.it.map(function (x) { return { id: x.q.id, ord: x.ord, a: x.a, v1: x.v1 == null ? null : x.v1, vw: x.vw ? 1 : 0, hb: x.hb ? 1 : 0, ac: x.ac || 0, rec: x.rec ? 1 : 0, tr: x.tr ? 1 : 0, ms: x.ms == null ? null : x.ms, tm: x.tm || 0, lw: x.lw || 0, h: Object.keys(x.h || {}) }; }),
       i: T.i, all: T.all ? 1 : 0, open: T.open ? 1 : 0, t0: T.t0, end: T.end,
       paused: T.paused || 0, warn: T.warn ? 1 : 0, away: T.away || 0, fs: T.fs || 0
@@ -466,7 +466,7 @@
       var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(sv.slot); return assigned(false); } if (q.nt && sv.s === 'cpp') continue; /* «не точно» по C++ убраны и из начатых тестов */ var y = { q: q, n: it.length + 1, d: diff(q.id), ord: r.ord, a: r.a }; if (r.v1 != null) y.v1 = r.v1; if (r.vw) y.vw = 1; if (r.hb) y.hb = 1; if (r.ac) y.ac = r.ac; if (r.rec) y.rec = 1; if (r.ms != null) y.ms = r.ms; y.tm = r.tm || 0; y.lw = r.lw || 0; if (r.tr) y.tr = 1; if (r.h && r.h.length) { y.h = {}; r.h.forEach(function (k) { y.h[k] = 1; }); } it.push(y); }
       S.ttl = sv.ttl || null;
       S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0, slot: sv.slot || slotOf(sv.s, sv) };
-      if (sv.inf) { S.T.inf = 1; if (!S.T.paused) S.T.paused = Date.now(); }
+      if (sv.inf) { S.T.inf = 1; if (sv.prb) S.T.prb = 1; if (!S.T.paused) S.T.paused = Date.now(); }
       if (sv.own) S.T.own = 1; if (sv.pk) { S.T.pk = sv.pk; S.T.ct = sv.ct; }
       if (sv.hp) S.T.hp = 1;
       document.body.className = 'sebon'; history.replaceState(null, '', '#/testing/' + (100000 + (Math.random() * 899999 | 0)));

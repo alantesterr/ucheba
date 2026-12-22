@@ -50,7 +50,7 @@
     var all = getJ('pt-log', {}), n = 0; if (!V) return 0; V.c = V.c || {};
     Object.keys(all).forEach(function (s) {
       Object.keys(all[s] || {}).forEach(function (id) {
-        var e = all[s][id], k = AIS.owlKind(e), c = V.c[id]; if (!k || !e.t) return;
+        var e = all[s][id], k = AIS.owlKind(e), c = V.c[id]; if (/^cn\d/.test(id)) return;   /* новых вопросов C++ в библиотеке нет */ if (!k || !e.t) return;
         if (c && ((c.ow || 0) >= e.t || (c.seen || 0) > e.t)) return;   /* уже перенесено, или в библиотеке ответ новее */
         V.c[id] = AIS.applyOwl(c || { b: 0, n: 0, w: 0 }, k, e.t); n++;
       });

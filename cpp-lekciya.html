@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лекция к экзамену: C++ Builder 6</title>
+<style>
+:root{--bg:#f7f8f6;--pp:#fff;--tx:#1f2a2e;--mu:#5a686c;--ln:#d9dfdc;--ac:#0b6b5d;--as:#e4f1ed;--cd:#eef1f0;--cm:#5d7370;--ok:#1f7a45;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14191a;--pp:#1b2223;--tx:#dfe6e4;--mu:#98a7a5;--ln:#313b3c;--ac:#6cc7b5;--as:#1d3431;--cd:#232c2d;--cm:#8ba39f;--ok:#74c996;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.62 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--ac)}code,pre{font-family:Consolas,"Cascadia Mono",Menlo,monospace}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:9px 20px;background:var(--pp);border-bottom:1px solid var(--ln);font-size:15px}
+.bar b{margin-right:auto}.bar button,.done{font:inherit;font-size:15px;color:var(--tx);background:var(--pp);border:1px solid var(--ln);border-radius:6px;padding:5px 12px;cursor:pointer}
+.bar button:hover,.done:hover{border-color:var(--ac)}.bar button[aria-pressed=true]{background:var(--ac);color:var(--pp);border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.lay{display:grid;grid-template-columns:270px minmax(0,780px);gap:48px;max-width:1140px;margin:0 auto;padding:28px 20px 80px}
+nav{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14.5px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:6px 8px;color:var(--tx);text-decoration:none;border-radius:6px}nav a:hover{background:var(--as)}
+nav b{flex:0 0 22px;color:var(--ac);font-variant-numeric:tabular-nums}nav a.ok b::after{content:"✓";color:var(--ok);margin-left:2px}nav a.ok span{color:var(--mu)}
+h1{font-size:34px;line-height:1.2;margin:0 0 10px;text-wrap:balance}.lead{color:var(--mu);margin:0 0 8px}
+section{padding-top:36px;margin-top:36px;border-top:1px solid var(--ln)}
+.num{margin:0;color:var(--ac);font-weight:600;font-size:15px}h2{font-size:27px;line-height:1.25;margin:2px 0;text-wrap:balance}.sub{margin:0 0 18px;color:var(--mu)}
+h3{font-size:20px;margin:30px 0 8px}p{margin:0 0 12px}ul{margin:0 0 14px;padding-left:22px}li{margin:4px 0}
+code{background:var(--cd);border-radius:4px;padding:1px 5px;font-size:.9em;overflow-wrap:anywhere}
+.cd{margin:0 0 16px;background:var(--cd);border-radius:8px;overflow:hidden}pre{margin:0;padding:13px 16px;overflow-x:auto;font-size:14.5px;line-height:1.55}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}pre i{color:var(--cm);font-style:normal}
+.out{margin:0;padding:7px 16px;border-top:1px solid var(--ln);font-size:14.5px}.out span{color:var(--mu)}.out code{font-weight:700;background:none}
+aside{margin:0 0 16px;padding:11px 16px;background:var(--as);border-radius:8px}aside p{margin:0}aside p+p{margin-top:6px}.z{display:block;color:var(--ac);font-size:14px}
+.tw{overflow-x:auto;margin:0 0 16px}table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:7px 12px 7px 0;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600;font-size:14px}
+.en{margin:0 0 16px}.en div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px 18px;padding:6px 0;border-bottom:1px solid var(--ln)}dt{font-weight:600}dd{margin:0}
+body.hide .en dd{background:var(--cd);color:transparent;border-radius:4px;cursor:pointer}body.hide .en dd *{color:transparent}body.hide .en dd.s,body.hide .en dd.s *{background:none;color:inherit}
+footer{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:22px}.qs{flex:1 1 100%;border:1px solid var(--ln);border-radius:8px;background:var(--pp)}summary{padding:11px 16px;cursor:pointer;font-weight:600;color:var(--ac)}
+.ql{padding:0 16px 10px;font-size:15.5px}.q{padding:12px 0;border-top:1px solid var(--ln)}.q p{margin:0 0 5px}.q pre{padding:9px 12px;margin:0 0 6px;background:var(--cd);border-radius:6px}.q .tr,.q .wh{color:var(--mu);font-size:14.5px}.q .an{color:var(--ok);font-weight:600;overflow-wrap:anywhere}.q small{color:var(--mu)}
+.done.ok{color:var(--ok);border-color:var(--ok)}
+@media (max-width:900px){.lay{display:block;padding:20px 16px 60px}nav{position:static;max-height:none;margin-bottom:8px;columns:2;column-gap:12px}nav a{break-inside:avoid}h1{font-size:28px}}
+@media (max-width:560px){body{font-size:16px}nav{columns:1}.en div{grid-template-columns:1fr}.bar{padding:8px 16px}.bar b{flex:1 1 100%}}
+@media print{.bar,nav,footer{display:none}.lay{display:block}}
+</style></head>
+<body>
+<div class="bar"><b>Лекция: C++ Builder 6</b><button type="button" id="hd" aria-pressed="false">Спрятать русский перевод</button><a href="platonus.html?from=lib&amp;s=cppn">К тестам</a></div>
+<div class="lay"><nav aria-label="Темы"><a href="#t0" data-n="0"><b>En</b><span>Как читать вопрос на английском</span></a><a href="#t1" data-n="1"><b>1</b><span>Алгоритм, синтаксис C++, типы данных</span></a><a href="#t2" data-n="2"><b>2</b><span>Выражения, операции, указатели, библиотеки</span></a><a href="#t3" data-n="3"><b>3</b><span>if, switch, goto, цикл for</span></a><a href="#t4" data-n="4"><b>4</b><span>while, do-while, массивы</span></a><a href="#t5" data-n="5"><b>5</b><span>Функции</span></a><a href="#t6" data-n="6"><b>6</b><span>char, строки, string, AnsiString</span></a><a href="#t7" data-n="7"><b>7</b><span>Принципы ООП</span></a><a href="#t8" data-n="8"><b>8</b><span>Классы и объекты</span></a><a href="#t9" data-n="9"><b>9</b><span>Среда Borland C++Builder 6</span></a><a href="#t10" data-n="10"><b>10</b><span>Проект и формы</span></a><a href="#t11" data-n="11"><b>11</b><span>Свойства, методы, события</span></a><a href="#t12" data-n="12"><b>12</b><span>Иерархия классов</span></a><a href="#t13" data-n="13"><b>13</b><span>Конструктор и деструктор</span></a><a href="#t14" data-n="14"><b>14</b><span>Свойства своего класса</span></a><a href="#t15" data-n="15"><b>15</b><span>Свой компонент и перенос текста</span></a></nav>
+<main><h1>Всё, что спрашивают на экзамене по C++ Builder</h1>
+<p class="lead">15 тем по УМКД. Лекция написана по вопросам тренажёра: базе преподавателя и новым. Объяснение по-русски, рядом английские слова, которыми это спрашивают.</p>
+<p class="lead">Читай тему, потом открой в её конце «Все вопросы этой темы» и отвечай сам, прежде чем смотреть ответ.</p>
+<section id="t0"><header><p class="num">Английский</p><h2>Как читать вопрос на английском</h2><p class="sub" lang="en">How to read the question</p></header>
+<p>Экзамен на английском, но вопросы построены по одним и тем же шаблонам. Выучи шаблоны и около сотни слов, и большинство вопросов читаются сразу.</p>
+<h3>Порядок чтения</h3>
+<ul><li>Сначала найди <b>главное слово</b>: property (свойство), method (метод), event (событие), operator (оператор), output (что напечатает).</li><li>Потом проверь, нет ли <b>отрицания</b>: NOT, CANNOT, does NOT have, invalid, incorrect, wrong, except. Тогда ищешь лишнее.</li><li>Потом читай ответы и отбрасывай те, что из другой категории. Спросили свойство, а в варианте скобки <code>Show()</code>: это метод, мимо.</li></ul>
+<aside><b class="z">Запомни</b><p>Property = что есть (характеристика). Method = что делает (действие, скобки). Event = что случилось (начинается с On).</p></aside>
+<h3>Шаблоны вопросов</h3>
+<dl class="en"><div><dt lang="en">Which property … ?</dt><dd>Какое свойство … ? Ответ без скобок: Caption, Text, Width</dd></div><div><dt lang="en">Which method … ?</dt><dd>Какой метод … ? Ответ со скобками или глагол: Show, Clear(), SetFocus()</dd></div><div><dt lang="en">Which event occurs when … ?</dt><dd>Какое событие происходит, когда … ? Ответ на On…: OnClick, OnKeyPress</dd></div><div><dt lang="en">What will be printed? / What is the output?</dt><dd>Что будет напечатано? Прогони код по шагам</dd></div><div><dt lang="en">What is the value of x after … ?</dt><dd>Чему равен x после … ?</dd></div><div><dt lang="en">What is … used for? / What is the purpose of … ?</dt><dd>Для чего нужно … ?</dd></div><div><dt lang="en">What is the difference between A and B?</dt><dd>В чём разница между A и B?</dd></div><div><dt lang="en">How do you programmatically … ?</dt><dd>Как сделать кодом (не мышкой)?</dd></div><div><dt lang="en">Which of the following … ?</dt><dd>Что из перечисленного … ?</dd></div><div><dt lang="en">Which statement is correct?</dt><dd>Какая строка кода верна? (statement = оператор, строка)</dd></div><div><dt lang="en">What happens if … ?</dt><dd>Что произойдёт, если … ?</dd></div><div><dt lang="en">Select a similar operator / the analogue of …</dt><dd>Выбери равнозначную запись</dd></div></dl>
+<h3>Слова, которые решают вопрос</h3>
+<dl class="en"><div><dt lang="en">determines whether</dt><dd>определяет, будет ли (обычно Visible, Enabled, ReadOnly: да или нет)</dd></div><div><dt lang="en">allows / prevents</dt><dd>позволяет / не даёт</dd></div><div><dt lang="en">is triggered / occurs / fires</dt><dd>срабатывает (про событие)</dd></div><div><dt lang="en">is executed / is called</dt><dd>выполняется / вызывается</dd></div><div><dt lang="en">to handle, event handler</dt><dd>обрабатывать, обработчик события</dd></div><div><dt lang="en">to declare, declaration</dt><dd>объявить, объявление</dd></div><div><dt lang="en">to define, definition</dt><dd>описать, определение (с телом)</dd></div><div><dt lang="en">to assign, assignment</dt><dd>присвоить, присваивание</dd></div><div><dt lang="en">to inherit, derived class, base class</dt><dd>наследовать, производный класс, базовый класс</dd></div><div><dt lang="en">ancestor / descendant</dt><dd>предок / потомок</dd></div><div><dt lang="en">available / accessible</dt><dd>доступный</dd></div><div><dt lang="en">mandatory / required / must</dt><dd>обязательный / должен</dd></div><div><dt lang="en">omitted / missing</dt><dd>пропущен / не хватает</dd></div><div><dt lang="en">at least once</dt><dd>хотя бы один раз (это do-while)</dd></div><div><dt lang="en">initially</dt><dd>с самого начала</dd></div><div><dt lang="en">remainder / quotient</dt><dd>остаток / частное</dd></div><div><dt lang="en">truncated / rounded</dt><dd>отброшена дробная часть / округлено</dd></div><div><dt lang="en">to append / to insert / to replace</dt><dd>добавить в конец / вставить в место / заменить</dd></div><div><dt lang="en">to retrieve / to obtain</dt><dd>получить</dd></div><div><dt lang="en">to restore / maximized / minimized</dt><dd>восстановить / развёрнуто / свёрнуто</dd></div><div><dt lang="en">dimensions / size / width / height</dt><dd>размеры / размер / ширина / высота</dd></div><div><dt lang="en">horizontal / vertical / edge</dt><dd>по горизонтали / по вертикали / край</dd></div><div><dt lang="en">current / previous / next</dt><dd>текущий / предыдущий / следующий</dd></div><div><dt lang="en">immediately / repeatedly / periodically</dt><dd>сразу / много раз / через промежутки времени</dd></div><div><dt lang="en">to release a key / to press a key</dt><dd>отпустить клавишу / нажать клавишу</dd></div><div><dt lang="en">pointer over a control</dt><dd>указатель мыши над компонентом (control = видимый компонент)</dd></div><div><dt lang="en">shared / common / several</dt><dd>общий / общий / несколько</dd></div><div><dt lang="en">to exceed / to reach</dt><dd>превысить / достичь</dd></div><div><dt lang="en">returns / defines / specifies / ensures</dt><dd>возвращает / задаёт / указывает / гарантирует</dd></div><div><dt lang="en">increases / decreases / changes the sign</dt><dd>увеличивает / уменьшает / меняет знак</dd></div><div><dt lang="en">is ignored / nothing will be printed</dt><dd>не учитывается / ничего не напечатается</dd></div><div><dt lang="en">source / destination</dt><dd>откуда / куда (EditSource, MemoDest)</dd></div><div><dt lang="en">semicolon / braces / brackets, parentheses</dt><dd>точка с запятой / фигурные { } / круглые ( )</dd></div></dl>
+<footer><button class="done" type="button" data-n="0">Прочитал</button></footer></section>
+<section id="t1"><header><p class="num">Тема 1</p><h2>Алгоритм, синтаксис C++, типы данных</h2><p class="sub" lang="en">Algorithm, syntax, data types</p></header>
+<h3>Алгоритм</h3>
+<p><b>Алгоритм</b> (algorithm) — пошаговый способ решить задачу: a step-by-step method for solving a problem. Записать его можно псевдокодом, блок-схемой или на языке программирования. Но чтобы выполнил <b>компьютер</b>, нужен именно язык программирования.</p>
+<ul><li><b>Псевдокод</b> (pseudocode): короткие фразы, похожие на код, без строгого синтаксиса.</li><li><b>Блок-схема</b> (flowchart): графическая запись алгоритма.</li></ul>
+<div class="tw"><table><thead><tr><th>Фигура</th><th>По-английски</th><th>Что значит</th></tr></thead><tbody><tr><td>ромб</td><td>rhombus, diamond</td><td>условие, выбор из двух путей</td></tr><tr><td>параллелограмм</td><td>parallelogram</td><td>ввод и вывод данных</td></tr><tr><td>прямоугольник</td><td>rectangle</td><td>действие, вычисление</td></tr><tr><td>овал</td><td>oval</td><td>начало и конец</td></tr></tbody></table></div>
+<p>Виды: <b>sequence</b> (всё подряд по одному разу), <b>branching</b> (ветвление по условию), <b>loop</b> (повторение).</p>
+<p>Свойства: <b>finiteness</b> (всегда заканчивается), <b>definiteness</b> (каждый шаг понимается однозначно), <b>generality</b> (подходит для целого класса задач).</p>
+<dl class="en"><div><dt lang="en">Executor of the algorithm cannot be …</dt><dd>исполнителем не может быть монитор: он только показывает</dd></div></dl>
+<h3>Языки и трансляторы</h3>
+<p><b>Translator</b> переводит программу с одного языка на другой. Их два вида:</p>
+<ul><li><b>Compiler</b> переводит всю программу сразу, получается .exe.</li><li><b>Interpreter</b> переводит и выполняет по строке, .exe не создаёт.</li></ul>
+<p><b>Linker</b> (компоновщик) собирает файлы .obj и библиотеки в один .exe.</p>
+<p><b>Low-level</b> языки (машинный, Assembler) используют простейшие операции компьютера; машинный код состоит из <b>binary numbers</b>. <b>High-level</b> языки (C++) не зависят от машины (machine independent).</p>
+<h3>Имена</h3>
+<p>Имя (identifier) состоит из латинских букв, цифр и <code>_</code>, не начинается с цифры и не совпадает с ключевым словом (keyword — слово с закреплённым смыслом).</p>
+<ul><li>Можно: <code>_12S</code>, <code>Float</code>, <code>For</code>, <code>VAR_1234</code>, <code>_sum2</code>. <code>Float</code> с большой буквы уже не ключевое слово.</li><li>Нельзя: <code>1abc</code>, <code>int</code>, <code>break</code>, <code>unsigned</code>.</li></ul>
+<aside><b class="z">Запомни</b><p>Большие и маленькие буквы разные: Age, age и AGE — это три переменные.</p></aside>
+<h3>Объявление переменной</h3>
+<p>Форма: <code>[modifiers] type identifier;</code>. Объявлять можно в любом месте, но <b>до первого использования</b> (before first use). <b>Initialization</b> — дать начальное значение прямо при объявлении.</p>
+<div class="cd"><pre><code>int x = 10;
+int y = x + 5;
+cout &lt;&lt; y;</code></pre><p class="out"><span>Напечатает</span> <code>15</code></p></div>
+<ul><li>Локальная переменная без начального значения содержит мусор: undefined, garbage value.</li><li>Необъявленная переменная — ошибка компиляции (compilation error).</li><li><code>const</code> — константа, её нельзя изменить.</li></ul>
+<h3>Типы и размеры</h3>
+<div class="tw"><table><thead><tr><th>Тип</th><th>Байт</th><th>Что хранит</th></tr></thead><tbody><tr><td>char</td><td>1</td><td>один символ, числа −128…127</td></tr><tr><td>bool</td><td>1</td><td>true или false</td></tr><tr><td>short</td><td>2</td><td>короткое целое</td></tr><tr><td>int</td><td>4</td><td>целое (стандарт обещает не меньше 16 бит)</td></tr><tr><td>long</td><td>4</td><td>целое, не меньше 32 бит</td></tr><tr><td>float</td><td>4</td><td>дробное, обычная точность</td></tr><tr><td>double</td><td>8</td><td>дробное, повышенная точность</td></tr></tbody></table></div>
+<ul><li><code>double → int</code>: дробная часть <b>отбрасывается</b> (truncated): 7.9 → 7. Не округляется!</li><li><code>double → float</code>: теряется точность, значение округляется.</li><li><code>bool → int</code>: true = 1, false = 0. Число → bool: ноль = false, <b>любое другое, даже −10, = true</b>.</li><li>Переполнение (overflow): значение «перескакивает» по кругу (wraps around): INT_MAX + 1 становится INT_MIN. <code>unsigned char</code> 255 + 1 = 0.</li><li>Дробные числа (floating-point) не сравнивают через <code>==</code>: у них крошечные ошибки точности (precision errors).</li><li><code>1.25e-3</code> означает 1.25 · 10⁻³, то есть 0.00125.</li></ul>
+<h3>Символы, комментарии, enum</h3>
+<ul><li><code>&#x27;x&#x27;</code> в одинарных кавычках — символ, <code>&quot;x&quot;</code> в двойных — строка.</li><li><code>\n</code> — новая строка, <code>\t</code> — табуляция, <code>\&quot;</code> — кавычка.</li><li><code>// до конца строки</code>, <code>/* можно на несколько строк */</code>.</li><li>Программа начинается с функции <b>main()</b>.</li><li><code>enum</code> — набор именованных целых констант. Счёт идёт с 0, после заданного значения продолжается с него:</li></ul>
+<div class="cd"><pre><code>enum Color {red, green = 5, blue};
+cout &lt;&lt; red &lt;&lt; blue;</code></pre><p class="out"><span>Напечатает</span> <code>06</code></p></div>
+<footer><details class="qs" data-t="1"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="1">Прочитал</button></footer></section>
+<section id="t2"><header><p class="num">Тема 2</p><h2>Выражения, операции, указатели, библиотеки</h2><p class="sub" lang="en">Expressions, operators, pointers, libraries</p></header>
+<h3>Основные слова</h3>
+<p>В <code>a + 5</code> числа a и 5 — <b>operands</b> (операнды), <code>+</code> — <b>operator</b>. Вместе это <b>expression</b> (выражение): операнды и операции, которые дают значение.</p>
+<ul><li><b>Precedence</b> (приоритет) решает, что выполнится первым: <code>2 + 3 * 4</code> = 14.</li><li><b>Associativity</b> решает порядок при равном приоритете. Обычные операции идут слева направо: <code>10 - 4 - 3</code> = 3. Присваивание идёт справа налево: <code>a = b = 5</code>.</li></ul>
+<h3>Деление и остаток</h3>
+<aside><b class="z">Запомни</b><p>int / int = int. Дробная часть пропадает: 5 / 2 = 2, 10 / 3 = 3. Чтобы получить дробь, хотя бы одно число должно быть дробным: 10 / 4.0 = 2.5.</p></aside>
+<p>Унарный минус <code>-x</code> меняет знак. <code>%</code> (modulo) — остаток: 10 % 3 = 1. Чётность: <code>num % 2 == 0</code>.</p>
+<div class="cd"><pre><code>int a = 7, b = 2;
+double d = a / b;           <i>// делятся int, получилось 3</i>
+cout &lt;&lt; a / b &lt;&lt; a % b &lt;&lt; " " &lt;&lt; d &lt;&lt; " " &lt;&lt; (double)a / b;</code></pre><p class="out"><span>Напечатает</span> <code>31 3 3.5</code></p></div>
+<p>Скобка <code>(double)a</code> — приведение типа в стиле C (C-style cast).</p>
+<h3>Присваивание</h3>
+<p><code>=</code> кладёт значение <b>справа в переменную слева</b> (L-value). <code>==</code> сравнивает. <code>x += 7</code> то же, что <code>x = x + 7</code>. Так же <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>.</p>
+<aside><b class="z">Запомни</b><p>В x *= … сначала вычисляется вся правая часть: x -= 3 + 2 это x - (3 + 2), то есть 10 → 5.</p></aside>
+<div class="cd"><pre><code>int x = 8;  x *= (x - 6) / 2;     <i>// (8-6)/2 = 1, 8*1</i>
+int y = 6;  y /= (y - 5) * 2;     <i>// (6-5)*2 = 2, 6/2</i>
+int a = 12, b = 3;  a -= b *= 2;  <i>// b = 6, a = 12-6</i>
+cout &lt;&lt; x &lt;&lt; " " &lt;&lt; y &lt;&lt; " " &lt;&lt; a;</code></pre><p class="out"><span>Напечатает</span> <code>8 3 6</code></p></div>
+<h3>++ и --</h3>
+<ul><li><code>++a</code> <b>prefix</b>: сначала увеличить, потом взять. <code>a++</code> <b>postfix</b>: сначала взять старое, потом увеличить.</li></ul>
+<div class="cd"><pre><code>int a = 5, b = 5;
+int c = a++;     <i>// c = 5, потом a = 6</i>
+int d = ++b;     <i>// b = 6, потом d = 6</i>
+cout &lt;&lt; a &lt;&lt; " " &lt;&lt; c &lt;&lt; " " &lt;&lt; b &lt;&lt; " " &lt;&lt; d;</code></pre><p class="out"><span>Напечатает</span> <code>6 5 6 6</code></p></div>
+<dl class="en"><div><dt lang="en">int x=15, y=25; y += x++; value of x and y?</dt><dd>x = 16, y = 40: прибавили старый x</dd></div><div><dt lang="en">int x=15, y=25; y += ++x; value of x and y?</dt><dd>x = 16, y = 41: прибавили новый x</dd></div></dl>
+<h3>Логика и сравнение</h3>
+<div class="tw"><table><thead><tr><th>Знак</th><th>Имя</th><th>Когда true</th></tr></thead><tbody><tr><td>&amp;&amp;</td><td>logical and</td><td>обе части истинны</td></tr><tr><td>||</td><td>logical or</td><td>истинна хотя бы одна</td></tr><tr><td>!</td><td>logical not, inversion</td><td>наоборот</td></tr></tbody></table></div>
+<ul><li><code>10 &gt; 5 &gt; 1</code> считается слева направо: (10 &gt; 5) = 1, потом 1 &gt; 1 = ложь, итог <b>0</b>.</li><li><b>Короткое вычисление</b>: если в <code>&amp;&amp;</code> левая часть ложна, правая <b>не выполняется</b>. Поэтому в <code>x != 0 &amp;&amp; ++y &gt; 0</code> при x = 0 переменная y не изменится.</li><li>Тернарный оператор: <code>условие ? если_да : если_нет</code>, например <code>max = a &gt; b ? a : b;</code>.</li><li>Запятая: <code>x = (2, 4, 6)</code> даёт последнее, 6.</li></ul>
+<h3>Побитовые операции</h3>
+<p>5 = 101, 3 = 011. <code>5 &amp; 3</code> = 001 = <b>1</b> (обе единицы). <code>5 | 3</code> = 111 = <b>7</b> (хоть одна). <code>5 ^ 3</code> = 110 = <b>6</b> (разные). <code>3 &lt;&lt; 2</code> — сдвиг влево на 2, то есть умножить на 4 = <b>12</b>.</p>
+<h3>Память и указатели</h3>
+<p><b>Pointer</b> — переменная, которая хранит <b>адрес</b> (address). <code>&amp;x</code> — адрес x, <code>*p</code> — то, что лежит по адресу, <code>NULL</code> — ни на что не указывает.</p>
+<div class="cd"><pre><code>int a = 5;
+int *p = &amp;a;   <i>// p хранит адрес a</i>
+*p = 8;        <i>// меняем a через указатель</i>
+cout &lt;&lt; a;</code></pre><p class="out"><span>Напечатает</span> <code>8</code></p></div>
+<ul><li><code>int *a, b;</code> — a указатель, b обычный int.</li><li>Для массива <code>int *ptr = A;</code> адрес третьего элемента — <code>ptr + 2</code>.</li><li>Поле объекта через указатель: <code>p-&gt;name</code>, это то же, что <code>(*p).name</code>.</li><li><code>sizeof</code> — размер в байтах. <code>::x</code> — глобальная переменная x, если локальная с тем же именем её закрыла.</li><li>RAM очищается при выключении компьютера.</li></ul>
+<h3>Библиотеки</h3>
+<p><code>#include</code> — директива препроцессора, подключает внешний модуль с готовыми функциями и типами. Для <code>sqrt()</code> и <code>pow()</code> нужен <code>math.h</code>. Квадрата-знака в C++ нет: a² пишут <code>a*a</code>, дробь a²/(2b) — <code>a*a / (2*b)</code>.</p>
+<footer><details class="qs" data-t="2"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="2">Прочитал</button></footer></section>
+<section id="t3"><header><p class="num">Тема 3</p><h2>if, switch, goto, цикл for</h2><p class="sub" lang="en">Conditional statements and the for loop</p></header>
+<h3>if и else</h3>
+<p>Полная форма: <code>if (condition) operator1; else operator2;</code>. Краткая (simple, reduced) — без else. Условие всегда <b>в скобках</b>: <code>if x&gt;5</code> — синтаксическая ошибка.</p>
+<ul><li><code>else</code> выполняется, когда условие ложно. На один if приходится один else.</li><li>Если условие ложно и else нет, программа просто идёт дальше.</li><li>В условии годится всё, что превращается в true или false. <code>if (a-b)</code> то же, что <code>if (a-b != 0)</code>.</li></ul>
+<aside><b class="z">Запомни</b><p>else относится к ближайшему if. Отступы ничего не значат.</p></aside>
+<div class="cd"><pre><code>int a = 1, b = 2;
+if (a &gt; 0)
+  if (b &gt; 5) cout &lt;&lt; "X";
+  else cout &lt;&lt; "Y";      <i>// это else от if (b &gt; 5)</i></code></pre><p class="out"><span>Напечатает</span> <code>Y</code></p></div>
+<p><b>Nested if</b> — if внутри другого if. Если внешнее условие ложно, внутрь не заходим вообще: при num = 0 и <code>if (num &gt; 0) {…}</code> не напечатается ничего.</p>
+<h3>Интервалы</h3>
+<ul><li>x внутри [−2; 2]: <code>(x &gt;= -2) &amp;&amp; (x &lt;= 2)</code></li><li>x вне [1; 10]: <code>x &lt; 1 || x &gt; 10</code></li><li><code>x &gt;= 1</code> то же, что <code>!(x &lt; 1)</code></li></ul>
+<h3>Три ловушки</h3>
+<div class="cd"><pre><code>int x = 3;
+if (x = 5) cout &lt;&lt; "yes";   <i>// = а не ==: присвоили 5, это true</i>
+else cout &lt;&lt; "no";
+cout &lt;&lt; x;</code></pre><p class="out"><span>Напечатает</span> <code>yes5</code></p></div>
+<ul><li><code>if (a &gt; 10); cout &lt;&lt; &quot;Hi&quot;;</code> — лишняя точка с запятой закончила if, Hi печатается всегда.</li><li><code>(x != 5) || (true)</code> — всегда истина, ветка else не выполнится никогда (never).</li></ul>
+<h3>switch</h3>
+<p><b>Multiple-choice operator</b>. Значение выражения сравнивается с константами после <code>case</code>. <code>default</code> выполняется, если ничего не совпало. Без <code>break</code> выполнение <b>проваливается</b> в следующий case:</p>
+<div class="cd"><pre><code>int k = 2;
+switch (k) {
+  case 1: cout &lt;&lt; "A";
+  case 2: cout &lt;&lt; "B";
+  case 3: cout &lt;&lt; "C"; break;
+  default: cout &lt;&lt; "D";
+}</code></pre><p class="out"><span>Напечатает</span> <code>BC</code></p></div>
+<p>Тип выражения — целый: int, char, enum. <b>double нельзя</b>. Удобен, когда одну целую переменную сравнивают со многими константами.</p>
+<h3>goto</h3>
+<p>Передаёт управление на метку (label). Метка пишется с двоеточием: <code>start: x++;</code>, переход — <code>goto start;</code>.</p>
+<h3>Цикл for</h3>
+<p><code>for (initialization; condition; iteration)</code> — цикл со счётчиком, берут, когда <b>число повторов известно</b>.</p>
+<p>Порядок: начало (один раз) → условие → тело → шаг → снова условие.</p>
+<ul><li>Пропустили условие <code>for (int i = 0; ; i++)</code> — считается true, цикл <b>бесконечный</b>.</li><li><code>for (…);</code> с точкой с запятой — пустое тело: крутится, но ничего не делает.</li><li><code>break</code> — выйти из цикла. <code>continue</code> — пропустить остаток этого шага и перейти к следующему.</li></ul>
+<div class="cd"><pre><code>for (int i = 1; i &lt; 5; i++) { if (i == 3) continue; cout &lt;&lt; i; }
+cout &lt;&lt; " ";
+for (int j = 0; j &lt; 5; j++) { if (j == 3) break; cout &lt;&lt; j; }
+cout &lt;&lt; " ";
+for (int k = 5; k &gt; 0; k -= 2) cout &lt;&lt; k;</code></pre><p class="out"><span>Напечатает</span> <code>124 012 531</code></p></div>
+<p>Вложенные циклы: повторы <b>перемножаются</b>, 2 внешних × 3 внутренних = 6.</p>
+<footer><details class="qs" data-t="3"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="3">Прочитал</button></footer></section>
+<section id="t4"><header><p class="num">Тема 4</p><h2>while, do-while, массивы</h2><p class="sub" lang="en">while, do-while, arrays</p></header>
+<h3>Два цикла</h3>
+<div class="tw"><table><thead><tr><th>Цикл</th><th>Когда проверяет</th><th>Сколько раз минимум</th></tr></thead><tbody><tr><td>while</td><td>до тела (pretest, before)</td><td>0</td></tr><tr><td>do … while</td><td>после тела (posttest, at the end)</td><td>1</td></tr></tbody></table></div>
+<aside><b class="z">Запомни</b><p>«At least once» в вопросе = do-while. «Condition is false initially, how many times» для while = zero.</p></aside>
+<p><code>do { … } while (условие);</code> — в конце обязательна точка с запятой.</p>
+<div class="cd"><pre><code>int i = 0;
+while (i &lt; 3) { cout &lt;&lt; i; i++; }
+int j = 5;
+cout &lt;&lt; " ";
+do { cout &lt;&lt; j; j++; } while (j &lt; 5);   <i>// условие ложно, но 1 раз выполнилось</i></code></pre><p class="out"><span>Напечатает</span> <code>012 5</code></p></div>
+<ul><li><b>Infinite loop</b>: условие никогда не становится ложным. Обычно забыли изменить переменную внутри тела. Нарочно: <code>while (1) { }</code>.</li><li><b>Nested loop</b> — цикл в цикле. <code>break</code> выходит только из <b>своего, внутреннего</b> цикла (innermost).</li><li>После <code>continue</code> в for сначала выполняется шаг i++, потом проверяется условие.</li></ul>
+<p>Сумма цифр числа (частая задача):</p>
+<div class="cd"><pre><code>int n = 123, s = 0;
+while (n &gt; 0) { s += n % 10; n /= 10; }   <i>// последняя цифра, потом отрезать её</i>
+cout &lt;&lt; s;</code></pre><p class="out"><span>Напечатает</span> <code>6</code></p></div>
+<h3>Массив</h3>
+<p><b>Array</b> — элементы <b>одного типа</b> под одним именем. Размер обычного массива нельзя изменить во время работы.</p>
+<ul><li><code>int a[5];</code> — элементы от <code>a[0]</code> до <code>a[4]</code>. Третий элемент — <code>a[2]</code>.</li></ul>
+<aside><b class="z">Запомни</b><p>Счёт с нуля: последний индекс = размер − 1. Цикл i &lt;= 3 для массива из 3 элементов — ошибка (incorrect loop condition).</p></aside>
+<ul><li><code>int a[5] = {1, 2};</code> — остальные станут нулями: 1 2 0 0 0.</li><li>Запись в <code>a[10]</code> при <code>int a[10]</code> — чужая память, undefined behavior. Компилятор не предупредит.</li></ul>
+<h3>Двумерный массив</h3>
+<p><code>int m[3][4]</code> — 3 строки, 4 столбца, 12 элементов. <b>Первый индекс — строка (row), второй — столбец (column)</b>. Вторая строка, третий столбец — <code>m[1][2]</code>.</p>
+<div class="cd"><pre><code>int a[3][3] = {{1,2,3},{4,5,6},{7,8,9}};
+int s = 0;
+for (int i = 0; i &lt; 3; i++) s += a[i][i];   <i>// главная диагональ 1+5+9</i>
+cout &lt;&lt; s &lt;&lt; " " &lt;&lt; a[1][0];</code></pre><p class="out"><span>Напечатает</span> <code>15 4</code></p></div>
+<h3>Минимум и обмен</h3>
+<p>Минимум: взять первый элемент и сравнивать с остальными. Обмен двух соседних (swap, шаг сортировки) — через третью переменную:</p>
+<div class="cd"><pre><code>int a[4] = {3, 8, 1, 6}, m = a[0];
+for (int i = 1; i &lt; 4; i++) if (a[i] &lt; m) m = a[i];
+int t = a[0]; a[0] = a[1]; a[1] = t;
+cout &lt;&lt; m &lt;&lt; " " &lt;&lt; a[0] &lt;&lt; a[1];</code></pre><p class="out"><span>Напечатает</span> <code>1 83</code></p></div>
+<footer><details class="qs" data-t="4"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="4">Прочитал</button></footer></section>
+<section id="t5"><header><p class="num">Тема 5</p><h2>Функции</h2><p class="sub" lang="en">Functions</p></header>
+<h3>Зачем и как</h3>
+<p>Функция делит программу на части и убирает повторы. <code>return</code> завершает функцию и возвращает значение. <b>void</b> — ничего не возвращает. Вызов без параметров — со скобками: <code>show();</code>.</p>
+<ul><li><b>Declaration, prototype</b> — только заголовок с <code>;</code>, без тела: <code>double area(double a, double b);</code>. Тип пишется у <b>каждого</b> параметра.</li><li><b>Definition</b> — с телом. Если функция описана после main(), до main() нужен прототип.</li><li>В описании — <b>parameters</b>, при вызове <code>f(5, x)</code> — <b>arguments</b>.</li><li>Переменная, объявленная внутри функции, видна только внутри неё.</li></ul>
+<h3>По значению и по ссылке</h3>
+<aside><b class="z">Запомни</b><p>By value — функция получает копию, оригинал не меняется. By reference (&amp;) — функция работает с самой переменной и меняет её.</p></aside>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+void copy(int x)  { x = x + 10; }
+void real(int &amp;x) { x = x + 10; }
+int main() {
+  int a = 5;
+  copy(a);  cout &lt;&lt; a &lt;&lt; " ";    <i>// копия, a прежнее</i>
+  real(a);  cout &lt;&lt; a;           <i>// ссылка, a изменилось</i>
+  return 0;
+}</code></pre><p class="out"><span>Напечатает</span> <code>5 15</code></p></div>
+<ul><li><b>Reference</b> (ссылка) — второе имя существующей переменной.</li><li><code>const int &amp;x</code> — ссылка, но менять x внутри нельзя.</li><li>Обмен двух переменных <code>swap(int &amp;a, int &amp;b)</code> работает только со ссылками.</li><li><b>Массив</b> передаётся адресом первого элемента, поэтому функция может его изменить. Запретить: <code>void f(const int a[], int n)</code>.</li></ul>
+<h3>Значения по умолчанию, перегрузка, рекурсия</h3>
+<ul><li>Значения по умолчанию ставят <b>справа</b>: <code>void f(int a, int b = 2, int c = 3);</code>.</li><li><b>Overloading</b> — функции с одним именем и <b>разными параметрами</b>.</li><li><b>Recursion</b> — функция вызывает сама себя. Обязательно условие остановки (condition for stopping).</li><li><code>inline</code> — совет компилятору вставить тело функции прямо в место вызова.</li></ul>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+int fact(int n) { if (n &lt;= 1) return 1; return n * fact(n - 1); }
+int mul(int a, int b = 3) { return a * b; }
+int main() {
+  cout &lt;&lt; fact(4) &lt;&lt; " " &lt;&lt; mul(4) &lt;&lt; mul(4, 2);   <i>// 4*3=12, 4*2=8</i>
+  return 0;
+}</code></pre><p class="out"><span>Напечатает</span> <code>24 128</code></p></div>
+<footer><details class="qs" data-t="5"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="5">Прочитал</button></footer></section>
+<section id="t6"><header><p class="num">Тема 6</p><h2>char, строки, string, AnsiString</h2><p class="sub" lang="en">Characters and strings</p></header>
+<h3>Символ</h3>
+<p><code>char</code> хранит один символ в виде его <b>кода</b>. Поэтому к символу можно прибавлять: 'A' + 2 = 'C'. Коды 'a' (97) и 'A' (65) отличаются на 32.</p>
+<h3>Строка в массиве char (C-string)</h3>
+<p>В конце всегда стоит невидимый <code>&#x27;\0&#x27;</code>. Поэтому <code>char s[] = &quot;Hello&quot;;</code> — это <b>6</b> элементов, а в <code>char s[5]</code> слово Hello <b>не помещается</b>.</p>
+<div class="tw"><table><thead><tr><th>Функция</th><th>Что делает</th></tr></thead><tbody><tr><td>strlen(s)</td><td>длина без '\0'</td></tr><tr><td>strcpy(a, b)</td><td>копирует b в a</td></tr><tr><td>strcat(a, b)</td><td>дописывает b в конец a</td></tr><tr><td>strcmp(a, b)</td><td>сравнивает, <b>0 — строки равны</b></td></tr></tbody></table></div>
+<aside><b class="z">Запомни</b><p>Сравнить два массива через a == b нельзя: сравнятся адреса. Нужно strcmp(a, b) == 0.</p></aside>
+<div class="cd"><pre><code>char s[20] = "exam";
+cout &lt;&lt; strlen(s) &lt;&lt; " " &lt;&lt; sizeof(s);   <i>// длина слова и размер массива</i>
+char c[] = "cat";  c[0] = 'b';
+cout &lt;&lt; " " &lt;&lt; c;</code></pre><p class="out"><span>Напечатает</span> <code>4 20 bat</code></p></div>
+<h3>Класс string</h3>
+<p>Длина меняется сама, строки сравниваются через <code>==</code> и складываются через <code>+</code>.</p>
+<ul><li><code>s.substr(3, 4)</code> — 4 символа, начиная с индекса 3. Счёт с <b>0</b>: "program" → "gram".</li><li><code>s.find(&quot;na&quot;)</code> — индекс первого вхождения: в "banana" это 2.</li><li><code>cin &gt;&gt; s</code> читает только <b>до пробела</b>: ввели Anna Maria — будет Anna. Вся строка: <code>getline(cin, s)</code>.</li></ul>
+<h3>AnsiString — строка в C++Builder</h3>
+<p>Это тип свойств Text и Caption.</p>
+<aside><b class="z">Запомни</b><p>У AnsiString счёт с 1, у string и char[] — с 0.</p></aside>
+<ul><li><code>s.SubString(1, 5)</code> — 5 символов с первого. <code>s.Pos(&quot;l&quot;)</code> — номер символа, <b>0 — не найдено</b>.</li><li><code>s.Length()</code> — длина. <code>s.UpperCase()</code> — большими буквами.</li></ul>
+<div class="cd"><pre><code>AnsiString s = "Builder", a = "C", b = "++";
+AnsiString c = a + b;
+cout &lt;&lt; s.SubString(1, 5).c_str() &lt;&lt; s.Pos("l") &lt;&lt; " " &lt;&lt; c.c_str() &lt;&lt; c.Length();</code></pre><p class="out"><span>Напечатает</span> <code>Build4 C++3</code></p></div>
+<footer><details class="qs" data-t="6"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="6">Прочитал</button></footer></section>
+<section id="t7"><header><p class="num">Тема 7</p><h2>Принципы ООП</h2><p class="sub" lang="en">Principles of object-oriented programming</p></header>
+<h3>Процедурный и объектный подход</h3>
+<p>В процедурном программа делится на <b>functions</b>. В объектном она состоит из <b>объектов, которые взаимодействуют</b> (objects that interact).</p>
+<ul><li><b>Class</b> — чертёж: данные и методы для работы с ними.</li><li><b>Object</b> — экземпляр класса в памяти (instance). Car — класс, «моя красная Toyota» — объект.</li><li><b>Attribute, field, property</b> — данные, определяют <b>состояние</b> (state) объекта.</li><li><b>Method</b> — функция класса, определяет <b>поведение</b> (behavior).</li><li><b>Event</b> — сообщение о том, что что-то случилось.</li></ul>
+<h3>Четыре принципа</h3>
+<div class="tw"><table><thead><tr><th>Принцип</th><th>Ключевые слова в вопросе</th><th>Пример</th></tr></thead><tbody><tr><td>Encapsulation</td><td>links together code and data, protects data, hidden from outside, private</td><td>поле name закрыто, доступ через get_name()</td></tr><tr><td>Inheritance</td><td>acquires properties of another object, parent, pre-existing classes, reuse</td><td>Poodle получает всё от Dog и добавляет своё</td></tr><tr><td>Polymorphism</td><td>same interface, same names for different functionality</td><td>make_sound(): Dog лает, Cat мяукает</td></tr><tr><td>Abstraction</td><td>essential features, a model or a view, focused representation</td><td>вызываю perform_action() и не знаю, что внутри</td></tr></tbody></table></div>
+<aside><b class="z">Запомни</b><p>Abstraction показывает только важное. Encapsulation защищает данные внутри класса.</p></aside>
+<dl class="en"><div><dt lang="en">… allows using the same names of identifiers for different functionality</dt><dd>Polymorphism</dd></div><div><dt lang="en">… links together the code and the data it manipulates</dt><dd>Encapsulation</dd></div><div><dt lang="en">… allows using attributes and behavior from pre-existing classes</dt><dd>Inheritance</dd></div><div><dt lang="en">… denotes a model, a view, or some other focused representation</dt><dd>Abstraction</dd></div></dl>
+<p>Плюс ООП: код используется повторно через наследование.</p>
+<footer><details class="qs" data-t="7"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="7">Прочитал</button></footer></section>
+<section id="t8"><header><p class="num">Тема 8</p><h2>Классы и объекты</h2><p class="sub" lang="en">Classes and objects</p></header>
+<h3>Описание класса</h3>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+class A {
+public:
+  int x;
+  void show();        <i>// объявили</i>
+};                    <i>// точка с запятой обязательна!</i>
+void A::show() { cout &lt;&lt; x; }   <i>// описали снаружи: Класс::метод</i>
+int main() {
+  A a, b;             <i>// два объекта, у каждого свой x</i>
+  a.x = 5;  b = a;  b.x = 7;    <i>// b — копия, a не меняется</i>
+  a.show();  b.show();
+  return 0;
+}</code></pre><p class="out"><span>Напечатает</span> <code>57</code></p></div>
+<p>Из одного класса можно создать сколько угодно объектов, и у каждого свои поля.</p>
+<h3>Кто имеет доступ</h3>
+<div class="tw"><table><thead><tr><th>Слово</th><th>Где доступно</th></tr></thead><tbody><tr><td>private</td><td>только внутри класса (так <b>по умолчанию</b> в class)</td></tr><tr><td>protected</td><td>в классе и в его потомках</td></tr><tr><td>public</td><td>везде</td></tr></tbody></table></div>
+<ul><li>Обращение к private снаружи — ошибка компиляции. Методы самого класса пользуются private свободно, даже у <b>другого</b> объекта того же класса.</li><li><code>struct</code> отличается одним: по умолчанию всё <b>public</b>.</li></ul>
+<h3>Точка и стрелка</h3>
+<aside><b class="z">Запомни</b><p>Через имя объекта — точка: b.show(). Через указатель — стрелка: p-&gt;show().</p></aside>
+<ul><li><code>Dog d;</code> — обычный объект. <code>Car *c = new Car;</code> — объект в динамической памяти.</li><li>Указатель и объект — одно и то же место: <code>A *p = &amp;a; p-&gt;x = 7;</code> изменит a.x.</li></ul>
+<h3>this и static</h3>
+<ul><li><code>this</code> — адрес объекта, у которого вызвали метод. <code>this-&gt;x = x;</code> — поле x слева, параметр x справа.</li><li><code>static</code> поле — <b>одно на все объекты</b> класса. Обращение без объекта: <code>A::count</code>.</li></ul>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+class A { public: static int n;  A() { n++; } };
+int A::n = 0;
+int main() { A a, b, c;  cout &lt;&lt; A::n;  return 0; }   <i>// три конструктора</i></code></pre><p class="out"><span>Напечатает</span> <code>3</code></p></div>
+<ul><li><code>void f(Student s)</code> — в функцию уходит <b>копия</b> объекта, оригинал не меняется.</li></ul>
+<footer><details class="qs" data-t="8"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="8">Прочитал</button></footer></section>
+<section id="t9"><header><p class="num">Тема 9</p><h2>Среда Borland C++Builder 6</h2><p class="sub" lang="en">The IDE</p></header>
+<h3>Что это</h3>
+<p><b>IDE</b> (Integrated Development Environment) — одна программа, где есть редактор, компилятор и отладчик. Библиотека видимых компонентов называется <b>VCL</b>.</p>
+<div class="tw"><table><thead><tr><th>Окно</th><th>Для чего</th></tr></thead><tbody><tr><td>Object Inspector</td><td>свойства и события выбранного компонента, вкладки <b>Properties</b> и <b>Events</b>. Методов там нет</td></tr><tr><td>Code Editor</td><td>текст программы</td></tr><tr><td>Form Designer</td><td>расставлять компоненты мышкой</td></tr><tr><td>Component Palette</td><td>откуда берут компоненты</td></tr><tr><td>Project Manager</td><td>список файлов проекта</td></tr></tbody></table></div>
+<h3>Вкладки палитры</h3>
+<div class="tw"><table><thead><tr><th>Вкладка</th><th>Компоненты</th></tr></thead><tbody><tr><td>Standard</td><td>TButton, TLabel, TEdit, TMemo</td></tr><tr><td>Additional</td><td>TBitBtn, TImage, TStaticText</td></tr><tr><td>Win32</td><td>TImageList, TStatusBar, TToolBar</td></tr><tr><td>System</td><td>TTimer</td></tr></tbody></table></div>
+<ul><li><b>Visual components</b> (они же <b>controls</b>) видны и при разработке, и в работе.</li><li><b>Non-visual</b> в работающей программе не видны: TTimer, диалоги, меню.</li><li><b>SDI</b> (Single Document Interface) — отдельные окна, такова сама среда. <b>MDI</b> — дочерние окна внутри одного главного.</li></ul>
+<h3>Клавиши</h3>
+<div class="tw"><table><thead><tr><th>Клавиша</th><th>Что делает</th></tr></thead><tbody><tr><td>F9</td><td>собрать и запустить</td></tr><tr><td>F7</td><td>шаг <b>с заходом</b> в функцию</td></tr><tr><td>F8</td><td>шаг <b>без захода</b></td></tr><tr><td>F11</td><td>Object Inspector</td></tr><tr><td>Shift+F12</td><td>список форм</td></tr></tbody></table></div>
+<h3>Ошибки и отладка</h3>
+<ul><li><b>Syntax</b> — нарушена запись: забыли <code>;</code>. Находит компилятор.</li><li><b>Semantic</b> — запись правильная, но смысл не сходится: AnsiString присвоили в int.</li><li><b>Logical</b> — всё собирается, но считает неверно (формула не та). Компилятор не найдёт.</li><li><code>Undefined symbol &#x27;x&#x27;</code> — переменная x не объявлена.</li><li><b>Debugging</b> — поиск и исправление ошибок. <b>Breakpoint</b> — строка, где программа остановится.</li></ul>
+<p>Путь к программе: <b>preprocessing → compiling → linking → running</b>.</p>
+<h3>Мелочи, которые спрашивают</h3>
+<ul><li>Файл проекта — <code>.bpr</code>.</li><li>TBitBtn: <b>Glyph</b> — картинка, <b>Kind</b> — готовый вид кнопки (bkOK, bkClose).</li><li>TStaticText: <b>Alignment</b> — выравнивание текста, <b>AutoSize</b> — размер по тексту, BorderStyle = <b>sbsSunken</b> — вдавленная рамка.</li><li>Текущее время: <code>Now().TimeString()</code>.</li><li>Свойство во время работы программы меняется только кодом.</li></ul>
+<footer><details class="qs" data-t="9"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="9">Прочитал</button></footer></section>
+<section id="t10"><header><p class="num">Тема 10</p><h2>Проект и формы</h2><p class="sub" lang="en">Projects and forms</p></header>
+<h3>Файлы одной формы</h3>
+<div class="tw"><table><thead><tr><th>Файл</th><th>Что внутри</th></tr></thead><tbody><tr><td>Unit1.h</td><td>объявление класса TForm1: компоненты и обработчики</td></tr><tr><td>Unit1.cpp</td><td>код обработчиков</td></tr><tr><td>Unit1.dfm</td><td>расположение и свойства компонентов, заданные при разработке</td></tr></tbody></table></div>
+<ul><li>Создать программу: File → New → Application. Если открыт другой проект, сначала File → Close All. Новая форма: File → New → Form.</li><li><code>USEFORM(&quot;Unit2.cpp&quot;, Form2);</code> в файле проекта — модуль и форма в нём.</li><li><code>Application-&gt;Run();</code> запускает цикл сообщений.</li></ul>
+<p>Порядок работы: новый проект → компоненты → свойства → обработчики → запуск.</p>
+<h3>Что в файле Unit1.h</h3>
+<div class="cd"><pre><code>class TForm1 : public TForm
+{
+__published:                                   <i>// компоненты и обработчики</i>
+    TButton *Button1;                          <i>// компонент — это указатель</i>
+    void __fastcall Button1Click(TObject *Sender);
+private:                                       <i>// свои методы только для этой формы</i>
+public:                                        <i>// то, что видно другим формам</i>
+    __fastcall TForm1(TComponent* Owner);      <i>// конструктор</i>
+};
+extern PACKAGE TForm1 *Form1;                  <i>// сама форма, создана в .cpp</i></code></pre></div>
+<ul><li>Имена классов начинаются с <b>T</b>, форма наследует <b>TForm</b>.</li><li>Компонент объявлен как <b>указатель</b>, поэтому везде стрелка: <code>Button1-&gt;Caption</code>. Form1 — тоже указатель.</li><li>Обработчик: <code>void</code>, <code>__fastcall</code> и <code>TObject *Sender</code> (кто вызвал).</li><li>Конструктор формы всегда принимает <code>TComponent *Owner</code>. Деструктор: <code>__fastcall ~TForm1();</code>.</li><li><b>Owner</b> — владелец: удалит форму, когда удалят его самого.</li><li><code>extern</code> — переменная описана в другом файле и видна отовсюду. <code>#pragma once</code> — подключить файл только один раз.</li><li>Заголовки библиотек: TEdit описан в <code>&lt;StdCtrls.hpp&gt;</code>, TForm — в <code>&lt;Forms.hpp&gt;</code>. В базе они записаны как VCL.StdCtrls.hpp и VCL.Forms.hpp.</li><li>Удалил <code>TEdit *Edit1;</code> из .h, а в коде он есть — ошибка Undeclared identifier.</li></ul>
+<h3>Несколько форм</h3>
+<ul><li>Главная форма одна, остальных сколько угодно. Закрыли <b>главную</b> — закрылась <b>вся программа</b>.</li><li>Чтобы пользоваться Form2 в Unit1.cpp, нужен <code>#include &quot;Unit2.h&quot;</code>.</li><li>Форма в списке <b>Available forms</b> сама не создаётся, её создают кодом: <code>Application-&gt;CreateForm(__classid(TForm2), &amp;Form2);</code>.</li><li>Обратиться к несозданной форме — ошибка во время работы (access violation).</li></ul>
+<aside><b class="z">Запомни</b><p>Show() — окно открылось, код идёт дальше. ShowModal() — код ждёт, пока окно не закроют, и другие окна недоступны.</p></aside>
+<h3>Размер и поведение окна</h3>
+<ul><li>Запретить менять размер: BorderStyle = <b>bsDialog</b> (или bsSingle). Кодом Width всё равно меняется.</li><li>Свернуть, развернуть, вернуть: <b>WindowState</b> = wsMinimized, wsMaximized, <b>wsNormal</b>. Значения wsRestored нет.</li><li><code>Align = alBottom</code> — прижато вниз: ширина растягивается, высота остаётся.</li><li><b>Anchors</b> — к каким краям «привязан» компонент. Все четыре (akLeft, akTop, akRight, akBottom) — растягивается во все стороны.</li><li><b>Client area</b> — где лежат компоненты, <b>nonclient</b> — заголовок и рамка.</li><li>Место компонента — <b>Left</b> и <b>Top</b>.</li></ul>
+<h3>TTimer</h3>
+<p>Делает что-то через равные промежутки. <b>Interval</b> в миллисекундах: 1000 — раз в секунду, 500 — два раза. Enabled = false останавливает. Событие одно — <b>OnTimer</b>.</p>
+<h3>Двойной щелчок при разработке</h3>
+<p>По кнопке — создаст Button1Click. По таймеру — Timer1Timer. По пустому месту формы — <b>FormCreate</b>.</p>
+<footer><details class="qs" data-t="10"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="10">Прочитал</button></footer></section>
+<section id="t11"><header><p class="num">Тема 11</p><h2>Свойства, методы, события</h2><p class="sub" lang="en">Properties, methods, events</p></header>
+<p>Самая большая тема: почти треть вопросов. Учи по группам, а не подряд.</p>
+<aside><b class="z">Запомни</b><p>Свойство меняют через «=»: Label1-&gt;Visible = false. Метод вызывают со скобками: Label1-&gt;Hide(). Событие пишут в обработчик: Button1Click.</p></aside>
+<h3>Общие свойства</h3>
+<div class="tw"><table><thead><tr><th>Свойство</th><th>Что хранит</th><th>Подсказка в вопросе</th></tr></thead><tbody><tr><td>Name</td><td>имя в коде</td><td>identifies the component in code</td></tr><tr><td>Tag</td><td>любое целое число</td><td>storing any integer number</td></tr><tr><td>Caption</td><td>надпись на кнопке, метке, заголовок окна</td><td>label, title bar, text on a component</td></tr><tr><td>Text</td><td>то, что введено в Edit, Memo, ComboBox</td><td>text entered in the input field</td></tr><tr><td>Left, Top</td><td>отступ слева и сверху <b>от родителя</b>, в пикселях</td><td>distance from the left / top</td></tr><tr><td>Width, Height</td><td>ширина и высота, тип int</td><td>horizontal / vertical size</td></tr><tr><td>Visible</td><td>видно или нет</td><td>will be displayed or not</td></tr><tr><td>Enabled</td><td>доступно или серое</td><td>unavailable, gray</td></tr><tr><td>Font</td><td>шрифт: Size, Color, Style, Name</td><td>size, style, family of the text</td></tr><tr><td>Color</td><td>цвет <b>фона</b></td><td>background</td></tr><tr><td>ParentFont</td><td>брать шрифт у родителя</td><td>inherit the font settings</td></tr><tr><td>Cursor</td><td>вид указателя мыши</td><td>crHandPoint, crIBeam</td></tr><tr><td>Hint + ShowHint</td><td>всплывающая подсказка, нужно <b>оба</b></td><td>tooltip</td></tr><tr><td>TabOrder</td><td>очередь по клавише Tab</td><td>order of receiving focus</td></tr><tr><td>TabStop = false</td><td>пропускать по Tab</td><td>excludes from Tab order</td></tr><tr><td>Align</td><td>положение <b>компонента</b> в родителе</td><td>alClient — всё свободное место</td></tr><tr><td>Alignment</td><td>положение <b>текста</b> в компоненте</td><td>taCenter</td></tr></tbody></table></div>
+<ul><li><b>Name и Tag есть у всех</b> компонентов. Width нет у невидимых. Width и Height объявлены в <b>TControl</b>.</li><li>Цвет букв — <code>Font-&gt;Color</code>, цвет фона — <code>Color</code>. У <b>TButton свойства Color нет</b>.</li><li><code>&amp;</code> в надписи: <code>&quot;&amp;Save&quot;</code> — S подчёркнута, Alt+S нажимает кнопку.</li><li><b>ClientWidth, ClientHeight</b> — место внутри рамки (usable area). Все размеры — в <b>пикселях</b>.</li><li>Свойства только для чтения: ComponentCount, Lines-&gt;Count.</li></ul>
+<div class="cd"><pre><code>Label1-&gt;Font-&gt;Size += 2;                              <i>// крупнее</i>
+Label1-&gt;Font-&gt;Style = TFontStyles() &lt;&lt; fsBold;        <i>// жирный</i>
+Label1-&gt;Visible = !Label1-&gt;Visible;                   <i>// показать или спрятать</i>
+Label1-&gt;Top = Label1-&gt;Top - 5;                        <i>// вверх на 5 пикселей</i>
+Edit1-&gt;Font-&gt;Color = clRed;                           <i>// красные буквы</i>
+Edit1-&gt;Color = clYellow;                              <i>// жёлтый фон</i></code></pre></div>
+<h3>TEdit — одна строка</h3>
+<div class="tw"><table><thead><tr><th>Свойство</th><th>Что делает</th></tr></thead><tbody><tr><td>Text</td><td>сам текст</td></tr><tr><td>ReadOnly</td><td>видно, можно выделить и скопировать, но не изменить</td></tr><tr><td>MaxLength</td><td>сколько символов можно ввести</td></tr><tr><td>PasswordChar</td><td>чем закрывать символы: <code>&#x27;*&#x27;</code>; <code>#0</code> — обычный текст</td></tr><tr><td>CharCase</td><td>все буквы сразу большие или маленькие</td></tr><tr><td>SelStart, SelLength, SelText</td><td>начало выделения (с 0), длина, выделенный текст</td></tr></tbody></table></div>
+<ul><li>Методы: <code>Clear()</code>, <code>SetFocus()</code> (поставить курсор), <code>SelectAll()</code>, <code>CopyToClipboard()</code>, <code>CutToClipboard()</code>, <code>PasteFromClipboard()</code>.</li><li>Длина текста: <code>Edit1-&gt;Text.Length()</code>. Высота поля по базе вопросов зависит от шрифта, Height = 100 «будет проигнорирован».</li></ul>
+<aside><b class="z">Запомни</b><p>ReadOnly = true — копировать можно. Enabled = false — нельзя ничего, поле серое.</p></aside>
+<h3>Числа и текст</h3>
+<p>В Text всегда <b>строка</b>. "2" + "3" = "23". Для счёта нужно превращать:</p>
+<div class="tw"><table><thead><tr><th>Функция</th><th>Что делает</th></tr></thead><tbody><tr><td>StrToInt(s)</td><td>строка → целое; пустая строка или буквы — <b>исключение</b> (exception)</td></tr><tr><td>StrToIntDef(s, 7)</td><td>то же, но при ошибке вернёт 7</td></tr><tr><td>StrToFloat(s)</td><td>строка → дробное</td></tr><tr><td>IntToStr(n)</td><td>целое → строка</td></tr></tbody></table></div>
+<div class="cd"><pre><code>int x = StrToInt(Edit1-&gt;Text) + 5;
+Label1-&gt;Caption = IntToStr(x);</code></pre></div>
+<p>Перед делением проверяют, что делитель не 0.</p>
+<h3>TMemo — много строк</h3>
+<p>Текст лежит в <b>Lines</b> (список строк, TStrings), счёт с <b>0</b>.</p>
+<div class="tw"><table><thead><tr><th>Код</th><th>Что делает</th></tr></thead><tbody><tr><td>Lines-&gt;Add("a")</td><td>добавить в конец (append)</td></tr><tr><td>Lines-&gt;Insert(0, "a")</td><td>вставить на место 0 (в начало)</td></tr><tr><td>Lines-&gt;Delete(1)</td><td>удалить строку с индексом 1</td></tr><tr><td>Lines-&gt;Strings[2]</td><td><b>третья</b> строка</td></tr><tr><td>Lines-&gt;Count</td><td>сколько строк</td></tr><tr><td>Lines-&gt;Delete(Lines-&gt;Count - 1)</td><td>удалить последнюю</td></tr><tr><td>Lines-&gt;Text</td><td>весь текст одной строкой (Memo1-&gt;Text тоже работает, но верным в базе считается Lines-&gt;Text)</td></tr><tr><td>Lines-&gt;Assign(Memo2-&gt;Lines)</td><td>заменить содержимое чужим</td></tr><tr><td>Lines-&gt;LoadFromFile / SaveToFile("a.txt")</td><td>прочитать / сохранить файл</td></tr><tr><td>Lines-&gt;Clear()</td><td>очистить</td></tr></tbody></table></div>
+<p><code>ScrollBars = ssBoth</code> — обе полосы прокрутки, <code>WordWrap</code> — перенос длинных строк.</p>
+<h3>Списки и выбор</h3>
+<ul><li><b>TListBox</b>: строки в <b>Items</b>, выбранная — <b>ItemIndex</b> (−1 — ничего не выбрано), Sorted — по алфавиту. Текст выбранной: <code>ListBox1-&gt;Items-&gt;Strings[ListBox1-&gt;ItemIndex]</code>.</li><li><b>TComboBox</b> — поле + выпадающий список. Style = csDropDownList — только выбирать, не печатать. Событие выбора — OnSelect.</li><li><b>TCheckBox</b>: Checked — да или нет; State — cbChecked, cbUnchecked, cbGrayed. OnClick сработает и от щелчка, и от <code>Checked = true</code> в коде.</li><li><b>TRadioButton</b>: в одном контейнере включена только одна. Две независимые группы — в двух GroupBox или Panel.</li><li><b>TRadioGroup</b>: выбранная — ItemIndex, событие OnClick.</li><li><b>TTrackBar</b> — ползунок. <b>TStringGrid</b> — таблица, <code>Cells[col][row]</code>: сначала столбец!</li></ul>
+<h3>Кнопки</h3>
+<ul><li>TButton: <b>Default</b> — отвечает на Enter, <b>Cancel</b> — на Esc, <b>ModalResult = mrOk</b> — закроет модальное окно, и ShowModal() вернёт mrOk.</li><li><b>TBitBtn</b> — кнопка с картинкой (Glyph) и готовым видом (Kind).</li><li><b>TSpeedButton</b> не получает фокус и может оставаться нажатой (Down).</li><li><code>Button1-&gt;Click();</code> вызывает обработчик OnClick из кода.</li></ul>
+<h3>TLabel, TImage, строка состояния</h3>
+<ul><li>TLabel: Transparent (прозрачный фон), AutoSize (размер по тексту, тогда ручные Width и Height не действуют), Layout (по вертикали: tlTop, tlCenter, tlBottom), WordWrap.</li><li>TImage: <code>Image1-&gt;Picture-&gt;LoadFromFile(&quot;a.bmp&quot;)</code>. Stretch — растянуть, Proportional — сохранить пропорции.</li><li>TStatusBar: <code>StatusBar1-&gt;Panels-&gt;Items[0]-&gt;Text</code>. TToolBar: картинки из ImageList — Images, номер картинки кнопки — ImageIndex.</li></ul>
+<h3>Диалоги, меню, сообщения</h3>
+<ul><li><code>if (OpenDialog1-&gt;Execute())</code> — true, если выбрали файл и нажали Open. Имя — <b>FileName</b>, несколько — Files, какие типы показывать — <b>Filter</b>.</li><li><code>Memo1-&gt;Font = FontDialog1-&gt;Font;</code> — применить шрифт.</li><li>TMainMenu — главное меню, <b>TPopupMenu</b> — по правой кнопке. Чтобы оно появилось, запиши его в свойство PopupMenu компонента. Пункт — TMenuItem, команда — OnClick, черта — Caption <code>&quot;-&quot;</code>, галочка — Checked.</li><li><code>ShowMessage(&quot;Done&quot;)</code> — просто сообщение с OK. MessageBox с MB_YESNOCANCEL вернёт IDYES на «Да».</li></ul>
+<div class="cd"><pre><code>if (OpenDialog1-&gt;Execute())
+  Memo1-&gt;Lines-&gt;LoadFromFile(OpenDialog1-&gt;FileName);</code></pre></div>
+<h3>События мыши и клавиатуры</h3>
+<div class="tw"><table><thead><tr><th>Событие</th><th>Когда</th><th>Параметры, кроме Sender</th></tr></thead><tbody><tr><td>OnClick</td><td>щёлкнули</td><td>нет</td></tr><tr><td>OnMouseDown</td><td>кнопку мыши нажали</td><td>Button, Shift, X, Y</td></tr><tr><td>OnMouseUp</td><td>кнопку отпустили</td><td>Button, Shift, X, Y</td></tr><tr><td>OnMouseMove</td><td>мышь двигается (много раз)</td><td>Shift, X, Y — <b>без Button</b></td></tr><tr><td>OnKeyDown</td><td>клавишу нажали, повторяется при удержании</td><td>WORD &amp;Key, Shift</td></tr><tr><td>OnKeyPress</td><td>введён символ</td><td><b>char &amp;Key</b>, без Shift</td></tr><tr><td>OnKeyUp</td><td>клавишу отпустили</td><td>WORD &amp;Key, Shift</td></tr></tbody></table></div>
+<aside><b class="z">Запомни</b><p>Порядок клавиш: OnKeyDown → OnKeyPress → OnKeyUp. Порядок мыши у кнопки: OnMouseDown → OnClick → OnMouseUp.</p></aside>
+<ul><li>F1, стрелки, Shift — не символы, поэтому <b>OnKeyPress для них нет</b>.</li><li>Enter в OnKeyDown: <code>Key == VK_RETURN</code>. Ctrl+S: <code>Shift.Contains(ssCtrl) &amp;&amp; Key == &#x27;S&#x27;</code>.</li><li><b>Shift</b> — множество (TShiftState): ssShift, ssAlt, ssCtrl, ssLeft (зажата левая кнопка).</li><li>X и Y считаются от левого верхнего угла самого компонента. Ширина 100 — X от 0 до 99.</li><li><code>Key = 0;</code> в OnKeyPress отменяет введённый символ.</li></ul>
+<div class="cd"><pre><code>if (Key &lt; '0' || Key &gt; '9') Key = 0;    <i>// в OnKeyPress: разрешить только цифры</i></code></pre></div>
+<p><b>Sender</b> — кто вызвал событие. Один обработчик на три кнопки: <code>((TButton*)Sender)-&gt;Caption = &quot;OK&quot;;</code>. Узнать тип: <code>dynamic_cast&lt;TEdit*&gt;(Sender)</code>.</p>
+<p>Подключить готовый обработчик к другой кнопке: Object Inspector → Events → в списке рядом с OnClick у Button2 выбрать Button1Click.</p>
+<p>Положение мыши на экране — <code>Screen-&gt;CursorPos</code>. Показать подсказку в этом месте: <code>Application-&gt;ActivateHint(Screen-&gt;CursorPos);</code>.</p>
+<p>Перетаскивание: в OnMouseMove проверить <code>Shift.Contains(ssLeft)</code> и прибавить X, Y к Left, Top.</p>
+<h3>Фокус и изменение текста</h3>
+<div class="tw"><table><thead><tr><th>Событие</th><th>Когда</th></tr></thead><tbody><tr><td>OnEnter</td><td>поле получило фокус</td></tr><tr><td>OnExit</td><td>поле потеряло фокус: здесь удобно проверять ввод</td></tr><tr><td>OnChange</td><td>текст изменился — и от клавиатуры, и из кода</td></tr></tbody></table></div>
+<ul><li>В Builder 6 <b>OnMouseEnter и OnMouseLeave есть у TLabel, а у TButton нет</b>. Уход мыши с кнопки ловят в OnMouseMove <b>формы</b>.</li><li>У TEdit есть OnChange и OnDblClick, у TButton их нет. У TLabel нет OnKeyPress и SetFocus: она не получает фокус.</li><li><code>Edit1-&gt;SetFocus;</code> без скобок — ошибка, метод вызывают со скобками.</li></ul>
+<h3>События формы</h3>
+<aside><b class="z">Запомни</b><p>При показе: OnCreate → OnShow → OnActivate → OnPaint.</p></aside>
+<div class="tw"><table><thead><tr><th>Событие</th><th>Когда</th></tr></thead><tbody><tr><td>OnCreate</td><td>форма создана в памяти, один раз</td></tr><tr><td>OnShow / OnHide</td><td>стала видимой / невидимой, может быть много раз</td></tr><tr><td>OnActivate / OnDeactivate</td><td>получила / потеряла фокус</td></tr><tr><td>OnPaint</td><td>перерисовка: рисовать нужно здесь</td></tr><tr><td>OnResize</td><td>размер изменился</td></tr><tr><td>OnCanResize</td><td>можно запретить: Resize = false</td></tr><tr><td>OnConstrainedResize</td><td>границы MinWidth, MaxWidth…</td></tr><tr><td>OnCloseQuery</td><td>«Точно закрыть?»: <code>CanClose = false</code> запрещает</td></tr><tr><td>OnClose</td><td>закрывается; Action = <b>caFree</b> освободит память, <b>caNone</b> — не закроет</td></tr><tr><td>OnDestroy</td><td>удалена из памяти</td></tr></tbody></table></div>
+<h3>Свойства формы</h3>
+<ul><li>BorderStyle: <b>bsSizeable</b> (обычная, по умолчанию), bsDialog, bsSingle, <b>bsNone</b> (без рамки и заголовка).</li><li>BorderIcons — какие кнопки в заголовке. Position = poScreenCenter — по центру экрана.</li><li>FormStyle: <b>fsStayOnTop</b> — поверх всех, fsMDIChild — дочернее окно. Упорядочить дочерние: Cascade(), Tile().</li><li><b>KeyPreview</b> — форма получает клавиши раньше компонента. <b>ActiveControl</b> — у кого фокус при открытии.</li><li>Полупрозрачность: AlphaBlend = true и AlphaBlendValue = 128.</li><li><code>Repaint()</code> — перерисовать сейчас же.</li></ul>
+<h3>Счётчик: где хранить</h3>
+<p>Локальная переменная в обработчике каждый раз создаётся заново, поэтому <code>int n = 0; n++;</code> всегда даст 1. Счёт хранят в поле класса формы или в Tag:</p>
+<div class="cd"><pre><code>Button1-&gt;Tag = Button1-&gt;Tag + 2;
+Label1-&gt;Caption = IntToStr(Button1-&gt;Tag);   <i>// три щелчка: 2, 4, 6</i></code></pre></div>
+<h3>Только у этого компонента</h3>
+<div class="tw"><table><thead><tr><th>Свойство или событие</th><th>У кого</th></tr></thead><tbody><tr><td>PasswordChar</td><td>TEdit</td></tr><tr><td>Lines, ScrollBars</td><td>TMemo</td></tr><tr><td>Items, ItemIndex</td><td>TListBox, TComboBox, TRadioGroup</td></tr><tr><td>Interval, OnTimer</td><td>TTimer</td></tr><tr><td>Picture</td><td>TImage</td></tr><tr><td>Glyph</td><td>TBitBtn, TSpeedButton</td></tr><tr><td>Checked</td><td>TCheckBox, TRadioButton, пункт меню</td></tr><tr><td>Panels</td><td>TStatusBar</td></tr><tr><td>Filter</td><td>TOpenDialog, TSaveDialog</td></tr><tr><td>ReadOnly</td><td>TEdit, TMemo</td></tr><tr><td>OnPaint</td><td>TForm</td></tr></tbody></table></div>
+<footer><details class="qs" data-t="11"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="11">Прочитал</button></footer></section>
+<section id="t12"><header><p class="num">Тема 12</p><h2>Иерархия классов</h2><p class="sub" lang="en">Class hierarchy</p></header>
+<h3>Дерево VCL</h3>
+<div class="cd"><pre><code>TObject → TPersistent → TComponent → TControl → TWinControl → TForm, TButton, TEdit, TMemo, TPanel
+                             │            └→ TGraphicControl → TLabel, TImage, TSpeedButton
+                             └→ TTimer, диалоги, меню (невидимые)</code></pre></div>
+<ul><li><b>TComponent</b> — предок всего, что можно положить в палитру.</li><li><b>TControl</b> — всё видимое: Left, Top, Width, Height.</li><li><b>TWinControl</b> — умеет <b>получать фокус</b> и <b>содержать другие</b> компоненты.</li><li><b>TGraphicControl</b> — только рисуется, фокуса не бывает: TLabel. А вот <b>TStaticText</b> — потомок TWinControl, фокус получить может.</li><li>Контейнеры: форма, TPanel, TGroupBox.</li></ul>
+<h3>Parent и Owner</h3>
+<aside><b class="z">Запомни</b><p>Parent — на ком лежит (от него считаются Left и Top). Owner — кто удалит из памяти.</p></aside>
+<p>Button1 лежит на Panel1, а та на Form1: Parent кнопки — Panel1, Owner — Form1. Владелец автоматически созданных форм — <b>Application</b>.</p>
+<ul><li><b>ComponentCount</b> — сколько компонентов принадлежит форме (всё). <b>ControlCount</b> — сколько лежит прямо на ней. Панель с двумя кнопками: 3 и 1. Первый индекс в Components — 0.</li><li><b>Screen</b> — экран, курсоры, шрифты, список форм. <b>Application-&gt;Title</b> — имя на панели задач. ShowMainForm = false — старт со скрытым окном.</li><li>Удалить кнопку, созданную через new: <code>delete b;</code>.</li></ul>
+<h3>Наследование в C++</h3>
+<p><code>class B : public A { };</code> — B получает всё от A. <b>Base class</b> — от кого наследуют, <b>derived class</b> — кто наследует. Главный плюс — reuse, повторное использование кода.</p>
+<ul><li>private-члены базового класса в потомке <b>есть, но напрямую недоступны</b>. protected — доступны.</li><li><code>class B : A</code> без слова — наследование <b>private</b>. При protected-наследовании public становится protected.</li><li><b>Multiple inheritance</b> — несколько прямых базовых классов: <code>class C : public A, public B { };</code>.</li></ul>
+<aside><b class="z">Запомни</b><p>Overriding — тот же метод с теми же параметрами заново в потомке. Overloading — одно имя, разные параметры.</p></aside>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+class A { public: A() { cout &lt;&lt; "a"; }  ~A() { cout &lt;&lt; "x"; } };
+class B : public A { public: B() { cout &lt;&lt; "b"; }  ~B() { cout &lt;&lt; "y"; } };
+class P { public: virtual void show() { cout &lt;&lt; 1; } };
+class Q : public P { public: void show() { cout &lt;&lt; 2; } };
+int main() {
+  { B obj; }                    <i>// конструкторы: предок, потомок; деструкторы наоборот</i>
+  cout &lt;&lt; " ";
+  P *p = new Q;  p-&gt;show();     <i>// virtual: вызван метод настоящего объекта</i>
+  return 0;
+}</code></pre><p class="out"><span>Напечатает</span> <code>abyx 2</code></p></div>
+<p><b>Абстрактный класс</b>: есть <code>virtual double area() = 0;</code>. Объект такого класса создать нельзя, ошибка компиляции.</p>
+<footer><details class="qs" data-t="12"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="12">Прочитал</button></footer></section>
+<section id="t13"><header><p class="num">Тема 13</p><h2>Конструктор и деструктор</h2><p class="sub" lang="en">Constructor and destructor</p></header>
+<p>Свой класс состоит из <b>полей и методов</b> (fields and methods).</p>
+<div class="tw"><table><thead><tr><th></th><th>Конструктор</th><th>Деструктор</th></tr></thead><tbody><tr><td>Имя</td><td>как у класса: <code>Book()</code></td><td>с тильдой: <code>~Book()</code></td></tr><tr><td>Тип результата</td><td>не пишут, даже void</td><td>не пишут</td></tr><tr><td>Параметры</td><td>могут быть</td><td><b>не бывает</b></td></tr><tr><td>Когда</td><td>при создании объекта</td><td>при уничтожении</td></tr><tr><td>Зачем</td><td>задать начальные значения</td><td>освободить память и ресурсы</td></tr></tbody></table></div>
+<ul><li>Жизнь объекта: конструктор → работа с методами → деструктор. Локальный объект умирает в конце своего блока <code>}</code>.</li><li>Не написал ни одного конструктора — компилятор добавит пустой. Написал <b>только с параметрами</b> — <code>Point p;</code> уже <b>ошибка</b>.</li><li><b>Constructor overloading</b> — несколько конструкторов с разными параметрами.</li><li>Массив <code>A m[3]</code> вызовет конструктор 3 раза.</li><li>Создал через <code>new int[10]</code> — в деструкторе <code>delete[] p;</code>.</li></ul>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+class A { public: A() { cout &lt;&lt; "c"; }  ~A() { cout &lt;&lt; "d"; } };
+int main() {
+  A x;  cout &lt;&lt; "m";
+  { A y; }          <i>// создан и сразу уничтожен: cd</i>
+  return 0;         <i>// теперь умирает x: d</i>
+}</code></pre><p class="out"><span>Напечатает</span> <code>cmcdd</code></p></div>
+<p>Если объект создан через <code>new</code> и нет <code>delete</code>, деструктор <b>не вызовется</b>: напечатает cm.</p>
+<h3>Конструктор копирования</h3>
+<p>Принимает ссылку на объект того же класса. Срабатывает, когда новый объект создаётся <b>из готового</b>: <code>A b = a;</code> или <code>A c(b);</code>.</p>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+class A { public:
+  A() { cout &lt;&lt; 0; }
+  A(int x) { cout &lt;&lt; x; }
+  A(const A &amp;o) { cout &lt;&lt; 9; }
+};
+int main() {
+  A a(5);      <i>// с числом: 5</i>
+  A b = a;     <i>// копия: 9</i>
+  A c;         <i>// без параметров: 0</i>
+  return 0;
+}</code></pre><p class="out"><span>Напечатает</span> <code>590</code></p></div>
+<p>Конструктор формы: <code>__fastcall TForm1(TComponent* Owner);</code>.</p>
+<footer><details class="qs" data-t="13"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="13">Прочитал</button></footer></section>
+<section id="t14"><header><p class="num">Тема 14</p><h2>Свойства своего класса</h2><p class="sub" lang="en">Properties of a user-defined class</p></header>
+<h3>Зачем прятать поле</h3>
+<p>Поля делают <b>private</b>, чтобы никто не записал неверное значение. <code>acc.balance = -100</code> снаружи не скомпилируется.</p>
+<ul><li><b>Getter</b> возвращает значение: <code>int getYear() const { return year; }</code>.</li><li><b>Setter</b> меняет его под контролем: <code>void setYear(int y) { year = y; }</code>. Проверка перед записью — <b>validation</b>.</li></ul>
+<h3>__property в C++Builder</h3>
+<div class="cd"><pre><code>__property int Age = {read = FAge, write = SetAge};</code></pre></div>
+<p>После read и write стоит <b>поле или метод</b> класса. Снаружи свойство выглядит как обычная переменная: <code>p.Age = 20;</code>, сеттер вызовется сам.</p>
+<ul><li>Только <code>read</code> — менять нельзя, присваивание даст <b>ошибку компиляции</b>.</li><li>Имена по правилам VCL: поле <b>FSpeed</b>, метод <b>SetSpeed</b>, свойство <b>Speed</b>.</li><li>Чтобы свойство появилось в Object Inspector, его пишут в секции <b>__published</b>. В public — только в коде.</li><li>Свойством может быть и объект: <code>Label1-&gt;Font</code>.</li></ul>
+<div class="cd"><pre><code>#include &lt;iostream.h&gt;
+class P {
+  int FAge, FX;
+  void __fastcall SetAge(int a) { if (a &gt; 0) FAge = a; }   <i>// проверка</i>
+  int __fastcall GetX() { return FX * 2; }
+public:
+  P() { FAge = 18;  FX = 4; }
+  __property int Age = {read = FAge, write = SetAge};
+  __property int X = {read = GetX, write = FX};
+};
+int main() {
+  P p;
+  p.Age = -5;  cout &lt;&lt; p.Age &lt;&lt; " ";   <i>// проверка не пустила, осталось 18</i>
+  p.X = 5;     cout &lt;&lt; p.X;            <i>// записали 5, чтение удваивает</i>
+  return 0;
+}</code></pre><p class="out"><span>Напечатает</span> <code>18 10</code></p></div>
+<footer><details class="qs" data-t="14"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="14">Прочитал</button></footer></section>
+<section id="t15"><header><p class="num">Тема 15</p><h2>Свой компонент и перенос текста</h2><p class="sub" lang="en">Custom components, moving text</p></header>
+<h3>Свой компонент</h3>
+<p><b>Component</b> — класс, унаследованный от TComponent, который можно положить на форму. Делают, чтобы использовать в разных проектах.</p>
+<p>Порядок: выбрать предка → написать класс → зарегистрировать → установить → проверить. Проверяют <b>до установки</b>: ошибка в компоненте мешает работе самой среды.</p>
+<ul><li>Мастер: <b>Component → New Component</b>, предок — поле <b>Ancestor type</b>. Установка: <b>Install Component</b>, пакет — файл <b>.bpk</b>.</li><li><code>RegisterComponents(&quot;Samples&quot;, classes, 0);</code> добавляет в палитру, первый параметр — имя вкладки.</li></ul>
+<div class="tw"><table><thead><tr><th>Нужно</th><th>Предок</th></tr></thead><tbody><tr><td>кнопка со счётчиком щелчков</td><td>TButton</td></tr><tr><td>невидимый компонент с нуля</td><td>TComponent</td></tr><tr><td>только рисует, без фокуса</td><td>TGraphicControl</td></tr></tbody></table></div>
+<ul><li>Классы с <b>Custom</b> в имени (TCustomEdit) не публикуют свойства: потомок сам выбирает, что показать.</li><li>Конструктор компонента первым делом вызывает <b>конструктор предка</b>.</li><li>Событие — это <b>свойство, которое хранит указатель на обработчик</b>. Простое событие имеет тип <b>TNotifyEvent</b>.</li><li>Вызывать только после проверки: <code>if (FOnMax) FOnMax(this);</code>.</li><li>Методы, которые вызывают из программы, пишут в public.</li></ul>
+<p>Кнопка, созданная кодом. Без Parent её <b>не видно</b>:</p>
+<div class="cd"><pre><code>TButton *b = new TButton(this);   <i>// Owner — форма</i>
+b-&gt;Parent = this;                 <i>// без этого кнопка не появится</i>
+b-&gt;Caption = "OK";</code></pre></div>
+<h3>Перенос текста между компонентами</h3>
+<aside><b class="z">Запомни</b><p>Edit → Text. Label и Button → Caption. Memo → Lines.</p></aside>
+<div class="tw"><table><thead><tr><th>Задача по-английски</th><th>Код</th></tr></thead><tbody><tr><td>copy text from Edit to Label</td><td>Label1-&gt;Caption = Edit1-&gt;Text;</td></tr><tr><td>move (cut) from Edit to Button</td><td>Button1-&gt;Caption = Edit1-&gt;Text; Edit1-&gt;Text = "";</td></tr><tr><td>append Edit text to Memo</td><td>Memo1-&gt;Lines-&gt;Add(Edit1-&gt;Text);</td></tr><tr><td>first line of Memo to Edit</td><td>Edit1-&gt;Text = Memo1-&gt;Lines-&gt;Strings[0];</td></tr><tr><td>all Memo text to Edit</td><td>Edit1-&gt;Text = Memo1-&gt;Lines-&gt;Text;</td></tr><tr><td>replace Memo with another Memo</td><td>Memo2-&gt;Lines-&gt;Assign(Memo1-&gt;Lines);</td></tr><tr><td>overwrite the third line of Memo</td><td>Memo1-&gt;Lines-&gt;Strings[2] = Label1-&gt;Caption;</td></tr><tr><td>join Label and Edit into Memo</td><td>Memo1-&gt;Lines-&gt;Add(Label1-&gt;Caption + Edit1-&gt;Text);</td></tr><tr><td>copy whole Memo to Clipboard</td><td>Memo1-&gt;SelectAll(); Memo1-&gt;CopyToClipboard();</td></tr><tr><td>remove the last line</td><td>Memo1-&gt;Lines-&gt;Delete(Memo1-&gt;Lines-&gt;Count - 1);</td></tr><tr><td>clear Memo</td><td>Memo1-&gt;Lines-&gt;Clear();</td></tr></tbody></table></div>
+<p>Перед CutToClipboard() проверяют, что что-то выделено: <b>SelLength &gt; 0</b>. Пустая строка в Caption убирает надпись с кнопки.</p>
+<footer><details class="qs" data-t="15"><summary>Все вопросы этой темы с ответами</summary><div class="ql">Загружаю…</div></details><button class="done" type="button" data-n="15">Прочитал</button></footer></section>
+</main></div>
+<script>
+(function(){
+var K='cpp-lek',R={};try{R=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+function mark(){document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('ok',!!R[a.dataset.n])});document.querySelectorAll('.done').forEach(function(b){var o=!!R[b.dataset.n];b.classList.toggle('ok',o);b.textContent=o?'✓ Прочитано':'Прочитал'})}
+mark();
+function jump(){var x=/^#t\d+$/.test(location.hash)&&document.querySelector(location.hash);if(x)x.scrollIntoView()}
+addEventListener('load',function(){jump();setTimeout(jump,150)});
+var hd=document.getElementById('hd');hd.onclick=function(){var h=document.body.classList.toggle('hide');hd.setAttribute('aria-pressed',h);hd.textContent=h?'Показать русский перевод':'Спрятать русский перевод';document.querySelectorAll('dd.s').forEach(function(d){d.classList.remove('s')})};
+document.addEventListener('click',function(e){var b=e.target.closest('.done');if(b){var n=b.dataset.n;if(R[n])delete R[n];else R[n]=1;try{localStorage.setItem(K,JSON.stringify(R))}catch(x){}mark();return}var d=e.target.closest('.en dd');if(d&&document.body.classList.contains('hide'))d.classList.toggle('s')});
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(s){return esc(s).replace(/```(?:cpp|c\+\+)?\n?([\s\S]*?)```/g,function(_,c){return'</p><pre>'+c.trim()+'</pre><p>'}).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+var P;function data(){return P||(P=fetch('data/cppn.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(e){P=null;throw e}))}
+document.querySelectorAll('.qs').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open||d.dataset.ok)return;var L=d.querySelector('.ql');data().then(function(D){d.dataset.ok=1;
+var q=D.q.filter(function(x){return x.t===+d.dataset.t&&!x.nt}).sort(function(a,b){return(a.nw?1:0)-(b.nw?1:0)});
+L.innerHTML=q.map(function(x,i){return'<div class="q"><p lang="en"><small>'+(i+1)+' · '+(x.nw?'новый':'база')+'</small><br>'+fmt(x.q)+'</p>'+(x.tr?'<p class="tr">'+esc(x.tr)+'</p>':'')+'<details><summary>Ответ</summary><p class="an">'+fmt(x.v[0][0])+'</p>'+(x.why?'<p class="wh">'+fmt(x.why)+'</p>':'')+'</details></div>'}).join('')}).catch(function(){L.textContent='Не загрузилось. Проверь интернет, закрой и открой этот список ещё раз.'})})});
+})();
+</script></body></html>

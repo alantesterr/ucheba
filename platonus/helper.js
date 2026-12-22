@@ -12,14 +12,15 @@
   var KEY = 'pt-log', WKEY = 'pt-words';
   var ON = localStorage.getItem('pt-help') === '1', LUPA = localStorage.getItem('pt-lupa') !== '0', TROK = localStorage.getItem('pt-trok') === '1';
   var CUR = null, TM = 0, CNT = 0, EXT = 0, el = null, pan = null;
-  var SN = { cpp: 'C++ Builder 6 (ООП)', phil: 'Философия', arch: 'Архитектура компьютера', ict: 'ИКТ', io: 'Исследование операций' };
-  var TOOL = { g: 'Google', ai: 'ИИ', lec: 'лекция', pr: 'практика', why: 'разбор «почему так»' };
+  var SN = { cpp: 'C++ Builder 6 (ООП)', cppn: 'C++ Builder 6 (ООП)', phil: 'Философия', arch: 'Архитектура компьютера', ict: 'ИКТ', io: 'Исследование операций' };
+  var TOOL = { g: 'Google', ai: 'ИИ', lec: 'лекция', pr: 'практика', why: 'разбор «почему так»', ref: 'справочник' };
   function P() { return window.PT; }
   function esc(s) { return P().esc(s); }
   function getJ(k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } }
   function setJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function plain(t) { return String(t || '').replace(/```\w*/g, '').replace(/`/g, '').trim(); }
   function sid() { return P().S.s; }
+  function isC(s) { return s === 'cpp' || s === 'cppn'; }   /* предметы по C++ Builder */
   function T() { var t = P().S.T; return t && !t.done ? t : null; }
 
   /* ---------- журнал ---------- */
@@ -29,7 +30,7 @@
     var r = entry(sid(), x.q.id), e = r.e; e.n++; e.t = Date.now();
     if (v === true) { e.ok++; e.last = x.hb ? 'y' : 'g'; } else if (v === false) { e.bad++; e.last = 'r'; e.my = x.q.v[x.a] ? x.q.v[x.a][0] : ''; } else e.skip = (e.skip || 0) + 1;
     if (x.tr && x.hb) e.tr++; if (x.hb) Object.keys(x.h || {}).forEach(function (k) { e.h[k] = 1; });
-    setJ(KEY, r.L);
+    setJ(KEY, r.L); if (window.COACH) COACH.rec(x, v);
   }
   /* общие ошибки с библиотекой («❗ полка ошибок»): localStorage 'study-v1' → c[id].err */
   function lib() { return getJ('study-v1', null); }
@@ -58,6 +59,7 @@
   }
   /* итог теста → библиотека: книги получают цвет. Вернёт {g, y, r} или null, если библиотеки ещё нет */
   function toLib(t) {
+    if (sid() === 'cppn') return null;   /* новых вопросов в библиотеке нет */
     var L = lib(); if (!L) L = { v: 1, c: {}, days: {}, exams: {} };
     L.c = L.c || {}; L.days = L.days || {}; L.exams = L.exams || {};
     var r = { g: 0, y: 0, r: 0 }, s = sid();
@@ -75,6 +77,7 @@
     var x = CUR; if (!x) return; x.h = x.h || {}; x.h[k] = 1;
     if (x.a == null) x.hb = 1;   /* подсказка открыта ДО ответа — это помощь; после верного ответа («закрепить») — нет */
     if (x.rec && x.hb) { var r = entry(sid(), x.q.id); if (k === 'tr') r.e.tr++; else r.e.h[k] = 1; setJ(KEY, r.L); }
+    if (window.COACH) COACH.use(k, x);
   }
   function word(w, tr) {
     var W = getJ(WKEY, []), lw = w.toLowerCase(); if (W.some(function (o) { return o.w.toLowerCase() === lw; })) return;
@@ -127,7 +130,7 @@
     if (m !== 'idle') { var pp = el.querySelector('.o-p'); if (pp) pp.style.transform = ''; }
   }
   function mount() {
-    var t = T(); if (!ON || !t) { unmount(); return; }
+    var t = T(); if (!ON || !t || t.ct) { unmount(); return; }
     if (!el) {
       el = document.createElement('div'); el.className = 'pth'; el.innerHTML = '<div class="pth-b" hidden></div><button class="pth-o" type="button" title="Помощник: нажми, чтобы открыть подсказки" aria-label="Помощник">' + OWL + '</button>';
       document.body.appendChild(el); el.querySelector('.pth-o').onclick = function (e) { e.stopPropagation(); panel(); };
@@ -162,12 +165,13 @@
   function closePan() { if (pan) pan.remove(); pan = null; if (el) el.classList.remove('pan'); }
   function lecUrl(q) {
     var s = sid();
-    if (s === 'cpp' && q.lk) return 'oop/#/' + q.lk[0] + '/lec/q-' + q.id;
+    if (s === 'cppn' && !q.lk) return 'cpp-lekciya.html#t' + q.t;   /* лекция к экзамену, раздел темы */
+    if (isC(s) && q.lk) return 'oop/#/' + q.lk[0] + '/lec/q-' + q.id;
     var d = P().data(), sc = q.src; if (!d || !sc) return null;
     var t = (d.topics || []).filter(function (o) { return o.n === sc[0]; })[0]; if (!t || !t.secs) return null;
     var i = t.secs.map(function (o) { return o.t; }).indexOf(sc[1]); return './#/l/' + s + '/' + sc[0] + '/' + Math.max(0, i);
   }
-  function prUrl(q) { return sid() === 'cpp' && q.t >= 7 && q.t <= 15 ? 'oop/#/' + q.t + '/demo' : null; }
+  function prUrl(q) { return isC(sid()) && q.t >= 7 && q.t <= 15 ? 'oop/#/' + q.t + '/demo' : null; }
   /* «▶ Запустить код этого вопроса» — тот же показ, что в библиотеке (lab/: SHOWMAP — Builder, TRY — живой код) */
   function tq(q) { var d = P().data() || {}, pr = d.pr && q.pr; return { pr: pr ? { c: d.pr[q.pr[0]], a: q.pr[1], so: q.pr[2] } : null, q: q.q, tr: q.tr, topic: q.t, type: 'choice', ex: q.ex || '', opts: q.v.map(function (v, i) { return { t: v[0], tr: v[1], right: i === 0 }; }) }; }
   function hasDemo(q) { var s = sid(); if (s !== 'cpp' && s !== 'arch') return false; try { var t = tq(q); return (s === 'cpp' && window.SHOWMAP && SHOWMAP.has(t)) || (window.TRY && TRY.find(t, s).length > 0); } catch (e) { return false; } }
@@ -222,7 +226,7 @@
   function panel() {
     if (pan) return closePan();
     var t = T(), x = CUR || (t && t.it[t.i]); if (!x) return; CUR = x;
-    var q = x.q, cpp = sid() === 'cpp', lu = lecUrl(q), pu = prUrl(q), dm = hasDemo(q);
+    var q = x.q, cpp = isC(sid()), lu = lecUrl(q), pu = prUrl(q), dm = hasDemo(q);
     pan = document.createElement('div'); pan.className = 'pth-p';
     var b = function (k, ic, txt, sub) { return '<button type="button" data-t="' + k + '"><i>' + ic + '</i><span>' + txt + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>'; };
     pan.innerHTML = '<div class="pth-ph"><b>🦉 Помощь · вопрос ' + x.n + '</b><button type="button" data-t="x" aria-label="Закрыть">✕</button></div><div class="pth-g">' +
@@ -231,6 +235,7 @@
       (cpp ? b('tr', '🌐', x.tr ? 'Скрыть перевод' : 'Перевести', 'вопрос и ответы') : '') +
       (cpp ? b('to', '🌐', 'Перевод после верного: ' + (TROK ? 'вкл' : 'выкл'), 'ответил верно — сразу видишь перевод') : '') +
       (cpp ? b('lu', '🔍', 'Лупа: ' + (LUPA ? 'вкл' : 'выкл'), 'слово — задержи курсор 2 с') : '') +
+      (cpp ? b('ref', '📘', 'Справочник', 'свойства, методы, события') : '') +
       (lu ? b('lec', '📖', 'Лекция', cpp && q.lk ? 'курс ООП, тема ' + q.lk[0] : 'это место в библиотеке') : '') +
       (dm ? b('demo', '▶', 'Практика', cpp ? 'запустить код этого вопроса' : 'показать этот вопрос') : pu ? b('pr', '🛠', 'Практика', 'тема ' + q.t + ' в Builder') : '') +
       ((q.why || q.ex) ? b('why', '💡', 'Почему так', 'разбор всех вариантов') : '') +
@@ -255,6 +260,7 @@
       else if (k === 'to') { TROK = !TROK; localStorage.setItem('pt-trok', TROK ? '1' : '0'); closePan(); panel(); }
       else if (k === 'lu') { LUPA = !LUPA; localStorage.setItem('pt-lupa', LUPA ? '1' : '0'); if (!LUPA) lp.stop(); closePan(); panel(); }
       else if (k === 'lec') { used('lec'); open(lu); }
+      else if (k === 'ref') { used('ref'); closePan(); REF.open(q); }
       else if (k === 'pr') { used('pr'); open(pu); }
       else if (k === 'demo') { used('pr'); demo(q, x); }
       else if (k === 'why') {
@@ -319,14 +325,14 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
     function show(h) {
       if (!tip) { tip = document.createElement('div'); tip.className = 'lupa-tip'; document.body.appendChild(tip); hl = document.createElement('div'); hl.className = 'lupa-hl'; document.body.appendChild(hl); }
       var r = look(h.w, h.text, h.a), id = h.w + '@' + h.a;
-      if (id !== cur) { cur = id; tip.className = 'lupa-tip' + (r.none ? ' none' : ''); tip.innerHTML = '<b>' + esc(r.w) + '</b>' + (r.b ? '<i> → ' + esc(r.b) + '</i>' : '') + '<span>' + esc(r.tr) + '</span>' + (r.n ? '<small>' + esc(r.n) + '</small>' : '') + lupaCh(h.text, h.a, h.w, r, lem, D.w, esc, D.c); if (!r.none) word(r.w, r.tr); }
+      if (id !== cur) { cur = id; tip.className = 'lupa-tip' + (r.none ? ' none' : ''); tip.innerHTML = '<b>' + esc(r.w) + '</b>' + (r.b ? '<i> → ' + esc(r.b) + '</i>' : '') + '<span>' + esc(r.tr) + '</span>' + (r.n ? '<small>' + esc(r.n) + '</small>' : '') + lupaCh(h.text, h.a, h.w, r, lem, D.w, esc, D.c); if (!r.none) { word(r.w, r.tr); if (window.COACH) COACH.look(r.b || r.w, String(r.tr), CUR); } }
       tip.hidden = false; hl.hidden = false;
       hl.style.cssText = 'left:' + (h.rc.left - 2) + 'px;top:' + (h.rc.top - 1) + 'px;width:' + (h.rc.width + 4) + 'px;height:' + (h.rc.height + 2) + 'px';
       var tw = tip.offsetWidth, th = tip.offsetHeight, lx = Math.max(6, Math.min(innerWidth - tw - 6, h.rc.left + h.rc.width / 2 - tw / 2)), ty = h.rc.top - th - 8; if (ty < 6) ty = h.rc.bottom + 8;
       tip.style.left = lx + 'px'; tip.style.top = ty + 'px';
     }
     var raf = 0, mx = 0, my = 0, dwId = '', dwT = 0, touch = false, lpT = 0;
-    function on() { return ON && LUPA && sid() === 'cpp' && T(); }
+    function on() { return ON && LUPA && isC(sid()) && T() && !T().ct; }
     function stop() { clearTimeout(dwT); dwT = 0; dwId = ''; hide(); }
     function dwell() {
       if (!on()) return stop(); if (!D) { load(); return; }
@@ -340,7 +346,7 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
     }, true);
     document.addEventListener('pointerup', function () { clearTimeout(lpT); }, true);
     addEventListener('scroll', stop, true);
-    return { stop: stop, load: load };
+    return { stop: stop, load: load, lem: lem, D: function () { return D; } };
   })();
 
   /* обнулить вопросы: убрать из журнала и из «красных» библиотеки → снова «не попадались» */
@@ -364,7 +370,7 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
     };
   }
   function qItem(s, q, e, cls, rst) {
-    var cpp = s === 'cpp', h = e ? Object.keys(e.h || {}).map(function (k) { return TOOL[k]; }).filter(Boolean) : [];
+    var cpp = isC(s), h = e ? Object.keys(e.h || {}).map(function (k) { return TOOL[k]; }).filter(Boolean) : [];
     var lk = !e && window.AIS ? AIS.libKind((lib() || {}).c && lib().c[q.id]) : 'n', LN = { r: '<b class="red">ошибка в библиотеке</b> (полка «❗ ошибки»)', y: 'в библиотеке: жёлтая книга', d: 'в библиотеке: выучено, пора повторить', g: 'в библиотеке: зелёная книга' };
     var fromLib = LN[lk] ? '<div class="jr-m">' + LN[lk] + '</div>' : '';
     return '<div class="jr-q ' + (cls || '') + '"><div class="jr-qq">' + P().fmt(q.q) + (cpp && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + '</div>' +
@@ -376,7 +382,7 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
   function journal(s0, k0) {
     var s = s0 || sid() || 'cpp', cur = k0 || 'bad';
     P().load(s).then(function (d) {
-      var X = lists(s, d), W = getJ(WKEY, []).filter(function (o) { return o.s === s; }), cpp = s === 'cpp';
+      var X = lists(s, d), W = getJ(WKEY, []).filter(function (o) { return o.s === s; }), cpp = isC(s);
       var tabs = [['bad', '🔴 Ошибки', X.bad.length], ['help', '🟡 С помощью', X.help.length]].concat(cpp ? [['tr', '🌐 С переводом', X.tr.length]] : []).concat([['self', '🟢 Сам', X.self.length], ['words', '📖 Слова', W.length], ['unseen', '⚪ Не попадались', X.unseen.length]]);
       var subs = Object.keys(SN).map(function (k) { return '<option value="' + k + '"' + (k === s ? ' selected' : '') + '>' + SN[k] + '</option>'; }).join('');
       var m = P().modal('📒 Журнал подготовки', '<div class="jr"><select class="jr-s">' + subs + '</select><p class="jr-top">Попадалось <b>' + X.seen + '</b> из <b>' + X.pool + '</b> вопросов экзамена · ещё не видел: <b>' + X.unseen.length + '</b></p>' +
@@ -427,6 +433,7 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
   }
 
   window.PTH = {
+    used: used,
     btn: function () { var p = P().paused(); return '<button id="pthT" type="button" class="pth-t' + (ON ? ' on' : '') + '" title="Совёнок реагирует на ответы и подсказывает">🦉 Помощник: ' + (ON ? 'вкл' : 'выкл') + '</button>' + (ON ? '<button data-pp type="button" class="pth-t' + (p ? ' ps' : '') + '" title="Остановить или пустить время теста">' + (p ? '▶ Пустить время' : '⏸ Остановить время') + '</button>' : ''); },
     /* большая кнопка паузы под таймером; без совёнка — подсказка, как включить */
     on: function () { if (!ON) setOn(true); },
@@ -466,11 +473,12 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
         if (v == null) c.skip++; else if (!v) { c.bad++; if (x.a === 0) c.fix++; } else if (x.tr && h) c.tr++; else if (h) c.help++; else c.self++;
       });
       var cell = function (ic, n, t2, cls) { return '<div class="sm-c ' + cls + '"><b>' + n + '</b><span>' + ic + ' ' + t2 + '</span></div>'; };
-      return '<div class="sumb"><h4 class="h4">🦉 Как ты отвечал</h4><div class="sm-g">' + cell('🟢', c.self, 'сам, верно', 'g') + cell('🟡', c.help, 'верно с помощью', 'y') + (sid() === 'cpp' ? cell('🌐', c.tr, 'верно с переводом', 'b') : '') + cell('🔴', c.bad, 'ошибся' + (c.fix ? ' (исправил: ' + c.fix + ')' : ''), 'r') + cell('⚪', c.skip, 'без ответа', 'n') + '</div>' +
+      return '<div class="sumb"><h4 class="h4">🦉 Как ты отвечал</h4><div class="sm-g">' + cell('🟢', c.self, 'сам, верно', 'g') + cell('🟡', c.help, 'верно с помощью', 'y') + (isC(sid()) ? cell('🌐', c.tr, 'верно с переводом', 'b') : '') + cell('🔴', c.bad, 'ошибся' + (c.fix ? ' (исправил: ' + c.fix + ')' : ''), 'r') + cell('⚪', c.skip, 'без ответа', 'n') + '</div>' +
         (t.lib ? '<p style="margin:10px 0 0;font-size:14px">📚 <b>В библиотеку записано:</b> 🟢 ' + t.lib.g + ' зелёных · 🟡 ' + t.lib.y + ' жёлтых · 🔴 ' + t.lib.r + ' красных. <a href="./#/f/' + sid() + '" style="color:#2a7ab8">Открыть библиотеку</a></p><p class="muted" style="margin:4px 0 0;font-size:13px">' + 'Жёлтые — где подсказку открыл до ответа; если ответил сам, а разбор открыл потом — зелёная. ' + 'Ошибки — красные, на полке «❗ ошибки». Не открытые и пропущенные вопросы не менялись.</p>' : '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p>') + '</div>';
     },
-    draw: function (x) { var t = T(); if (t && ON) t.hp = 1; if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (el) showFor(CUR); if (ON && sid() === 'cpp') lp.load(); },
-    ans: function (x) { CUR = x; x.ac = (x.ac || 0) + 1; if (x.ac > 1 && Object.keys(x.h || {}).length) x.hb = 1; if (ON && el) react(x); },
+    draw: function (x) { var t = T(); if (t && ON) t.hp = 1; if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (window.COACH) COACH.show(x); if (el) showFor(CUR); if (ON && isC(sid())) lp.load(); },
+    dict: function () { return lp.D(); }, loadDict: function () { return lp.load(); }, lem: function (w) { return lp.lem(w); },
+    ans: function (x) { CUR = x; if (window.COACH) COACH.ans(x); x.ac = (x.ac || 0) + 1; if (x.ac > 1 && Object.keys(x.h || {}).length) x.hb = 1; if (ON && el) react(x); },
     fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); try { t.lib = toLib(t); } catch (e) { } unmount(); lp.stop(); },
     ext: function () { return Date.now() - EXT < 4000; },
     journal: function () { journal(); }

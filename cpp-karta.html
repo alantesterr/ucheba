@@ -77,10 +77,11 @@ details{border-top:1px solid var(--ln);padding-top:9px;margin-top:11px}summary{c
 #fs{min-height:430px}.fgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}.fgrid .stage{height:430px}.fgrid .fm{scale:1.3}
 .fcard{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:20px 24px}.kn{font-weight:600;color:var(--c,var(--p))}.fw{font-size:34px;font-weight:700;line-height:1.2;color:var(--c);overflow-wrap:anywhere}.fcard .ru{font-size:22px;margin:8px 0 12px}.fcard .as{font-size:18px}.fcard .en{font-size:19px;padding:8px 10px;margin:0 -10px;border-radius:8px;transition:background .3s}.fcard .en span{font-size:16px}.lit{background:var(--b,#fff7dc)}
 .fin{text-align:center;padding:50px 28px;min-height:430px}.fin i{font:normal 80px/1.1 "Segoe UI Emoji",sans-serif}.fin p{max-width:56ch;margin:12px auto;font-size:19px}
-.fq .ops{gap:7px;margin:10px 0}.fq .op{padding:9px 14px;transition:.3s}.fq .op.g{font-weight:700}.fq .think{padding:10px 13px;visibility:hidden}.fq .think.lit{visibility:visible;border-radius:8px}.fq .qen{margin-top:6px}
+.fq .ops{gap:7px;margin:10px 0}.fq .op{padding:9px 14px}.fq .op.g{font-weight:700}.fq .think{padding:10px 13px;visibility:hidden}.fq .think.lit{visibility:visible;border-radius:8px}.fq .qen{margin-top:6px}
 .fctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.fctl .pri{min-width:140px}
 .start{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0 0;padding:15px 18px;background:#fff;border:2px solid var(--p);border-radius:10px}.start div{flex:1 1 300px}
 @media(max-width:900px){.fgrid{grid-template-columns:1fr}.fgrid .stage{height:240px}.fgrid .fm{scale:1}.fcard{padding:15px}.fw{font-size:27px}.fctl{position:sticky;bottom:0;background:var(--bg);padding:8px 0}}
+.fq button.op{font-size:16.5px;width:100%}
 
 /* лекция */
 .lek{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fff;border-left:1px solid var(--ln);box-shadow:-3px 0 18px rgba(67,89,113,.25);display:flex;flex-direction:column}.lek div{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(--ln)}.lek div b{flex:1;font-weight:600}.lek iframe{flex:1;border:0;width:100%}
@@ -489,10 +490,10 @@ var stopTour=function(){};
 function head(t){TK++;stopTour();$$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});try{speechSynthesis.cancel()}catch(e){}}
 function go(hh){if(location.hash===hh)route();else location.hash=hh}
 function overview(){head('map');var n=IT.filter(done).length,LT=IT.filter(lr).length;
- M.innerHTML='<h1>Вся программа на одной карте</h1><p class="mu">Нажми на любую карточку: сценка покажет, как это работает. Выучено слов: '+n+' из '+LT+'.</p><div class="start"><div><b>Просто смотри</b><br><span class="mu">Карта сама пройдёт по всем словам и покажет, как их спрашивают в тесте на английском. Вся карта — около 45 минут, скорость можно менять, место запомнится.</span></div><button class="btn pri" data-film="1">🔊 Со звуком</button><button class="btn pri" data-film="">▶ Без звука</button></div>'+
+ M.innerHTML='<h1>Вся программа на одной карте</h1><p class="mu">Нажми на любую карточку: сценка покажет, как это работает. Выучено слов: '+n+' из '+LT+'.</p><div class="start"><div><b>Просто смотри</b><br><span class="mu">Карта сама пройдёт по всем словам. После слова — вопрос из теста на английском: отвечаешь сам, показ ждёт. Место запомнится.</span></div><button class="btn pri" data-film="1">🔊 Со звуком</button><button class="btn pri" data-film="">▶ Без звука</button></div>'+
  '<div class="trio"><div class="kp"><b>Property</b> = свойство<br>Что у него <b style="font-size:inherit">есть</b>. Рост, цвет, имя.<code>Label1->Caption = "Hi";</code></div><div class="km"><b>Method</b> = метод<br>Что он <b style="font-size:inherit">делает</b>. Команда со скобками ().<code>Label1->Hide();</code></div><div class="ke"><b>Event</b> = событие<br>Что <b style="font-size:inherit">случилось</b>. Начинается с On.<code>OnClick, OnKeyPress</code></div></div>'+
  '<div class="ov"><svg aria-hidden="true"></svg>'+[0,1].map(function(c){return'<div class="col">'+GR.filter(function(g){return g[2]===c}).map(function(g){return'<section class="grp"><h3>'+g[1]+'</h3><div class="sts">'+ST.filter(function(s){return s.g===g[0]}).map(function(s){var k=s.it.filter(done).length,all=s.it.filter(lr).length;return'<button class="st" data-st="'+s.id+'" style="--w:'+Math.round(k/all*100)+'%"><i>'+s.i+'</i><span>'+s.t+'<br><small>'+k+' / '+all+'</small></span></button>'}).join('')+'</div></section>'}).join('')+'</div>'}).join('<div class="hub"><i>🏠</i><b>Форма</b><br><span class="mu">дом, где живут все компоненты</span><p style="margin:12px 0 0"><button class="btn pri" data-next>Учить дальше</button></p></div>')+'</div>';
- $$('[data-film]',M).forEach(function(b){b.onclick=function(){FSND=!!b.dataset.film;history.pushState(null,'','#film');film();film.start()}});
+ $$('[data-film]',M).forEach(function(b){b.onclick=function(){FSND=!!b.dataset.film;history.pushState(null,'','#film');film(true)}});
  $$('[data-st]',M).forEach(function(b){b.onclick=function(){go('#s-'+b.dataset.st)}});
  $('[data-next]',M).onclick=function(){var s=ST.filter(function(s){return !s.it.filter(lr).every(done)})[0]||ST[0];go('#s-'+s.id)};lines()}
 function lines(){var o=$('.ov');if(o){var s=$('svg',o),r=o.getBoundingClientRect(),hb=$('.hub',o).getBoundingClientRect();s.innerHTML=$$('.grp',o).map(function(g){var b=g.getBoundingClientRect(),L=b.left<hb.left,x1=(L?hb.left:hb.right)-r.left,y1=hb.top+hb.height/2-r.top,x2=(L?b.right:b.left)-r.left,y2=b.top+b.height/2-r.top,m=(x1+x2)/2;return'<path d="M'+x1+' '+y1+'C'+m+' '+y1+' '+m+' '+y2+' '+x2+' '+y2+'"/>'}).join('')}
@@ -560,42 +561,66 @@ function sandbox(){head('sb');M.innerHTML='<h1>Попробуй сам</h1><p cl
 /* ---------- кино: карта сама ведёт по всем словам ---------- */
 var FI=0,FT=0,FSND=false,FSP=1,FRUN=false,SL=[];
 ST.forEach(function(s){SL.push({s:s});s.it.forEach(function(x){SL.push({s:s,x:x})})});
-try{FI=Math.min(+localStorage.getItem('cpp-karta-film')||0,SL.length-1)}catch(e){}
+var FSELF=true,FG=[0,0],FEX=false;   /* FSELF: показ ждёт моего ответа; FG: верно / всего */
+try{FSELF=localStorage.getItem('cpp-karta-self')!=='0'}catch(e){}
+function skey(z){return z.x?z.x.id+(z.q?'?':''):'@'+z.s.id}
+function fsave(){try{localStorage.setItem('cpp-karta-film',skey(SL[FI]))}catch(e){}}
 var FQ=null;   /* какой вопрос теста показать после слова: без повторов, короткие вперёд */
 function filmQ(Q){if(FQ)return FQ;FQ={};Q=Q.filter(function(q){return q.t!==12});var used={},len=function(q){return q.q.length+q.v.map(function(v){return v[0]}).join('').length};
  [0,1].forEach(function(pass){IT.forEach(function(x){if(FQ[x.id])return;var a=pass?[]:qfor(x,Q);
   if(pass&&x.k!=='x'&&x.n.length>4){var r=rx(x),own=x.st.c.map(function(c){return c.slice(1)});a=Q.filter(function(q){return q.t>=9&&(r.test(q.q)||q.v[0][0].length<90&&r.test(q.v[0][0]))&&(['any','mouse','keys','focus','life','look'].indexOf(x.st.id)>=0||own.some(function(c){return(q.q+q.v[0][0]).indexOf(c)>=0}))})}
   a=a.filter(function(q){return!used[q.id]&&len(q)<430}).sort(function(p,q){return(q.base?1:0)-(p.base?1:0)||len(p)-len(q)});if(a[0]){FQ[x.id]=a[0];used[a[0].id]=1}})});return FQ}
-function film(){head('film');var g='<div class="fstrip">'+ST.map(function(s,i){return'<button data-c="'+i+'" title="'+s.t+'" aria-label="'+s.t+'">'+s.i+'</button>'}).join('')+'</div>';
- M.innerHTML='<div class="film">'+g+'<div id="fs"></div><div class="fctl"><button class="btn" data-f="-1" aria-label="Назад">⏮</button><button class="btn pri" data-f="p">▶ Смотреть</button><button class="btn" data-f="1" aria-label="Дальше">⏭</button><button class="btn" data-f="s"></button><button class="btn" data-f="v"></button><span class="mu" id="fn"></span></div><div class="bar"><i id="fb2"></i></div></div>';
+/* вопросы — отдельные кадры, поэтому при листании они не пропадают.
+   Место показа хранится по имени кадра; число — старая запись, номер в списке без вопросов */
+function fexpand(Q){var k='';try{k=localStorage.getItem('cpp-karta-film')||''}catch(e){}
+ if(/^\d+$/.test(k))k=skey(SL[Math.min(+k,SL.length-1)]);
+ if(!FEX&&Q.length){FEX=true;var f=filmQ(Q),o=[];SL.forEach(function(z){o.push(z);if(z.x&&f[z.x.id])o.push({s:z.s,x:z.x,q:f[z.x.id]})});SL=o}
+ FI=Math.max(0,SL.findIndex(function(z){return skey(z)===k}))}
+async function film(play0){head('film');
+ if(!FEX){var tk0=TK;M.innerHTML='<p class="mu">Загружаю вопросы…</p>';var Q=await questions();if(tk0!==TK||location.hash!=='#film')return;fexpand(Q)}
+ M.innerHTML='<div class="film"><div class="fstrip">'+ST.map(function(s){return'<button title="'+s.t+'" aria-label="'+s.t+'">'+s.i+'</button>'}).join('')+'</div><div id="fs"></div><div class="fctl"><button class="btn" data-f="-1" aria-label="Назад">⏮</button><button class="btn pri" data-f="p">▶ Смотреть</button><button class="btn" data-f="1" aria-label="Дальше">⏭</button><button class="btn" data-f="m"></button><button class="btn" data-f="s"></button><button class="btn" data-f="v"></button><span class="mu" id="fn"></span></div><div class="bar"><i id="fb2"></i></div></div>';
  var F=$('#fs'),bp=$('[data-f=p]',M),wl=null;
- function lbl(){bp.textContent=FRUN?'⏸ Пауза':FI?'▶ Продолжить':'▶ Смотреть';$('[data-f=s]',M).textContent=FSND?'🔊 Звук есть':'🔇 Без звука';$('[data-f=v]',M).textContent='Скорость '+String(FSP).replace('.',',')+'×';$('#fn').textContent=(FI+1)+' из '+SL.length;$('#fb2').style.width=(FI+1)/SL.length*100+'%';var k=ST.indexOf(SL[FI].s);$$('.fstrip button',M).forEach(function(b,i){b.classList.toggle('on',i===k);b.classList.toggle('was',i<k)});var c=$$('.fstrip button',M)[k];c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.clientWidth/2}
- function stop(){FT++;TK++;FRUN=false;try{speechSynthesis.cancel()}catch(e){}if(wl){wl.release();wl=null}if(bp.isConnected)lbl()}
+ function lbl(){bp.textContent=FRUN?'⏸ Пауза':FI?'▶ Продолжить':'▶ Смотреть';$('[data-f=m]',M).textContent=FSELF?'✋ Отвечаю сам':'👀 Ответ покажет сам';$('[data-f=s]',M).textContent=FSND?'🔊 Звук есть':'🔇 Без звука';$('[data-f=v]',M).textContent='Скорость '+String(FSP).replace('.',',')+'×';$('#fn').textContent=(FI+1)+' из '+SL.length+(FG[1]?' · верно '+FG[0]+' из '+FG[1]:'');$('#fb2').style.width=(FI+1)/SL.length*100+'%';var k=ST.indexOf(SL[FI].s);$$('.fstrip button',M).forEach(function(b,i){b.classList.toggle('on',i===k);b.classList.toggle('was',i<k)});var c=$$('.fstrip button',M)[k];c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.clientWidth/2}
+ function hush(){try{speechSynthesis.cancel()}catch(e){}}
+ function stop(){FT++;TK++;FRUN=false;hush();if(wl){wl.release();wl=null}if(bp.isConnected)lbl()}
  stopTour=stop;
  function start(){FRUN=true;try{navigator.wakeLock.request('screen').then(function(w){if(FRUN)wl=w;else w.release()}).catch(function(){})}catch(e){}run()}
- function jump(i){var was=FRUN;stop();FI=Math.max(0,Math.min(SL.length-1,i));if(was)start();else{lbl();still()}}
+ function jump(i){var was=FRUN;stop();FI=Math.max(0,Math.min(SL.length-1,i));fsave();if(was)start();else{lbl();still()}}
  async function run(){var me=++FT;var ok=function(){if(me!==FT||!F.isConnected)throw'stop'};
   var nap=function(ms){return new Promise(function(a,b){setTimeout(function(){try{ok();a()}catch(e){b(e)}},ms/FSP)})};
   var talk=async function(t,l){ok();var ms=700+t.length*(l==='en'?62:52),v=FSND&&voice(l);if(!v)return nap(ms);
    await new Promise(function(a){var u=new SpeechSynthesisUtterance(t.replace(/->/g,' ').replace(/\(\)/g,'').replace(/([a-z])([A-Z])/g,'$1 $2')),d=false,e=function(){if(!d){d=true;a()}};u.voice=v;u.lang=v.lang;u.rate=(l==='en'?.88:1.05)*FSP;u.onend=u.onerror=e;setTimeout(e,(t.length*120+3500)/FSP);speechSynthesis.speak(u)});return nap(250)};
-  try{var Q=filmQ(await questions());ok();
-   while(true){lbl();try{localStorage.setItem('cpp-karta-film',FI)}catch(e){}
-    var z=SL[FI],x=z.x;
+  try{while(true){lbl();fsave();var z=SL[FI],x=z.x;
     if(!x){intro(z.s);await talk(z.s.t.replace(/\bT(?=[A-Z])/g,''),/[а-я]/i.test(z.s.t)?'ru':'en');await talk(z.s.a,'ru')}
-    else{word(x);var S=$('.stage',F),pl=play(S,x);await talk(x.n,'en');await talk(x.r+'. '+x.a,'ru');mark('.en');await talk(x.d,'en');await pl;ok();await nap(500);
-     var q=Q[x.id];if(q){ask(x,q);await talk(q.q.replace(/```[\s\S]*?```/g,''),'en');mark('.think');await nap(3200);reveal(q);await talk(q.v[0][0],'en');await nap(1500+Math.min(2500,String(q.why||'').length*18))}}
-    if(FI>=SL.length-1){FI=0;try{localStorage.setItem('cpp-karta-film',0)}catch(e){}stop();F.innerHTML='<div class="fcard fin"><i>🏁</i><h1>Ты посмотрел всю карту</h1><p>Теперь проверь себя: так слова останутся в голове.</p><button class="btn pri" id="fpr">К практике →</button></div>';$('#fpr').onclick=function(){go('#pr')};return}
+    else if(!z.q){word(x);var pl=play($('.stage',F),x);await talk(x.n,'en');await talk(x.r+'. '+x.a,'ru');mark('.en');await talk(x.d,'en');await pl;ok();await nap(500)}
+    else{var q=z.q,mine=ask(z),txt=q.q.replace(/```[\s\S]*?```/g,'');
+     if(FSELF){talk(txt,'en').catch(function(){});await mine}
+     else{var auto=(async function(){await talk(txt,'en');mark('.think');await nap(3200)})();await Promise.race([auto,mine]);ok();z.tell()}
+     ok();hush();await talk(q.v[0][0],'en');await nap(1800+Math.min(6000,why(q).length*32))}
+    if(FI>=SL.length-1){FI=0;fsave();stop();F.innerHTML='<div class="fcard fin"><i>🏁</i><h1>Ты посмотрел всю карту</h1><p>'+(FG[1]?'Верных ответов: '+FG[0]+' из '+FG[1]+'. ':'')+'Теперь проверь себя: так слова останутся в голове.</p><button class="btn pri" id="fpr">К практике →</button></div>';$('#fpr').onclick=function(){go('#pr')};return}
     FI++}
   }catch(e){if(e!=='stop')console.error(e)}}
  function mark(c){var e=$(c,F);if(e)e.classList.add('lit')}
+ function why(q){return q.why||String(q.ex||'').replace(/^Почему верно:\s*/,'')||q.v[0][0]}
  function intro(s){F.innerHTML='<div class="fcard fin"><i>'+s.i+'</i><h1>'+s.t+'</h1><p>'+h(s.a)+'</p><p class="en"><b>'+h(s.d)+'</b><span>'+h(s.dr)+'</span></p></div>'}
  function word(x){F.innerHTML='<div class="fgrid k'+x.k+'"><div class="stage"></div><div class="fcard"><span class="kn">'+KN[x.k]+' · '+x.st.t+'</span><div class="fw">'+h(x.n)+'</div><div class="mu">['+h(x.s)+']</div><div class="ru">'+h(x.r)+'</div><div class="as">💡 '+h(x.a)+'</div><div class="en"><b>'+h(x.d)+'</b><span>'+h(x.dr)+'</span></div></div></div>'}
- function ask(x,q){var o=shuf(q.v.map(function(v,i){return[v[0],i===0]}));F.innerHTML='<div class="fcard fq"><span class="kn">🎓 Так это спрашивают в тесте</span><div class="qen">'+h(q.q.replace(/```(\w+\n)?/g,''))+'</div><p class="mu">'+h(q.tr||'')+'</p><div class="ops one">'+o.map(function(a){return'<div class="op'+(a[1]?' yes':'')+'">'+h(a[0])+'</div>'}).join('')+'</div><div class="think">🤔 Подумай, какой ответ…</div></div>'}
- function reveal(q){var y=$('.yes',F);if(y)y.classList.add('g');var t=$('.think',F);t.className='as';t.textContent='✓ '+(q.why||String(q.ex||'').replace(/^Почему верно:\s*/,'')||q.v[0][0])}
- function still(){var z=SL[FI];if(!z.x)intro(z.s);else{word(z.x);build($('.stage',F),z.s.w)}}
- $$('[data-f]',M).forEach(function(b){b.onclick=function(){var f=b.dataset.f;if(f==='p'){FRUN?stop():start()}else if(f==='s'){FSND=!FSND;if(FSND&&!voice('ru'))$('#fn').textContent='Русского голоса нет: по-русски читай с экрана';if(FRUN){stop();start()}else lbl()}else if(f==='v'){FSP=FSP===1?1.5:FSP===1.5?2:FSP===2?.75:1;lbl()}else jump(FI+ +f)}});
+ /* кадр с вопросом: ответить можно и во время показа, и на паузе */
+ function ask(z){var q=z.q,x=z.x,o=shuf(q.v.map(function(v,i){return[v[0],i===0]})),told=false,res,pr=new Promise(function(a){res=a}),me=FSELF||!FRUN;
+  F.innerHTML='<div class="fcard fq"><span class="kn">🎓 Вопрос из теста</span><div class="qen">'+h(q.q.replace(/```(\w+\n)?/g,''))+'</div><button class="btn" data-ftr>Перевести</button><p class="mu" hidden>'+h(q.tr||'')+'</p><div class="ops one">'+o.map(function(a,i){return'<button class="op'+(a[1]?' yes':'')+'" data-q="'+i+'">'+h(a[0])+'</button>'}).join('')+'</div><div class="think'+(me?' lit':'')+'" aria-live="polite">'+(me?'👆 Выбери ответ. Я подожду.':'🤔 Подумай, какой ответ…')+'</div></div>';
+  var tr=function(){$('.fq p',F).hidden=false;$('[data-ftr]',F).hidden=true};$('[data-ftr]',F).onclick=tr;if(!me)tr();
+  z.tell=function(b){if(told)return;told=true;var good=b&&o[b.dataset.q][1];$$('.op',F).forEach(function(c){c.disabled=true});$('.yes',F).classList.add('g');tr();
+   if(b){FG[1]++;if(good)FG[0]++;else b.classList.add('r');OK[x.id]=good?Math.min(2,(OK[x.id]||0)+1):0;save();lbl()}
+   var t=$('.think',F);t.className='as';t.innerHTML='<b>'+(!b?'✓ Ответ:':good?'Верно!':'Пока нет.')+'</b> '+h(why(q));res()};
+  $$('.op',F).forEach(function(b){b.onclick=function(){z.tell(b)}});return pr}
+ function still(){var z=SL[FI];if(!z.x)intro(z.s);else if(z.q)ask(z);else{word(z.x);play($('.stage',F),z.x)}}
+ $$('[data-f]',M).forEach(function(b){b.onclick=function(){var f=b.dataset.f;
+  if(f==='p'){FRUN?stop():start()}
+  else if(f==='s'){FSND=!FSND;if(FRUN){stop();start()}else lbl();if(FSND&&!voice('ru'))$('#fn').textContent='Русского голоса нет: по-русски читай с экрана'}
+  else if(f==='m'){FSELF=!FSELF;try{localStorage.setItem('cpp-karta-self',FSELF?'1':'0')}catch(e){}if(FRUN){stop();start()}else lbl()}
+  else if(f==='v'){FSP=FSP===1?1.5:FSP===1.5?2:FSP===2?.75:1;lbl()}
+  else jump(FI+ +f)}});
  $$('.fstrip button',M).forEach(function(b,i){b.onclick=function(){jump(SL.findIndex(function(z){return z.s===ST[i]}))}});
- film.stop=stop;film.start=start;lbl();still()}
+ if(play0)start();else{lbl();still()}}
 function voice(l){try{var v=speechSynthesis.getVoices().filter(function(v){return v.lang.toLowerCase().indexOf(l)===0});return v.filter(function(x){return/Natural|Google/.test(x.name)})[0]||v[0]}catch(e){}}
 try{speechSynthesis.getVoices()}catch(e){}
 document.addEventListener('keydown',function(e){if(!$('.film')||e.target.tagName==='BUTTON'&&e.key===' ')return;if(e.key===' '){e.preventDefault();$('[data-f=p]').click()}if(e.key==='ArrowRight')$('[data-f="1"]').click();if(e.key==='ArrowLeft')$('[data-f="-1"]').click()});
@@ -606,6 +631,6 @@ function pairs(){head('pairs');M.innerHTML='<div class="pr"><h1>Не переп�
 $$('.tab').forEach(function(b){b.onclick=function(){go('#'+b.dataset.tab)}});
 function route(){var a=location.hash.slice(1);scrollTo(0,0);if(a.indexOf('s-')===0)station(a.slice(2));else if(a==='film')film();else if(a==='pr')practice();else if(a==='sb')sandbox();else if(a==='pairs')pairs();else overview()}
 addEventListener('hashchange',route);route();
-window.KARTA={IT:IT,ST:ST,D:D,play:play,qfor:qfor,questions:questions,PA:PA,SL:SL,filmQ:filmQ};
+window.KARTA={IT:IT,ST:ST,D:D,play:play,qfor:qfor,questions:questions,PA:PA,SL:function(){return SL},filmQ:filmQ};
 })();
 </script></body></html>

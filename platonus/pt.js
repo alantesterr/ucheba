@@ -52,7 +52,7 @@
     if (S.data[s]) return Promise.resolve(S.data[s]);
     return fetch('data/' + s + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(s); return r.json(); }).then(function (d) {
       /* в экзамен: база, доп (в C++ это и вопросы курса ООП) и поправленные «✎ изменён»; «⚠ не точно» — никуда */
-      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt; });
+      d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt && !q.dp; });
       if (TR && s === S0) d.base = d.base.filter(function (q) { return q.t >= +TR[1] && q.t <= +TR[2]; });
       S.data[s] = d; return d;
     });
@@ -255,7 +255,7 @@
   /* «Анкетирование» по C++: выбор — база + новые, только база, только новые, прежний список с допами. Внутри — блоки по 40, темы вперемешку */
   function ankC() {
     Promise.all([load('cppn'), load('cpp')]).then(function (r) {
-      var ok = function (q) { return q.v && q.v.length > 1 && !q.nt; }, P = r[0].q.filter(function (q) { return q.mt; }), P2 = P.filter(function (q) { return q.mt === 2; }), A = r[0].q.filter(function (q) { return ok(q) && q.mt !== 2; }), B = A.filter(function (q) { return !q.nw; }), N = A.filter(function (q) { return q.nw; }), O = r[1].q.filter(ok);
+      var ok = function (q) { return q.v && q.v.length > 1 && !q.nt && !q.dp; }, P = r[0].q.filter(function (q) { return q.mt && !q.dp; }), P2 = P.filter(function (q) { return q.mt === 2; }), A = r[0].q.filter(function (q) { return ok(q) && q.mt !== 2; }), B = A.filter(function (q) { return !q.nw; }), N = A.filter(function (q) { return q.nw; }), O = r[1].q.filter(ok);
       var MX = A.filter(function (q) { return !q.nw; }).concat(P.filter(function (q) { return q.mt === 2 || q.nt; }));
       var L = [['cppn', MX, 'База + пробник вперемешку', 'пачки по 40: в каждой и база, и новые из пробника', 'База + пробник', 1, 'mix'], ['cppn', P2, 'Пробник: чего не было в базе', 'начни с них: новые вопросы с mytesting.kz', 'Пробник: новые', 0, 'prb'], ['cppn', P, 'Пробник преподавателя: все', 'сначала новые 1–' + P2.length + ', потом знакомые из базы', 'Пробник: все', 0, 'prb'], ['cppn', A, 'База + новые', 'сначала вся база: 1–' + B.length + ', потом новые: ' + (B.length + 1) + '–' + A.length, 'База + новые', 0], ['cppn', B, 'Только база', 'точные вопросы преподавателя', 'База'], ['cppn', N, 'Только новые', 'составлены по УМКД, все 15 тем', 'Новые'], ['cpp', O, 'Прежний список', 'база и допы сайта', 'Все вопросы']];
       var at = allT(), live = ['cppn|mix', 'cppn|prb', 'cppn|inf', 'cpp|inf'].map(function (k) { return at[k]; }).filter(Boolean);
@@ -470,7 +470,7 @@
     S.s = sv.s; setKind(S.s);
     return load(S.s).then(function (d) {
       var by = {}; d.q.forEach(function (q) { by[q.id] = q; });
-      var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(sv.slot); return assigned(false); } if (q.nt && sv.s === 'cpp') continue; /* «не точно» по C++ убраны и из начатых тестов */ var y = { q: q, n: it.length + 1, d: diff(q.id), ord: r.ord, a: r.a }; if (r.v1 != null) y.v1 = r.v1; if (r.vw) y.vw = 1; if (r.hb) y.hb = 1; if (r.ac) y.ac = r.ac; if (r.rec) y.rec = 1; if (r.ms != null) y.ms = r.ms; y.tm = r.tm || 0; y.lw = r.lw || 0; if (r.tr) y.tr = 1; if (r.h && r.h.length) { y.h = {}; r.h.forEach(function (k) { y.h[k] = 1; }); } it.push(y); }
+      var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) { clearT(sv.slot); return assigned(false); } if (q.nt && sv.s === 'cpp') continue; if (q.dp && r.a == null && !sv.pk) continue; /* дубликаты без ответа убираем и из начатых тестов */ /* «не точно» по C++ убраны и из начатых тестов */ var y = { q: q, n: it.length + 1, d: diff(q.id), ord: r.ord, a: r.a }; if (r.v1 != null) y.v1 = r.v1; if (r.vw) y.vw = 1; if (r.hb) y.hb = 1; if (r.ac) y.ac = r.ac; if (r.rec) y.rec = 1; if (r.ms != null) y.ms = r.ms; y.tm = r.tm || 0; y.lw = r.lw || 0; if (r.tr) y.tr = 1; if (r.h && r.h.length) { y.h = {}; r.h.forEach(function (k) { y.h[k] = 1; }); } it.push(y); }
       S.ttl = sv.ttl || null;
       S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0, slot: sv.slot || slotOf(sv.s, sv) };
       if (sv.inf) { S.T.inf = 1; if (sv.prb) S.T.prb = sv.prb; if (!S.T.paused) S.T.paused = Date.now(); }

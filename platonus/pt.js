@@ -394,7 +394,7 @@
     if (left <= 0) finish(1);
   }
   /* вместо звёзд: откуда вопрос — база экзамена или доп */
-  function kind(q) { return (q.nw ? '<span class="kind kind-d">новый</span>' : q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : '') + (q.mt ? ' <span class="kind kind-ed" title="Был в пробном тесте преподавателя на mytesting.kz">★ пробник</span>' : ''); }
+  function kind(q) { return (q.nw ? '<span class="kind kind-d">новый</span>' : q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : '') + (q.mt ? ' <span class="kind kind-ed" title="Был в пробном тесте преподавателя на mytesting.kz' + (q.mb ? ', за этот ответ сайт дал балл' : '') + '">★ пробник' + (q.mb ? ' · ответ засчитан' : '') + '</span>' : ''); }
   function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i>' + (d >= 2 ? '<i title="средней сложности">' + I.star + '</i>' : '') + (d === 3 ? '<i title="сложный">' + I.star + '</i>' : '') + '</div>'; }
   function qhtml(x, res) {
     var q = x.q, tr = (x.tr || res) && isC(S.s), h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + (tr && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '</caption><tbody>';

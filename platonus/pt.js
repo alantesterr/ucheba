@@ -264,7 +264,7 @@
       var m = modal('Анкетирование: C++ Builder', '<p class="ank-p">Все вопросы подряд, без таймера, с совёнком. Внутри они идут блоками по 40, в каждом блоке разные темы. Ответы сохраняются, можно закрыть и вернуться.</p>' +
         live.map(function (o, i) { return row('data-live="' + i + '"', ' ank-live', 'Продолжить: ' + esc(o.ttl || 'Все вопросы'), 'отвечено ' + got(o) + ' из ' + o.it.length, '▶'); }).join('') +
         L.map(function (x, i) { return row('data-new="' + i + '"', x[5] ? ' ank-main' : '', x[2], x[3], x[1].length); }).join('') +
-        '<a class="ank-lec" href="cpp-lekciya.html" target="_blank" rel="noopener">📗 Сначала прочитать лекцию по всем 15 темам</a><a class="ank-lec" href="cpp-karta.html" target="_blank" rel="noopener">🗺 Карта: компоненты, свойства, методы и события со сценками</a>');
+        '<a class="ank-lec" href="cpp-lekciya.html" target="_blank" rel="noopener">📗 Сначала прочитать лекцию по всем 15 темам</a><a class="ank-lec" href="cpp-karta.html" target="_blank" rel="noopener">🗺 Карта: компоненты, свойства, методы и события со сценками</a><button type="button" class="ank-lec ank-shr" data-share>💻 Перенести прогресс на другой компьютер</button>');
       m.addEventListener('click', function (e) {
         var b = e.target.closest('[data-live],[data-new]'); if (!b) return;
         var i = b.getAttribute('data-live'); if (i != null) { m.remove(); return resume(live[+i]); }

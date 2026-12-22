@@ -53,6 +53,7 @@
 .ank-o i{font-style:normal;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
 .ank-main{border-color:#3b82c4;background:#eef5fc}
 .ank-live{border-color:#4a9d5f;background:#f0f8f2}
+.ank-shr{border:0;background:none;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
 .ank-lec{display:inline-block;margin:6px 0 2px;color:#2a6ca8;font-size:15px}
 /* лекция сбоку во время теста */
 .lek{position:fixed;z-index:58;top:28px;right:0;bottom:0;width:var(--lek,min(540px,44vw));display:flex;flex-direction:column;background:#fff;border-left:1px solid #d9dee3;box-shadow:-2px 0 12px rgba(67,89,113,.18)}

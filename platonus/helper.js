@@ -12,7 +12,7 @@
   var KEY = 'pt-log', WKEY = 'pt-words';
   var ON = localStorage.getItem('pt-help') === '1', LUPA = localStorage.getItem('pt-lupa') !== '0', TROK = localStorage.getItem('pt-trok') === '1';
   var CUR = null, TM = 0, CNT = 0, EXT = 0, el = null, pan = null;
-  var SN = { cpp: 'C++ Builder 6 (ООП)', cppn: 'C++ Builder 6 (ООП)', phil: 'Философия', arch: 'Архитектура компьютера', ict: 'ИКТ', io: 'Исследование операций' };
+  var SN = { cpp: 'C++ Builder 6 (ООП)', cppn: 'C++ Builder 6: база + пробник', phil: 'Философия', arch: 'Архитектура компьютера', ict: 'ИКТ', io: 'Исследование операций' };
   var TOOL = { g: 'Google', ai: 'ИИ', lec: 'лекция', pr: 'практика', why: 'разбор «почему так»', ref: 'справочник' };
   function P() { return window.PT; }
   function esc(s) { return P().esc(s); }
@@ -353,21 +353,29 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
 
   /* обнулить вопросы: убрать из журнала и из «красных» библиотеки → снова «не попадались» */
   function resetIds(s, ids) {
+    var dd = P().data(); if (s === 'cppn' && dd) { ids = ids.concat(dd.q.filter(function (q) { return ids.indexOf(q.dp) >= 0; }).map(function (q) { return q.id; })); var Z = getJ(KEY, {}); if (Z.cpp) { ids.forEach(function (id) { delete Z.cpp[id]; }); setJ(KEY, Z); } }
     var L = getJ(KEY, {}); if (L[s]) { ids.forEach(function (id) { delete L[s][id]; }); setJ(KEY, L); }
     try { var V = getJ('study-v1', null); if (V && V.c) { ids.forEach(function (id) { delete V.c[id]; }); setJ('study-v1', V); } } catch (e) { }
   }
   /* ---------- журнал подготовки ---------- */
   /* общий цвет вопроса (js/aishared.js): совёнок побеждает, иначе цвет книги из библиотеки */
   function kindOf(id, L) { return window.AIS ? AIS.kind(id, lib(), L) : (L[id] ? (L[id].bad ? 'r' : 'g') : 'n'); }
+  /* журнал предмета. C++: только база и пробник; повтор вопроса (dp) и ответы из старого списка 'cpp' идут в тот же вопрос, берём более новый */
+  function logOf(s, d) {
+    var A = getJ(KEY, {}), L = Object.assign({}, A[s] || {}); if (s !== 'cppn') return L;
+    var put = function (id, e) { if (e && (!L[id] || (e.t || 0) > (L[id].t || 0))) L[id] = e; }, C = A.cpp || {};
+    d.q.forEach(function (q) { put(q.id, C[q.id]); }); d.q.forEach(function (q) { if (q.dp) put(q.dp, L[q.id]); });
+    return L;
+  }
   function lists(s, d) {
-    var L = getJ(KEY, {})[s] || {}, byId = {}, pool = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt; }), K = {};
+    var L = logOf(s, d), byId = {}, pool = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.dp && (!q.nt || q.mt); }), K = {};
     d.q.forEach(function (q) { byId[q.id] = q; });
     pool.forEach(function (q) { K[q.id] = kindOf(q.id, L); });
     var of = function (ks) { return pool.filter(function (q) { return ks.indexOf(K[q.id]) >= 0; }).map(function (q) { return q.id; }); };
     return {
       L: L, byId: byId, K: K,
       bad: of('r'), help: of('y'), self: of('gd'), unseen: of('n'),
-      tr: Object.keys(L).filter(function (id) { return byId[id] && L[id].tr; }), lib: libErr,
+      tr: pool.filter(function (q) { return L[q.id] && L[q.id].tr; }).map(function (q) { return q.id; }), lib: libErr,
       pool: pool.length, seen: pool.length - of('n').length
     };
   }
@@ -378,15 +386,16 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
     return '<div class="jr-q ' + (cls || '') + '"><div class="jr-qq">' + P().fmt(q.q) + (cpp && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + '</div>' +
       '<div class="jr-a">✔ ' + esc(plain(q.v[0][0])) + (cpp && q.v[0][1] && q.v[0][1] !== q.v[0][0] ? ' <i>(' + esc(q.v[0][1]) + ')</i>' : '') + '</div>' +
       (e && e.my ? '<div class="jr-my">✘ мой ответ: ' + esc(plain(e.my)) + '</div>' : '') +
+      (cls === 'bad' && (q.why || q.ex) ? '<div class="jr-m" style="color:#2b3440">💡 ' + esc(plain(q.why || q.ex)) + '</div>' : '') +
       (e ? '<div class="jr-m">' + (e.last ? { g: '🟢 последний раз сам · ', y: '🟡 последний раз с помощью · ', r: '🔴 последний раз ошибся · ' }[e.last] : '') + (e.bad ? '<b class="red">ошибок: ' + e.bad + '</b>' + (e.ok ? ' · верно: ' + e.ok : '') : 'верно: ' + e.ok) + ' · попадался: ' + e.n + (h.length ? ' · помощь: ' + h.join(', ') : '') + (e.tr ? ' · с переводом' : '') + '</div>' : fromLib) +
       (rst ? '<button type="button" class="jr-rst" data-rst="' + q.id + '" title="Обнулить: вопрос снова станет «не попадался»" style="font-size:12px;color:#888;background:none;border:1px solid #ddd;border-radius:4px;padding:2px 8px;cursor:pointer;margin-top:6px">↺ обнулить</button>' : '') + '</div>';
   }
   function journal(s0, k0) {
-    var s = s0 || sid() || 'cpp', cur = k0 || 'bad';
+    var s = s0 || sid() || 'cppn', cur = k0 || 'bad'; if (s === 'cpp') s = 'cppn';
     P().load(s).then(function (d) {
       var X = lists(s, d), W = getJ(WKEY, []).filter(function (o) { return o.s === s; }), cpp = isC(s);
       var tabs = [['bad', '🔴 Ошибки', X.bad.length], ['help', '🟡 С помощью', X.help.length]].concat(cpp ? [['tr', '🌐 С переводом', X.tr.length]] : []).concat([['self', '🟢 Сам', X.self.length], ['words', '📖 Слова', W.length], ['unseen', '⚪ Не попадались', X.unseen.length]]);
-      var subs = Object.keys(SN).map(function (k) { return '<option value="' + k + '"' + (k === s ? ' selected' : '') + '>' + SN[k] + '</option>'; }).join('');
+      var subs = Object.keys(SN).filter(function (k) { return k !== 'cpp'; }).map(function (k) { return '<option value="' + k + '"' + (k === s ? ' selected' : '') + '>' + SN[k] + '</option>'; }).join('');
       var m = P().modal('📒 Журнал подготовки', '<div class="jr"><select class="jr-s">' + subs + '</select><p class="jr-top">Попадалось <b>' + X.seen + '</b> из <b>' + X.pool + '</b> вопросов экзамена · ещё не видел: <b>' + X.unseen.length + '</b></p>' +
         '<div class="jr-t">' + tabs.map(function (t, i) { return '<button type="button" data-k="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + ' <b>' + t[2] + '</b></button>'; }).join('') + '</div><div class="jr-l"></div></div>',
         '<button class="btn btn-success" data-ai>🤖 Итоги для ИИ</button><button class="btn btn-outline" data-clr style="margin-left:auto">Очистить</button>', 1);
@@ -410,13 +419,13 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
       m.querySelector('.jr-t').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) tab(b.getAttribute('data-k')); };
       m.querySelector('.jr-s').onchange = function () { m.remove(); journal(this.value); };
       m.querySelector('[data-ai]').onclick = function () { aiDlg(s, d, W); };
-      m.querySelector('[data-clr]').onclick = function () { if (!confirm('Очистить журнал по предмету «' + SN[s] + '»? Ошибки, отметки и слова этого предмета удалятся.')) return; var L = getJ(KEY, {}); delete L[s]; setJ(KEY, L); setJ(WKEY, getJ(WKEY, []).filter(function (o) { return o.s !== s; })); m.remove(); journal(s); };
+      m.querySelector('[data-clr]').onclick = function () { if (!confirm('Очистить журнал по предмету «' + SN[s] + '»? Ошибки, отметки и слова этого предмета удалятся.')) return; var L = getJ(KEY, {}); delete L[s]; if (s === 'cppn') delete L.cpp; setJ(KEY, L); setJ(WKEY, getJ(WKEY, []).filter(function (o) { return o.s !== s; })); m.remove(); journal(s); };
     });
   }
   /* «🤖 Итоги для ИИ» — то же окно и тот же файл, что у стойки в библиотеке (js/aishared.js) */
   function aiDlg(s, d, W) {
     if (!window.AIS) return;
-    var V = lib() || { c: {} }, o = AIS.cfg(V), L = getJ(KEY, {})[s] || {};
+    var V = lib() || { c: {} }, o = AIS.cfg(V), L = logOf(s, d); d = Object.assign({}, d, { q: d.q.filter(function (q) { return !q.dp; }) });
     var extra = W && W.length ? ['=== СЛОВА, КОТОРЫЕ Я СМОТРЕЛ ЛУПОЙ (' + W.length + ') ==='].concat(W.map(function (x) { return '- ' + x.w + ' — ' + x.tr; })) : [];
     var ex = V.exams && V.exams[s], left = ex ? Math.round((new Date(ex + 'T12:00') - new Date(new Date().toDateString())) / 864e5) : null;
     var when = left == null ? '' : left < 0 ? 'сдан' : left === 0 ? 'сегодня' : left === 1 ? 'завтра' : 'через ' + left + ' дн.';
@@ -483,6 +492,7 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
     ans: function (x) { CUR = x; if (window.COACH) COACH.ans(x); x.ac = (x.ac || 0) + 1; if (x.ac > 1 && Object.keys(x.h || {}).length) x.hb = 1; if (ON && el) react(x); },
     fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); try { t.lib = toLib(t); } catch (e) { } unmount(); lp.stop(); },
     ext: function () { return Date.now() - EXT < 4000; },
+    bad: function (d) { return lists('cppn', d).bad; },
     journal: function () { journal(); }
   };
   /* ---------- клавиша S (Ы): открыть StudyPlay поверх теста, Esc — вернуться. Тест при этом не теряется ---------- */

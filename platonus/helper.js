@@ -165,7 +165,7 @@
   function closePan() { if (pan) pan.remove(); pan = null; if (el) el.classList.remove('pan'); }
   function lecUrl(q) {
     var s = sid();
-    if (s === 'cppn' && !q.lk) return 'cpp-lekciya.html#t' + q.t;   /* лекция к экзамену, раздел темы */
+    if (s === 'cppn' && !q.lk) return null;   /* у новых вопросов есть только лекция к экзамену (platonus/lek.js) */
     if (isC(s) && q.lk) return 'oop/#/' + q.lk[0] + '/lec/q-' + q.id;
     var d = P().data(), sc = q.src; if (!d || !sc) return null;
     var t = (d.topics || []).filter(function (o) { return o.n === sc[0]; })[0]; if (!t || !t.secs) return null;
@@ -236,7 +236,8 @@
       (cpp ? b('to', '🌐', 'Перевод после верного: ' + (TROK ? 'вкл' : 'выкл'), 'ответил верно — сразу видишь перевод') : '') +
       (cpp ? b('lu', '🔍', 'Лупа: ' + (LUPA ? 'вкл' : 'выкл'), 'слово — задержи курсор 2 с') : '') +
       (cpp ? b('ref', '📘', 'Справочник', 'свойства, методы, события') : '') +
-      (lu ? b('lec', '📖', 'Лекция', cpp && q.lk ? 'курс ООП, тема ' + q.lk[0] : 'это место в библиотеке') : '') +
+      (cpp && window.LEK ? b('lek', '📗', 'Лекция', 'сбоку, место этого вопроса') : '') +
+      (lu ? b('lec', '📖', cpp ? 'Курс ООП' : 'Лекция', cpp && q.lk ? 'тема ' + q.lk[0] + ', новая вкладка' : 'это место в библиотеке') : '') +
       (dm ? b('demo', '▶', 'Практика', cpp ? 'запустить код этого вопроса' : 'показать этот вопрос') : pu ? b('pr', '🛠', 'Практика', 'тема ' + q.t + ' в Builder') : '') +
       ((q.why || q.ex) ? b('why', '💡', 'Почему так', 'разбор всех вариантов') : '') +
       b('wt', '⏱', 'Ждать: ' + String(WAIT()).replace('.', ',') + ' с', 'сколько думать перед «верно»') + b('jr', '📒', 'Журнал', 'ошибки, слова, скачать') + b('off', '⏻', 'Выключить', 'помощника') +
@@ -259,6 +260,7 @@
       else if (k === 'tr') { x.tr = !x.tr; if (x.tr) used('tr'); closePan(); P().redraw(); }
       else if (k === 'to') { TROK = !TROK; localStorage.setItem('pt-trok', TROK ? '1' : '0'); closePan(); panel(); }
       else if (k === 'lu') { LUPA = !LUPA; localStorage.setItem('pt-lupa', LUPA ? '1' : '0'); if (!LUPA) lp.stop(); closePan(); panel(); }
+      else if (k === 'lek') { closePan(); LEK.open(x); }
       else if (k === 'lec') { used('lec'); open(lu); }
       else if (k === 'ref') { used('ref'); closePan(); REF.open(q); }
       else if (k === 'pr') { used('pr'); open(pu); }
@@ -266,7 +268,7 @@
       else if (k === 'why') {
         used('why'); ex.hidden = false;
         ex.innerHTML = whyHtml(q, x.a != null ? x.a : -1, cpp) + '<div class="pw-b">' + (dm ? '<button type="button" data-t="demo">▶ ' + (cpp ? 'Запустить код этого вопроса' : 'Показать на примере') + '</button>' : '') +
-          (lu ? '<a href="' + esc(lu) + '" target="_blank" rel="noopener" data-lk>📖 Это место в лекции →</a>' : '') + '</div>';
+          (cpp && window.LEK ? '<button type="button" data-t="lek">📗 Это место в лекции</button>' : lu ? '<a href="' + esc(lu) + '" target="_blank" rel="noopener" data-lk>📖 Это место в лекции →</a>' : '') + '</div>';
         var a = ex.querySelector('[data-lk]'); if (a) a.onclick = function () { EXT = Date.now(); used('lec'); };
         pan.classList.add('wide'); ex.scrollIntoView({ block: 'nearest' });
       }
@@ -476,7 +478,7 @@ function lupaCh(text,a,w,r,lem,W,esc,CH){/* слово + связка (кусо�
       return '<div class="sumb"><h4 class="h4">🦉 Как ты отвечал</h4><div class="sm-g">' + cell('🟢', c.self, 'сам, верно', 'g') + cell('🟡', c.help, 'верно с помощью', 'y') + (isC(sid()) ? cell('🌐', c.tr, 'верно с переводом', 'b') : '') + cell('🔴', c.bad, 'ошибся' + (c.fix ? ' (исправил: ' + c.fix + ')' : ''), 'r') + cell('⚪', c.skip, 'без ответа', 'n') + '</div>' +
         (t.lib ? '<p style="margin:10px 0 0;font-size:14px">📚 <b>В библиотеку записано:</b> 🟢 ' + t.lib.g + ' зелёных · 🟡 ' + t.lib.y + ' жёлтых · 🔴 ' + t.lib.r + ' красных. <a href="./#/f/' + sid() + '" style="color:#2a7ab8">Открыть библиотеку</a></p><p class="muted" style="margin:4px 0 0;font-size:13px">' + 'Жёлтые — где подсказку открыл до ответа; если ответил сам, а разбор открыл потом — зелёная. ' + 'Ошибки — красные, на полке «❗ ошибки». Не открытые и пропущенные вопросы не менялись.</p>' : '<p class="muted" style="margin:8px 0 0;font-size:13px">Ошибки сохранены в журнал и на полку «❗ ошибки» в библиотеке.</p>') + '</div>';
     },
-    draw: function (x) { var t = T(); if (t && ON) t.hp = 1; if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (window.COACH) COACH.show(x); if (el) showFor(CUR); if (ON && isC(sid())) lp.load(); },
+    draw: function (x) { var t = T(); if (t && ON) t.hp = 1; if (t) (x ? [x] : t.it).forEach(function (y) { y.vw = 1; }); mount(); if (x) CUR = x; if (window.COACH) COACH.show(x); if (window.LEK) LEK.sync(x); if (el) showFor(CUR); if (ON && isC(sid())) lp.load(); },
     dict: function () { return lp.D(); }, loadDict: function () { return lp.load(); }, lem: function (w) { return lp.lem(w); },
     ans: function (x) { CUR = x; if (window.COACH) COACH.ans(x); x.ac = (x.ac || 0) + 1; if (x.ac > 1 && Object.keys(x.h || {}).length) x.hb = 1; if (ON && el) react(x); },
     fin: function (t) { clearTimeout(TM); clearInterval(CNT); t.it.forEach(function (x) { x.pend = 0; if (x.a == null && !x.vw) return; rec(x, x.v1 != null ? x.v1 : x.a == null ? null : x.a === 0); }); try { t.lib = toLib(t); } catch (e) { } unmount(); lp.stop(); },

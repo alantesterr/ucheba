@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лекция к экзамену: C++ Builder 6</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f8f6;--pp:#fff;--tx:#1f2a2e;--mu:#5a686c;--ln:#d9dfdc;--ac:#0b6b5d;--as:#e4f1ed;--cd:#eef1f0;--cm:#5d7370;--ok:#1f7a45;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#14191a;--pp:#1b2223;--tx:#dfe6e4;--mu:#98a7a5;--ln:#313b3c;--ac:#6cc7b5;--as:#1d3431;--cd:#232c2d;--cm:#8ba39f;--ok:#74c996;color-scheme:dark}}
+:root{--bg:#fff;--pp:#fff;--tx:#343434;--mu:#66727f;--ln:#d9dee3;--ac:#0770a7;--as:#eaf3f9;--cd:#f5f5f9;--cm:#4f7a5b;--ok:#2b7a3d;color-scheme:light}
 *{box-sizing:border-box}html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.62 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Public Sans","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 a{color:var(--ac)}code,pre{font-family:Consolas,"Cascadia Mono",Menlo,monospace}
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:9px 20px;background:var(--pp);border-bottom:1px solid var(--ln);font-size:15px}
 .bar b{margin-right:auto}.bar button,.done{font:inherit;font-size:15px;color:var(--tx);background:var(--pp);border:1px solid var(--ln);border-radius:6px;padding:5px 12px;cursor:pointer}
@@ -17,7 +17,7 @@ nav a{display:flex;gap:10px;padding:6px 8px;color:var(--tx);text-decoration:none
 nav b{flex:0 0 22px;color:var(--ac);font-variant-numeric:tabular-nums}nav a.ok b::after{content:"✓";color:var(--ok);margin-left:2px}nav a.ok span{color:var(--mu)}
 h1{font-size:34px;line-height:1.2;margin:0 0 10px;text-wrap:balance}.lead{color:var(--mu);margin:0 0 8px}
 section{padding-top:36px;margin-top:36px;border-top:1px solid var(--ln)}
-.num{margin:0;color:var(--ac);font-weight:600;font-size:15px}h2{font-size:27px;line-height:1.25;margin:2px 0;text-wrap:balance}.sub{margin:0 0 18px;color:var(--mu)}
+.num{margin:0;color:#d60435;font-weight:600;font-size:15px}h2{font-size:27px;line-height:1.25;margin:2px 0;text-wrap:balance}.sub{margin:0 0 18px;color:var(--mu)}
 h3{font-size:20px;margin:30px 0 8px}p{margin:0 0 12px}ul{margin:0 0 14px;padding-left:22px}li{margin:4px 0}
 code{background:var(--cd);border-radius:4px;padding:1px 5px;font-size:.9em;overflow-wrap:anywhere}
 .cd{margin:0 0 16px;background:var(--cd);border-radius:8px;overflow:hidden}pre{margin:0;padding:13px 16px;overflow-x:auto;font-size:14.5px;line-height:1.55}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}pre i{color:var(--cm);font-style:normal}
@@ -31,9 +31,14 @@ footer{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:22
 .done.ok{color:var(--ok);border-color:var(--ok)}
 @media (max-width:900px){.lay{display:block;padding:20px 16px 60px}nav{position:static;max-height:none;margin-bottom:8px;columns:2;column-gap:12px}nav a{break-inside:avoid}h1{font-size:28px}}
 @media (max-width:560px){body{font-size:16px}nav{columns:1}.en div{grid-template-columns:1fr}.bar{padding:8px 16px}.bar b{flex:1 1 100%}}
+/* сбоку от теста */
+.panel .bar b,.panel .bar a,.panel h1,.panel .lead,.panel footer{display:none}.panel nav{position:static;max-height:none;columns:1;margin:0}.panel .lay{display:block;padding:12px 18px 50vh}
+.panel .bar{padding:8px 18px}.panel .bar select{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--tx);background:var(--pp);border:1px solid var(--ln);border-radius:6px;padding:5px 8px}.panel nav{display:none}
+.panel body{font-size:15.5px}.panel section{padding-top:18px;margin-top:18px}.panel h2{font-size:22px}.panel h3{font-size:18px;scroll-margin-top:52px}.panel .here{background:var(--as);box-shadow:-10px 0 0 var(--as),10px 0 0 var(--as);border-radius:2px}
 @media print{.bar,nav,footer{display:none}.lay{display:block}}
 </style></head>
 <body>
+<script>if(/[?&]panel=1/.test(location.search))document.documentElement.classList.add('panel')</script>
 <div class="bar"><b>Лекция: C++ Builder 6</b><button type="button" id="hd" aria-pressed="false">Спрятать русский перевод</button><a href="platonus.html?from=lib&amp;s=cppn">К тестам</a></div>
 <div class="lay"><nav aria-label="Темы"><a href="#t0" data-n="0"><b>En</b><span>Как читать вопрос на английском</span></a><a href="#t1" data-n="1"><b>1</b><span>Алгоритм, синтаксис C++, типы данных</span></a><a href="#t2" data-n="2"><b>2</b><span>Выражения, операции, указатели, библиотеки</span></a><a href="#t3" data-n="3"><b>3</b><span>if, switch, goto, цикл for</span></a><a href="#t4" data-n="4"><b>4</b><span>while, do-while, массивы</span></a><a href="#t5" data-n="5"><b>5</b><span>Функции</span></a><a href="#t6" data-n="6"><b>6</b><span>char, строки, string, AnsiString</span></a><a href="#t7" data-n="7"><b>7</b><span>Принципы ООП</span></a><a href="#t8" data-n="8"><b>8</b><span>Классы и объекты</span></a><a href="#t9" data-n="9"><b>9</b><span>Среда Borland C++Builder 6</span></a><a href="#t10" data-n="10"><b>10</b><span>Проект и формы</span></a><a href="#t11" data-n="11"><b>11</b><span>Свойства, методы, события</span></a><a href="#t12" data-n="12"><b>12</b><span>Иерархия классов</span></a><a href="#t13" data-n="13"><b>13</b><span>Конструктор и деструктор</span></a><a href="#t14" data-n="14"><b>14</b><span>Свойства своего класса</span></a><a href="#t15" data-n="15"><b>15</b><span>Свой компонент и перенос текста</span></a></nav>
 <main><h1>Всё, что спрашивают на экзамене по C++ Builder</h1>
@@ -487,7 +492,7 @@ var K='cpp-lek',R={};try{R=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 function mark(){document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('ok',!!R[a.dataset.n])});document.querySelectorAll('.done').forEach(function(b){var o=!!R[b.dataset.n];b.classList.toggle('ok',o);b.textContent=o?'✓ Прочитано':'Прочитал'})}
 mark();
 function jump(){var x=/^#t\d+$/.test(location.hash)&&document.querySelector(location.hash);if(x)x.scrollIntoView()}
-addEventListener('load',function(){jump();setTimeout(jump,150)});
+if(!document.documentElement.classList.contains('panel'))addEventListener('load',function(){jump();setTimeout(jump,150)});
 var hd=document.getElementById('hd');hd.onclick=function(){var h=document.body.classList.toggle('hide');hd.setAttribute('aria-pressed',h);hd.textContent=h?'Показать русский перевод':'Спрятать русский перевод';document.querySelectorAll('dd.s').forEach(function(d){d.classList.remove('s')})};
 document.addEventListener('click',function(e){var b=e.target.closest('.done');if(b){var n=b.dataset.n;if(R[n])delete R[n];else R[n]=1;try{localStorage.setItem(K,JSON.stringify(R))}catch(x){}mark();return}var d=e.target.closest('.en dd');if(d&&document.body.classList.contains('hide'))d.classList.toggle('s')});
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -496,5 +501,19 @@ var P;function data(){return P||(P=fetch('data/cppn.json',{cache:'no-cache'}).th
 document.querySelectorAll('.qs').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open||d.dataset.ok)return;var L=d.querySelector('.ql');data().then(function(D){d.dataset.ok=1;
 var q=D.q.filter(function(x){return x.t===+d.dataset.t&&!x.nt}).sort(function(a,b){return(a.nw?1:0)-(b.nw?1:0)});
 L.innerHTML=q.map(function(x,i){return'<div class="q"><p lang="en"><small>'+(i+1)+' · '+(x.nw?'новый':'база')+'</small><br>'+fmt(x.q)+'</p>'+(x.tr?'<p class="tr">'+esc(x.tr)+'</p>':'')+'<details><summary>Ответ</summary><p class="an">'+fmt(x.v[0][0])+'</p>'+(x.why?'<p class="wh">'+fmt(x.why)+'</p>':'')+'</details></div>'}).join('')}).catch(function(){L.textContent='Не загрузилось. Проверь интернет, закрой и открой этот список ещё раз.'})})});
+})();
+/* режим панели: выбор темы и переход к месту, о котором вопрос */
+(function(){
+if(!document.documentElement.classList.contains('panel'))return;
+var sel=document.createElement('select');sel.setAttribute('aria-label','Тема');document.querySelectorAll('nav a').forEach(function(a){var o=document.createElement('option');o.value=a.dataset.n;o.textContent=(a.dataset.n==='0'?'':a.dataset.n+'. ')+a.querySelector('span').textContent;sel.appendChild(o)});
+document.querySelector('.bar').prepend(sel);sel.onchange=function(){document.getElementById('t'+sel.value).scrollIntoView()};
+var hd=document.getElementById('hd');hd.textContent='Спрятать перевод';var f=hd.onclick;hd.onclick=function(){f();hd.textContent=document.body.classList.contains('hide')?'Показать перевод':'Спрятать перевод'};
+var STOP={};'the and for are you which what with that this from when does how used use following code will not one its into has have can property method event component components value program correct class int cout end after before between true false void return button1 form1'.split(' ').forEach(function(w){STOP[w]=1});
+function words(s){var o={};(s.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().match(/[a-z_]{3,}/g)||[]).concat(s.toLowerCase().match(/[a-z_]{3,}/g)||[]).forEach(function(w){if(!STOP[w])o[w.length>5?w.replace(/(ing|ed|es|s)$/,''):w]=1});return Object.keys(o)}
+var B=null;function blocks(){if(B)return B;B=[];document.querySelectorAll('section').forEach(function(s){var c=null;[].forEach.call(s.children,function(e){if(e.tagName==='H3'){c={t:+s.id.slice(1),h:e,x:''};B.push(c)}else if(c&&e.tagName!=='FOOTER')c.x+=' '+e.textContent});});B.forEach(function(b){b.x=(b.h.textContent+' '+b.h.textContent+' '+b.x).toLowerCase()});return B}
+function find(t,q){var L=blocks().filter(function(b){return b.t===t}),best=null,bs=0;if(!L.length)return null;var W=words(q),raw=q.split(/\s+/).slice(0,40).join(' ').toLowerCase(),df=W.map(function(w){return L.filter(function(b){return b.x.indexOf(w)>=0}).length});
+L.forEach(function(b){var s=0;W.forEach(function(w,i){if(df[i]&&b.x.indexOf(w)>=0)s+=(raw.indexOf(w)>=0?1.6:1)*Math.log(1+L.length/df[i])});s/=Math.pow(b.x.length,.18);if(s>bs){bs=s;best=b}});return best}
+window.LEKFIND=find;
+addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d.lek)return;var b=find(+d.t,String(d.q||'')),s=document.getElementById('t'+(+d.t));document.querySelectorAll('.here').forEach(function(x){x.classList.remove('here')});sel.value=String(+d.t);if(b){b.h.classList.add('here');b.h.scrollIntoView()}else if(s)s.scrollIntoView()});
 })();
 </script></body></html>

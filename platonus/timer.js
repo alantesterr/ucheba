@@ -5,6 +5,8 @@
   var KEY = 'pt-timer', S;
   function fresh() { return { m: 's', run: 0, t0: 0, seg: 0, s: 0, r: 0, q0: null, mini: 0 }; }
   try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
+  /* на телефоне, когда прогресс уже есть, секундомер свёрнут: не закрывает вопрос */
+  try { if (window.innerWidth <= 700 && localStorage.getItem('pt-live')) S.mini = 1; } catch (e) { }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   function cur() { return S.seg + (S.run ? Date.now() - S.t0 : 0); }
   function fmt(ms) { var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s %= 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; }

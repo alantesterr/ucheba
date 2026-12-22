@@ -67,11 +67,11 @@
   function line(t) { return '<li><b>' + esc(name(t)) + '</b>: отвечено ' + got(t) + ' из ' + t.it.length + '</li>'; }
   function open() {
     document.querySelectorAll('.mdl').forEach(function (m) { m.remove(); });
-    var L = tests(snap()), un = get(UNDO), m = PT.modal('Перенести прогресс на другой компьютер',
+    var L = tests(snap()), un = get(UNDO), m = PT.modal('Перенести прогресс на другой компьютер или телефон',
       '<div class="shr"><h6>1. На этом компьютере</h6>' + (L.length ? '<ul>' + L.map(line).join('') + '</ul>' : '<p class="ank-p">Начатых тестов здесь пока нет.</p>') +
       '<button type="button" class="btn btn-success" data-s="save">Скачать файл с прогрессом</button><p class="ank-p" data-s-ok aria-live="polite">Отправь файл себе, например в Telegram.</p>' +
-      '<h6>2. На другом компьютере</h6><p class="ank-p">Открой этот же сайт, нажми «Перенести» в секундомере и выбери файл.</p>' +
-      '<button type="button" class="btn btn-primary" data-s="load">Загрузить файл с прогрессом</button><input type="file" accept=".json,application/json" hidden>' +
+      '<h6>2. На другом компьютере или телефоне</h6><p class="ank-p">Открой этот же сайт, нажми «Перенести» в секундомере и выбери файл.</p>' +
+      '<button type="button" class="btn btn-primary" data-s="load">Загрузить файл с прогрессом</button><input type="file" hidden>' +
       (un ? '<p class="ank-p"><button type="button" class="shr-l" data-s="undo">Вернуть, как было до загрузки</button></p>' : '') + '</div>');
     var inp = m.querySelector('input');
     inp.onchange = function () { var f = inp.files[0]; inp.value = ''; if (f) f.text().then(ask); };
@@ -99,7 +99,7 @@
   css.textContent = '#ptm .row+.row{margin-top:6px}.shr h6{margin:0 0 6px;font-size:16px;font-weight:600;color:#2b3440}.shr h6:not(:first-child){margin-top:20px}.shr ul{margin:0 0 12px;padding-left:20px;color:#2b3440;font-size:15px;line-height:1.5}.shr [data-s-ok]{margin-top:10px}.shr-w{margin:0 0 6px;color:#9a4b00;font-weight:600}.shr-l{border:0;background:none;padding:0;margin-top:14px;color:#2a6ca8;font:inherit;text-decoration:underline;cursor:pointer}';
   document.head.appendChild(css);
   var bd = document.querySelector('#ptm .body');
-  if (bd) bd.insertAdjacentHTML('beforeend', '<div class="row"><button type="button" data-share title="Перенести прогресс на другой компьютер">💻 Перенести</button></div>');
+  if (bd) bd.insertAdjacentHTML('beforeend', '<div class="row"><button type="button" data-share title="Перенести прогресс на другой компьютер или телефон">💻 Перенести</button></div>');
   document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('[data-share]')) return; e.preventDefault(); if (PT.S.T && !PT.S.T.done && PT.S.T.ct) return; open(); });
   window.SHARE = { open: open, save: save, parse: parse, merge: merge, ask: ask, snap: snap };
 })();

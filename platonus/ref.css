@@ -65,3 +65,7 @@
 @media (min-width:821px){.lek-on .wrap{margin-right:min(540px,44vw)}.lek-on .pth,.lek-on .pth-p{right:calc(min(540px,44vw) + 18px)}}
 @media (min-width:821px) and (max-width:1300px){.lek-on .info{flex-wrap:wrap}.lek-on #ptm{display:none}}
 @media (max-width:820px){.lek{top:auto;left:0;width:100%;height:62vh;border-left:0;border-top:1px solid #d9dee3;box-shadow:0 -2px 14px rgba(67,89,113,.25)}.lek-on .wrap{padding-bottom:62vh}.lek-on #ptm,.lek-on .pth{display:none}}
+
+/* телефон: тест во всю ширину, крупные «Назад / Дальше» */
+.qnx{display:none}
+@media (max-width:700px){.seb{gap:6px;padding:0 6px;height:32px}.seb .lk,.seb #sebclock,.seb [data-pp]{display:none}.seb button{white-space:nowrap;padding:6px 8px}body.sebon .cont{padding-bottom:110px}.qnav{flex-wrap:wrap;gap:8px}.qnx{display:flex;gap:10px;margin-top:14px}.qnx .btn{flex:1;min-height:44px}.qtbl label{overflow-wrap:anywhere}.qcap pre,.qcap code{max-width:100%;overflow-x:auto}#ptm{max-width:calc(100vw - 110px)}}

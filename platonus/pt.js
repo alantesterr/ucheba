@@ -240,7 +240,7 @@
   });
   /* «Анкетирование» = тренировка: ВСЕ вопросы предмета (и доп; «не точно» по C++ пока убраны), случайный порядок, без таймера, с совёнком */
   document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('.side .ank')) return; e.preventDefault();
+    if (!e.target.closest || !e.target.closest('.side .ank,[data-ank]')) return; e.preventDefault();
     if (S.T && !S.T.done) return toast('warn', 'Идёт тестирование', 'Сначала заверши текущий тест');
     if (!S.s) return; if (isC(S.s)) return ankC();
     load(S.s).then(function (d) {
@@ -266,7 +266,7 @@
       var row = function (at, cls, t, d, n) { return '<button type="button" class="ank-o' + cls + '" ' + at + '><span><b>' + t + '</b><small>' + d + '</small></span><i>' + n + '</i></button>'; };
       var m = modal('Анкетирование: C++ Builder', '<p class="ank-p">Только база и пробник преподавателя. Без таймера, с совёнком. Вопросы идут блоками по 40, в каждом блоке разные темы. Ответы сохраняются, можно закрыть и вернуться.</p>' +
         L.map(function (x, i) { var o = liveOf(x); return row('data-new="' + i + '"', o ? ' ank-live' : x[5] ? ' ank-main' : '', x[2], o ? 'начат: отвечено ' + got(o) + ' из ' + o.it.length : x[3], x[1].length); }).join('') +
-        '<a class="ank-lec" href="cpp-lekciya.html" target="_blank" rel="noopener">📗 Сначала прочитать лекцию по всем 15 темам</a><a class="ank-lec" href="cpp-karta.html" target="_blank" rel="noopener">🗺 Карта: компоненты, свойства, методы и события со сценками</a><button type="button" class="ank-lec ank-shr" data-share>💻 Перенести прогресс на другой компьютер</button>');
+        '<a class="ank-lec" href="cpp-lekciya.html" target="_blank" rel="noopener">📗 Сначала прочитать лекцию по всем 15 темам</a><a class="ank-lec" href="cpp-karta.html" target="_blank" rel="noopener">🗺 Карта: компоненты, свойства, методы и события со сценками</a><button type="button" class="ank-lec ank-shr" data-share>💻 Перенести прогресс на другой компьютер или телефон</button>');
       m.addEventListener('click', function (e) {
         var b = e.target.closest('[data-new]'); if (!b) return;
         var x = L[+b.getAttribute('data-new')], sl = x[0] + '|' + x[6], old = at[sl], lv = liveOf(x);
@@ -378,7 +378,7 @@
     var inf = S.inf, prb = S.prb; S.inf = S.prb = 0; var own = !!S.only && !inf;
     var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (S.pk ? S.only : inf ? (prb === 2 ? mixP(S.only, 40) : prb ? packs(S.only.filter(function (q) { return q.mt === 2; }), 40).concat(packs(S.only.filter(function (q) { return q.mt !== 2; }), 40)) : S.s === 'cppn' ? packs(S.only.filter(function (q) { return !q.nw; }), 40).concat(packs(S.only.filter(function (q) { return q.nw; }), 40)) : packs(S.only, 40)) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
     if (!S.only) S.ttl = null; S.only = null;
-    S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: 1, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
+    S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: window.innerWidth > 700 ? 1 : 0, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
     if (own) S.T.own = 1;
     if (S.pk) { S.T.pk = S.pk; S.T.ct = S.ct; S.pk = 0; S.ct = 0; }
     if (inf) { S.T.inf = 1; if (prb) S.T.prb = prb; S.T.paused = Date.now(); S.T.hp = 1; }   /* без таймера; считается как тест с совёнком */
@@ -425,7 +425,7 @@
     if (!T.all) {
       var x = T.it[T.i];
       h += '<div class="card mb-4"><div class="card-header"><div class="qnav"><div class="qnav-l"><button class="btn" id="prev" title="Предыдущий вопрос"' + (T.i ? '' : ' disabled') + '>' + I.left + '</button><select class="qsel" id="qsel">' + T.it.map(function (y, i) { return '<option value="' + i + '"' + (i === T.i ? ' selected' : '') + '>Вопрос ' + y.n + '</option>'; }).join('') + '</select><button class="btn" id="next" title="Следующий вопрос"' + (T.i < N - 1 ? '' : ' disabled') + '>' + I.right + '</button></div>' + kind(x.q) + '</div>' +
-        '<div class="qwrap">' + qhtml(x) + '</div><br><div class="qbot"><ul class="pagination">' + T.it.map(function (y, i) { var c = i === T.i ? 'btn-info' : y.a != null ? 'btn-success' : 'btn-default'; return '<a class="page-link ' + c + '" data-i="' + i + '" title="Вопрос ' + y.n + '">' + y.n + '</a>'; }).join('') + '</ul><button class="btn btn-success" id="fin">Завершить</button></div></div></div>';
+        '<div class="qwrap">' + qhtml(x) + '</div><div class="qnx"><button type="button" class="btn btn-outline" data-go="-1"' + (T.i ? '' : ' disabled') + '>← Назад</button><button type="button" class="btn btn-info" data-go="1"' + (T.i < N - 1 ? '' : ' disabled') + '>Дальше →</button></div><br><div class="qbot"><ul class="pagination">' + T.it.map(function (y, i) { var c = i === T.i ? 'btn-info' : y.a != null ? 'btn-success' : 'btn-default'; return '<a class="page-link ' + c + '" data-i="' + i + '" title="Вопрос ' + y.n + '">' + y.n + '</a>'; }).join('') + '</ul><button class="btn btn-success" id="fin">Завершить</button></div></div></div>';
     } else {
       T.it.forEach(function (x) { h += '<div class="card mb-4"><div class="card-header"><div class="qnav" style="margin:0"><div style="font-size:18px">Вопрос № ' + x.n + '</div>' + kind(x.q) + '</div>' + qhtml(x) + '</div></div>'; });
       h += '<div style="display:flex;justify-content:flex-end;margin-bottom:40px"><button class="btn btn-success" id="fin">Завершить</button></div>';
@@ -436,6 +436,7 @@
     if ($('mode')) $('mode').onclick = function () { T.all = !T.all; window.scrollTo(0, 0); draw(); };
     if ($('prev')) $('prev').onclick = function () { T.i--; draw(); };
     if ($('next')) $('next').onclick = function () { T.i++; draw(); };
+    document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { T.i += +b.getAttribute('data-go'); draw(); window.scrollTo(0, 0); }; });   /* крупные кнопки для телефона */
     if ($('qsel')) $('qsel').onchange = function () { T.i = +this.value; draw(); };
     document.querySelectorAll('.page-link').forEach(function (a) { a.onclick = function () { T.i = +a.getAttribute('data-i'); draw(); }; });
     document.querySelectorAll('.form-check-input').forEach(function (r) { r.onchange = function () { setAns(T.it[+r.getAttribute('data-n') - 1], +r.getAttribute('data-v')); }; });
@@ -476,7 +477,7 @@
       var it = []; for (var i = 0; i < sv.it.length; i++) { var r = sv.it[i], q = by[r.id]; if (!q) continue; /* вопрос убрали из тренажёра: остальной тест сохраняем */ if (q.nt && sv.s === 'cpp') continue; if (q.dp && r.a == null && !sv.pk) continue; /* дубликаты без ответа убираем и из начатых тестов */ /* «не точно» по C++ убраны и из начатых тестов */ var y = { q: q, n: it.length + 1, d: diff(q.id), ord: r.ord, a: r.a }; if (r.v1 != null) y.v1 = r.v1; if (r.vw) y.vw = 1; if (r.hb) y.hb = 1; if (r.ac) y.ac = r.ac; if (r.rec) y.rec = 1; if (r.ms != null) y.ms = r.ms; y.tm = r.tm || 0; y.lw = r.lw || 0; if (r.tr) y.tr = 1; if (r.h && r.h.length) { y.h = {}; r.h.forEach(function (k) { y.h[k] = 1; }); } it.push(y); }
       if (!it.length) { clearT(sv.slot); return assigned(false); }
       S.ttl = sv.ttl || null;
-      S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0, slot: sv.slot || slotOf(sv.s, sv) };
+      S.T = { it: it, i: Math.min(sv.i || 0, it.length - 1), all: sv.all ? 1 : 0, open: sv.open && window.innerWidth > 700 ? 1 : 0, t0: sv.t0, end: sv.end, warn: sv.warn ? 1 : 0, away: sv.away || 0, fs: sv.fs || 0, done: 0, paused: sv.paused || 0, slot: sv.slot || slotOf(sv.s, sv) };
       if (sv.inf) { S.T.inf = 1; if (sv.prb) S.T.prb = sv.prb; if (!S.T.paused) S.T.paused = Date.now(); }
       if (sv.own) S.T.own = 1; if (sv.pk) { S.T.pk = sv.pk; S.T.ct = sv.ct; }
       if (sv.hp) S.T.hp = 1;

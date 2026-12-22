@@ -259,19 +259,20 @@
       var MX = A.filter(function (q) { return !q.nw; }).concat(P.filter(function (q) { return q.mt === 2 || q.nt; }));
       /* проработка: свои ошибки из журнала и вопросы, где самый длинный вариант неверный (lg) */
       var bad = window.PTH && PTH.bad ? PTH.bad(r[0]) : [], ER = MX.filter(function (q) { return bad.indexOf(q.id) >= 0; }), LG = MX.filter(function (q) { return q.lg && bad.indexOf(q.id) < 0; });
-      var L = [['cppn', ER, '🔴 Проработка: мои ошибки', 'где ошибся с первого раза; сначала новые с пробника', 'Мои ошибки', 1, 'err'], ['cppn', LG, '🪤 Подвох: самый длинный ответ неверный', 'тут нельзя выбирать по длине; сначала новые с пробника', 'Подвох', 1, 'trp'], ['cppn', MX, 'База + пробник вперемешку', 'пачки по 40: в каждой и база, и новые из пробника', 'База + пробник', 0, 'mix'], ['cppn', P2, 'Пробник: чего не было в базе', 'новые вопросы с mytesting.kz', 'Пробник: новые', 0, 'prb'], ['cppn', P, 'Пробник преподавателя: все', 'сначала новые 1–' + P2.length + ', потом знакомые из базы', 'Пробник: все', 0, 'prb'], ['cppn', B, 'Только база', 'точные вопросы преподавателя', 'База']].filter(function (x) { return x[1].length; });
-      var at = allT(), live = ['cppn|err', 'cppn|trp', 'cppn|mix', 'cppn|prb', 'cppn|inf'].map(function (k) { return at[k]; }).filter(Boolean);
+      var L = [['cppn', MX, 'База + пробник', 'всё вперемешку, пачки по 40', 'База + пробник', 1, 'mix'], ['cppn', P2, 'Только новые с пробника', 'чего не было в базе', 'Пробник: новые', 0, 'prb'], ['cppn', LG, '🪤 Вопросы с подвохом', 'самый длинный ответ неверный', 'Подвох', 0, 'trp'], ['cppn', ER, '🔴 Проработка моих ошибок', 'собирается сама: ошибся — вопрос добавился, ответил верно с первого раза — ушёл', 'Мои ошибки', 0, 'err']];
+      var at = allT();
       var got = function (o) { return o.it.filter(function (y) { return y.a != null; }).length; };
+      var liveOf = function (x) { var o = at['cppn|' + x[6]]; return o && o.ttl === x[4] ? o : null; };   /* этот список уже начат */
       var row = function (at, cls, t, d, n) { return '<button type="button" class="ank-o' + cls + '" ' + at + '><span><b>' + t + '</b><small>' + d + '</small></span><i>' + n + '</i></button>'; };
       var m = modal('Анкетирование: C++ Builder', '<p class="ank-p">Только база и пробник преподавателя. Без таймера, с совёнком. Вопросы идут блоками по 40, в каждом блоке разные темы. Ответы сохраняются, можно закрыть и вернуться.</p>' +
-        live.map(function (o, i) { return row('data-live="' + i + '"', ' ank-live', 'Продолжить: ' + esc(o.ttl || 'Все вопросы'), 'отвечено ' + got(o) + ' из ' + o.it.length, '▶'); }).join('') +
-        L.map(function (x, i) { return row('data-new="' + i + '"', x[5] ? ' ank-main' : '', x[2], x[3], x[1].length); }).join('') +
+        L.map(function (x, i) { var o = liveOf(x); return row('data-new="' + i + '"', o ? ' ank-live' : x[5] ? ' ank-main' : '', x[2], o ? 'начат: отвечено ' + got(o) + ' из ' + o.it.length : x[3], x[1].length); }).join('') +
         '<a class="ank-lec" href="cpp-lekciya.html" target="_blank" rel="noopener">📗 Сначала прочитать лекцию по всем 15 темам</a><a class="ank-lec" href="cpp-karta.html" target="_blank" rel="noopener">🗺 Карта: компоненты, свойства, методы и события со сценками</a><button type="button" class="ank-lec ank-shr" data-share>💻 Перенести прогресс на другой компьютер</button>');
       m.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-live],[data-new]'); if (!b) return;
-        var i = b.getAttribute('data-live'); if (i != null) { m.remove(); return resume(live[+i]); }
-        var x = L[+b.getAttribute('data-new')], sl = x[0] + '|' + (x[6] || 'inf'), old = at[sl];
+        var b = e.target.closest('[data-new]'); if (!b) return;
+        var x = L[+b.getAttribute('data-new')], sl = x[0] + '|' + x[6], old = at[sl], lv = liveOf(x);
+        if (!x[1].length && !lv) return toast('info', 'Здесь пока пусто', 'Ошибок нет: появятся — вопросы придут сюда сами');
         var go = function () { m.remove(); clearT(sl); S.prb = PRB[x[6]] || 0; S.s = x[0]; setKind(S.s); if (window.PTH && PTH.on) PTH.on(); S.only = x[1]; S.inf = 1; S.ttl = x[4]; seb(); };
+        if (lv) return choice('«' + x[2] + '»: отвечено ' + got(lv) + ' из ' + lv.it.length + '.' + (x[1].length ? ' «Заново» соберёт ' + x[1].length + ' вопр. и сотрёт ответы этого теста, журнал останется.' : ''), 'Продолжить', x[1].length ? 'Заново' : 'Закрыть', function () { m.remove(); resume(lv); }, x[1].length ? go : null);
         if (old && got(old)) ynbox('Начать «' + x[2] + '» заново? В тесте «' + esc(old.ttl || 'Все вопросы') + '» отвечено ' + got(old) + ' из ' + old.it.length + ', эти ответы будут удалены.', go); else go();
       });
     }).catch(function () { toast('warn', 'Не загрузилось', 'Проверь интернет и нажми ещё раз'); });

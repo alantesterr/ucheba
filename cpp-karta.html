@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карта C++ Builder</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--tx:#343434;--mu:#66727f;--ln:#d9dee3;--bg:#f5f5f9;--p:#0770a7;--pb:#e6f1f8;--m:#2b7a3d;--mb:#e7f3ea;--e:#d60435;--eb:#fdeaef;--x:#6b5b95;--xb:#efecf6;color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 "Public Sans","Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--p)}[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #8cc4e4;outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 20px;background:#fff;border-bottom:1px solid var(--ln)}
+.top b{font-weight:600;font-size:17px;margin-right:14px}.top .sp{flex:1}
+.tab{border:0;background:none;padding:7px 13px;border-radius:6px}.tab:hover{background:var(--bg)}.tab.on{background:var(--p);color:#fff}
+.main{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;font-weight:600;text-wrap:balance}h2{font-size:20px;margin:0 0 8px;font-weight:600}.mu{color:var(--mu)}p{margin:0 0 10px}
+.btn{border:1px solid #8592a3;background:#fff;border-radius:6px;padding:8px 15px}.btn:hover{background:var(--bg)}.btn.pri{background:var(--p);border-color:var(--p);color:#fff}.btn.pri:hover{background:#065f8e}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* три слова */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}
+.trio div{border-radius:8px;padding:13px 16px;background:var(--b);color:var(--tx)}.trio b{color:var(--c);font-size:18px}.trio code{display:block;margin-top:6px}
+.kp{--c:var(--p);--b:var(--pb)}.km{--c:var(--m);--b:var(--mb)}.ke{--c:var(--e);--b:var(--eb)}.kx{--c:var(--x);--b:var(--xb)}
+code,pre{font:14px/1.5 Consolas,"Courier New",monospace}
+/* обзор */
+.ov{position:relative;display:grid;grid-template-columns:1fr 210px 1fr;gap:18px 70px;align-items:center}
+.ov>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ov path{fill:none;stroke:#b9c6d3;stroke-width:2.5}
+.col{display:flex;flex-direction:column;gap:16px;position:relative}
+.hub{position:relative;justify-self:center;width:190px;text-align:center;background:#fff;border:3px solid var(--p);border-radius:16px;padding:18px 12px}.hub i{font:normal 46px/1.1 "Segoe UI Emoji",sans-serif;display:block}
+.grp{position:relative;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:11px 13px 13px}.grp h3{font-size:15px;font-weight:600;margin:0 0 8px}
+.sts{display:flex;flex-wrap:wrap;gap:7px}
+.st{display:flex;align-items:center;gap:7px;border:1px solid var(--ln);background:#fff;border-radius:8px;padding:6px 10px 6px 7px;text-align:left;font-size:14.5px;line-height:1.25;transition:transform .15s,border-color .15s;background:linear-gradient(90deg,#dff0e3 var(--w,0%),#fff var(--w,0%))}
+.st:hover{transform:translateY(-2px);border-color:var(--p)}.st i{font:normal 21px/1 "Segoe UI Emoji",sans-serif}.st small{color:var(--mu);font-variant-numeric:tabular-nums}
+/* станция */
+.sth{display:flex;gap:14px;align-items:flex-start;margin:14px 0 18px}.sth>i{font:normal 50px/1 "Segoe UI Emoji",sans-serif}.sth p{max-width:72ch}
+.map{position:relative;display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(150px,230px);gap:0 56px;align-items:start}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.map path{fill:none;stroke:var(--c);stroke-width:2;opacity:.28;transition:opacity .2s}.map path.on{opacity:1;stroke-width:4;stroke-dasharray:9 7;animation:run .7s linear infinite}
+@keyframes run{to{stroke-dashoffset:-16}}
+.side{display:flex;flex-direction:column;gap:7px;position:relative}.side h3{margin:0 0 1px;font-size:14px;font-weight:600;color:var(--c)}.side h3:not(:first-child){margin-top:12px}
+.chip{border:1.5px solid var(--c);background:var(--b);border-radius:8px;padding:6px 11px;text-align:left;font-weight:600;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}.chip small{display:block;font-weight:400;color:#4c5864;font-size:13px}.chip.on{background:var(--c);color:#fff}.chip.on small{color:#fff}.chip.ok::after{content:"✓";float:right;margin-top:-18px;color:var(--m)}.chip.on.ok::after{color:#fff}
+.mid{position:sticky;top:64px;min-width:0}
+.stage{position:relative;height:262px;border-radius:10px;overflow:hidden;background:#3a6ea5;user-select:none}
+.card{background:#fff;border:1px solid var(--ln);border-top:4px solid var(--c);border-radius:0 0 10px 10px;margin-top:12px;padding:15px 18px}
+.card .nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.card .nm b{font-size:23px;color:var(--c);overflow-wrap:anywhere}.card .nm span{color:var(--mu)}
+.snd{border:0;background:var(--b);border-radius:50%;width:34px;height:34px;font-size:16px;padding:0}
+.ru{font-size:18px;font-weight:600;margin:2px 0 10px}.as{background:#fff7dc;border-radius:8px;padding:10px 13px;margin-bottom:11px}.en b{font-weight:600}.en span{color:var(--mu);display:block}
+.card pre{background:var(--bg);border-radius:6px;padding:9px 12px;margin:11px 0;overflow:auto}
+details{border-top:1px solid var(--ln);padding-top:9px;margin-top:11px}summary{cursor:pointer;color:var(--p);font-weight:500}.rq{padding:9px 0;border-bottom:1px solid var(--ln);white-space:pre-line}.rq:last-child{border:0}.rq b{color:var(--m);display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}
+/* сцена: окно Builder 6 */
+.fm{position:absolute;left:50%;top:50%;width:300px;height:206px;margin:-98px 0 0 -150px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:0 0 0 1px #808080;font:14px/1.2 Tahoma,"Segoe UI",sans-serif;color:#000;transition:all .45s}
+.tt{height:23px;background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;padding:0 3px 0 7px;gap:2px}.tt span{flex:1}.tt i{font:normal 11px/15px Tahoma;width:18px;height:16px;text-align:center;background:#d4d0c8;color:#000;border:1px solid;border-color:#fff #404040 #404040 #fff}
+.fm.off .tt{background:#808080}.cl{position:absolute;inset:23px 0 0;overflow:hidden}
+.w{position:absolute;transition:left .45s,top .45s,width .45s,height .45s,opacity .35s,background .35s,font-size .35s,transform .2s;white-space:nowrap}
+.bt{display:flex;align-items:center;justify-content:center;gap:6px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff}.bt.dn{border-color:#404040 #fff #fff #404040}.bt.df{box-shadow:0 0 0 2px #000}
+.pn{display:flex;align-items:center;justify-content:center;background:#d4d0c8;border:2px solid;border-color:#fff #808080 #808080 #fff}.pn.lo{border-color:#808080 #fff #fff #808080}
+.ed{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:4px 5px;overflow:hidden;display:flex;align-items:center;cursor:text}.ed .tx{white-space:pre}.ed.fo::after,.mm.fo::after{content:"";width:1.5px;height:16px;background:#000;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.mm{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:4px 6px;line-height:21px;overflow:hidden}.mm div{height:21px;transition:height .35s,opacity .35s,background .3s}.mm .n{color:#8a94a0;margin-right:8px;font-size:12px}
+.sel{background:#0a246a;color:#fff}.gray{color:#808080!important;text-shadow:1px 1px #fff}
+.lb{display:inline-block;padding:1px 2px}.glow{box-shadow:0 0 0 4px #ffc928!important}
+.pop{position:absolute;z-index:9;left:50%;top:7px;transform:translateX(-50%);background:var(--e);color:#fff;border-radius:20px;padding:4px 15px;font-weight:700;font-size:16px;white-space:nowrap;animation:pop .3s}.pop.b{top:auto;bottom:7px;background:#fff;color:#222;font-weight:500;font-size:14.5px}
+@keyframes pop{from{transform:translateX(-50%) scale(.4)}}
+.cur{position:absolute;z-index:8;left:86%;top:86%;width:22px;height:26px;transition:left .5s ease-in-out,top .5s ease-in-out;pointer-events:none;font-size:23px;line-height:1}.cur.dn{transform:scale(.8)}.cur.dn::after{content:"";position:absolute;left:-14px;top:-15px;width:28px;height:28px;border:3px solid #ffc928;border-radius:50%}
+.kc{position:absolute;z-index:8;right:14px;bottom:14px;min-width:50px;height:46px;padding:0 12px;background:#fff;border-radius:8px;box-shadow:0 6px 0 #b9c0c8;display:grid;place-items:center;font-weight:700;font-size:17px;transition:.12s}.kc.dn{transform:translateY(6px);box-shadow:0 0 0 #b9c0c8;background:#ffe9a3}
+.tip{position:absolute;z-index:7;background:#ffffe1;border:1px solid #000;padding:2px 6px;font-size:13px}
+/* практика */
+.pr{max-width:820px;margin:0 auto}.qbox{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:18px 20px;margin-top:14px}.qen{font-size:20px;font-weight:600;line-height:1.35;margin:12px 0 4px;white-space:pre-line;overflow-wrap:anywhere}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.ops.one{grid-template-columns:1fr}.ops.three{grid-template-columns:repeat(3,1fr)}.op{border:1.5px solid var(--ln);background:#fff;border-radius:8px;padding:11px 14px;text-align:left;font-weight:500;overflow-wrap:anywhere}.op:hover:not(:disabled){border-color:var(--p);background:var(--pb)}.op:disabled{cursor:default;color:inherit}.op.g{border-color:var(--m);background:var(--mb)}.op.r{border-color:var(--e);background:var(--eb)}
+.bar{height:8px;border-radius:4px;background:#e1e6eb;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--m);transition:width .3s}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}.modes button{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:16px;text-align:left}.modes button:hover{border-color:var(--p)}.modes i{font:normal 30px/1.2 "Segoe UI Emoji",sans-serif;display:block}.modes b{display:block;font-size:17px;font-weight:600}
+/* песочница */
+.sb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}.sb .stage{height:330px;user-select:auto}.sb .fm{width:330px;height:270px;margin:-135px 0 0 -165px}.sb input{position:absolute;font:14px Tahoma,sans-serif;border:2px solid;border-color:#808080 #fff #fff #808080;height:28px;padding:2px 5px;background:#fff;color:#000}.sb .bt{padding:0;font:inherit}
+.log{height:330px;overflow:auto;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:10px 13px}.log div{padding:4px 0;border-bottom:1px solid #eef1f4}.log b{color:var(--e)}
+.mis{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:9px}.mis li{background:#fff;border:1px solid var(--ln);border-radius:8px;padding:10px 13px}.mis li small{display:block;color:var(--mu);font-size:14px}.mis li.ok{background:var(--mb);border-color:var(--m)}.mis li.ok::before{content:"✓ ";color:var(--m);font-weight:700}
+/* пары */
+.pairs{display:grid;gap:12px}.pair{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.pair>div{padding:13px 17px}.pair>div+div{border-left:1px solid var(--ln)}.pair b{font-size:18px;color:var(--p)}.pair p{margin:0}.pair footer{grid-column:1/-1;background:#fff7dc;padding:9px 17px}
+/* лекция */
+.lek{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fff;border-left:1px solid var(--ln);box-shadow:-3px 0 18px rgba(67,89,113,.25);display:flex;flex-direction:column}.lek div{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(--ln)}.lek div b{flex:1;font-weight:600}.lek iframe{flex:1;border:0;width:100%}
+@media(max-width:900px){.main{padding:16px 12px 60px}.top{padding:8px 12px}.top b{display:none}.tab{padding:7px 9px}.trio,.sb{grid-template-columns:1fr}.trio{gap:8px}.ov{display:flex;flex-direction:column;align-items:stretch;gap:14px}.ov>svg,.map>svg{display:none}
+.map{display:flex;flex-direction:column;align-items:stretch;gap:14px}.mid{order:-1;position:static}.side{flex-direction:row;flex-wrap:wrap}.side h3{flex:1 0 100%}.sth>i{font-size:38px}}
+@media(max-width:560px){.ops,.ops.three{grid-template-columns:1fr}.top .sp{display:none}.pair{grid-template-columns:1fr}.pair>div+div{border-left:0;border-top:1px solid var(--ln)}}
+@media(prefers-reduced-motion:reduce){.map path.on{animation:none}.st:hover{transform:none}}
+</style></head><body>
+<header class="top"><b>🗺 Карта C++ Builder</b><button class="tab" data-tab="map">Карта</button><button class="tab" data-tab="pr">Практика</button><button class="tab" data-tab="sb">Попробуй сам</button><button class="tab" data-tab="pairs">Не перепутай</button><span class="sp"></span><a href="cpp-lekciya.html">Лекция</a>&nbsp; <a href="platonus.html?from=lib&s=cpp">Тесты</a></header>
+<main class="main" id="m"></main>
+<script type="text/plain" id="data">@any|Любой компонент|start|panel|🧍|TControl TPanel TWinControl|11|Компонент — как человек. У него есть паспорт (свойства), он умеет выполнять команды (методы) и реагирует, когда его трогают (события).|a ready-made building block that you place on the form|готовый кубик, который кладут на форму
+p|Name|нэйм|имя в коде|Имя в паспорте. По нему зовёт программа, на экране его не видно.|identifies the component in code|опознаёт компонент в коде|Panel1->Caption = "Hi";   // Panel1 и есть Name
+p|Tag|тэг|любое целое число для себя|Бирка на одежде: пиши на ней любое число, компоненту всё равно.|stores any integer number|хранит любое целое число|Panel1->Tag = 5;
+p|Caption|кЭпшн|надпись на компоненте|Кепка с надписью: её видят все.|the text displayed on the component|текст, который показан на компоненте|Panel1->Caption = "Привет";
+p|Left|лефт|отступ слева|Сколько шагов от левой стены.|the distance from the left edge of the parent|расстояние от левого края родителя|Panel1->Left = 120;
+p|Top|топ|отступ сверху|Сколько шагов от потолка. Больше Top — ниже стоит!|the distance from the top edge of the parent|расстояние от верхнего края родителя|Panel1->Top = 90;
+p|Width|уидс|ширина|W — широкая буква. Width — ширина.|the horizontal size in pixels|размер по горизонтали в пикселях|Panel1->Width = 200;
+p|Height|хайт|высота|Hi-ght: «хай», рука вверх. Height — высота.|the vertical size in pixels|размер по вертикали в пикселях|Panel1->Height = 90;
+p|Visible|вИзибл|видно или нет|Шапка-невидимка: false надел, true снял.|determines whether the component is displayed|определяет, показан ли компонент|Panel1->Visible = false;
+p|Enabled|энЭйблд|работает или серый|Стул стоит, но табличка «не садиться». Видно, но нажать нельзя.|when false, the component is gray and does not respond|если false, компонент серый и не отвечает|Panel1->Enabled = false;
+p|Font|фонт|шрифт: размер, цвет, стиль букв|Почерк компонента. Цвет букв — это Font->Color.|size, style and color of the text|размер, стиль и цвет текста|Panel1->Font->Color = clRed;
+p|ParentFont|пЭрент фонт|взять шрифт у родителя|Parent — родитель. Ребёнок пишет папиным почерком.|the component inherits the font of its parent|компонент наследует шрифт родителя|Panel1->ParentFont = true;
+p|Color|кАлор|цвет фона|Краска на стене, а не на буквах. У TButton такого свойства нет.|the background color|цвет фона|Panel1->Color = clYellow;
+p|Cursor|кЁрсор|вид стрелки мыши|Над компонентом стрелка переодевается в руку.|the shape of the mouse pointer over the component|вид указателя мыши над компонентом|Panel1->Cursor = crHandPoint;
+p|Hint|хинт|текст подсказки|Hint — намёк. Навёл мышь, и тебе шепнули.|the text of the tooltip|текст всплывающей подсказки|Panel1->Hint = "Нажми меня";
+p|ShowHint|шоу хинт|разрешить подсказку|Hint — слова, ShowHint — разрешение говорить. Нужны оба!|allows the tooltip to appear|разрешает подсказке появиться|Panel1->ShowHint = true;
+p|Align|элАйн|прижать компонент к краю|Шкаф придвинули к стене. alClient — занял всю комнату.|docks the component to a side of its parent|прижимает компонент к стороне родителя|Panel1->Align = alBottom;
+p|Alignment|элАйнмент|положение текста внутри|Хвост MENT: МЕНяет Текст. Шкаф стоит, двигаются буквы.|the position of the text inside the component|положение текста внутри компонента|Panel1->Alignment = taLeftJustify;
+p|Anchors|Энкорз|к каким краям привязан|Якоря. Окно тянут, а якорь держит край и растягивает компонент.|keeps the distance to the edges when the form is resized|держит расстояние до краёв, когда форму тянут|Panel1->Anchors = TAnchors() << akLeft << akRight;
+p|TabOrder|таб Ордер|очередь по клавише Tab|Номерок в очереди: 0 идёт первым.|the order of receiving focus with the Tab key|порядок получения фокуса по клавише Tab|Edit1->TabOrder = 0;
+p|TabStop|таб стоп|останавливается ли Tab|Автобусная остановка. false — автобус Tab проезжает мимо.|when false, the Tab key skips the component|если false, клавиша Tab пропускает компонент|Edit1->TabStop = false;
+m|Show()|шоу|показать|Шоу начинается: появился!|makes the component visible|делает компонент видимым|Panel1->Show();   // то же, что Visible = true
+m|Hide()|хайд|спрятать|Hide and seek — это прятки.|makes the component invisible|делает компонент невидимым|Panel1->Hide();   // то же, что Visible = false
+m|Repaint()|рипЭйнт|перерисовать сейчас|Re — снова, paint — красить. Красим заново.|redraws the component immediately|сразу перерисовывает компонент|Panel1->Repaint();
+
+@mouse|Мышь|events|label|🖱️|TLabel|11|Событие начинается с On — «когда». OnClick = когда щёлкнули. Представь дверной звонок: кто-то нажал, и бежит твой код.|something that happened to the component|то, что случилось с компонентом
+e|OnClick|он клик|щёлкнули|Звонок в дверь: дзынь!|occurs when the user clicks the component|происходит, когда щёлкают по компоненту|Label1Click(TObject *Sender)
+e|OnDblClick|он дабл клик|щёлкнули дважды|Dbl — double, два раза. Как открыть папку.|occurs when the user double-clicks|происходит при двойном щелчке|Label1DblClick(TObject *Sender)
+e|OnMouseDown|он мАус дАун|кнопку мыши нажали|Down — вниз. Палец пошёл вниз.|occurs when a mouse button is pressed|происходит, когда кнопку мыши нажали|(…, TMouseButton Button, TShiftState Shift, int X, int Y)
+e|OnMouseUp|он мАус ап|кнопку мыши отпустили|Up — вверх. Палец поднялся.|occurs when a mouse button is released|происходит, когда кнопку мыши отпустили|(…, TMouseButton Button, TShiftState Shift, int X, int Y)
+e|OnMouseMove|он мАус мув|мышь двигается|Move — двигаться. Срабатывает много-много раз, пока едешь.|occurs repeatedly while the mouse pointer moves over the component|происходит много раз, пока мышь едет над компонентом|(…, TShiftState Shift, int X, int Y)   // без Button!
+e|OnMouseEnter|он мАус Энтер|мышь зашла на компонент|Enter — вход. В Builder 6 есть у TLabel, у TButton нет.|occurs when the pointer enters the component area|происходит, когда мышь зашла на компонент|Label1MouseEnter(TObject *Sender)
+e|OnMouseLeave|он мАус лив|мышь ушла с компонента|Leave — уйти. Тоже есть у TLabel, у TButton нет.|occurs when the pointer leaves the component area|происходит, когда мышь ушла с компонента|Label1MouseLeave(TObject *Sender)
+x|Sender|сЭндер|кто вызвал событие|Отправитель письма: по нему видно, какая кнопка позвонила.|the object that triggered the event|объект, который вызвал событие|((TButton*)Sender)->Caption = "OK";
+x|X, Y|икс, Игрек|место мыши внутри компонента|Клетка в морском бое. Счёт от левого верхнего угла компонента, с нуля.|the mouse coordinates inside the component|координаты мыши внутри компонента|Label1->Caption = IntToStr(X);
+
+@keys|Клавиатура|events|edit|⌨️|TEdit|11|Три звонка на одну клавишу. Порядок всегда такой: Down → Press → Up. Вниз — буква — вверх.|keyboard events of the component with focus|события клавиатуры у компонента с фокусом
+e|OnKeyDown|он ки дАун|клавишу нажали, любую|Down — палец вниз. Ловит ВСЁ: стрелки, F1, Shift, буквы. Держишь — повторяется.|occurs when any key is pressed, including F1 and arrows|происходит при нажатии любой клавиши, даже F1 и стрелок|if (Key == VK_RETURN) …   // WORD &Key, TShiftState Shift
+e|OnKeyPress|он ки пресс|введён символ|Пресса печатает буквы. Есть буква — есть KeyPress. У F1 и стрелок буквы нет!|occurs when a character key is pressed|происходит, когда нажали клавишу с символом|if (Key < '0' || Key > '9') Key = 0;   // char &Key
+e|OnKeyUp|он ки ап|клавишу отпустили|Up — палец вверх. Приходит последним.|occurs when a key is released|происходит, когда клавишу отпустили|(…, WORD &Key, TShiftState Shift)
+x|Key|ки|какая клавиша|Ключ: какой ключ вставили. Key = 0 — выбросить символ.|the key that was pressed|клавиша, которую нажали|Key = 0;   // символ не появится
+x|Shift|шифт|что ещё зажато|Набор помощников: ssShift, ssCtrl, ssAlt, ssLeft.|shows whether Shift, Ctrl or Alt is held down|показывает, зажаты ли Shift, Ctrl, Alt|if (Shift.Contains(ssCtrl) && Key == 'S') …
+
+@focus|Фокус и ввод|events|edits|🔦|TEdit|11|Фокус — луч фонарика. Он светит только на одно поле, туда и печатают буквы.|the component with focus receives the keyboard input|компонент с фокусом получает ввод с клавиатуры
+e|OnEnter|он Энтер|поле получило фокус|Вошёл в комнату, свет включился. Это не клавиша Enter!|occurs when the component receives focus|происходит, когда компонент получает фокус|Edit1Enter(TObject *Sender)
+e|OnExit|он Экзит|поле потеряло фокус|Табличка EXIT над дверью: вышел. На выходе охрана проверяет ввод.|occurs when the component loses focus|происходит, когда компонент теряет фокус|Edit1Exit(TObject *Sender)   // проверка ввода
+e|OnChange|он чейндж|текст изменился|Обменник «Change»: было одно, стало другое. Ловит и клавиатуру, и код.|occurs when the text is changed|происходит, когда текст изменился|Label1->Caption = Edit1->Text;
+m|SetFocus()|сет фОкус|поставить курсор сюда|Направь фонарик на это поле.|gives the input focus to the component|отдаёт фокус компоненту|Edit2->SetFocus();   // скобки обязательны
+
+@life|Жизнь окна|form|form|🎬|TForm|11|Окно — актёр в театре: родился, вышел на сцену, свет на него, загримировали. Create → Show → Activate → Paint.|a form is a window of the application|форма — это окно программы
+e|OnCreate|он криЭйт|форма создана, один раз|Родился. День рождения один раз в жизни.|occurs once when the form is created in memory|происходит один раз, когда форма создана в памяти|FormCreate(TObject *Sender)   // начальные значения
+e|OnShow|он шоу|форма стала видимой|Вышел на сцену. Шоу бывает много раз.|occurs when the form becomes visible|происходит, когда форма становится видимой|FormShow(TObject *Sender)
+e|OnActivate|он Активейт|форма получила фокус|Прожектор повернули на это окно.|occurs when the form becomes active|происходит, когда форма становится активной|FormActivate(TObject *Sender)
+e|OnPaint|он пейнт|окно пора нарисовать|Paint — краска. Рисуй только здесь, иначе сотрётся.|occurs when the form needs to be redrawn|происходит, когда форму нужно перерисовать|Canvas->Ellipse(10, 10, 60, 60);
+e|OnResize|он ризАйз|размер изменился|Re-size: снова размер. Потянули за угол.|occurs when the size of the form is changed|происходит, когда размер формы изменился|FormResize(TObject *Sender)
+e|OnDeactivate|он деАктивейт|форма потеряла фокус|Прожектор ушёл на другое окно.|occurs when the form loses focus to another window|происходит, когда фокус ушёл к другому окну|FormDeactivate(TObject *Sender)
+e|OnHide|он хайд|форма спряталась|Ушёл за кулисы, но жив.|occurs when the form becomes invisible|происходит, когда форма становится невидимой|FormHide(TObject *Sender)
+e|OnCloseQuery|он клоуз квЕри|спросить: точно закрыть?|Query — вопрос. «Вы уверены?» CanClose = false — нет, не закрывать.|occurs before closing and can cancel it|происходит перед закрытием и может его отменить|CanClose = false;
+e|OnClose|он клоуз|форма закрывается|Занавес. Action = caFree — убрать из памяти, caNone — не закрывать.|occurs when the form is closing|происходит, когда форма закрывается|Action = caFree;
+e|OnDestroy|он дистрОй|форма удалена из памяти|Декорации разобрали. Самый последний.|occurs when the form is removed from memory|происходит, когда форму удаляют из памяти|FormDestroy(TObject *Sender)
+m|ShowModal()|шоу мОдал|показать и ждать|Строгий охранник: пока не ответишь этому окну, к другим не пустит.|shows the form and blocks other windows until it is closed|показывает форму и блокирует другие окна, пока её не закроют|if (Form2->ShowModal() == mrOk) …
+m|Close()|клоуз|закрыть форму|Закрыл главную форму — выключил всю программу.|closes the form|закрывает форму|Form1->Close();
+
+@look|Вид окна|form|form|🖼️|TForm|11|Как одет актёр: рамка, кнопки в углу, рост, место на сцене.|properties that change the look of the window|свойства, которые меняют вид окна
+p|BorderStyle|бОрдер стайл|какая рамка у окна|Border — граница. bsDialog — размер не тянется, bsNone — рамки нет.|the type of the form border|вид рамки формы|Form1->BorderStyle = bsDialog;
+p|BorderIcons|бОрдер Айконс|какие кнопки в заголовке|Иконки в углу: свернуть, развернуть, закрыть.|the buttons shown in the title bar|кнопки, показанные в заголовке|Form1->BorderIcons = TBorderIcons() << biSystemMenu;
+p|Position|позИшн|где появится окно|Посадка самолёта: poScreenCenter — в центр экрана.|the place where the form appears|место, где появляется форма|Form1->Position = poScreenCenter;
+p|WindowState|уИндоу стейт|свёрнуто, развёрнуто, обычно|State — состояние. wsMinimized, wsMaximized, wsNormal. Слова wsRestored нет!|minimized, maximized or normal window|окно свёрнуто, развёрнуто или обычное|Form1->WindowState = wsMaximized;
+p|FormStyle|форм стайл|поверх всех или дочернее|fsStayOnTop — «остаюсь сверху», как упрямый кот.|fsStayOnTop keeps the form above other windows|fsStayOnTop держит форму поверх других окон|Form1->FormStyle = fsStayOnTop;
+p|KeyPreview|ки прЕвью|форма первой видит клавиши|Мама читает письмо раньше ребёнка.|the form receives key events before the control|форма получает клавиши раньше компонента|Form1->KeyPreview = true;
+p|ActiveControl|Эктив контрОл|у кого фокус при открытии|На кого сразу светит фонарик.|the control that has the focus|компонент, у которого фокус|Form1->ActiveControl = Edit1;
+p|AlphaBlend|Альфа бленд|полупрозрачное окно|Окно-привидение. AlphaBlendValue — насколько видно, 0–255.|makes the form semi-transparent|делает форму полупрозрачной|Form1->AlphaBlend = true;
+p|ClientWidth|клАйент уидс|ширина внутри рамки|Client — клиент сидит внутри магазина. Рамка не считается.|the usable width inside the border|полезная ширина внутри рамки|int w = Form1->ClientWidth;
+
+@button|TButton|buttons|button|🔘|TButton|11|Дверной звонок: нажали, и что-то произошло.|a push button that performs an action|кнопка, которая выполняет действие
+p|Default|дифОлт|нажимается клавишей Enter|Ответ по умолчанию: просто бьёшь Enter.|the button responds to the Enter key|кнопка отвечает на клавишу Enter|Button1->Default = true;
+p|Cancel|кЭнсел|нажимается клавишей Esc|Cancel — отмена, а отмена это Esc.|the button responds to the Esc key|кнопка отвечает на клавишу Esc|Button2->Cancel = true;
+p|ModalResult|мОдал ризАлт|ответ модального окна|Записка на выходе: «сказали OK».|closes the modal form and returns this value|закрывает модальное окно и возвращает это значение|Button1->ModalResult = mrOk;
+m|Click()|клик|нажать кнопку из кода|Кнопку нажал невидимка: руки нет, а OnClick сработал.|calls the OnClick handler from code|вызывает обработчик OnClick из кода|Button1->Click();
+
+@bitbtn|TBitBtn, TSpeedButton|buttons|bitbtn|🎨|TBitBtn TSpeedButton|11|Bit — bitmap, картинка. TBitBtn — кнопка с картинкой. Speed — быстрая кнопка панели, фокус ей некогда брать.|a button with a picture; a toolbar button without focus|кнопка с картинкой; кнопка панели без фокуса
+p|Glyph|глиф|картинка на кнопке|Иероглиф на кнопке.|the picture shown on the button|картинка, показанная на кнопке|BitBtn1->Glyph->LoadFromFile("a.bmp");
+p|Kind|кайнд|готовый вид кнопки|Kind — вид, сорт. bkOK, bkClose: готовый набор «текст + картинка».|a ready-made type of the button, such as bkOK|готовый вид кнопки, например bkOK|BitBtn1->Kind = bkOK;
+p|Down|дАун|кнопка осталась нажатой|Кнопка чайника: щёлкнул вниз и держится. Только у TSpeedButton, нужен GroupIndex.|the speed button stays pressed|кнопка остаётся нажатой|SpeedButton1->Down = true;
+
+@label|TLabel, TStaticText|text|label|🏷️|TLabel TStaticText|11|Лейбл на футболке: можно только читать, писать на нём нельзя.|displays text that the user cannot edit|показывает текст, который нельзя редактировать
+p|Transparent|транспЭрент|прозрачный фон|Наклейка на прозрачной плёнке.|the background of the label is see-through|фон метки прозрачный|Label1->Transparent = true;
+p|AutoSize|Ауто сайз|размер сам по тексту|Резиновая футболка: сама тянется под текст.|the size is adjusted to the text automatically|размер сам подгоняется под текст|Label1->AutoSize = true;
+p|Layout|лЭйаут|текст выше, в центре, ниже|Полка: верхняя, средняя, нижняя. tlTop, tlCenter, tlBottom.|the vertical position of the text|положение текста по вертикали|Label1->Layout = tlCenter;
+p|WordWrap|уорд рэп|перенос длинного текста|Шаурма-wrap: слова заворачиваем на новую строку.|long text continues on the next line|длинный текст продолжается на новой строке|Label1->WordWrap = true;
+
+@edit|TEdit|text|edit|✏️|TEdit|11|Edit — править. Одна строчка в анкете: «Имя: ______».|a field for entering one line of text|поле для ввода одной строки текста
+p|Text|текст|что написано в поле|Чернила в строчке. Всегда строка, даже если там «25».|the text entered by the user|текст, который ввёл пользователь|int n = StrToInt(Edit1->Text);
+p|ReadOnly|рид Онли|только читать|Музей: смотреть и копировать можно, трогать нельзя.|the text can be selected and copied but not changed|текст можно выделить и скопировать, но не изменить|Edit1->ReadOnly = true;
+p|MaxLength|макс ленгс|сколько символов влезет|Вагон на 5 мест: шестой не войдёт.|the maximum number of characters|наибольшее число символов|Edit1->MaxLength = 5;
+p|PasswordChar|пАссворд чар|чем закрыть пароль|Маска на каждую букву.|the character that hides the typed text|символ, который скрывает набранный текст|Edit1->PasswordChar = '*';
+p|CharCase|чар кейс|все буквы большие или маленькие|ecUpperCase — все КРИЧАТ, ecLowerCase — все шепчут.|converts letters to upper or lower case|делает буквы большими или маленькими|Edit1->CharCase = ecUpperCase;
+p|SelStart|сел старт|где начинается выделение|Sel — selection, выделение. Старт маркера, счёт с 0.|the start position of the selected text|начало выделенного текста|Edit1->SelStart = 2;
+p|SelLength|сел ленгс|сколько символов выделено|Длина полоски маркера.|the number of selected characters|число выделенных символов|Edit1->SelLength = 3;
+p|SelText|сел текст|сам выделенный текст|То, что под маркером.|the selected part of the text|выделенная часть текста|Label1->Caption = Edit1->SelText;
+m|Clear()|клир|стереть всё|Клир: чисто, как после ластика.|removes all text|удаляет весь текст|Edit1->Clear();
+m|SelectAll()|селЕкт ол|выделить всё|All — всё. Это Ctrl+A.|selects the whole text|выделяет весь текст|Edit1->SelectAll();
+m|CopyToClipboard()|кОпи ту клИпборд|копировать в буфер|Ксерокс: оригинал остался. Ctrl+C.|copies the selected text to the clipboard|копирует выделенное в буфер обмена|Edit1->CopyToClipboard();
+m|CutToClipboard()|кат ту клИпборд|вырезать в буфер|Cut — ножницы: здесь пропало, в буфере лежит. Ctrl+X.|moves the selected text to the clipboard|переносит выделенное в буфер обмена|Edit1->CutToClipboard();
+m|PasteFromClipboard()|пейст фром клИпборд|вставить из буфера|Паста из тюбика: выдавил из буфера. Ctrl+V.|inserts text from the clipboard|вставляет текст из буфера обмена|Edit1->PasteFromClipboard();
+
+@memo|TMemo|text|memo|📓|TMemo|11|Мемуары: целая тетрадь, много строк. Строки лежат в Lines, счёт с 0.|a field for entering several lines of text|поле для ввода нескольких строк
+p|Lines|лайнз|все строки тетради|Линейки в тетради. Первая имеет номер 0!|the list of text lines|список строк текста|Edit1->Text = Memo1->Lines->Strings[0];
+m|Lines->Add()|лайнз эд|дописать строку в конец|Add — добавить. Пишешь на следующей пустой строчке.|adds a line to the end|добавляет строку в конец|Memo1->Lines->Add("новая");
+m|Lines->Insert()|лайнз инсЁрт|вставить на место|Влез в очередь: остальные сдвинулись вниз.|inserts a line at the given position|вставляет строку на указанное место|Memo1->Lines->Insert(0, "первая");
+m|Lines->Delete()|лайнз дилИт|удалить строку по номеру|Вырвал одну строчку. Delete(1) — это вторая!|deletes the line with the given index|удаляет строку с указанным номером|Memo1->Lines->Delete(1);
+p|Lines->Count|лайнз каунт|сколько строк|Граф Count считает строки. Последняя имеет номер Count - 1.|the number of lines|количество строк|Memo1->Lines->Delete(Memo1->Lines->Count - 1);
+m|Lines->LoadFromFile()|лоуд фром файл|прочитать из файла|Load — загрузить: из файла в тетрадь.|reads the text from a file|читает текст из файла|Memo1->Lines->LoadFromFile("a.txt");
+m|Lines->SaveToFile()|сейв ту файл|сохранить в файл|Save — спасти: из тетради в файл.|writes the text to a file|записывает текст в файл|Memo1->Lines->SaveToFile("a.txt");
+p|ScrollBars|скролл барз|полосы прокрутки|Лифт по тексту. ssBoth — обе, ssVertical — одна сбоку.|shows vertical or horizontal scroll bars|показывает полосы прокрутки|Memo1->ScrollBars = ssVertical;
+
+@check|TCheckBox|choice|check|☑️|TCheckBox|11|Чек-лист в магазине: галочек можно много.|lets the user turn an option on or off|даёт включить или выключить параметр
+p|Checked|чект|стоит ли галочка|Проверено: true — галочка есть.|shows whether the box is marked|показывает, стоит ли галочка|if (CheckBox1->Checked) …
+p|State|стейт|три состояния галочки|Светофор: cbChecked, cbUnchecked, cbGrayed (серая, «не знаю»).|checked, unchecked or grayed|отмечен, не отмечен или серый|CheckBox1->State = cbGrayed;
+
+@radio|TRadioButton, TRadioGroup|choice|radio|📻|TRadioButton TRadioGroup|11|Старое радио: нажал одну кнопку, остальные отскочили. Выбрать можно только одну.|lets the user choose only one option of a group|даёт выбрать только один вариант из группы
+p|ItemIndex|Айтем Индекс|номер выбранного|Номер места, счёт с 0. Минус 1 — никто не выбран.|the index of the selected item|номер выбранного пункта|if (RadioGroup1->ItemIndex == 0) …
+p|Items|Айтемз|список вариантов|Меню кафе: все пункты списком.|the list of options|список вариантов|RadioGroup1->Items->Add("Чай");
+
+@list|TListBox|choice|list|📋|TListBox|11|Список гостей: все на виду, пальцем выбираешь.|shows a list of items to choose from|показывает список, из которого выбирают
+p|ItemIndex|Айтем Индекс|номер выбранной строки|Палец на строке: первая — 0, никто — минус 1.|the index of the selected line, -1 if nothing is selected|номер выбранной строки, -1 если ничего не выбрано|ListBox1->Items->Strings[ListBox1->ItemIndex]
+p|Sorted|сОртид|по алфавиту|Сортировка: А впереди Б, как в классном журнале.|items are arranged alphabetically|строки идут по алфавиту|ListBox1->Sorted = true;
+m|Items->Add()|Айтемз эд|добавить строку|Дописал гостя в конец списка.|adds a new item to the list|добавляет новую строку в список|ListBox1->Items->Add("Дана");
+
+@combo|TComboBox|choice|combo|🍱|TComboBox|11|Комбо-обед: два в одном, поле плюс выпадающий список.|an edit field combined with a drop-down list|поле ввода вместе с выпадающим списком
+p|Style|стайл|можно ли печатать своё|csDropDownList — только выбирать из списка, печатать нельзя.|csDropDownList allows choosing but not typing|csDropDownList даёт выбирать, но не печатать|ComboBox1->Style = csDropDownList;
+e|OnSelect|он селЕкт|выбрали пункт|Select — выбрать. Ткнул в блюдо меню.|occurs when the user selects an item from the list|происходит, когда выбрали пункт списка|ComboBox1Select(TObject *Sender)
+
+@box|TPanel, TGroupBox|box|group|📦|TPanel TGroupBox|11|Коробки: внутрь кладут другие компоненты. Коробка — Parent, родитель. Двинул коробку, поехало всё.|a container for other components|контейнер для других компонентов
+p|Parent|пЭрент|в какой коробке лежит|Родитель держит за руку. Без Parent кнопку не видно!|the container in which the component is placed|контейнер, в котором лежит компонент|b->Parent = GroupBox1;
+p|BevelOuter|бЕвел Аутер|выпуклый или вдавленный край|Рамка у картины. bvRaised — торчит, bvLowered — вдавлена.|the 3D edge of the panel|объёмный край панели|Panel1->BevelOuter = bvLowered;
+
+@image|TImage|pics|image|🌄|TImage|11|Рамка для фото на стене.|displays a picture|показывает картинку
+p|Picture|пИкча|сама картинка|Фото, которое вставили в рамку.|the image that is displayed|картинка, которая показана|Image1->Picture->LoadFromFile("a.bmp");
+p|Stretch|стретч|растянуть на всю рамку|Стрейч-джинсы: тянутся под размер.|resizes the picture to fill the component|растягивает картинку на весь компонент|Image1->Stretch = true;
+p|Proportional|пропОршнл|тянуть без искажений|Лицо на фото не сплющит.|keeps the ratio of width to height|сохраняет соотношение ширины и высоты|Image1->Proportional = true;
+
+@shape|TShape|pics|shape|🔵|TShape|11|Shape — форма, фигура. Трафарет: круг, квадрат.|draws a geometric figure|рисует геометрическую фигуру
+p|Shape|шейп|какая фигура|Выбор трафарета: stCircle, stRectangle.|the kind of the figure|вид фигуры|Shape1->Shape = stCircle;
+p|Brush|браш|чем закрашено внутри|Brush — кисть: красит середину.|the color of the inside area|цвет внутренней части|Shape1->Brush->Color = clRed;
+p|Pen|пен|линия по краю|Pen — ручка: обводит край.|the color and width of the outline|цвет и толщина контура|Shape1->Pen->Width = 4;
+
+@timer|TTimer|hidden|timer|⏰|TTimer|10|Будильник: звенит снова и снова через равное время. В работающей программе его не видно.|repeats an action at regular intervals|повторяет действие через равные промежутки
+p|Interval|Интервал|через сколько звенеть|В миллисекундах: 1000 — это 1 секунда.|the time between events in milliseconds|время между событиями в миллисекундах|Timer1->Interval = 1000;
+p|Enabled|энЭйблд|включён ли будильник|Выключатель: false — больше не звенит.|when false, the timer is stopped|если false, таймер остановлен|Timer1->Enabled = false;
+e|OnTimer|он тАймер|прошёл интервал|Дзынь! Единственное событие таймера.|occurs every time the interval has passed|происходит каждый раз, когда прошёл интервал|Label1->Caption = Now().TimeString();
+
+@menu|TMainMenu, TPopupMenu|hidden|menu|🍔|TMainMenu TPopupMenu TMenuItem|11|MainMenu — вывеска кафе сверху. Popup — выскочка: выпрыгивает по правой кнопке.|a menu bar; a menu opened with the right mouse button|строка меню; меню по правой кнопке мыши
+p|PopupMenu|пОпап мЕню|какое меню выскочит|Скажи компоненту, чьё меню показывать. Без этого оно не выскочит.|the menu that appears on a right-click|меню, которое появляется по правой кнопке|Memo1->PopupMenu = PopupMenu1;
+p|Checked|чект|галочка у пункта|Блюдо отмечено галочкой.|a check mark next to the menu item|галочка рядом с пунктом меню|N1->Checked = true;
+p|ShortCut|шорт кат|горячая клавиша пункта|Short — короткий: короткая тропинка вместо меню.|the key combination that runs the command|сочетание клавиш, которое запускает команду|N1->ShortCut = TextToShortCut("Ctrl+S");
+
+@dialog|TOpenDialog, TSaveDialog|hidden|dialog|📂|TOpenDialog TSaveDialog|11|Помощник, который спрашивает: «Какой файл?» Пока не позовёшь Execute(), он молчит.|a standard window for choosing a file|стандартное окно для выбора файла
+m|Execute()|Эксекьют|открыть окно и ждать ответа|Выполнить! Вернёт true, если выбрали и нажали Open.|opens the dialog and returns true if a file was chosen|открывает диалог и возвращает true, если файл выбран|if (OpenDialog1->Execute()) …
+p|FileName|файл нейм|имя выбранного файла|Помощник принёс бумажку с адресом файла.|the name of the chosen file|имя выбранного файла|Memo1->Lines->LoadFromFile(OpenDialog1->FileName);
+p|Filter|фИльтр|какие файлы показывать|Ситечко: пропускает только *.txt.|limits the file types shown in the dialog|ограничивает типы файлов в диалоге|OpenDialog1->Filter = "Text|*.txt";
+
+@bars|TStatusBar, TToolBar|bars|bars|📏|TStatusBar TToolBar TToolButton|11|ToolBar — пояс с инструментами сверху. StatusBar — бегущая строка снизу.|a row of tool buttons; a line of information at the bottom|ряд кнопок; строка информации внизу
+p|Panels|пЭнлз|ячейки строки состояния|Купе в вагоне: в каждом свой текст.|the sections of the status bar|части строки состояния|StatusBar1->Panels->Items[0]->Text = "Готово";
+p|Images|Имиджез|откуда брать картинки|Альбом наклеек: сам альбом — это TImageList.|the TImageList that supplies the pictures|список TImageList, который даёт картинки|ToolBar1->Images = ImageList1;
+p|ImageIndex|Имидж Индекс|номер картинки|Номер наклейки в альбоме, с 0.|the number of the picture in the image list|номер картинки в списке|ToolButton1->ImageIndex = 0;
+
+@progress|TProgressBar, TTrackBar|bars|progress|🔋|TProgressBar TTrackBar|11|Progress — зарядка телефона, только смотришь. Track — ползунок громкости, двигаешь сам.|shows the progress of an operation; a slider|показывает ход работы; ползунок
+p|Position|позИшн|на сколько заполнено|50 — заряжено наполовину, если Max = 100.|the current value|текущее значение|ProgressBar1->Position = 50;
+p|Max|макс|полная шкала|Верх линейки. Низ — Min.|the upper limit of the range|верхняя граница шкалы|ProgressBar1->Max = 100;
+
+@grid|TStringGrid|bars|grid|🔢|TStringGrid|11|Морской бой. Сначала столбец, потом строка: Cells[col][row].|a table of text cells|таблица из текстовых ячеек
+p|Cells|селлз|одна ячейка таблицы|Выстрел «Б2»: сначала буква столбца, потом строка. Счёт с 0.|the text in the given column and row|текст в указанном столбце и строке|StringGrid1->Cells[1][2] = "A";
+p|ColCount|кол каунт|сколько столбцов|Col — column, колонна. Стоят, как колонны.|the number of columns|количество столбцов|StringGrid1->ColCount = 4;
+p|RowCount|роу каунт|сколько строк|Row — ряд в кинотеатре, лежит поперёк.|the number of rows|количество строк|StringGrid1->RowCount = 5;
+</script>
+<script>
+(function(){'use strict';
+var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},M=$('#m');
+function h(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var ST=[],IT=[],KN={p:'Свойство',m:'Метод',e:'Событие',x:'Параметр'};
+$('#data').textContent.trim().split('\n').forEach(function(l){l=l.trim();if(!l)return;var f;
+ if(l[0]==='@'){f=l.slice(1).split('|');ST.push({id:f[0],t:f[1],g:f[2],w:f[3],i:f[4],c:f[5].split(' '),n:+f[6],a:f[7],d:f[8],dr:f[9],it:[]})}
+ else{f=l.split('|');var s=ST[ST.length-1],x={k:f[0],n:f[1],s:f[2],r:f[3],a:f[4],d:f[5],dr:f[6],c:f.slice(7).join('|'),st:s};x.id=s.id+'.'+x.n;s.it.push(x);IT.push(x)}});
+var GR=[['start','🚀 Начни отсюда',0],['events','🔔 События: кто-то позвонил',0],['form','🏠 Окно (TForm)',0],['buttons','👆 Кнопки',0],['text','✏️ Текст',1],['choice','🎯 Выбор',1],['box','📦 Коробки',1],['pics','🎨 Картинки',1],['hidden','👻 Невидимки: на форме есть, в программе не видно',0],['bars','📊 Панели и таблицы',1]];
+var OK={};try{OK=JSON.parse(localStorage.getItem('cpp-karta')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('cpp-karta',JSON.stringify(OK))}catch(e){}}
+function lr(x){return x.k!=='x'}   /* параметры обработчика в счёт не идут: их нет в практике */
+function done(x){return(OK[x.id]||0)>=2}
+var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[()]/g,'').replace(/->/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2'));u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- сцена ---------- */
+var P=function(l,t,w,hh){return'style="left:'+l+'px;top:'+t+'px;'+(w?'width:'+w+'px;':'')+(hh?'height:'+hh+'px':'')+'"'};
+var LN=function(a){return a.map(function(t,i){return'<div><span class="n">'+i+'</span>'+t+'</div>'}).join('')};
+var EL={
+panel:'<div class="w pn t" '+P(80,60,130,46)+'><span class="tx">Panel1</span></div>',
+label:'<div class="w lb t" '+P(95,66)+'><span class="tx" style="font-size:20px">Label1</span></div>',
+edit:'<div class="w ed t" '+P(60,66,170,30)+'><span class="tx">Hello</span></div>',
+edits:'<div class="w ed t" '+P(60,34,170,30)+'><span class="tx">Edit1</span></div><div class="w ed t2" '+P(60,96,170,30)+'><span class="tx">Edit2</span></div>',
+form:'<div class="w ed" '+P(20,20,120,28)+'><span class="tx">Edit1</span></div><div class="w bt" '+P(20,66,90,30)+'>OK</div>',
+button:'<div class="w bt t" '+P(40,70,95,34)+'><span class="tx">OK</span></div><div class="w bt t2" '+P(155,70,95,34)+'><span class="tx">Cancel</span></div>',
+bitbtn:'<div class="w bt t" '+P(40,70,105,36)+'><span class="gl"></span><span class="tx">BitBtn1</span></div><div class="w bt t2" '+P(180,70,38,36)+'><b>B</b></div>',
+memo:'<div class="w mm t" '+P(40,20,210,120)+'>'+LN(['Мама','мыла','раму'])+'</div>',
+check:'<div class="w t" '+P(80,66)+'><span class="bx" style="display:inline-block;width:17px;height:17px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;text-align:center;line-height:13px;margin-right:7px"></span>С сахаром</div>',
+radio:'<div class="w t" '+P(70,24,160,116)+'><fieldset style="margin:0;height:100%;border:1px solid #808080;line-height:27px"><legend>Напиток</legend><div class="rl"></div></fieldset></div>',
+list:'<div class="w mm t" '+P(60,24,170,110)+'></div>',
+combo:'<div class="w ed t" '+P(60,30,170,28)+'><span class="tx" style="flex:1"></span><span class="bt" style="width:20px;height:20px;font-size:10px">▼</span></div><div class="w mm t2" '+P(60,58,170,72)+' hidden>'+['Чай','Кофе','Сок'].map(function(a){return'<div>'+a+'</div>'}).join('')+'</div>',
+group:'<div class="w pn t" '+P(30,30,150,100)+'></div><div class="w bt t2" '+P(200,65,70,30)+'>OK</div>',
+image:'<div class="w t" '+P(70,24,160,120)+'><div style="width:100%;height:100%;border:1px dashed #555;overflow:hidden"><div class="ph" style="width:70px;height:70px;transition:.5s"></div></div></div>',
+shape:'<div class="w t" '+P(105,36,86,86)+' ><div class="sh" style="width:100%;height:100%;background:#fff;border:2px solid #000;transition:.45s"></div></div>',
+timer:'<div class="w t" '+P(25,55)+'><span style="font-size:42px" class="ck">⏰</span></div><div class="w" '+P(110,60)+'>Прошло: <b class="tx" style="font-size:24px">0</b></div>',
+menu:'<div class="w t" style="left:0;top:0;width:100%;padding:4px 9px"><span class="mi">File</span> &nbsp; Edit</div><div class="w bt t2" '+P(8,26,130,56)+' hidden><div class="ml" style="width:100%;padding:0 9px;line-height:23px"><div class="i1">Save</div><div>Exit</div></div></div><div class="w mm t3" '+P(120,64,150,86)+'>Memo1</div>',
+dialog:'<div class="w bt t" '+P(8,10,100,30)+'>Открыть…</div><div class="w mm t2" '+P(8,48,120,95)+'></div><div class="w dl" '+P(50,18,235,135)+' hidden></div>',
+bars:'<div class="w tb" style="left:0;top:0;width:100%;height:34px;border-bottom:1px solid #808080;padding:3px;display:flex;gap:3px"></div><div class="w sb1" style="left:0;bottom:0;width:100%;height:25px;border-top:1px solid #fff;display:flex;gap:2px;padding:2px"></div>',
+progress:'<div class="w ed" '+P(30,44,230,24)+' ><div class="pg" style="height:100%;width:0;background:#0a246a;transition:.6s"></div></div><div class="w" '+P(30,100,230,30)+'><div style="height:4px;margin-top:10px;background:#808080"></div><div class="tk" style="position:absolute;left:0;top:0;width:12px;height:24px;background:#d4d0c8;border:2px outset #fff;transition:.6s"></div></div><div class="w tx" '+P(130,76)+'>0</div>',
+grid:'<div class="w t" '+P(24,16)+'></div>'};
+var PH='linear-gradient(#8fd0ff 55%,#4c9a4a 55%)';
+function gridH(c,r,hit){var s='<table style="border-collapse:collapse;background:#fff">';for(var y=0;y<r;y++){s+='<tr>';for(var x=0;x<c;x++)s+='<td style="border:1px solid #808080;width:50px;height:24px;text-align:center;'+(hit&&hit[0]===x&&hit[1]===y?'background:#ffc928;font-weight:700':x===0||y===0?'background:#d4d0c8':'')+'">'+(hit&&hit[0]===x&&hit[1]===y?'A':y===0?x:x===0?y:'')+'</td>';s+='</tr>'}return s+'</table>'}
+var TK=0;   /* номер показа: новый показ останавливает старый */
+function build(S,w){S.innerHTML='<div class="fm"><div class="tt"><span>Form1</span><i>_</i><i>□</i><i class="xx">✕</i></div><div class="cl">'+EL[w]+'</div></div><div class="cur">🖱️</div>';var x=ctx(S,0);
+ if(w==='radio')radios(x,-1,['Чай','Кофе']);if(w==='list')rows(x,['Чай','Кофе','Айран'],-1);if(w==='grid')x.t.innerHTML=gridH(4,4);if(w==='image')$('.ph',S).style.background=PH;
+ if(w==='bars'){$('.tb',S).innerHTML='<div class="bt" style="width:30px"></div><div class="bt" style="width:30px"></div>';$('.sb1',S).innerHTML='<div class="pn lo" style="flex:1"></div><div class="pn lo" style="flex:1"></div>'}return x}
+function radios(x,i,a){$('.rl',x.S).innerHTML=a.map(function(t,k){return'<div class="ri">'+(k===i?'◉':'○')+' '+t+'</div>'}).join('')}
+function rows(x,a,i){x.t.innerHTML=a.map(function(t,k){return'<div class="'+(k===i?'sel':'')+'"><span class="n">'+k+'</span>'+t+'</div>'}).join('')}
+function ctx(S,tk){
+ var x={S:S,f:$('.fm',S),t:$('.t',S)||$('.fm',S),t2:$('.t2',S),cur:$('.cur',S),quiz:false};
+ var alive=function(){if(tk!==TK||!S.isConnected)throw'stop'};
+ x.wait=function(ms){return new Promise(function(a,b){setTimeout(function(){try{alive();a()}catch(e){b(e)}},ms)})};
+ x.tx=$('.tx',x.t)||x.t;
+ x.to=function(e,dx,dy){alive();var r=e.getBoundingClientRect(),s=S.getBoundingClientRect();x.cur.style.left=(r.left-s.left+r.width*(dx==null?.55:dx))+'px';x.cur.style.top=(r.top-s.top+r.height*(dy==null?.55:dy))+'px';return x.wait(560)};
+ x.dn=function(e){x.cur.classList.add('dn');if(e&&e.classList.contains('bt'))e.classList.add('dn')};
+ x.up=function(e){x.cur.classList.remove('dn');if(e&&e.classList.contains('bt'))e.classList.remove('dn')};
+ x.click=async function(e){await x.to(e);x.dn(e);await x.wait(190);x.up(e);await x.wait(130)};
+ x.pop=function(t,b){alive();$$('.pop'+(b?'.b':':not(.b)'),S).forEach(function(p){p.remove()});var p=document.createElement('div');p.className='pop'+(b?' b':'');p.textContent=b?t:'🔔 '+(x.quiz?'?':t+'!');S.appendChild(p)};
+ x.note=function(t){if(!x.quiz)x.pop(t,1)};
+ x.key=async function(k,f){var c=$('.kc',S)||document.createElement('div');c.className='kc';c.textContent=k;S.appendChild(c);await x.wait(320);c.classList.add('dn');if(f)f();await x.wait(420);c.classList.remove('dn');await x.wait(180)};
+ x.glow=function(e){e.classList.add('glow');setTimeout(function(){e.classList.remove('glow')},900)};
+ x.txt=function(s,e){(e||x.tx).textContent=s};
+ return x}
+var one=function(f){return async function(x){await x.wait(650);await f(x);await x.wait(500)}};
+var flip=function(css,back,n){return async function(x){for(var i=0;i<(n||2);i++){await x.wait(650);Object.assign(x.t.style,css);await x.wait(1000);if(i<(n||2)-1)Object.assign(x.t.style,back)}}};
+var selT=function(a,b){return function(x){var s='Hello';x.tx.innerHTML=s.slice(0,a)+'<span class="sel">'+s.slice(a,b)+'</span>'+s.slice(b)}};
+var ev=function(n,r){return async function(x){await x.wait(500);x.pop(n);if(r)r(x);await x.wait(900)}};
+var D={
+'any.Name':one(function(x){x.pop('Panel1->…: программа зовёт по имени',1);x.glow(x.t)}),
+'any.Tag':one(async function(x){var b=document.createElement('div');b.className='w';b.style.cssText='left:196px;top:44px;background:#ffc928;padding:3px 9px;border-radius:10px;font-weight:700';b.textContent='5';x.t.parentNode.appendChild(b);await x.wait(800);b.textContent='6'}),
+'any.Caption':one(async function(x){for(var s of['П','При','Привет']){x.txt(s);await x.wait(250)}x.glow(x.t)}),
+'any.Left':flip({left:'150px'},{left:'10px'}),'any.Top':flip({top:'125px'},{top:'10px'}),
+'any.Width':flip({width:'205px'},{width:'70px'}),'any.Height':flip({height:'105px'},{height:'28px'}),
+'any.Visible':flip({opacity:0},{opacity:1},3),
+'any.Enabled':one(async function(x){x.tx.classList.add('gray');await x.click(x.t);x.note('Жму, а он молчит')}),
+'any.Font':one(async function(x){x.tx.style.color='#d00';await x.wait(600);x.tx.style.fontWeight='700';await x.wait(600);x.tx.style.fontSize='22px'}),
+'any.ParentFont':one(async function(x){$('.tt span',x.S).style.cssText='font:italic 700 16px Georgia,serif';await x.wait(800);x.tx.style.cssText='font:italic 700 18px Georgia,serif'}),
+'any.Color':one(async function(x){x.t.style.background='#ffe600';await x.wait(800);x.t.style.background='#8fe08f'}),
+'any.Cursor':one(async function(x){await x.to(x.t);x.cur.textContent='👆';await x.wait(700);await x.to(x.f,.9,.9);x.cur.textContent='🖱️'}),
+'any.Hint':one(async function(x){await x.to(x.t);tip(x,'Нажми меня')}),
+'any.ShowHint':one(async function(x){await x.to(x.t);x.note('ShowHint = false: молчит');await x.wait(1200);x.note('ShowHint = true: говорит');tip(x,'Нажми меня')}),
+'any.Align':one(async function(x){Object.assign(x.t.style,{left:0,top:'135px',width:'296px'});await x.wait(1100);Object.assign(x.t.style,{top:0,height:'181px'})}),
+'any.Alignment':one(async function(x){x.t.style.justifyContent='flex-start';await x.wait(800);x.t.style.justifyContent='flex-end';await x.wait(800);x.t.style.justifyContent='center'}),
+'any.Anchors':one(async function(x){x.note('⚓ слева и справа');Object.assign(x.f.style,{width:'390px',marginLeft:'-195px'});x.t.style.width='220px';await x.wait(1100);Object.assign(x.f.style,{width:'260px',marginLeft:'-130px'});x.t.style.width='90px'}),
+'any.TabOrder':one(async function(x){await tabs(x,[0,1,2])}),
+'any.TabStop':one(async function(x){await tabs(x,[0,2])}),
+'any.Show()':one(async function(x){x.t.style.opacity=0;await x.wait(900);x.t.style.opacity=1;x.glow(x.t)}),
+'any.Hide()':one(function(x){x.t.style.opacity=0}),
+'any.Repaint()':one(async function(x){x.t.style.background='repeating-linear-gradient(45deg,#bbb,#bbb 4px,#eee 4px,#eee 8px)';await x.wait(900);x.t.style.background='#d4d0c8';x.glow(x.t)}),
+'mouse.OnClick':async function(x){await x.click(x.t);x.pop('OnClick');x.txt('Привет!');await x.wait(700)},
+'mouse.OnDblClick':async function(x){await x.click(x.t);x.dn();await x.wait(130);x.up();x.pop('OnDblClick');x.txt('Два раза!');await x.wait(700)},
+'mouse.OnMouseDown':async function(x){await x.to(x.t);x.dn();x.pop('OnMouseDown');x.txt('Нажато ↓');await x.wait(1500)},
+'mouse.OnMouseUp':async function(x){await x.to(x.t);x.dn();x.txt('Нажато ↓');await x.wait(900);x.up();x.pop('OnMouseUp');x.txt('Отпущено ↑');await x.wait(700)},
+'mouse.OnMouseMove':async function(x){for(var i=0;i<4;i++){await x.to(x.t,i%2?.9:.1,i%2?.2:.8);x.pop('OnMouseMove');x.txt('Едет: '+(i+1))}},
+'mouse.OnMouseEnter':async function(x){await x.wait(400);await x.to(x.t);x.pop('OnMouseEnter');x.t.style.background='#ffe600';await x.wait(700)},
+'mouse.OnMouseLeave':async function(x){await x.to(x.t);x.t.style.background='#ffe600';await x.wait(500);await x.to(x.f,.95,.95);x.t.style.background='';x.pop('OnMouseLeave');await x.wait(700)},
+'mouse.Sender':async function(x){await x.click(x.t);x.pop('Sender = Label1',1);x.glow(x.t);await x.wait(800)},
+'mouse.X, Y':async function(x){for(var a of[[0,0],[.5,.5],[1,1]]){await x.to(x.t,a[0],a[1]);var r=x.t.getBoundingClientRect();x.pop('X = '+Math.round(a[0]*r.width)+', Y = '+Math.round(a[1]*r.height),1);await x.wait(500)}},
+'keys.OnKeyDown':async function(x){fo(x);x.note('F1 — буквы нет, но звонок есть');await x.key('F1',function(){x.pop('OnKeyDown')});await x.key('a',function(){x.pop('OnKeyDown')});x.txt('Helloa')},
+'keys.OnKeyPress':async function(x){fo(x);if(!x.quiz){x.note('F1: тишина, буквы нет');await x.key('F1')}for(var k of['a','b']){await x.key(k,function(){x.pop('OnKeyPress');x.txt(x.tx.textContent+k)})}},
+'keys.OnKeyUp':async function(x){fo(x);await x.key('a',function(){x.txt('Helloa')});x.pop('OnKeyUp');await x.wait(700)},
+'keys.Key':async function(x){fo(x);await x.key('7',function(){x.note("Key = '7'");x.txt('Hello7')});await x.key('z',function(){x.note("Key = 'z' → Key = 0, выброшен")})},
+'keys.Shift':async function(x){fo(x);await x.key('Ctrl + S',function(){x.note('Shift содержит ssCtrl')})},
+'focus.OnEnter':async function(x){await x.click(x.t);x.t.classList.add('fo');x.pop('OnEnter');x.t.style.background='#fff3b0';await x.wait(800)},
+'focus.OnExit':async function(x){x.t.classList.add('fo');x.t.style.background='#fff3b0';await x.wait(500);await x.click(x.t2);x.t.classList.remove('fo');x.t.style.background='#fff';x.pop('OnExit');await x.wait(800)},
+'focus.OnChange':async function(x){fo(x);x.txt('');for(var c of['Д','Да','Дан','Дана']){x.txt(c);x.pop('OnChange');$('.tx',x.t2).textContent=c;await x.wait(420)}},
+'focus.SetFocus()':one(async function(x){x.t.classList.add('fo');x.t.style.background='#fff3b0';await x.wait(900);x.t.classList.remove('fo');x.t.style.background='#fff';x.t2.classList.add('fo');x.t2.style.background='#fff3b0'}),
+'life.OnCreate':async function(x){x.f.style.opacity=0;await x.wait(500);x.f.style.opacity=.35;x.f.style.outline='3px dashed #fff';x.pop('OnCreate');x.note('Есть в памяти, на экране ещё нет');await x.wait(1300)},
+'life.OnShow':async function(x){x.f.style.opacity=0;await x.wait(800);x.f.style.opacity=1;x.pop('OnShow');await x.wait(900)},
+'life.OnActivate':async function(x){x.f.classList.add('off');await x.wait(500);await x.click($('.tt',x.S));x.f.classList.remove('off');x.pop('OnActivate');await x.wait(900)},
+'life.OnPaint':async function(x){var c=$('.cl',x.S),k=c.innerHTML;c.innerHTML='';await x.wait(700);c.innerHTML='<div class="w" style="left:100px;top:35px;width:90px;height:90px;border-radius:50%;background:#ffc928;border:2px solid"></div>';x.pop('OnPaint');x.note('Canvas рисует круг');await x.wait(1000)},
+'life.OnResize':async function(x){await x.to(x.f,.98,.97);x.dn();for(var w of[350,400,250]){Object.assign(x.f.style,{width:w+'px',marginLeft:-w/2+'px'});x.pop('OnResize');await x.wait(500);await x.to(x.f,.98,.97)}x.up()},
+'life.OnDeactivate':async function(x){await x.wait(400);var o=document.createElement('div');o.className='fm';o.style.cssText='width:170px;height:100px;margin:0;left:4px;top:148px;z-index:3';o.innerHTML='<div class="tt"><span>Form2</span></div>';x.S.appendChild(o);await x.click(o);x.f.classList.add('off');x.pop('OnDeactivate');await x.wait(900)},
+'life.OnHide':async function(x){await x.wait(600);x.f.style.opacity=0;x.pop('OnHide');await x.wait(900)},
+'life.OnCloseQuery':async function(x){await x.click($('.xx',x.S));x.pop('OnCloseQuery');var o=document.createElement('div');o.className='w bt';o.style.cssText='left:55px;top:45px;width:190px;height:80px;flex-direction:column;z-index:3';o.innerHTML='Точно закрыть?<span><b>Да</b> &nbsp; <b class="no">Нет</b></span>';$('.cl',x.S).appendChild(o);await x.wait(700);await x.click($('.no',o));o.remove();x.note('CanClose = false: окно осталось');await x.wait(900)},
+'life.OnClose':async function(x){await x.click($('.xx',x.S));x.pop('OnClose');x.f.style.transform='scale(.7)';x.f.style.opacity=0;await x.wait(900)},
+'life.OnDestroy':async function(x){x.f.style.opacity=.35;x.f.style.outline='3px dashed #fff';await x.wait(700);x.f.style.transform='scale(0) rotate(90deg)';x.pop('OnDestroy');x.note('В памяти пусто');await x.wait(900)},
+'life.ShowModal()':async function(x){var o=document.createElement('div');o.className='fm';o.style.cssText='width:180px;height:105px;margin:-20px 0 0 -40px;z-index:3';o.innerHTML='<div class="tt"><span>Form2</span></div><div class="w bt" style="left:50px;top:45px;width:75px;height:28px">OK</div>';x.S.appendChild(o);x.f.classList.add('off');await x.click($('.w.ed',x.f));x.glow(o);x.note('Сначала ответь мне!');await x.wait(900);await x.click($('.bt',o));o.remove();x.f.classList.remove('off')},
+'life.Close()':one(function(x){x.f.style.transform='scale(.7)';x.f.style.opacity=0}),
+'look.BorderStyle':one(async function(x){x.note('bsNone: рамки нет');$('.tt',x.S).style.visibility='hidden';x.f.style.borderColor='transparent';x.f.style.boxShadow='none';await x.wait(1300);x.note('bsDialog: размер не тянется');$('.tt',x.S).style.visibility='';x.f.style.borderColor='';x.f.style.boxShadow='';$$('.tt i',x.S).slice(0,2).forEach(function(i){i.style.display='none'})}),
+'look.BorderIcons':one(async function(x){for(var i of $$('.tt i',x.S)){i.style.visibility='hidden';await x.wait(500)}for(var j of $$('.tt i',x.S))j.style.visibility=''}),
+'look.Position':one(async function(x){x.f.style.transition='none';Object.assign(x.f.style,{left:'156px',top:'112px',transform:'scale(.6)'});await x.wait(700);x.f.style.transition='';x.note('poScreenCenter');Object.assign(x.f.style,{left:'50%',top:'50%'})}),
+'look.WindowState':one(async function(x){x.note('wsMaximized');Object.assign(x.f.style,{left:0,top:0,margin:0,width:'100%',height:'100%'});await x.wait(1200);x.note('wsMinimized');Object.assign(x.f.style,{top:'232px',width:'130px',height:'28px'});await x.wait(1200);x.note('wsNormal');x.f.style.cssText=''}),
+'look.FormStyle':one(async function(x){var o=document.createElement('div');o.className='fm';o.style.cssText='width:210px;height:130px;margin:-120px 0 0 30px;z-index:0';o.innerHTML='<div class="tt"><span>Другое окно</span></div>';x.f.style.zIndex=2;x.S.appendChild(o);await x.click(o);x.glow(x.f);x.note('fsStayOnTop: я всё равно сверху')}),
+'look.KeyPreview':async function(x){$('.w.ed',x.f).classList.add('fo');await x.key('a',function(){x.glow(x.f);x.note('1. Клавишу видит форма')});x.note('2. Потом Edit1');$('.w.ed .tx',x.f).textContent='Edit1a';x.glow($('.w.ed',x.f));await x.wait(900)},
+'look.ActiveControl':one(function(x){var e=$('.w.ed',x.f);e.classList.add('fo');x.glow(e)}),
+'look.AlphaBlend':one(async function(x){x.f.style.opacity=.45;await x.wait(900);x.f.style.opacity=1;await x.wait(600);x.f.style.opacity=.45}),
+'look.ClientWidth':one(function(x){$('.cl',x.S).innerHTML='<div class="w" style="left:0;top:60px;width:100%;text-align:center;border-top:3px solid #d60435;color:#d60435;font-weight:700;padding-top:4px">◄ внутри рамки ►</div>'}),
+'button.Default':async function(x){x.t.classList.add('df');await x.key('Enter',function(){x.t.classList.add('dn')});x.t.classList.remove('dn');x.note('OK нажалась сама')},
+'button.Cancel':async function(x){await x.key('Esc',function(){x.t2.classList.add('dn')});x.t2.classList.remove('dn');x.note('Cancel нажалась сама')},
+'button.ModalResult':async function(x){await x.click(x.t);x.f.style.opacity=0;x.pop('ShowModal() вернул mrOk',1);await x.wait(900)},
+'button.Click()':one(async function(x){x.t.classList.add('dn');await x.wait(250);x.t.classList.remove('dn');x.pop('OnClick');x.note('Мышь стоит, а кнопка сработала')}),
+'bitbtn.Glyph':one(async function(x){$('.gl',x.S).textContent='💾';x.glow(x.t)}),
+'bitbtn.Kind':one(async function(x){for(var a of[['✔','OK'],['✖','Cancel'],['🚪','Close']]){$('.gl',x.S).textContent=a[0];x.txt(a[1]);await x.wait(750)}}),
+'bitbtn.Down':async function(x){await x.to(x.t2);x.dn(x.t2);await x.wait(200);x.cur.classList.remove('dn');await x.to(x.f,.9,.9);x.note('Осталась нажатой')},
+'label.Transparent':one(async function(x){$('.cl',x.S).style.background=PH;x.t.style.background='#d4d0c8';await x.wait(1000);x.t.style.background='transparent'}),
+'label.AutoSize':one(async function(x){x.t.style.outline='2px dashed #d60435';for(var s of['Label1','Длинный текст','Да']){x.txt(s);await x.wait(750)}}),
+'label.Layout':one(async function(x){Object.assign(x.t.style,{left:'80px',top:'20px',width:'130px',height:'125px',display:'flex',outline:'2px dashed #808080'});for(var a of['flex-start','center','flex-end']){x.t.style.alignItems=a;await x.wait(750)}}),
+'label.WordWrap':one(async function(x){x.tx.style.fontSize='15px';Object.assign(x.t.style,{left:'70px',top:'30px',width:'120px',outline:'2px dashed #808080',overflow:'hidden'});x.txt('Мама мыла раму весь день');await x.wait(1000);x.t.style.whiteSpace='normal'}),
+'edit.Text':async function(x){fo(x);for(var c of['','2','25']){x.txt(c);await x.wait(500)}x.note('Text = "25" — это строка')},
+'edit.ReadOnly':async function(x){await x.click(x.t);selT(0,5)(x);x.note('Выделить можно');await x.wait(800);await x.key('a');x.note('Печатать нельзя')},
+'edit.MaxLength':async function(x){fo(x);x.txt('');for(var c of'12345'){x.txt(x.tx.textContent+c);await x.wait(260)}await x.key('6');x.note('Шестой не влез')},
+'edit.PasswordChar':async function(x){fo(x);x.txt('');for(var i=0;i<6;i++){x.txt('*'.repeat(i+1));await x.wait(280)}},
+'edit.CharCase':async function(x){fo(x);x.txt('');for(var c of'hello'){await x.key(c);x.txt(x.tx.textContent+c.toUpperCase());if(x.tx.textContent.length>2)break}},
+'edit.SelStart':one(async function(x){x.tx.innerHTML='He<b style="color:#d60435">|</b>llo';x.note('Перед буквой номер 2, счёт с 0')}),
+'edit.SelLength':one(async function(x){for(var i=1;i<4;i++){selT(1,1+i)(x);x.note('SelLength = '+i);await x.wait(650)}}),
+'edit.SelText':one(function(x){selT(1,4)(x);x.note('SelText = "ell"')}),
+'edit.Clear()':one(function(x){x.txt('');x.t.classList.add('fo')}),
+'edit.SelectAll()':one(function(x){selT(0,5)(x)}),
+'edit.CopyToClipboard()':one(async function(x){selT(0,5)(x);await x.wait(600);clip(x,'Hello')}),
+'edit.CutToClipboard()':one(async function(x){selT(0,5)(x);await x.wait(600);x.txt('');clip(x,'Hello')}),
+'edit.PasteFromClipboard()':one(async function(x){x.txt('');clip(x,'Hello');await x.wait(900);x.txt('Hello');x.glow(x.t)}),
+'memo.Lines':one(async function(x){for(var r of $$('.mm div',x.S)){r.className='sel';await x.wait(600);r.className=''}}),
+'memo.Lines->Add()':one(function(x){mem(x,['Мама','мыла','раму','новая'],3)}),
+'memo.Lines->Insert()':one(function(x){mem(x,['первая','Мама','мыла','раму'],0)}),
+'memo.Lines->Delete()':one(async function(x){$$('.mm div',x.S)[1].className='sel';await x.wait(800);mem(x,['Мама','раму'],-1)}),
+'memo.Lines->Count':one(async function(x){var i=0;for(var r of $$('.mm div',x.S)){r.className='sel';x.note('Count = '+(++i));await x.wait(600);r.className=''}}),
+'memo.Lines->LoadFromFile()':one(async function(x){mem(x,[],-1);var f=file(x,30,70);await x.wait(500);f.style.left='130px';await x.wait(600);f.remove();mem(x,['текст','из файла'],-1);x.glow(x.t)}),
+'memo.Lines->SaveToFile()':one(async function(x){var f=file(x,130,70);await x.wait(500);f.style.left='255px';await x.wait(600);x.note('a.txt готов')}),
+'memo.ScrollBars':one(async function(x){var b=document.createElement('div');b.style.cssText='position:absolute;right:0;top:0;width:16px;height:100%;background:#e8e6e0;border-left:1px solid #999';b.innerHTML='<div class="bt sl" style="height:34px;transition:.6s;position:absolute;top:0;width:100%"></div>';x.t.appendChild(b);await x.wait(600);$('.sl',b).style.top='70px';await x.wait(700);$('.sl',b).style.top='10px'}),
+'check.Checked':async function(x){for(var i=0;i<3;i++){await x.click($('.bx',x.S));$('.bx',x.S).textContent=i%2?'':'✓';x.note('Checked = '+(i%2?'false':'true'));await x.wait(500)}},
+'check.State':one(async function(x){var b=$('.bx',x.S);for(var a of[['✓','cbChecked','#fff'],['','cbUnchecked','#fff'],['✓','cbGrayed','#bbb']]){b.textContent=a[0];b.style.background=a[2];x.note(a[1]);await x.wait(900)}}),
+'radio.ItemIndex':async function(x){for(var i of[0,1]){await x.click($$('.ri',x.S)[i]);radios(x,i,['Чай','Кофе']);x.note('ItemIndex = '+i);await x.wait(600)}},
+'radio.Items':one(async function(x){var a=[];for(var s of['Чай','Кофе','Сок']){a.push(s);radios(x,-1,a);await x.wait(600)}}),
+'list.ItemIndex':async function(x){for(var i of[0,2]){await x.click($$('.mm div',x.S)[i]);rows(x,['Чай','Кофе','Айран'],i);x.note('ItemIndex = '+i);await x.wait(600)}},
+'list.Sorted':one(async function(x){rows(x,['Айран','Кофе','Чай'],-1);x.glow(x.t)}),
+'list.Items->Add()':one(function(x){rows(x,['Чай','Кофе','Айран','Дана'],-1);$$('.mm div',x.S)[3].style.background='#ffe9a3'}),
+'combo.Style':async function(x){await x.key('a');x.note('Печатать нельзя');await x.click(x.t);x.t2.hidden=false;await x.wait(400);await x.click($$('div',x.t2)[1]);x.txt('Кофе');x.t2.hidden=true;x.note('Выбрать можно')},
+'combo.OnSelect':async function(x){await x.click(x.t);x.t2.hidden=false;await x.wait(300);await x.click($$('div',x.t2)[2]);x.txt('Сок');x.t2.hidden=true;x.pop('OnSelect');await x.wait(800)},
+'box.Parent':one(async function(x){Object.assign(x.t2.style,{left:'70px',top:'65px'});await x.wait(900);x.t.style.left='120px';x.t2.style.left='160px';x.note('Коробка поехала, и кнопка с ней')}),
+'box.BevelOuter':one(async function(x){x.t2.style.opacity=0;x.t.style.borderWidth='4px';for(var i=0;i<3;i++){x.t.classList.toggle('lo');x.note(i%2?'bvRaised':'bvLowered');await x.wait(900)}}),
+'image.Picture':one(async function(x){var p=$('.ph',x.S);p.style.background='none';await x.wait(700);p.style.background=PH;x.glow(p)}),
+'image.Stretch':one(function(x){Object.assign($('.ph',x.S).style,{width:'100%',height:'100%'})}),
+'image.Proportional':one(async function(x){var p=$('.ph',x.S);p.innerHTML='<div style="width:40%;height:40%;margin:30%;background:#ffc928;border-radius:50%"></div>';p.style.overflow='hidden';await x.wait(500);Object.assign(p.style,{width:'118px',height:'118px'});x.note('Круг остался кругом')}),
+'shape.Shape':one(async function(x){var s=$('.sh',x.S);for(var a of[['50%','stCircle'],['0','stSquare'],['18px','stRoundSquare']]){s.style.borderRadius=a[0];x.note(a[1]);await x.wait(800)}}),
+'shape.Brush':one(async function(x){for(var c of['#e33','#3a6','#ffc928']){$('.sh',x.S).style.background=c;await x.wait(650)}}),
+'shape.Pen':one(async function(x){for(var c of[5,10]){$('.sh',x.S).style.border=c+'px solid #d60435';await x.wait(750)}}),
+'timer.Interval':async function(x){x.note('Interval = 1000');for(var i=1;i<3;i++){await x.wait(1000);tick(x,i)}x.note('Interval = 250: чаще');for(;i<9;i++){await x.wait(250);tick(x,i)}},
+'timer.Enabled':async function(x){for(var i=1;i<3;i++){await x.wait(600);tick(x,i)}x.note('Enabled = false: тишина');x.t.style.opacity=.35;await x.wait(1500)},
+'timer.OnTimer':async function(x){for(var i=1;i<4;i++){await x.wait(800);tick(x,i);x.pop('OnTimer')}},
+'menu.PopupMenu':async function(x){var m=$('.t3',x.S);await x.to(m,.3,.3);x.dn();x.note('Правая кнопка мыши');await x.wait(250);x.up();Object.assign(x.t2.style,{left:'165px',top:'95px'});x.t2.style.zIndex=3;x.t2.hidden=false;await x.wait(700)},
+'menu.Checked':async function(x){await x.click($('.mi',x.S));x.t2.hidden=false;await x.wait(500);await x.click($('.i1',x.S));$('.i1',x.S).textContent='✓ Save'},
+'menu.ShortCut':async function(x){x.t2.hidden=false;$('.i1',x.S).innerHTML='Save &nbsp;<small>Ctrl+S</small>';await x.key('Ctrl + S',function(){$('.i1',x.S).classList.add('sel')});x.note('Меню не открывал, а команда сработала')},
+'dialog.Execute()':async function(x){await x.click(x.t);dlg(x,['a.txt','b.txt']);await x.wait(600);await x.click($('.op1',x.S));$('.dl',x.S).hidden=true;x.note('Execute() вернул true')},
+'dialog.FileName':async function(x){dlg(x,['a.txt','b.txt']);await x.wait(400);await x.click($$('.fl',x.S)[0]);$$('.fl',x.S)[0].classList.add('sel');x.note('FileName = "…\\a.txt"');await x.wait(600)},
+'dialog.Filter':async function(x){dlg(x,['a.txt','кот.jpg','b.txt','игра.exe']);await x.wait(1100);dlg(x,['a.txt','b.txt']);x.note('*.txt: остальное не прошло')},
+'bars.Panels':one(async function(x){var p=$$('.sb1 .pn',x.S);p[0].textContent='Готово';await x.wait(700);p[1].textContent='12:30'}),
+'bars.Images':one(async function(x){var o=document.createElement('div');o.className='w';o.style.cssText='left:70px;top:70px;background:#fff;padding:8px 12px;border:1px solid';o.textContent='ImageList1: 💾 ✂️';$('.cl',x.S).appendChild(o);await x.wait(800);var b=$$('.tb .bt',x.S);b[0].textContent='💾';b[1].textContent='✂️'}),
+'bars.ImageIndex':one(async function(x){var b=$('.tb .bt',x.S);for(var a of['💾','✂️','📋']){b.textContent=a;x.note('ImageIndex = '+['💾','✂️','📋'].indexOf(a));await x.wait(800)}}),
+'progress.Position':one(async function(x){for(var v of[25,50,100]){prog(x,v,100);await x.wait(750)}}),
+'progress.Max':one(async function(x){prog(x,50,100);x.note('50 из Max = 100');await x.wait(1100);prog(x,50,200);x.note('50 из Max = 200')}),
+'grid.Cells':one(async function(x){x.note('столбец 1…');await x.wait(900);x.t.innerHTML=gridH(4,4,[1,2]);x.note('…строка 2: Cells[1][2]')}),
+'grid.ColCount':one(async function(x){for(var c of[2,3,5]){x.t.innerHTML=gridH(c,4);await x.wait(700)}}),
+'grid.RowCount':one(async function(x){for(var c of[2,3,6]){x.t.innerHTML=gridH(4,c);await x.wait(700)}})};
+function fo(x){x.t.classList.add('fo')}
+function tip(x,s){var r=x.cur,o=document.createElement('div');o.className='tip';o.textContent=s;o.style.left='calc('+r.style.left+' + 14px)';o.style.top='calc('+r.style.top+' + 24px)';x.S.appendChild(o)}
+async function tabs(x,ord){var c=$('.cl',x.S);c.innerHTML=[0,1,2].map(function(i){return'<div class="w ed" style="left:70px;top:'+(16+i*46)+'px;width:150px;height:30px"><span class="tx">'+(ord.length<3&&i===1?'TabStop = false':'TabOrder = '+i)+'</span></div>'}).join('');if(x.quiz&&ord.length===3)$$('.ed .tx',c).forEach(function(t,i){t.textContent=i});if(x.quiz&&ord.length<3)$$('.ed .tx',c).forEach(function(t){t.textContent=''});for(var i of ord){await x.key('Tab',function(){$$('.ed',c).forEach(function(e,k){e.classList.toggle('fo',k===i);e.style.background=k===i?'#fff3b0':'#fff'})})}}
+function clip(x,s){var o=document.createElement('div');o.className='w';o.style.cssText='left:92px;top:118px;background:#fff;border:1px solid;padding:5px 12px;border-radius:5px';o.textContent='📋 '+s;$('.cl',x.S).appendChild(o)}
+function mem(x,a,i){x.t.innerHTML=LN(a);if(i>=0)$$('div',x.t)[i].style.background='#ffe9a3'}
+function file(x,l,t){var o=document.createElement('div');o.className='w';o.style.cssText='left:'+l+'px;top:'+t+'px;font-size:32px;z-index:3';o.textContent='📄';$('.cl',x.S).appendChild(o);return o}
+function tick(x,i){x.S.querySelector('.w .tx').textContent=i;var c=$('.ck',x.S);if(c.animate)c.animate([{transform:'rotate(-14deg)'},{transform:'rotate(14deg)'},{transform:'none'}],{duration:220})}
+function dlg(x,a){var d=$('.dl',x.S);d.hidden=false;d.style.background='#d4d0c8';d.style.border='2px outset #fff';d.innerHTML='<div class="tt">Open</div><div class="mm" style="margin:6px;height:68px;line-height:16px;font-size:13px">'+a.map(function(f){return'<span class="fl" style="display:block">📄 '+f+'</span>'}).join('')+'</div><span class="bt op1" style="float:right;width:62px;height:24px;margin-right:6px">Open</span>'}
+function prog(x,v,mx){$('.pg',x.S).style.width=v/mx*100+'%';$('.tk',x.S).style.left=v/mx*218+'px';$('.w.tx',x.S).textContent=v}
+async function play(S,it,quiz){var tk=++TK;var x=build(S,it.st.w);x=ctx(S,tk);x.quiz=!!quiz;try{await D[it.id](x);return true}catch(e){if(e!=='stop')console.error(it.id,e);return false}}
+
+/* ---------- лекция сбоку ---------- */
+function lek(it){var L=$('.lek');if(!L){L=document.createElement('aside');L.className='lek';L.innerHTML='<div><b>📗 Лекция</b><button class="btn" aria-label="Закрыть лекцию">✕</button></div><iframe title="Лекция"></iframe>';document.body.appendChild(L);$('button',L).onclick=function(){L.remove()};}
+ var f=$('iframe',L),q=[it.n.replace(/[()]/g,''),it.n.replace(/[()]/g,''),it.st.c[0]].join(' '),go=function(){f.contentWindow.postMessage({lek:1,t:it.st.n,q:q},'*')};if(f.src)go();else{f.onload=go;f.src='cpp-lekciya.html?panel=1#t'+it.st.n}}
+/* ---------- настоящие вопросы ---------- */
+var QP=null;function questions(){return QP||(QP=fetch('data/cppn.json').then(function(r){return r.json()}).then(function(d){return d.q}).catch(function(){QP=null;return[]}))}
+function rx(it){return new RegExp('(^|->|\\.|\\s)'+it.n.replace(/[()]/g,'').replace(/[.*+?^${}|[\]\\]/g,'\\$&')+'(\\b|$)')}
+function qfor(it,Q){if(it.k==='x')return[];var r=rx(it),own=it.st.c.map(function(c){return c.slice(1)});
+ return Q.filter(function(q){if(q.t<9)return false;var a=q.v[0][0];if(!r.test(a)||a.length>90)return false;var all=(q.q+' '+a),bare=a.replace(/[()]/g,'').trim()===it.n.replace(/[()]/g,'');
+  if(it.st.id==='any'||it.st.g==='events'||it.st.g==='form'){return bare||it.st.id==='any'}
+  return own.some(function(c){return all.indexOf(c)>=0})})}
+
+/* ---------- экраны ---------- */
+var stopTour=function(){};
+function head(t){TK++;stopTour();$$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});try{speechSynthesis.cancel()}catch(e){}}
+function go(hh){if(location.hash===hh)route();else location.hash=hh}
+function overview(){head('map');var n=IT.filter(done).length,LT=IT.filter(lr).length;
+ M.innerHTML='<h1>Вся программа на одной карте</h1><p class="mu">Нажми на любую карточку: сценка покажет, как это работает. Выучено слов: '+n+' из '+LT+'.</p>'+
+ '<div class="trio"><div class="kp"><b>Property</b> = свойство<br>Что у него <b style="font-size:inherit">есть</b>. Рост, цвет, имя.<code>Label1->Caption = "Hi";</code></div><div class="km"><b>Method</b> = метод<br>Что он <b style="font-size:inherit">делает</b>. Команда со скобками ().<code>Label1->Hide();</code></div><div class="ke"><b>Event</b> = событие<br>Что <b style="font-size:inherit">случилось</b>. Начинается с On.<code>OnClick, OnKeyPress</code></div></div>'+
+ '<div class="ov"><svg aria-hidden="true"></svg>'+[0,1].map(function(c){return'<div class="col">'+GR.filter(function(g){return g[2]===c}).map(function(g){return'<section class="grp"><h3>'+g[1]+'</h3><div class="sts">'+ST.filter(function(s){return s.g===g[0]}).map(function(s){var k=s.it.filter(done).length,all=s.it.filter(lr).length;return'<button class="st" data-st="'+s.id+'" style="--w:'+Math.round(k/all*100)+'%"><i>'+s.i+'</i><span>'+s.t+'<br><small>'+k+' / '+all+'</small></span></button>'}).join('')+'</div></section>'}).join('')+'</div>'}).join('<div class="hub"><i>🏠</i><b>Форма</b><br><span class="mu">дом, где живут все компоненты</span><p style="margin:12px 0 0"><button class="btn pri" data-next>Учить дальше</button></p></div>')+'</div>';
+ $$('[data-st]',M).forEach(function(b){b.onclick=function(){go('#s-'+b.dataset.st)}});
+ $('[data-next]',M).onclick=function(){var s=ST.filter(function(s){return !s.it.filter(lr).every(done)})[0]||ST[0];go('#s-'+s.id)};lines()}
+function lines(){var o=$('.ov');if(o){var s=$('svg',o),r=o.getBoundingClientRect(),hb=$('.hub',o).getBoundingClientRect();s.innerHTML=$$('.grp',o).map(function(g){var b=g.getBoundingClientRect(),L=b.left<hb.left,x1=(L?hb.left:hb.right)-r.left,y1=hb.top+hb.height/2-r.top,x2=(L?b.right:b.left)-r.left,y2=b.top+b.height/2-r.top,m=(x1+x2)/2;return'<path d="M'+x1+' '+y1+'C'+m+' '+y1+' '+m+' '+y2+' '+x2+' '+y2+'"/>'}).join('')}
+ var m=$('.map');if(m){var s2=$('svg',m),r2=m.getBoundingClientRect(),q=$('.stage',m).getBoundingClientRect();s2.innerHTML=$$('.chip',m).map(function(c){var b=c.getBoundingClientRect(),L=b.left<q.left,x1=(L?b.right:b.left)-r2.left,y1=b.top+b.height/2-r2.top,x2=(L?q.left:q.right)-r2.left,y2=Math.max(q.top+16,Math.min(q.bottom-16,b.top+b.height/2))-r2.top,mm=(x1+x2)/2;return'<path class="k'+c.dataset.k+(c.classList.contains('on')?' on':'')+'" d="M'+x1+' '+y1+'C'+mm+' '+y1+' '+mm+' '+y2+' '+x2+' '+y2+'"/>'}).join('')}}
+addEventListener('resize',lines);document.fonts&&document.fonts.ready.then(lines);
+function chips(s,k){var a=s.it.filter(function(x){return x.k===k});return a.length?'<h3 class="k'+k+'">'+{p:'Свойства: что есть',m:'Методы: что делает',e:'События: что случилось',x:'Что приходит в обработчик'}[k]+'</h3>'+a.map(function(x){return'<button class="chip k'+k+(done(x)?' ok':'')+'" data-k="'+k+'" data-i="'+s.it.indexOf(x)+'">'+h(x.n)+'<small>'+h(x.r)+'</small></button>'}).join(''):''}
+function station(id){head('map');var s=ST.filter(function(s){return s.id===id})[0];if(!s)return overview();var ix=ST.indexOf(s),L=chips(s,'p'),R=chips(s,'m')+chips(s,'e')+chips(s,'x');
+ if(!L){L=chips(s,'e');R=chips(s,'m')+chips(s,'x')}else if(!R){var ps=s.it.length,half=Math.ceil(ps/2),d=document.createElement('div');d.innerHTML=L;var cs=$$('.chip',d);if(cs.length>3){R=cs.slice(half).map(function(c){c.remove();return c.outerHTML}).join('');L=d.innerHTML}}
+ else{var d2=document.createElement('div');d2.innerHTML=L;var c2=$$('.chip',d2),nr=(R.match(/class="chip/g)||[]).length,mv=Math.floor((c2.length-nr)/2);if(mv>2){R+='<h3 class="kp">Ещё свойства</h3>'+c2.slice(-mv).map(function(c){c.parentNode.removeChild(c);return c.outerHTML}).join('');L=d2.innerHTML}}
+ M.innerHTML='<button class="btn" data-back>← Вся карта</button><div class="sth"><i>'+s.i+'</i><div><h1>'+s.t+'</h1><p>'+h(s.a)+'</p><p class="en"><b>'+h(s.d)+'</b> <span>'+h(s.dr)+'</span></p><div class="row"><button class="btn pri" data-tour>▶ Показать всё по очереди</button><button class="btn" data-quiz>Проверить себя</button></div></div></div>'+
+ '<div class="map"><svg aria-hidden="true"></svg><div class="side">'+L+'</div><div class="mid"><div class="stage s"></div><div id="card"></div></div><div class="side">'+R+'</div></div>'+
+ '<div class="nav">'+(ix?'<button class="btn" data-go="'+ST[ix-1].id+'">← '+ST[ix-1].t+'</button>':'<span></span>')+(ST[ix+1]?'<button class="btn pri" data-go="'+ST[ix+1].id+'">Дальше: '+ST[ix+1].t+' →</button>':'<button class="btn pri" data-pr>К практике →</button>')+'</div>';
+ var S=$('.stage',M);build(S,s.w);
+ function show(i){var x=s.it[i];$$('.chip',M).forEach(function(c){c.classList.toggle('on',+c.dataset.i===i)});lines();$('#card').innerHTML=card(x);bind(x);if(innerWidth<=900)scrollTo({top:S.getBoundingClientRect().top+scrollY-$('.top').offsetHeight-6,behavior:RM?'auto':'smooth'});return play(S,x)}
+ function bind(x){$('.snd',M).onclick=function(){say(x.n)};$('[data-rep]',M).onclick=function(){play(S,x)};$('[data-lek]',M).onclick=function(){lek(x)};var d=$('details',M);if(d)questions().then(function(Q){if(!d.isConnected)return;var a=qfor(x,Q);if(!a.length)return d.remove();d.hidden=false;$('summary',d).textContent='Так спрашивают в тесте: '+a.length;$('div',d).innerHTML=a.slice(0,6).map(function(q){return'<div class="rq">'+h(q.q)+'<span class="mu"><br>'+h(q.tr||'')+'</span><b>✓ '+h(q.v[0][0])+'</b></div>'}).join('');lines()});lines()}
+ $$('.chip',M).forEach(function(c){c.onclick=function(){stopTour();show(+c.dataset.i)}});
+ $('[data-back]',M).onclick=function(){go('#map')};$('[data-quiz]',M).onclick=function(){quiz('see',s.it.filter(function(x){return x.k!=='x'}),s)};
+ $$('[data-go]',M).forEach(function(b){b.onclick=function(){go('#s-'+b.dataset.go)}});var pb=$('[data-pr]',M);if(pb)pb.onclick=function(){go('#pr')};
+ var tb=$('[data-tour]',M),run=0;
+ stopTour=function(){run++;if(tb.isConnected)tb.textContent='▶ Показать всё по очереди';tb.dataset.on=''};
+ tb.onclick=async function(){if(tb.dataset.on)return TK++,stopTour();var me=++run;tb.dataset.on=1;tb.textContent='⏸ Стоп';for(var i=0;i<s.it.length;i++){say(s.it[i].n);await show(i);await new Promise(function(r){setTimeout(r,3600)});if(me!==run)return}stopTour()};
+ $('#card').innerHTML='<div class="card kp"><b>Нажми на любое слово</b> сбоку. Сценка покажет, что оно делает.</div>';lines();scrollTo(0,0)}
+function card(x){return'<article class="card k'+x.k+'"><div class="nm"><b>'+h(x.n)+'</b><button class="snd" aria-label="Послушать">🔊</button><span>['+h(x.s)+'] · '+KN[x.k].toLowerCase()+'</span></div><div class="ru">'+h(x.r)+'</div><div class="as">💡 '+h(x.a)+'</div><div class="en"><b>'+h(x.d)+'</b><span>'+h(x.dr)+'</span></div><pre>'+h(x.c)+'</pre><div class="row"><button class="btn" data-rep>↻ Ещё раз</button><button class="btn" data-lek>📗 Это в лекции</button></div><details hidden><summary></summary><div></div></details></article>'}
+
+/* ---------- практика ---------- */
+function shuf(a){a=a.slice();for(var i=a.length;i>1;){var j=Math.random()*i--|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function practice(){head('pr');var bad=IT.filter(function(x){return OK[x.id]===0});
+ M.innerHTML='<div class="pr"><h1>Практика</h1><p class="mu">По 10 заданий. Ошибся — задание вернётся в конце круга. Угадал слово дважды, и оно отмечается на карте зелёным.</p><div class="modes">'+
+ [['see','👀','Что это было?','Смотришь сценку, читаешь английское определение, выбираешь слово.'],['sort','🧺','Свойство, метод или событие?','Кидай слова в три корзины. Самое быстрое.'],['word','🔤','Английский → русский','Видишь слово, выбираешь, что оно значит.'],['exam','🎓','Настоящие вопросы','Из базы и новых, только про компоненты, на английском.']].concat(bad.length?[['bad','🔁','Мои ошибки: '+bad.length,'Слова, на которых ты споткнулся.']]:[]).map(function(m){return'<button data-m="'+m[0]+'"><i>'+m[1]+'</i><b>'+m[2]+'</b>'+m[3]+'</button>'}).join('')+'</div></div>';
+ $$('[data-m]',M).forEach(function(b){b.onclick=function(){var m=b.dataset.m,A=IT.filter(function(x){return x.k!=='x'});if(m==='bad')return quiz('see',bad.filter(function(x){return x.k!=='x'}));quiz(m,A)}})}
+function opts(x,f){/* похожие слова того же вида, без одинаковых по смыслу */
+ var same=IT.filter(function(y){return y.k===x.k&&y.n!==x.n&&y.r!==x.r&&y.d!==x.d}),A=shuf(same.filter(function(y){return y.st===x.st})),B=shuf(same.filter(function(y){return y.st!==x.st&&y.st.g===x.st.g})),C=shuf(same),o=[x],seen={};seen[f(x)]=1;A.concat(B,C).forEach(function(y){if(o.length<4&&!seen[f(y)]){seen[f(y)]=1;o.push(y)}});return shuf(o)}
+async function quiz(mode,pool,st){head('pr');var L,n=0,good=0,tot;
+ if(mode==='exam'){M.innerHTML='<div class="pr">Загружаю вопросы…</div>';var Q=await questions();L=shuf(Q.filter(function(q){return q.t===11||q.t===10||q.t===15}));if(!L.length){M.innerHTML='<div class="pr">Вопросы не загрузились. Проверь интернет и попробуй ещё раз.</div>';return}}
+ else L=shuf(pool).sort(function(a,b){return(OK[a.id]||0)-(OK[b.id]||0)});
+ L=L.slice(0,10);tot=L.length;if(mode!=='exam')L=shuf(L);next();
+ function next(){TK++;if(!L.length){M.innerHTML='<div class="pr"><h1>Круг пройден</h1><p>С первого раза верно: <b>'+good+' из '+tot+'</b>.</p><div class="row"><button class="btn pri" data-a>Ещё 10</button><button class="btn" data-b>'+(st?'← '+st.t:'Другая практика')+'</button></div></div>';$('[data-a]',M).onclick=function(){quiz(mode,pool,st)};$('[data-b]',M).onclick=function(){st?station(st.id):practice()};return}
+  var x=L[0],ex=mode==='exam',O,q='';
+  if(ex)O=shuf(x.v.map(function(v,i){return{t:v[0],ok:i===0}}));
+  else if(mode==='sort')O=['p','m','e'].map(function(k){return{t:KN[k]+' · '+{p:'property',m:'method',e:'event'}[k],ok:k===x.k}});
+  else O=opts(x,function(y){return mode==='word'?y.r:y.n}).map(function(y){return{t:mode==='word'?y.r:y.n,ok:y===x}});
+  q=ex?'<div class="qen">'+h(x.q)+'</div>':mode==='see'?'<div class="stage"></div><div class="qen">'+h(x.d)+'</div>':'<div class="qen" style="font-size:28px">'+h(x.n)+' <button class="btn" data-say aria-label="Послушать">🔊</button></div>';
+  M.innerHTML='<div class="pr"><div class="row"><button class="btn" data-out>← Выйти</button><span class="mu">Осталось: '+L.length+'</span></div><div class="bar"><i style="width:'+Math.round((1-Math.min(L.length,tot)/tot)*100)+'%"></i></div><div class="qbox">'+q+(mode==='see'||ex?'<button class="btn" data-tr>Перевести</button> ':'')+(mode==='see'?'<button class="btn" data-rep>↻ Сценка</button>':'')+'<p class="mu" id="tr" hidden>'+h(ex?x.tr||'':x.dr)+'</p><div class="ops '+(ex?'one':mode==='sort'?'three':'')+'">'+O.map(function(o,i){return'<button class="op" data-o="'+i+'">'+h(o.t)+'</button>'}).join('')+'</div><div id="fb" aria-live="polite"></div></div></div>';
+  var S=$('.stage',M);if(S)play(S,x,1);
+  $('[data-out]',M).onclick=function(){st?station(st.id):practice()};var t=$('[data-tr]',M);if(t)t.onclick=function(){$('#tr').hidden=false};var r=$('[data-rep]',M);if(r)r.onclick=function(){play(S,x,1)};var sy=$('[data-say]',M);if(sy)sy.onclick=function(){say(x.n)};
+  $$('.op',M).forEach(function(b){b.onclick=function(){var ok=O[b.dataset.o].ok;$$('.op',M).forEach(function(c){c.disabled=true;if(O[c.dataset.o].ok)c.classList.add('g')});if(!ok)b.classList.add('r');
+   L.shift();if(ok&&!x._r)good++;if(!ok){L.push(x);x._r=1}if(!ex){OK[x.id]=ok?Math.min(2,(OK[x.id]||0)+1):0;save()}
+   if($('#tr'))$('#tr').hidden=mode==='sort'||mode==='word'?true:false;
+   $('#fb').innerHTML='<p><b>'+(ok?'Верно!':'Пока нет.')+'</b> '+(ex?h(x.why||x.ex||''):'<b>'+h(x.n)+'</b> — '+h(x.r)+'.')+'</p>'+(ex?'':'<div class="as">💡 '+h(x.a)+'</div>')+'<button class="btn pri" data-n>Дальше →</button>';$('[data-n]',M).onclick=function(){if(!L.length||L.indexOf(x)<0)delete x._r;next()};$('[data-n]',M).focus({preventScroll:true});$('[data-n]',M).scrollIntoView({block:'nearest'})}})}}
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;var n=+e.key;if(n>=1&&n<=5&&$('.ops')){var b=$$('.op')[n-1];if(b&&!b.disabled)b.click()}if(e.key==='Escape'&&$('.lek'))$('.lek').remove()});
+
+/* ---------- попробуй сам ---------- */
+var MS=[['OnClick','Щёлкни по кнопке','The user clicks the button'],['OnEnter','Щёлкни в поле Edit1','The field receives focus'],['OnKeyPress','Напечатай букву','A character key is pressed'],['OnChange','Измени текст в поле','The text is changed'],['F','Нажми стрелку или Shift в поле: OnKeyDown есть, OnKeyPress нет','A key without a character is pressed'],['OnExit','Уйди из поля: щёлкни в Edit2','The field loses focus'],['OnMouseEnter','Наведи мышь на Label1','The pointer enters the component'],['OnMouseLeave','Уведи мышь с Label1','The pointer leaves the component'],['OnDblClick','Щёлкни два раза по Label1','The user double-clicks'],['OnCloseQuery','Нажми крестик окна','The form is asked before closing']];
+function sandbox(){head('sb');M.innerHTML='<h1>Попробуй сам</h1><p class="mu">Это окно живое, ведёт себя как программа в Builder. Трогай его, а справа смотри, какие события звонят и в каком порядке.</p><div class="sb"><div class="stage"><div class="fm"><div class="tt"><span>Form1</span><button class="bt" style="width:20px;height:17px;font-size:11px" data-x aria-label="Закрыть окно">✕</button></div><div class="cl"><div class="w lb" id="l1" style="left:30px;top:18px;font-size:19px;padding:4px 8px">Label1</div><button class="w bt" id="b1" style="left:180px;top:16px;width:110px;height:34px">Button1</button><input id="e1" aria-label="Edit1" value="Edit1" autocomplete="off" style="left:30px;top:80px;width:260px"><input id="e2" aria-label="Edit2" value="Edit2" autocomplete="off" style="left:30px;top:125px;width:260px"><div class="w" id="cq" hidden style="left:50px;top:60px;width:225px;padding:16px;background:#d4d0c8;border:2px outset #fff;z-index:5;text-align:center">Точно закрыть?<br><br><button class="btn" data-c="1">Да</button> <button class="btn" data-c="0">Нет</button></div></div></div></div><div class="log" aria-live="off"><p class="mu">Здесь появятся события.</p></div></div><h2 style="margin-top:22px">Задания: вызови событие</h2><ul class="mis">'+MS.map(function(m){return'<li data-ms="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></li>'}).join('')+'</ul>';
+ var G=$('.log'),cnt=0,last='',mv=0;
+ function log(o,n,t){var m=$('[data-ms="'+n+'"]',M);if(m)m.classList.add('ok');if(last===o+n&&n==='OnMouseMove'){mv++;var f=G.firstElementChild;if(f&&f.dataset.mv)f.lastChild.textContent=' × '+mv;return}last=o+n;mv=1;if(!cnt++)G.innerHTML='';var d=document.createElement('div');d.innerHTML=cnt+'. '+o+' <b>'+n+'</b><span class="mu">'+(t?' '+h(t):'')+'</span>';if(n==='OnMouseMove')d.dataset.mv=1;G.prepend(d)}
+ var b=$('#b1'),l=$('#l1');
+ b.onmousedown=function(){log('Button1','OnMouseDown')};b.onmouseup=function(){log('Button1','OnClick');log('Button1','OnMouseUp')};b.onclick=function(e){if(e.detail===0)log('Button1','OnClick','с клавиатуры')};
+ l.onmouseenter=function(){log('Label1','OnMouseEnter');l.style.background='#ffe600'};l.onmouseleave=function(){log('Label1','OnMouseLeave');l.style.background=''};l.onmousemove=function(){log('Label1','OnMouseMove')};l.onmousedown=function(e){if(e.detail<2)log('Label1','OnMouseDown')};l.onmouseup=function(e){if(e.detail<2)log('Label1','OnClick');log('Label1','OnMouseUp')};l.ondblclick=function(){log('Label1','OnDblClick')};
+ ['e1','e2'].forEach(function(id){var e=$('#'+id),N=id==='e1'?'Edit1':'Edit2';e.onfocus=function(){log(N,'OnEnter');e.style.background='#fff3b0'};e.onblur=function(){log(N,'OnExit');e.style.background=''};e.oninput=function(){log(N,'OnChange','теперь «'+e.value+'»')};
+  e.onkeydown=function(k){if(k.key==='Tab')return;log(N,'OnKeyDown','клавиша '+k.key);if(k.key.length===1&&!k.ctrlKey||['Enter','Backspace','Escape'].indexOf(k.key)>=0)log(N,'OnKeyPress','символ '+k.key);else{var m=$('[data-ms="F"]',M);if(m)m.classList.add('ok')}};e.onkeyup=function(k){if(k.key!=='Tab')log(N,'OnKeyUp','клавиша '+k.key)}});
+ $('[data-x]',M).onclick=function(){log('Form1','OnCloseQuery','точно закрыть?');$('#cq').hidden=false};
+ $$('[data-c]',M).forEach(function(c){c.onclick=function(){$('#cq').hidden=true;if(c.dataset.c==='1'){log('Form1','OnClose');log('Form1','OnDestroy','окна больше нет');var f=$('.fm',M);f.style.opacity=0;setTimeout(function(){if(!f.isConnected)return;f.style.opacity=1;log('Form1','OnCreate','создали заново');log('Form1','OnShow')},1300)}else log('Form1','CanClose = false','окно осталось')}})}
+
+/* ---------- пары ---------- */
+var PA=[['Align','Двигает сам компонент к краю формы','Alignment','Двигает текст внутри компонента','MENT = МЕНяет Текст'],['OnKeyDown','Любая клавиша, даже F1, Shift и стрелки. Key — число WORD','OnKeyPress','Только символ: буква, цифра, Enter. Key — char','Press = пресса печатает буквы'],['Caption','Надпись: Button, Label, Panel, заголовок Form','Text','То, что вписали: Edit, Memo, ComboBox','Пишет программист — Caption. Пишет пользователь — Text'],['Name','Имя для кода, на экране не видно','Caption','Надпись, её видит пользователь','Паспорт в кармане, кепка на голове'],['ReadOnly = true','Можно выделить и скопировать, нельзя менять','Enabled = false','Серое, нельзя ничего','Музей и закрытый музей'],['Color','Цвет фона','Font->Color','Цвет букв','Стена и надпись на стене'],['Show()','Окно открылось, код пошёл дальше','ShowModal()','Код ждёт, другие окна закрыты','Modal = охранник, не пустит'],['OnCreate','Один раз, форма родилась в памяти','OnShow','Каждый раз, когда форма появилась','Родился один раз, на сцену выходит много раз'],['OnCloseQuery','До закрытия, можно отменить: CanClose = false','OnClose','Уже закрывается: Action = caFree','Query = вопрос «Точно?»'],['OnChange','На каждую букву','OnExit','Один раз, когда ушёл из поля','Меняю и выхожу'],['OnEnter','Поле получило фокус','OnMouseEnter','Мышь просто заехала сверху','Ни то ни другое не клавиша Enter!'],['OnMouseDown','Кнопку мыши нажали','OnMouseUp','Кнопку мыши отпустили','Down вниз, Up вверх. У кнопки между ними OnClick'],['Checked','Да или нет','State','Три варианта, есть ещё серый cbGrayed','State = светофор'],['TBitBtn','Кнопка с картинкой, берёт фокус','TSpeedButton','Для панели, фокус не берёт, может залипать (Down)','Speed спешит, фокус ему некогда'],['Lines->Add()','В конец','Lines->Insert(0, …)','На указанное место, 0 — в начало','Add = встал в хвост, Insert = влез в очередь'],['TCheckBox','Галочек можно много','TRadioButton','Только одна в группе','Чек-лист и старое радио']];
+function pairs(){head('pairs');M.innerHTML='<div class="pr"><h1>Не перепутай</h1><p class="mu">На этих парах ловят чаще всего. В жёлтой строке то, что надо запомнить.</p><div class="pairs">'+PA.map(function(p){return'<div class="pair"><div><b>'+h(p[0])+'</b><p>'+h(p[1])+'</p></div><div><b>'+h(p[2])+'</b><p>'+h(p[3])+'</p></div><footer>💡 '+h(p[4])+'</footer></div>'}).join('')+'</div></div>'}
+$$('.tab').forEach(function(b){b.onclick=function(){go('#'+b.dataset.tab)}});
+function route(){var a=location.hash.slice(1);scrollTo(0,0);if(a.indexOf('s-')===0)station(a.slice(2));else if(a==='pr')practice();else if(a==='sb')sandbox();else if(a==='pairs')pairs();else overview()}
+addEventListener('hashchange',route);route();
+window.KARTA={IT:IT,ST:ST,D:D,play:play,qfor:qfor,questions:questions,PA:PA};
+})();
+</script></body></html>

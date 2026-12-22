@@ -12,7 +12,7 @@
     LAST = x;
     if (P) return send();
     READY = false; P = document.createElement('aside'); P.className = 'lek'; P.setAttribute('aria-label', 'Лекция');
-    P.innerHTML = '<div class="lek-h"><b>📗 Лекция</b><button type="button" data-a="here">К этому вопросу</button><a href="' + URL0 + (x ? '#t' + x.q.t : '') + '" target="_blank" rel="noopener">Целиком</a><button type="button" data-a="x" aria-label="Закрыть лекцию">✕</button></div><iframe title="Лекция по C++ Builder" src="' + URL0 + '?panel=1' + (x ? '#t' + x.q.t : '') + '"></iframe>';
+    P.innerHTML = '<div class="lek-h"><b>📗 Лекция</b><button type="button" data-a="here">К этому вопросу</button><a href="' + URL0 + (x ? '#t' + x.q.t : '') + '" target="_blank" rel="noopener">Целиком</a><a href="cpp-karta.html" target="_blank" rel="noopener">🗺 Карта</a><button type="button" data-a="x" aria-label="Закрыть лекцию">✕</button></div><iframe title="Лекция по C++ Builder" src="' + URL0 + '?panel=1' + (x ? '#t' + x.q.t : '') + '"></iframe>';
     document.body.appendChild(P); document.documentElement.classList.add('lek-on');
     F = P.querySelector('iframe'); F.onload = function () { READY = true; send(); };
     P.onclick = function (e) { var b = e.target.closest('[data-a]'); if (!b) return; if (b.getAttribute('data-a') === 'x') close(); else { LAST = cur() || LAST; send(); } };

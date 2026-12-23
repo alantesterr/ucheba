@@ -54,6 +54,7 @@
       /* в экзамен: база, доп (в C++ это и вопросы курса ООП) и поправленные «✎ изменён»; «⚠ не точно» — никуда */
       d.base = d.q.filter(function (q) { return q.v && q.v.length > 1 && !q.nt && !q.dp; });
       if (TR && s === S0) d.base = d.base.filter(function (q) { return q.t >= +TR[1] && q.t <= +TR[2]; });
+      if (d.trp) { var gi = {}; d.trp.forEach(function (g) { g.forEach(function (i, k) { gi[i] = [k + 1, g.length]; }); }); d.q.forEach(function (q) { if (gi[q.id]) q.gp = gi[q.id]; }); }   /* похожие вопросы: место в группе */
       S.data[s] = d; return d;
     });
   }
@@ -258,8 +259,10 @@
       var ok = function (q) { return q.v && q.v.length > 1 && !q.nt && !q.dp; }, P = r[0].q.filter(function (q) { return q.mt && !q.dp; }), P2 = P.filter(function (q) { return q.mt === 2; }), A = r[0].q.filter(function (q) { return ok(q) && q.mt !== 2; }), B = A.filter(function (q) { return !q.nw; }), PRB = { prb: 1, mix: 2, err: 3, trp: 4 };
       var MX = A.filter(function (q) { return !q.nw; }).concat(P.filter(function (q) { return q.mt === 2 || q.nt; }));
       /* проработка: свои ошибки из журнала и вопросы, где самый длинный вариант неверный (lg) */
-      var bad = window.PTH && PTH.bad ? PTH.bad(r[0]) : [], ER = MX.filter(function (q) { return bad.indexOf(q.id) >= 0; }), LG = MX.filter(function (q) { return q.lg && bad.indexOf(q.id) < 0; });
-      var L = [['cppn', MX, 'База + пробник', 'всё вперемешку, пачки по 40', 'База + пробник', 1, 'mix'], ['cppn', P2, 'Только новые с пробника', 'чего не было в базе', 'Пробник: новые', 0, 'prb'], ['cppn', LG, '🪤 Вопросы с подвохом', 'самый длинный ответ неверный', 'Подвох', 0, 'trp'], ['cppn', ER, '🔴 Проработка моих ошибок', 'собирается сама: ошибся — вопрос добавился, ответил верно с первого раза — ушёл', 'Мои ошибки', 0, 'err']];
+      var bad = window.PTH && PTH.bad ? PTH.bad(r[0]) : [], ER = MX.filter(function (q) { return bad.indexOf(q.id) >= 0; }), LG = [], byI = {};
+      /* подвох и похожие: порядок и группы готовит pohozhie.py, похожие вопросы стоят подряд */
+      MX.forEach(function (q) { byI[q.id] = q; }); (r[0].trp || []).forEach(function (g) { g.forEach(function (i) { if (byI[i]) LG.push(byI[i]); }); });
+      var L = [['cppn', MX, 'База + пробник', 'всё вперемешку, пачки по 40', 'База + пробник', 1, 'mix'], ['cppn', P2, 'Только новые с пробника', 'чего не было в базе', 'Пробник: новые', 0, 'prb'], ['cppn', LG, '🪤 Подвох и похожие', 'ловушки, твои ошибки и все новые с пробника; похожие вопросы стоят рядом', 'Подвох и похожие', 0, 'trp'], ['cppn', ER, '🔴 Проработка моих ошибок', 'собирается сама: ошибся — вопрос добавился, ответил верно с первого раза — ушёл', 'Мои ошибки', 0, 'err']];
       var at = allT();
       var got = function (o) { return o.it.filter(function (y) { return y.a != null; }).length; };
       var liveOf = function (x) { var o = at['cppn|' + x[6]]; return o && o.ttl === x[4] ? o : null; };   /* этот список уже начат */
@@ -376,7 +379,7 @@
   }
   function start() {
     var inf = S.inf, prb = S.prb; S.inf = S.prb = 0; var own = !!S.only && !inf;
-    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (S.pk ? S.only : inf ? (prb === 2 ? mixP(S.only, 40) : prb ? packs(S.only.filter(function (q) { return q.mt === 2; }), 40).concat(packs(S.only.filter(function (q) { return q.mt !== 2; }), 40)) : S.s === 'cppn' ? packs(S.only.filter(function (q) { return !q.nw; }), 40).concat(packs(S.only.filter(function (q) { return q.nw; }), 40)) : packs(S.only, 40)) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
+    var d = S.data[S.s], K = KIND[S.k], qs = S.only ? (S.pk ? S.only : inf ? (prb === 4 ? S.only.slice() : prb === 2 ? mixP(S.only, 40) : prb ? packs(S.only.filter(function (q) { return q.mt === 2; }), 40).concat(packs(S.only.filter(function (q) { return q.mt !== 2; }), 40)) : S.s === 'cppn' ? packs(S.only.filter(function (q) { return !q.nw; }), 40).concat(packs(S.only.filter(function (q) { return q.nw; }), 40)) : packs(S.only, 40)) : shuf(S.only).slice(0, K.n)) : window.PTH && PTH.pick ? PTH.pick(d.base, K.n, pickByTopic, shuf) : pickByTopic(d.base, K.n);
     if (!S.only) S.ttl = null; S.only = null;
     S.T = { it: qs.map(function (q, i) { return { q: q, n: i + 1, d: diff(q.id), ord: shuf(q.v.map(function (_, j) { return j; })), a: null }; }), i: 0, all: 0, open: window.innerWidth > 700 ? 1 : 0, t0: Date.now(), end: Date.now() + K.m * 6e4, warn: 0, away: 0, fs: 0, done: 0 };
     if (own) S.T.own = 1;
@@ -404,7 +407,7 @@
     if (left <= 0) finish(1);
   }
   /* вместо звёзд: откуда вопрос — база экзамена или доп */
-  function kind(q) { return (q.nw ? '<span class="kind kind-d">новый</span>' : q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : '') + (q.mt ? ' <span class="kind kind-ed" title="Был в пробном тесте преподавателя на mytesting.kz' + (q.mb ? ', за этот ответ сайт дал балл' : '') + '">★ пробник' + (q.mb ? ' · ответ засчитан' : '') + '</span>' : ''); }
+  function kind(q) { return (q.nw ? '<span class="kind kind-d">новый</span>' : q.dop ? '<span class="kind kind-d">доп</span>' : '<span class="kind kind-b">база</span>') + (q.nt ? ' <span class="kind kind-nt" title="' + esc(q.nt) + '">⚠ не точно</span>' : '') + (q.orig ? ' <span class="kind kind-ed" title="Вопрос поправлен: в файле была опечатка или лишний текст">✎ изменён</span>' : '') + (q.mt ? ' <span class="kind kind-ed" title="Был в пробном тесте преподавателя на mytesting.kz' + (q.mb ? ', за этот ответ сайт дал балл' : '') + '">★ пробник' + (q.mb ? ' · ответ засчитан' : '') + '</span>' : '') + (S.T && S.T.prb === 4 && q.gp && q.gp[1] > 1 ? ' <span class="kind kind-d" title="Эти вопросы легко перепутать: сравни их между собой">🔀 похожие: ' + q.gp[0] + ' из ' + q.gp[1] + '</span>' : ''); }
   function stars(d) { return '<div class="stars"><i title="легкий">' + I.star + '</i>' + (d >= 2 ? '<i title="средней сложности">' + I.star + '</i>' : '') + (d === 3 ? '<i title="сложный">' + I.star + '</i>' : '') + '</div>'; }
   function qhtml(x, res) {
     var q = x.q, tr = (x.tr || res) && isC(S.s), h = '<table class="tbl qtbl"><caption class="qcap">' + fmt(q.q) + (tr && q.tr ? '<div class="trx">' + esc(q.tr) + '</div>' : '') + (q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="">' : '') + '</caption><tbody>';
